@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=12">
+    <link rel="manifest" href="./manifest.webmanifest?v=13">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -1523,13 +1523,16 @@
                         <p id="health-sync-status" class="text-[11px] text-slate-400">Importe arquivos do Samsung Health, Health Connect / Google Fit ou Apple Health, ou registre suas medidas abaixo</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <label title="Selecione um ou mais arquivos .csv, .json ou .xml exportados do Samsung Health, Health Connect, Google Fit ou Apple Health" class="px-3.5 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5">
-                            <i class="fa-solid fa-file-import"></i> Importar Samsung / Health Connect / Apple
+                        <button id="health-sync-now-btn" onclick="syncHealthNow(false)" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-rotate"></i> Sincronizar Agora
+                        </button>
+                        <button onclick="openHealthExportHelpModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-plug"></i> Configurar Sync
+                        </button>
+                        <label title="Importar arquivos .csv, .json ou .xml do Samsung Health, Health Connect, Google Fit ou Apple Health" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium cursor-pointer transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-import text-slate-400"></i> Importar Arquivo
                             <input type="file" accept=".csv,.json,.xml,.txt" multiple onchange="importHealthAppFiles(event)" class="hidden">
                         </label>
-                        <button onclick="openHealthExportHelpModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium transition-colors flex items-center gap-1">
-                            <i class="fa-regular fa-circle-question text-cyan-400"></i> Como exportar
-                        </button>
                     </div>
                 </div>
 
@@ -2183,34 +2186,79 @@
         </div>
     </div>
 
-    <!-- Modal: Como Exportar Dados do Samsung Health / Health Connect / Apple Health -->
-    <div id="health-export-help-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="glass-card w-full max-w-lg rounded-2xl p-6 space-y-4 border-cyan-500/35 shadow-2xl">
+    <!-- Modal: Sincronização Automática & Integração de Apps de Saúde -->
+    <div id="health-export-help-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-card w-full max-w-xl rounded-2xl p-6 space-y-4 border-cyan-500/35 shadow-2xl my-auto">
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-mobile-screen text-cyan-400"></i> Integrar Apps de Saúde
+                    <i class="fa-solid fa-rotate text-cyan-400"></i> Sincronização Automática de Saúde
                 </h3>
                 <button onclick="closeHealthExportHelpModal()" class="text-slate-400 hover:text-white p-1">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
-                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-                    <p class="font-bold text-cyan-300 mb-1">Samsung Health (Android / Galaxy Watch)</p>
-                    <p class="text-slate-400">Abra o Samsung Health → <strong>Configurações</strong> → <strong>Baixar dados pessoais</strong>. Extraia a pasta baixada e selecione os arquivos <code>.csv</code> desejados (ex: <em>weight</em>, <em>heart_rate</em>, <em>blood_pressure</em>, <em>step_daily_trend</em>, <em>oxygen_saturation</em>) no botão <strong>Importar</strong>.</p>
-                </div>
-                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-                    <p class="font-bold text-emerald-300 mb-1">Health Connect / Google Fit / Outros</p>
-                    <p class="text-slate-400">Exporte em <code>.json</code> ou <code>.csv</code> (via Health Connect / Google Takeout / Garmin / planilhas). O importador detecta automaticamente colunas de peso, % gordura, FC, PA sistólica/diastólica, SpO2 e passos.</p>
-                </div>
-                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-                    <p class="font-bold text-violet-300 mb-1">Apple Health (iPhone / Apple Watch)</p>
-                    <p class="text-slate-400">Abra o app Saúde → toque na sua foto → <strong>Exportar todos os dados de saúde</strong>. Extraia o ZIP e importe o arquivo <code>export.xml</code>.</p>
-                </div>
-                <p class="text-[11px] text-slate-500">Todos os arquivos são lidos localmente no seu navegador; apenas o resumo biométrico por data é salvo na sua conta.</p>
+
+            <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-[11px] text-cyan-100 leading-relaxed">
+                <strong>Como funciona:</strong> Samsung Health, Health Connect e Apple Health ficam isolados no sistema do celular (não liberam login OAuth direto para sites). Para ter <strong>sincronização em 1 clique</strong> aqui no LIFEPACS, conecte abaixo um <strong>Link de Planilha / Feed JSON</strong> (atualizado automaticamente pelo celular) ou vincule uma <strong>Pasta Local sincronizada</strong> (Google Drive / OneDrive).
             </div>
+
+            <!-- Opção 1: URL / Google Sheets / API JSON -->
+            <div class="space-y-2.5 p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                <p class="text-xs font-bold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-cloud-arrow-down text-emerald-400"></i> 1. Sincronização via URL (Google Sheets CSV / HC Gateway / Health Auto Export)
+                </p>
+                <div class="space-y-2">
+                    <div>
+                        <label class="text-[10.5px] text-slate-400 block mb-1">URL do Feed de Saúde (Google Sheets CSV, JSON ou XML)</label>
+                        <input id="health-sync-url-input" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv ou URL JSON" class="w-full bg-slate-950 text-xs font-mono text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                    </div>
+                    <div>
+                        <label class="text-[10.5px] text-slate-400 block mb-1">Header Authorization <span class="text-slate-500">(Opcional — para HC Gateway / API privada, ex: Bearer seu-token)</span></label>
+                        <input id="health-sync-auth-input" type="password" placeholder="Deixe vazio para Google Sheets publicado" class="w-full bg-slate-950 text-xs font-mono text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                    </div>
+                    <label class="flex items-center gap-2 cursor-pointer pt-0.5">
+                        <input id="health-auto-sync-input" type="checkbox" class="accent-cyan-500 w-4 h-4">
+                        <span class="text-xs text-slate-200">Sincronizar automaticamente ao abrir o LIFEPACS</span>
+                    </label>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button type="button" onclick="saveAndRunHealthSync()" class="px-3.5 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate"></i> Salvar &amp; Sincronizar Agora
+                    </button>
+                    <button type="button" onclick="saveHealthSyncSettingsOnly()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">
+                        Apenas Salvar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Opção 2: Pasta Local (File System Access API) -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-folder-open text-amber-400"></i> 2. Pasta Sincronizada no PC (Google Drive / OneDrive)
+                    </p>
+                    <p id="health-folder-status" class="text-[11px] text-slate-400 mt-0.5">Nenhuma pasta vinculada (Chrome/Edge desktop).</p>
+                </div>
+                <button type="button" onclick="pickHealthSyncDirectory()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-xs font-semibold shrink-0 transition-colors">
+                    Vincular Pasta
+                </button>
+            </div>
+
+            <!-- Guia Prático por Plataforma -->
+            <details class="rounded-xl bg-slate-950/75 border border-slate-800 p-3">
+                <summary class="text-xs font-semibold text-cyan-300 cursor-pointer flex items-center justify-between">
+                    <span><i class="fa-solid fa-book-open mr-1.5"></i> Passo a passo: automatizar Samsung Health / Health Connect / Apple Health</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
+                </summary>
+                <div class="space-y-2 text-[11px] text-slate-400 leading-relaxed mt-3 pt-2.5 border-t border-slate-800">
+                    <p><strong class="text-cyan-300">Samsung Health / Health Connect (Android):</strong> Conecte o Samsung Health ao <strong>Health Connect</strong> e use o app <strong>Health Sync</strong> (ou <em>HC Gateway</em> / <em>Health Connect to Sheets</em>) para enviar peso, gordura, FC, PA e passos para uma planilha do <strong>Google Sheets</strong>. No Sheets: <em>Arquivo → Compartilhar → Publicar na Web → CSV</em> e cole a URL acima.</p>
+                    <p><strong class="text-violet-300">Apple Health (iPhone):</strong> Use o app <strong>Health Auto Export</strong> para atualizar automaticamente um Google Sheets / endpoint JSON (ou exportar para uma pasta do Google Drive) e conecte acima.</p>
+                    <p><strong class="text-emerald-300">Manual (sem apps extras):</strong> No Samsung Health vá em <em>Configurações → Baixar dados pessoais</em> e use o botão <strong>Importar Arquivo</strong> (.csv, .json ou export.xml).</p>
+                </div>
+            </details>
+
             <div class="flex justify-end">
-                <button onclick="closeHealthExportHelpModal()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">Entendi</button>
+                <button onclick="closeHealthExportHelpModal()" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs">Fechar</button>
             </div>
         </div>
     </div>
@@ -2340,7 +2388,22 @@
                         <label class="text-xs font-semibold text-slate-200">Chave Gemini API <span class="text-slate-400 font-normal">(Opcional — gratuita no Google AI Studio)</span></label>
                         <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] text-cyan-400 hover:text-cyan-300 underline">Criar chave grátis</a>
                     </div>
-                    <input id="ai-gemini-key-input" type="password" placeholder="Cole sua chave AIza... (deixe em branco para usar o Motor Contextual Local)" class="w-full bg-slate-900 text-xs font-mono text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-violet-500 placeholder-slate-500">
+                    <div class="flex gap-2">
+                        <input id="ai-gemini-key-input" type="password" placeholder="Cole sua chave AIza... (em branco = Motor Local)" class="flex-1 bg-slate-900 text-xs font-mono text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-violet-500 placeholder-slate-500">
+                        <button id="ai-test-key-btn" type="button" onclick="testGeminiApiKey()" class="px-3 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/35 text-xs font-semibold shrink-0 transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-plug-circle-check"></i> Testar
+                        </button>
+                    </div>
+                    <div id="ai-key-test-result" class="hidden mt-2 text-[11px] p-2.5 rounded-lg border leading-relaxed"></div>
+                    <div class="mt-2.5">
+                        <label class="text-[10.5px] font-semibold text-slate-400 uppercase block mb-1">Modelo Gemini</label>
+                        <select id="ai-gemini-model-input" class="w-full bg-slate-900 text-xs text-slate-200 px-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-violet-500">
+                            <option value="auto">Automático — Gemini 2.5 Flash (com fallback 2.5 Lite → 2.0)</option>
+                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (rápido, sem thinking)</option>
+                            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (ultra-rápido)</option>
+                            <option value="gemini-2.0-flash">Gemini 2.0 Flash (estável)</option>
+                        </select>
+                    </div>
                     <p class="text-[10.5px] text-slate-500 mt-1">Salva apenas na sua conta pessoal. Sem chave, o app usa o Motor Contextual Local 100% offline.</p>
                 </div>
 
@@ -2444,6 +2507,10 @@
                     goal: 'hipertrofia',
                     equip: 'academia',
                     lastImportLabel: '',
+                    syncUrl: '',
+                    syncAuthHeader: '',
+                    autoSyncOnOpen: false,
+                    lastSyncAt: '',
                     history: []
                 },
                 vault: {
@@ -2463,12 +2530,14 @@
                 },
                 aiProfile: '',
                 geminiApiKey: '',
+                geminiModel: 'auto',
                 aiAutoApply: false,
                 aiLastInsight: null
             };
         }
 
         let appState = createFreshState();
+        let healthSyncDirHandle = null;
         let currentTaskFilter = 'ALL';
         let currentWorkChartMode = 'payment';
         let currentWorkBreakMode = 'service';
@@ -3683,11 +3752,191 @@
             renderOverview();
         }
 
-        // --- Agente IA da Rotina (Motor Contextual Local + Gemini API Opcional) ---
+        // --- Agente IA da Rotina (Motor Contextual Local + Gemini API Unificada com Timeout & Fallback) ---
+        function cleanGeminiKey(raw) {
+            return String(raw || '').trim().replace(/^["'\s]+|["'\s]+$/g, '');
+        }
+
+        function getGeminiModelDisplayName(modelId) {
+            const map = {
+                'gemini-2.5-flash': 'Gemini 2.5 Flash',
+                'gemini-2.5-flash-lite': 'Gemini 2.5 Flash-Lite',
+                'gemini-2.0-flash': 'Gemini 2.0 Flash'
+            };
+            return map[modelId] || modelId || 'Gemini 2.5 Flash';
+        }
+
+        function extractGeminiJson(data) {
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            // Ignora partes internas de "thought" (Gemini 2.5 thinking) e junta apenas o texto útil
+            const nonThought = parts.filter(p => typeof p?.text === 'string' && !p.thought).map(p => p.text).join('\n').trim();
+            const fallbackAll = parts.filter(p => typeof p?.text === 'string').map(p => p.text).join('\n').trim();
+            let raw = (nonThought || fallbackAll || '').trim();
+            if (!raw) {
+                const blockReason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason;
+                throw new Error(blockReason ? `Resposta vazia do Gemini (${blockReason})` : 'Resposta vazia do Gemini.');
+            }
+            // Remove cercas markdown ```json ... ```
+            raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+            try {
+                return JSON.parse(raw);
+            } catch {
+                const firstBrace = raw.indexOf('{');
+                const lastBrace = raw.lastIndexOf('}');
+                if (firstBrace >= 0 && lastBrace > firstBrace) {
+                    return JSON.parse(raw.slice(firstBrace, lastBrace + 1));
+                }
+                const firstBrack = raw.indexOf('[');
+                const lastBrack = raw.lastIndexOf(']');
+                if (firstBrack >= 0 && lastBrack > firstBrack) {
+                    return JSON.parse(raw.slice(firstBrack, lastBrack + 1));
+                }
+                throw new Error('O Gemini não retornou JSON válido.');
+            }
+        }
+
+        async function callGeminiJsonApi(rawApiKey, prompt, options = {}) {
+            const apiKey = cleanGeminiKey(rawApiKey);
+            if (!apiKey) throw new Error('Chave Gemini API não informada.');
+
+            const preferred = options.model || appState.geminiModel || 'auto';
+            const defaultChain = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+            const modelsToTry = preferred === 'auto'
+                ? defaultChain
+                : [preferred, ...defaultChain.filter(m => m !== preferred)];
+
+            const temperature = options.temperature ?? 0.5;
+            const timeoutMs = options.timeoutMs ?? 18000;
+            let lastError = null;
+
+            for (const model of modelsToTry) {
+                const tryThinkingVariants = model.startsWith('gemini-2.5') ? [true, false] : [false];
+
+                for (const disableThinking of tryThinkingVariants) {
+                    const controller = new AbortController();
+                    const timerId = setTimeout(() => controller.abort(), timeoutMs);
+                    const t0 = Date.now();
+
+                    try {
+                        const genCfg = {
+                            responseMimeType: 'application/json',
+                            temperature
+                        };
+                        if (disableThinking) {
+                            // Evita travamento/latência de 30-60s do modo thinking padrão no Gemini 2.5 Flash
+                            genCfg.thinkingConfig = { thinkingBudget: 0 };
+                        }
+
+                        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            signal: controller.signal,
+                            body: JSON.stringify({
+                                contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                                generationConfig: genCfg
+                            })
+                        });
+
+                        clearTimeout(timerId);
+                        const elapsedMs = Date.now() - t0;
+
+                        if (!res.ok) {
+                            let errMsg = `HTTP ${res.status}`;
+                            let errReason = '';
+                            try {
+                                const errJson = await res.json();
+                                errMsg = errJson?.error?.message || errMsg;
+                                errReason = errJson?.error?.details?.[0]?.reason || errJson?.error?.status || '';
+                            } catch {}
+
+                            if (errReason === 'API_KEY_INVALID' || /api key not valid|api_key_invalid/i.test(errMsg)) {
+                                throw Object.assign(new Error('Chave Gemini API inválida. Verifique se copiou a chave inteira no Google AI Studio.'), { fatal: true });
+                            }
+                            if (res.status === 403) {
+                                throw Object.assign(new Error(`Acesso negado pela API do Google (403): ${errMsg}`), { fatal: true });
+                            }
+                            if (res.status === 400 && disableThinking && /thinking/i.test(errMsg)) {
+                                lastError = new Error(errMsg);
+                                continue;
+                            }
+                            if (res.status === 429) {
+                                lastError = new Error(`Cota temporária atingida no ${model} (429).`);
+                                break;
+                            }
+                            lastError = new Error(`${model}: ${errMsg}`);
+                            break;
+                        }
+
+                        const data = await res.json();
+                        const parsed = extractGeminiJson(data);
+                        return { parsed, model, elapsedMs };
+                    } catch (err) {
+                        clearTimeout(timerId);
+                        if (err?.fatal) throw err;
+                        if (err?.name === 'AbortError') {
+                            lastError = new Error(`Tempo esgotado (${Math.round(timeoutMs / 1000)}s) no ${model}.`);
+                            break;
+                        }
+                        lastError = err;
+                        break;
+                    }
+                }
+            }
+
+            throw lastError || new Error('Não foi possível obter resposta da Gemini API.');
+        }
+
+        async function testGeminiApiKey() {
+            const keyInput = document.getElementById('ai-gemini-key-input');
+            const modelInput = document.getElementById('ai-gemini-model-input');
+            const btn = document.getElementById('ai-test-key-btn');
+            const out = document.getElementById('ai-key-test-result');
+            const key = cleanGeminiKey(keyInput?.value || '');
+
+            if (!out) return;
+            out.classList.remove('hidden');
+
+            if (!key) {
+                out.className = 'mt-2 text-[11px] p-2.5 rounded-lg border bg-amber-500/10 border-amber-500/35 text-amber-200 leading-relaxed';
+                out.innerHTML = `<i class="fa-solid fa-circle-info mr-1"></i> Cole uma chave do Google AI Studio (começa com <code>AIza...</code>) para testar. Sem chave, o LIFEPACS usa os motores locais offline.`;
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+            }
+            out.className = 'mt-2 text-[11px] p-2.5 rounded-lg border bg-slate-900 border-slate-700 text-slate-300 leading-relaxed';
+            out.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5 text-violet-400"></i> Testando conexão com a Gemini API (timeout máx. 15s)...`;
+
+            try {
+                const res = await callGeminiJsonApi(key, 'Responda apenas JSON válido: {"ok": true, "msg": "Conectado"}', {
+                    model: modelInput?.value || 'auto',
+                    temperature: 0,
+                    timeoutMs: 15000
+                });
+                const sec = (res.elapsedMs / 1000).toFixed(1);
+                out.className = 'mt-2 text-[11px] p-2.5 rounded-lg border bg-emerald-500/10 border-emerald-500/35 text-emerald-200 leading-relaxed';
+                out.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> <strong>Conectado com sucesso!</strong> Modelo <code>${escapeHtml(res.model)}</code> respondeu em <strong>${sec}s</strong>. Clique em <em>Salvar Configurações</em> abaixo.`;
+            } catch (err) {
+                out.className = 'mt-2 text-[11px] p-2.5 rounded-lg border bg-rose-500/10 border-rose-500/35 text-rose-200 leading-relaxed';
+                out.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-400 mr-1"></i> <strong>Falha na conexão:</strong> ${escapeHtml(err.message || 'Erro desconhecido')}<br><span class="text-rose-300/80">Dica: verifique se a chave não tem restrição de domínio (HTTP referrer) bloqueando <code>radiology18.github.io</code> ou se a API Generative Language está ativa no AI Studio.</span>`;
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-plug-circle-check"></i> Testar`;
+                }
+            }
+        }
+
         function openAiAgentModal() {
             document.getElementById('ai-profile-input').value = appState.aiProfile || '';
             document.getElementById('ai-gemini-key-input').value = appState.geminiApiKey || '';
+            const modelEl = document.getElementById('ai-gemini-model-input');
+            if (modelEl) modelEl.value = appState.geminiModel || 'auto';
             document.getElementById('ai-auto-apply-input').checked = Boolean(appState.aiAutoApply);
+            const testOut = document.getElementById('ai-key-test-result');
+            if (testOut) testOut.classList.add('hidden');
             document.getElementById('ai-agent-modal').classList.remove('hidden');
         }
 
@@ -3697,7 +3946,8 @@
 
         function saveAiAgentSettings() {
             appState.aiProfile = document.getElementById('ai-profile-input').value.trim();
-            appState.geminiApiKey = document.getElementById('ai-gemini-key-input').value.trim();
+            appState.geminiApiKey = cleanGeminiKey(document.getElementById('ai-gemini-key-input').value);
+            appState.geminiModel = document.getElementById('ai-gemini-model-input')?.value || 'auto';
             appState.aiAutoApply = Boolean(document.getElementById('ai-auto-apply-input').checked);
             closeAiAgentModal();
             renderAiAgentPanel();
@@ -3705,7 +3955,8 @@
             if (typeof renderInvAiBadge === 'function') renderInvAiBadge();
             if (typeof renderHealthAiBadge === 'function') renderHealthAiBadge();
             scheduleSaveState();
-            showToast(appState.geminiApiKey ? 'Perfil salvo! Agente conectado ao Gemini 2.5 Flash.' : 'Perfil salvo! Usando Motor Contextual Local.', 'success');
+            const mLabel = appState.geminiModel === 'auto' ? 'Gemini 2.5 Flash' : getGeminiModelDisplayName(appState.geminiModel);
+            showToast(appState.geminiApiKey ? `Perfil salvo! Agente conectado ao ${mLabel}.` : 'Perfil salvo! Usando Motor Contextual Local.', 'success');
         }
 
         function findFreeTimeWindows(scheduleItems) {
@@ -3884,27 +4135,11 @@ Regras: gere de 3 a 5 checklistItems realmente úteis e derivados da agenda/cont
 Contexto:
 ${JSON.stringify(contextObj)}`;
 
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: prompt }] }],
-                    generationConfig: {
-                        responseMimeType: 'application/json',
-                        temperature: 0.5
-                    }
-                })
-            });
-
-            if (!res.ok) {
-                throw new Error(`HTTP ${res.status}`);
-            }
-            const data = await res.json();
-            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            const parsed = JSON.parse(rawText);
+            const { parsed, model } = await callGeminiJsonApi(apiKey, prompt, { temperature: 0.5 });
 
             return {
                 mode: 'gemini',
+                engineModel: model,
                 generatedAt: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
                 briefing: parsed.briefing || 'Análise concluída.',
                 checklistItems: Array.isArray(parsed.checklistItems) ? parsed.checklistItems.slice(0, 5) : [],
@@ -4004,8 +4239,14 @@ ${JSON.stringify(contextObj)}`;
                 <div class="space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
                         <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(ins.briefing)}</p>
-                        <span class="text-[10px] font-mono text-slate-500 shrink-0">${ins.mode === 'gemini' ? 'Gemini IA' : 'Local'} · ${escapeHtml(ins.generatedAt || '')}</span>
+                        <span class="text-[10px] font-mono text-slate-500 shrink-0">${ins.mode === 'gemini' ? escapeHtml(getGeminiModelDisplayName(ins.engineModel)) : 'Local'} · ${escapeHtml(ins.generatedAt || '')}</span>
                     </div>
+                    ${ins.geminiError ? `
+                        <div class="text-[11px] px-3 py-2 rounded-lg bg-amber-500/10 text-amber-200 border border-amber-500/30 flex items-start gap-2">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-0.5 shrink-0"></i>
+                            <span>Gemini indisponível (${escapeHtml(ins.geminiError)}). Exibindo Motor Local — clique em <strong>Perfil &amp; IA → Testar</strong> para diagnosticar sua chave.</span>
+                        </div>
+                    ` : ''}
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                         <div class="lg:col-span-6 space-y-2">
@@ -4077,7 +4318,8 @@ ${JSON.stringify(contextObj)}`;
                     } catch (err) {
                         console.warn('Falha na Gemini API, usando motor local:', err);
                         result = buildLocalAgendaInsights();
-                        showToast('Não foi possível contatar a Gemini API; usando Motor Contextual Local.', 'warning');
+                        result.geminiError = err.message || 'Erro de conexão';
+                        showToast(`Gemini indisponível (${err.message || 'erro'}). Usando Motor Local.`, 'warning');
                     }
                 } else {
                     result = buildLocalAgendaInsights();
@@ -4089,8 +4331,12 @@ ${JSON.stringify(contextObj)}`;
                 } else {
                     renderAiAgentPanel();
                     scheduleSaveState();
-                    showToast('Análise do dia pronta!', 'success');
+                    if (!result.geminiError) showToast('Análise do dia pronta!', 'success');
                 }
+            } catch (fatalErr) {
+                console.error('Erro inesperado no Agente Agenda:', fatalErr);
+                if (out) out.innerHTML = `<div class="text-xs text-rose-300">Erro ao gerar análise: ${escapeHtml(fatalErr.message || 'erro interno')}</div>`;
+                showToast('Erro ao gerar análise da Agenda.', 'error');
             } finally {
                 if (btn) {
                     btn.disabled = false;
@@ -4541,25 +4787,15 @@ Responda APENAS em JSON válido em português do Brasil, sem markdown, exatament
 ${schemas[mode]}
 Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: prompt }] }],
-                    generationConfig: { responseMimeType: 'application/json', temperature: 0.55 }
-                })
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-            return { ...parsed, mode, engine: 'gemini' };
+            const { parsed, model } = await callGeminiJsonApi(apiKey, prompt, { temperature: 0.55 });
+            return { ...parsed, mode, engine: 'gemini', engineModel: model };
         }
 
         function renderStudyAiOutput(res) {
             const out = document.getElementById('study-ai-output');
             if (!out) return;
             const engTag = res.engine === 'gemini'
-                ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-500/35">Gemini 2.5 Flash</span>`
+                ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-500/35">${escapeHtml(getGeminiModelDisplayName(res.engineModel))}</span>`
                 : `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Tutor Local</span>`;
 
             let inner = '';
@@ -4636,12 +4872,17 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                     } catch (err) {
                         console.warn('Falha Gemini Estudo, usando local:', err);
                         res = buildLocalStudyAiResponse(currentStudyAiMode, topicInput);
-                        showToast('Erro ao consultar Gemini API; usando Tutor Local.', 'warning');
+                        res.note = `Aviso Gemini (${err.message || 'erro'}): exibindo Tutor Local. Clique em "Perfil & Chave IA → Testar" para diagnosticar.`;
+                        showToast(`Gemini indisponível (${err.message || 'erro'}). Usando Tutor Local.`, 'warning');
                     }
                 } else {
                     res = buildLocalStudyAiResponse(currentStudyAiMode, topicInput);
                 }
                 renderStudyAiOutput(res);
+            } catch (fatalErr) {
+                console.error('Erro inesperado no Tutor IA:', fatalErr);
+                if (out) out.innerHTML = `<div class="text-xs text-rose-300">Erro no Tutor IA: ${escapeHtml(fatalErr.message || 'erro interno')}</div>`;
+                showToast('Erro ao gerar material de estudo.', 'error');
             } finally {
                 if (btn) {
                     btn.disabled = false;
@@ -6289,17 +6530,7 @@ Regras: a soma de allocations[].amount deve aproximar novoAporteBRL (${aporte});
 Carteira:
 ${JSON.stringify(payload)}`;
 
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: prompt }] }],
-                    generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
-                })
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+            const { parsed, model } = await callGeminiJsonApi(apiKey, prompt, { temperature: 0.4 });
 
             const allocations = (Array.isArray(parsed.allocations) ? parsed.allocations : []).map(item => {
                 const match = assets.find(a => a.ticker.toUpperCase() === String(item.ticker || '').toUpperCase());
@@ -6320,6 +6551,7 @@ ${JSON.stringify(payload)}`;
 
             return {
                 engine: 'gemini',
+                engineModel: model,
                 diagnosis: parsed.diagnosis || 'Análise concluída.',
                 alerts: Array.isArray(parsed.alerts) ? parsed.alerts : [],
                 allocations,
@@ -6333,7 +6565,7 @@ ${JSON.stringify(payload)}`;
             if (!out) return;
 
             const engBadge = plan.engine === 'gemini'
-                ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-500/35">Gemini 2.5 Flash</span>`
+                ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-500/35">${escapeHtml(getGeminiModelDisplayName(plan.engineModel))}</span>`
                 : `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Motor Quantitativo Local</span>`;
 
             out.innerHTML = `
@@ -6415,12 +6647,17 @@ ${JSON.stringify(payload)}`;
                     } catch (err) {
                         console.warn('Falha Gemini Investimentos, usando quantitativo local:', err);
                         plan = buildLocalInvestmentAiPlan(aporte, strategy);
-                        showToast('Falha na Gemini API; usando Motor Quantitativo Local.', 'warning');
+                        plan.alerts = [`Gemini indisponível (${err.message || 'erro'}) — usando Motor Quantitativo Local. Use "Perfil & IA → Testar" para diagnosticar.`, ...(plan.alerts || [])];
+                        showToast(`Gemini indisponível (${err.message || 'erro'}). Usando Motor Local.`, 'warning');
                     }
                 } else {
                     plan = buildLocalInvestmentAiPlan(aporte, strategy);
                 }
                 renderInvestmentAiOutput(plan);
+            } catch (fatalErr) {
+                console.error('Erro inesperado na IA de Investimentos:', fatalErr);
+                if (out) out.innerHTML = `<div class="text-xs text-rose-300">Erro na análise: ${escapeHtml(fatalErr.message || 'erro interno')}</div>`;
+                showToast('Erro ao analisar carteira.', 'error');
             } finally {
                 if (btn) {
                     btn.disabled = false;
@@ -7242,10 +7479,71 @@ ${JSON.stringify(payload)}`;
         }
 
         function openHealthExportHelpModal() {
+            ensureGymAndHealthState();
+            const urlEl = document.getElementById('health-sync-url-input');
+            const authEl = document.getElementById('health-sync-auth-input');
+            const autoEl = document.getElementById('health-auto-sync-input');
+            const folderEl = document.getElementById('health-folder-status');
+            if (urlEl) urlEl.value = appState.health.syncUrl || '';
+            if (authEl) authEl.value = appState.health.syncAuthHeader || '';
+            if (autoEl) autoEl.checked = Boolean(appState.health.autoSyncOnOpen);
+            if (folderEl) {
+                folderEl.textContent = healthSyncDirHandle
+                    ? `Pasta vinculada: "${healthSyncDirHandle.name}" (pronta para 1 clique)`
+                    : 'Nenhuma pasta vinculada (Chrome/Edge desktop).';
+            }
             document.getElementById('health-export-help-modal')?.classList.remove('hidden');
         }
         function closeHealthExportHelpModal() {
             document.getElementById('health-export-help-modal')?.classList.add('hidden');
+        }
+
+        function normalizeHealthSyncUrl(rawUrl) {
+            const u = String(rawUrl || '').trim();
+            if (!u) return '';
+            // Converte link padrão do Google Sheets (/edit...) em exportação CSV automática
+            const sheetsMatch = u.match(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)(?:\/edit[^#?]*)?(?:\?([^#]*))?(?:#gid=(\d+))?/i);
+            if (sheetsMatch && !/\/pub\b|format=csv|output=csv/i.test(u)) {
+                const id = sheetsMatch[1];
+                const gidParam = (sheetsMatch[2] || '').match(/gid=(\d+)/i)?.[1] || sheetsMatch[3];
+                return `https://docs.google.com/spreadsheets/d/${id}/export?format=csv${gidParam ? `&gid=${gidParam}` : ''}`;
+            }
+            return u;
+        }
+
+        function saveHealthSyncSettingsOnly() {
+            ensureGymAndHealthState();
+            appState.health.syncUrl = (document.getElementById('health-sync-url-input')?.value || '').trim();
+            appState.health.syncAuthHeader = (document.getElementById('health-sync-auth-input')?.value || '').trim();
+            appState.health.autoSyncOnOpen = Boolean(document.getElementById('health-auto-sync-input')?.checked);
+            scheduleSaveState();
+            renderHealthBiometrics();
+            showToast('Configurações de sincronização salvas!', 'success');
+        }
+
+        async function saveAndRunHealthSync() {
+            saveHealthSyncSettingsOnly();
+            closeHealthExportHelpModal();
+            await syncHealthNow(false);
+        }
+
+        async function pickHealthSyncDirectory() {
+            if (typeof window.showDirectoryPicker !== 'function') {
+                showToast('Seu navegador não suporta vínculo de pasta local (disponível no Chrome/Edge desktop). Use a sincronização via URL acima.', 'warning');
+                return;
+            }
+            try {
+                healthSyncDirHandle = await window.showDirectoryPicker({ mode: 'read' });
+                const folderEl = document.getElementById('health-folder-status');
+                if (folderEl) folderEl.textContent = `Pasta vinculada: "${healthSyncDirHandle.name}" (pronta para 1 clique)`;
+                showToast(`Pasta "${healthSyncDirHandle.name}" vinculada! Sincronizando...`, 'success');
+                closeHealthExportHelpModal();
+                await syncHealthNow(false);
+            } catch (err) {
+                if (err?.name !== 'AbortError') {
+                    showToast('Não foi possível acessar a pasta selecionada.', 'error');
+                }
+            }
         }
 
         function saveHealthPrefs() {
@@ -7551,6 +7849,110 @@ ${JSON.stringify(payload)}`;
             return { sourceName, detectedHeight, days: outByDate };
         }
 
+        function applyParsedHealthPayload(parsed, sourcesUsed) {
+            if (parsed.detectedHeight && parsed.detectedHeight >= 100 && parsed.detectedHeight <= 240) {
+                appState.health.heightCm = parsed.detectedHeight;
+            }
+            let count = 0;
+            Object.entries(parsed.days || {}).forEach(([dateISO, fields]) => {
+                if (Object.keys(fields).length > 0) {
+                    upsertHealthDayRecord(dateISO, fields, parsed.sourceName);
+                    count++;
+                    if (sourcesUsed) sourcesUsed.add(parsed.sourceName);
+                }
+            });
+            return count;
+        }
+
+        async function syncHealthNow(silent = false) {
+            ensureGymAndHealthState();
+            const rawUrl = (appState.health.syncUrl || '').trim();
+            const hasFolder = Boolean(healthSyncDirHandle);
+
+            if (!rawUrl && !hasFolder) {
+                if (!silent) {
+                    openHealthExportHelpModal();
+                    showToast('Configure sua URL (Google Sheets / API JSON) ou vincule uma pasta para sincronizar em 1 clique.', 'info');
+                }
+                return;
+            }
+
+            const btn = document.getElementById('health-sync-now-btn');
+            if (btn && !silent) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sincronizando...`;
+            }
+
+            let daysSynced = 0;
+            const sourcesUsed = new Set();
+            const errors = [];
+
+            try {
+                // 1. Sincronização via URL (Google Sheets CSV, HC Gateway JSON, Health Auto Export, XML)
+                if (rawUrl) {
+                    const fetchUrl = normalizeHealthSyncUrl(rawUrl);
+                    const controller = new AbortController();
+                    const timerId = setTimeout(() => controller.abort(), 15000);
+                    try {
+                        const headers = {};
+                        if (appState.health.syncAuthHeader) {
+                            headers['Authorization'] = appState.health.syncAuthHeader;
+                        }
+                        const res = await fetch(fetchUrl, { method: 'GET', headers, signal: controller.signal, cache: 'no-store' });
+                        clearTimeout(timerId);
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const text = await res.text();
+                        const parsed = parseHealthAppFileText(fetchUrl, text);
+                        if (parsed.sourceName === 'CSV Saúde' && /docs\.google\.com\/spreadsheets/i.test(fetchUrl)) {
+                            parsed.sourceName = 'Google Sheets Saúde';
+                        }
+                        daysSynced += applyParsedHealthPayload(parsed, sourcesUsed);
+                    } catch (err) {
+                        clearTimeout(timerId);
+                        const msg = err?.name === 'AbortError' ? 'Tempo esgotado (15s)' : (err?.message || 'Erro de CORS/rede');
+                        errors.push(`URL: ${msg}`);
+                    }
+                }
+
+                // 2. Sincronização via Pasta Local vinculada (Google Drive / OneDrive / Samsung export)
+                if (hasFolder) {
+                    try {
+                        for await (const entry of healthSyncDirHandle.values()) {
+                            if (entry.kind !== 'file') continue;
+                            if (!/\.(csv|json|xml|txt)$/i.test(entry.name)) continue;
+                            const file = await entry.getFile();
+                            if (file.size > 40 * 1024 * 1024) continue;
+                            const text = await file.text();
+                            const parsed = parseHealthAppFileText(file.name, text);
+                            daysSynced += applyParsedHealthPayload(parsed, sourcesUsed);
+                        }
+                    } catch (err) {
+                        errors.push(`Pasta: ${err?.message || 'sem permissão'}`);
+                    }
+                }
+
+                if (daysSynced > 0) {
+                    const nowTime = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                    appState.health.lastSyncAt = new Date().toISOString();
+                    appState.health.lastImportLabel = `Sincronizado (${[...sourcesUsed].join(', ')}) às ${nowTime} · ${formatDateBR(getTodayISO())}`;
+                    renderHealthBiometrics();
+                    renderGymAll();
+                    renderOverview();
+                    scheduleSaveState();
+                    if (!silent) showToast(`Sincronização concluída! ${daysSynced} registro(s) atualizado(s).`, 'success');
+                } else if (errors.length > 0) {
+                    if (!silent) showToast(`Falha ao sincronizar (${errors.join(' | ')}). Verifique se o link está público (CSV/JSON) e com CORS liberado.`, 'error');
+                } else if (!silent) {
+                    showToast('Feed lido, mas nenhum dado biométrico reconhecido. Confira as colunas (data, peso, gordura, fc, pa_sis, pa_dia, passos).', 'warning');
+                }
+            } finally {
+                if (btn && !silent) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-rotate"></i> Sincronizar Agora`;
+                }
+            }
+        }
+
         async function importHealthAppFiles(e) {
             const files = Array.from(e.target.files || []);
             if (files.length === 0) return;
@@ -7563,17 +7965,7 @@ ${JSON.stringify(payload)}`;
                 try {
                     const text = await file.text();
                     const parsed = parseHealthAppFileText(file.name, text);
-                    if (parsed.detectedHeight && parsed.detectedHeight >= 100 && parsed.detectedHeight <= 240) {
-                        appState.health.heightCm = parsed.detectedHeight;
-                    }
-                    const dayEntries = Object.entries(parsed.days);
-                    dayEntries.forEach(([dateISO, fields]) => {
-                        if (Object.keys(fields).length > 0) {
-                            upsertHealthDayRecord(dateISO, fields, parsed.sourceName);
-                            daysImported++;
-                            sourcesUsed.add(parsed.sourceName);
-                        }
-                    });
+                    daysImported += applyParsedHealthPayload(parsed, sourcesUsed);
                 } catch (err) {
                     console.warn('Erro ao ler arquivo de saúde:', file.name, err);
                 }
@@ -7944,19 +8336,10 @@ Gere de 5 a 7 exercícios bem estruturados.
 Contexto:
 ${JSON.stringify(ctx)}`;
 
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: prompt }] }],
-                    generationConfig: { responseMimeType: 'application/json', temperature: 0.5 }
-                })
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+            const { parsed, model } = await callGeminiJsonApi(apiKey, prompt, { temperature: 0.5 });
             return {
                 engine: 'gemini',
+                engineModel: model,
                 analysis: parsed.analysis || 'Análise concluída.',
                 alerts: Array.isArray(parsed.alerts) ? parsed.alerts : [],
                 workoutName: parsed.workoutName || 'Treino IA',
@@ -7970,7 +8353,7 @@ ${JSON.stringify(ctx)}`;
             const out = document.getElementById('health-ai-output');
             if (!out) return;
             const engTag = plan.engine === 'gemini'
-                ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-500/35">Gemini 2.5 Flash</span>`
+                ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-500/35">${escapeHtml(getGeminiModelDisplayName(plan.engineModel))}</span>`
                 : `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Coach Local</span>`;
 
             out.innerHTML = `
@@ -8048,12 +8431,17 @@ ${JSON.stringify(ctx)}`;
                     } catch (err) {
                         console.warn('Falha Gemini Saúde, usando Coach Local:', err);
                         plan = buildLocalHealthAiPlan(goal, equip, customReq);
-                        showToast('Falha na Gemini API; usando Coach Local.', 'warning');
+                        plan.alerts = [`Gemini indisponível (${err.message || 'erro'}) — usando Coach Local. Use "Perfil & Chave IA → Testar" para verificar sua chave.`, ...(plan.alerts || [])];
+                        showToast(`Gemini indisponível (${err.message || 'erro'}). Usando Coach Local.`, 'warning');
                     }
                 } else {
                     plan = buildLocalHealthAiPlan(goal, equip, customReq);
                 }
                 renderHealthAiOutput(plan);
+            } catch (fatalErr) {
+                console.error('Erro inesperado no Coach IA:', fatalErr);
+                if (out) out.innerHTML = `<div class="text-xs text-rose-300">Erro no Coach IA: ${escapeHtml(fatalErr.message || 'erro interno')}</div>`;
+                showToast('Erro ao gerar sugestão de treino.', 'error');
             } finally {
                 if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Sugerir Treino`; }
             }
@@ -9176,6 +9564,10 @@ ${JSON.stringify(ctx)}`;
                 }
             };
             renderAllViews();
+            if (appState.health?.autoSyncOnOpen && appState.health?.syncUrl && !window._healthAutoSyncedOnce) {
+                window._healthAutoSyncedOnce = true;
+                setTimeout(() => syncHealthNow(true), 1200);
+            }
         }
 
         function openAccountModal() {

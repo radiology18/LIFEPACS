@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'lifepacs-cache-';
-const CACHE_NAME = 'lifepacs-cache-v12';
+const CACHE_NAME = 'lifepacs-cache-v13';
 
 const APP_SHELL = [
     './',
@@ -26,7 +26,11 @@ const BYPASS_HOSTS = [
     'api.openalex.org',
     'api.crossref.org',
     'pt.wikipedia.org',
-    'eutils.ncbi.nlm.nih.gov'
+    'eutils.ncbi.nlm.nih.gov',
+    'docs.google.com',
+    'sheets.googleapis.com',
+    'script.google.com',
+    'script.googleusercontent.com'
 ];
 
 // CDNs de assets estáticos (CSS, ícones, fontes, Chart.js) elegíveis para cache stale-while-revalidate
