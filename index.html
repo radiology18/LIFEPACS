@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=14">
+    <link rel="manifest" href="./manifest.webmanifest?v=15">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -2396,12 +2396,22 @@
                     </div>
                     <div id="ai-key-test-result" class="hidden mt-2 text-[11px] p-2.5 rounded-lg border leading-relaxed"></div>
                     <div class="mt-2.5">
-                        <label class="text-[10.5px] font-semibold text-slate-400 uppercase block mb-1">Modelo Gemini</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-[10.5px] font-semibold text-slate-400 uppercase">Modelo Gemini</label>
+                            <button id="ai-refresh-models-btn" type="button" onclick="refreshAvailableGeminiModels()" class="text-[10.5px] text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1">
+                                <i class="fa-solid fa-arrows-rotate text-[9px]"></i> Detectar modelos da minha chave
+                            </button>
+                        </div>
                         <select id="ai-gemini-model-input" class="w-full bg-slate-900 text-xs text-slate-200 px-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-violet-500">
-                            <option value="auto">Automático — Gemini 2.5 Flash (com fallback 2.5 Lite → 2.0)</option>
-                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (rápido, sem thinking)</option>
-                            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (ultra-rápido)</option>
-                            <option value="gemini-2.0-flash">Gemini 2.0 Flash (estável)</option>
+                            <option value="auto">Automático — Mais recente disponível (Gemini 4 → 3.8 → 3.1 → 2.5)</option>
+                            <option value="gemini-4-neon">Gemini 4 Neon (Frontier — rápido &amp; inteligente)</option>
+                            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Ultra-rápido &amp; eficiente)</option>
+                            <option value="gemini-4-carbon">Gemini 4 Carbon (Raciocínio avançado)</option>
+                            <option value="gemini-3.8-flash">Gemini 3.8 Flash (Alta velocidade)</option>
+                            <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Análise profunda)</option>
+                            <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Baixa latência)</option>
+                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Legado)</option>
+                            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Legado leve)</option>
                         </select>
                     </div>
                     <p class="text-[10.5px] text-slate-500 mt-1">Salva apenas na sua conta pessoal. Sem chave, o app usa o Motor Contextual Local 100% offline.</p>
@@ -3803,23 +3813,165 @@
             renderOverview();
         }
 
-        // --- Agente IA da Rotina (Motor Contextual Local + Gemini API Unificada com Timeout & Fallback) ---
+        // --- Agente IA da Rotina (Motor Contextual Local + Gemini API Unificada com Descoberta de Modelos & Fallback) ---
+        const DEFAULT_GEMINI_MODELS = [
+            { id: 'gemini-4-neon', label: 'Gemini 4 Neon (Frontier — rápido & inteligente)' },
+            { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Ultra-rápido & eficiente)' },
+            { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon (Raciocínio avançado)' },
+            { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (Alta velocidade)' },
+            { id: 'gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro (Análise profunda)' },
+            { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite (Baixa latência)' },
+            { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Legado)' },
+            { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite (Legado leve)' }
+        ];
+        let discoveredGeminiModels = [];
+
         function cleanGeminiKey(raw) {
             return String(raw || '').trim().replace(/^["'\s]+|["'\s]+$/g, '');
         }
 
         function getGeminiModelDisplayName(modelId) {
             const map = {
+                'auto': 'Gemini Auto',
+                'gemini-4-neon': 'Gemini 4 Neon',
+                'gemini-4-hydrogen': 'Gemini 4 Hydrogen',
+                'gemini-4-carbon': 'Gemini 4 Carbon',
+                'gemini-3.8-flash': 'Gemini 3.8 Flash',
+                'gemini-3.7-flash': 'Gemini 3.7 Flash',
+                'gemini-3.6-flash': 'Gemini 3.6 Flash',
+                'gemini-3.1-pro-preview': 'Gemini 3.1 Pro',
+                'gemini-3.1-flash-lite': 'Gemini 3.1 Flash-Lite',
+                'gemini-3-pro-preview': 'Gemini 3 Pro',
                 'gemini-2.5-flash': 'Gemini 2.5 Flash',
                 'gemini-2.5-flash-lite': 'Gemini 2.5 Flash-Lite',
                 'gemini-2.0-flash': 'Gemini 2.0 Flash'
             };
-            return map[modelId] || modelId || 'Gemini 2.5 Flash';
+            if (!modelId) return 'Gemini IA';
+            if (map[modelId]) return map[modelId];
+            return String(modelId)
+                .replace(/^models\//, '')
+                .replace(/-/g, ' ')
+                .replace(/\b\w/g, c => c.toUpperCase());
+        }
+
+        function getSelectedGeminiBadgeLabel() {
+            const m = appState.geminiModel || 'auto';
+            if (m === 'auto') {
+                return discoveredGeminiModels[0]?.id
+                    ? getGeminiModelDisplayName(discoveredGeminiModels[0].id)
+                    : 'Gemini (Auto)';
+            }
+            return getGeminiModelDisplayName(m);
+        }
+
+        function scoreGeminiModelId(id) {
+            const s = String(id || '').toLowerCase();
+            const verMatch = s.match(/gemini-(\d+(?:\.\d+)?)/);
+            const ver = verMatch ? parseFloat(verMatch[1]) : 1;
+            let tier = 50;
+            if (s.includes('neon')) tier = 95;
+            else if (s.includes('hydrogen')) tier = 90;
+            else if (s.includes('flash') && !s.includes('lite')) tier = 85;
+            else if (s.includes('pro')) tier = 80;
+            else if (s.includes('carbon')) tier = 75;
+            else if (s.includes('lite')) tier = 70;
+            if (s.includes('exp') || s.includes('001') || s.includes('002')) tier -= 8;
+            return ver * 1000 + tier;
+        }
+
+        async function fetchAvailableGeminiModels(rawApiKey) {
+            const apiKey = cleanGeminiKey(rawApiKey);
+            if (!apiKey) return [];
+            const controller = new AbortController();
+            const timerId = setTimeout(() => controller.abort(), 12000);
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}&pageSize=100`, {
+                    method: 'GET',
+                    signal: controller.signal
+                });
+                clearTimeout(timerId);
+                if (!res.ok) return [];
+                const data = await res.json();
+                const list = (Array.isArray(data?.models) ? data.models : [])
+                    .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                    .map(m => ({
+                        id: String(m.name || '').replace(/^models\//, ''),
+                        displayName: m.displayName || ''
+                    }))
+                    .filter(m => /^gemini-/i.test(m.id))
+                    .filter(m => !/(embedding|imagen|veo|tts|audio|image|computer-use|robotics|aqa|vision|live|bison|gecko)/i.test(m.id))
+                    .sort((a, b) => scoreGeminiModelId(b.id) - scoreGeminiModelId(a.id));
+
+                // Deduplica mantendo o primeiro
+                const seen = new Set();
+                const unique = [];
+                list.forEach(m => {
+                    if (!seen.has(m.id)) {
+                        seen.add(m.id);
+                        unique.push({ id: m.id, label: m.displayName ? `${m.displayName} (${m.id})` : getGeminiModelDisplayName(m.id) });
+                    }
+                });
+                if (unique.length > 0) {
+                    discoveredGeminiModels = unique;
+                }
+                return unique;
+            } catch {
+                clearTimeout(timerId);
+                return [];
+            }
+        }
+
+        function populateGeminiModelSelect(selectedValue) {
+            const sel = document.getElementById('ai-gemini-model-input');
+            if (!sel) return;
+            const currentVal = selectedValue || sel.value || appState.geminiModel || 'auto';
+            const sourceList = discoveredGeminiModels.length > 0 ? discoveredGeminiModels : DEFAULT_GEMINI_MODELS;
+            const topName = sourceList[0] ? getGeminiModelDisplayName(sourceList[0].id) : 'Mais recente';
+
+            const options = [
+                `<option value="auto">Automático — ${escapeHtml(topName)} (mais recente disponível)</option>`,
+                ...sourceList.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)}</option>`)
+            ];
+
+            // Preserva valor salvo caso não esteja na lista atual
+            if (currentVal && currentVal !== 'auto' && !sourceList.some(m => m.id === currentVal)) {
+                options.push(`<option value="${escapeHtml(currentVal)}">${escapeHtml(getGeminiModelDisplayName(currentVal))} (${escapeHtml(currentVal)})</option>`);
+            }
+
+            sel.innerHTML = options.join('');
+            sel.value = currentVal;
+        }
+
+        async function refreshAvailableGeminiModels() {
+            const key = cleanGeminiKey(document.getElementById('ai-gemini-key-input')?.value || appState.geminiApiKey || '');
+            const btn = document.getElementById('ai-refresh-models-btn');
+            if (!key) {
+                showToast('Cole sua chave Gemini API acima para detectar os modelos liberados na sua conta.', 'info');
+                return;
+            }
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[9px]"></i> Detectando...`;
+            }
+            try {
+                const models = await fetchAvailableGeminiModels(key);
+                if (models.length > 0) {
+                    populateGeminiModelSelect();
+                    showToast(`${models.length} modelos Gemini detectados na sua chave! Mais recente: ${getGeminiModelDisplayName(models[0].id)}.`, 'success');
+                } else {
+                    showToast('Não foi possível listar modelos (verifique sua chave API). Mantida a lista padrão.', 'warning');
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-arrows-rotate text-[9px]"></i> Detectar modelos da minha chave`;
+                }
+            }
         }
 
         function extractGeminiJson(data) {
             const parts = data?.candidates?.[0]?.content?.parts || [];
-            // Ignora partes internas de "thought" (Gemini 2.5 thinking) e junta apenas o texto útil
+            // Ignora partes internas de "thought" (Gemini 2.5/3/4 thinking) e junta apenas o texto útil
             const nonThought = parts.filter(p => typeof p?.text === 'string' && !p.thought).map(p => p.text).join('\n').trim();
             const fallbackAll = parts.filter(p => typeof p?.text === 'string').map(p => p.text).join('\n').trim();
             let raw = (nonThought || fallbackAll || '').trim();
@@ -3851,19 +4003,28 @@
             if (!apiKey) throw new Error('Chave Gemini API não informada.');
 
             const preferred = options.model || appState.geminiModel || 'auto';
-            const defaultChain = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+            // Se já descobrimos os modelos reais da chave, prioriza-os; senão usa cadeia atualizada (Gemini 4 -> 3.8 -> 3.1 -> 2.5)
+            const discoveredIds = discoveredGeminiModels.map(m => m.id).slice(0, 6);
+            const fallbackIds = DEFAULT_GEMINI_MODELS.map(m => m.id);
+            const baseChain = [...new Set([...discoveredIds, ...fallbackIds])];
             const modelsToTry = preferred === 'auto'
-                ? defaultChain
-                : [preferred, ...defaultChain.filter(m => m !== preferred)];
+                ? baseChain
+                : [preferred, ...baseChain.filter(m => m !== preferred)];
 
             const temperature = options.temperature ?? 0.5;
             const timeoutMs = options.timeoutMs ?? 18000;
             let lastError = null;
 
             for (const model of modelsToTry) {
-                const tryThinkingVariants = model.startsWith('gemini-2.5') ? [true, false] : [false];
+                // Gemini 4 / 3 usam thinkingLevel ('LOW'); Gemini 2.5 usa thinkingBudget (0); outros sem thinkingConfig
+                let thinkingVariants = [null];
+                if (/^gemini-(4|3)/i.test(model)) {
+                    thinkingVariants = [{ thinkingLevel: 'LOW' }, null];
+                } else if (/^gemini-2\.5/i.test(model)) {
+                    thinkingVariants = [{ thinkingBudget: 0 }, null];
+                }
 
-                for (const disableThinking of tryThinkingVariants) {
+                for (const thinkingCfg of thinkingVariants) {
                     const controller = new AbortController();
                     const timerId = setTimeout(() => controller.abort(), timeoutMs);
                     const t0 = Date.now();
@@ -3873,9 +4034,8 @@
                             responseMimeType: 'application/json',
                             temperature
                         };
-                        if (disableThinking) {
-                            // Evita travamento/latência de 30-60s do modo thinking padrão no Gemini 2.5 Flash
-                            genCfg.thinkingConfig = { thinkingBudget: 0 };
+                        if (thinkingCfg) {
+                            genCfg.thinkingConfig = thinkingCfg;
                         }
 
                         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -3906,7 +4066,7 @@
                             if (res.status === 403) {
                                 throw Object.assign(new Error(`Acesso negado pela API do Google (403): ${errMsg}`), { fatal: true });
                             }
-                            if (res.status === 400 && disableThinking && /thinking/i.test(errMsg)) {
+                            if (res.status === 400 && thinkingCfg && /thinking/i.test(errMsg)) {
                                 lastError = new Error(errMsg);
                                 continue;
                             }
@@ -3958,9 +4118,14 @@
                 btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
             }
             out.className = 'mt-2 text-[11px] p-2.5 rounded-lg border bg-slate-900 border-slate-700 text-slate-300 leading-relaxed';
-            out.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5 text-violet-400"></i> Testando conexão com a Gemini API (timeout máx. 15s)...`;
+            out.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5 text-violet-400"></i> Detectando modelos mais recentes da sua chave e testando conexão...`;
 
             try {
+                // 1. Descobre dinamicamente quais modelos mais novos estão liberados na chave
+                const found = await fetchAvailableGeminiModels(key);
+                if (found.length > 0) {
+                    populateGeminiModelSelect(modelInput?.value || 'auto');
+                }
                 const res = await callGeminiJsonApi(key, 'Responda apenas JSON válido: {"ok": true, "msg": "Conectado"}', {
                     model: modelInput?.value || 'auto',
                     temperature: 0,
@@ -3968,7 +4133,7 @@
                 });
                 const sec = (res.elapsedMs / 1000).toFixed(1);
                 out.className = 'mt-2 text-[11px] p-2.5 rounded-lg border bg-emerald-500/10 border-emerald-500/35 text-emerald-200 leading-relaxed';
-                out.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> <strong>Conectado com sucesso!</strong> Modelo <code>${escapeHtml(res.model)}</code> respondeu em <strong>${sec}s</strong>. Clique em <em>Salvar Configurações</em> abaixo.`;
+                out.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> <strong>Conectado com sucesso!</strong> Modelo <code>${escapeHtml(res.model)}</code> respondeu em <strong>${sec}s</strong>${found.length ? ` (${found.length} modelos disponíveis carregados na lista abaixo)` : ''}. Clique em <em>Salvar Configurações</em>.`;
             } catch (err) {
                 out.className = 'mt-2 text-[11px] p-2.5 rounded-lg border bg-rose-500/10 border-rose-500/35 text-rose-200 leading-relaxed';
                 out.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-400 mr-1"></i> <strong>Falha na conexão:</strong> ${escapeHtml(err.message || 'Erro desconhecido')}<br><span class="text-rose-300/80">Dica: verifique se a chave não tem restrição de domínio (HTTP referrer) bloqueando <code>radiology18.github.io</code> ou se a API Generative Language está ativa no AI Studio.</span>`;
@@ -3983,8 +4148,7 @@
         function openAiAgentModal() {
             document.getElementById('ai-profile-input').value = appState.aiProfile || '';
             document.getElementById('ai-gemini-key-input').value = appState.geminiApiKey || '';
-            const modelEl = document.getElementById('ai-gemini-model-input');
-            if (modelEl) modelEl.value = appState.geminiModel || 'auto';
+            populateGeminiModelSelect(appState.geminiModel || 'auto');
             document.getElementById('ai-auto-apply-input').checked = Boolean(appState.aiAutoApply);
             const testOut = document.getElementById('ai-key-test-result');
             if (testOut) testOut.classList.add('hidden');
@@ -4006,7 +4170,7 @@
             if (typeof renderInvAiBadge === 'function') renderInvAiBadge();
             if (typeof renderHealthAiBadge === 'function') renderHealthAiBadge();
             scheduleSaveState();
-            const mLabel = appState.geminiModel === 'auto' ? 'Gemini 2.5 Flash' : getGeminiModelDisplayName(appState.geminiModel);
+            const mLabel = getSelectedGeminiBadgeLabel();
             showToast(appState.geminiApiKey ? `Perfil salvo! Agente conectado ao ${mLabel}.` : 'Perfil salvo! Usando Motor Contextual Local.', 'success');
         }
 
@@ -4273,7 +4437,7 @@ ${JSON.stringify(contextObj)}`;
         function renderAiAgentPanel() {
             const badge = document.getElementById('ai-mode-badge');
             if (badge) {
-                badge.textContent = appState.geminiApiKey ? 'Gemini 2.5 Flash' : 'Motor Contextual Local';
+                badge.textContent = appState.geminiApiKey ? getSelectedGeminiBadgeLabel() : 'Motor Contextual Local';
             }
             const out = document.getElementById('ai-agent-output');
             if (!out) return;
@@ -4725,7 +4889,7 @@ ${JSON.stringify(contextObj)}`;
         // --- Agente IA de Estudo (Plano, Quiz, Resumo & Flashcards) ---
         function renderStudyAiBadge() {
             const b = document.getElementById('study-ai-mode-badge');
-            if (b) b.textContent = appState.geminiApiKey ? 'Gemini 2.5 Flash' : 'Tutor Local';
+            if (b) b.textContent = appState.geminiApiKey ? getSelectedGeminiBadgeLabel() : 'Tutor Local';
         }
 
         function setStudyAiMode(mode) {
@@ -6252,7 +6416,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
         function renderInvAiBadge() {
             const b = document.getElementById('inv-ai-mode-badge');
-            if (b) b.textContent = appState.geminiApiKey ? 'Gemini 2.5 Flash' : 'Motor Quantitativo';
+            if (b) b.textContent = appState.geminiApiKey ? getSelectedGeminiBadgeLabel() : 'Motor Quantitativo';
         }
 
         function setInvLeftChartMode(mode) {
@@ -7607,7 +7771,7 @@ ${JSON.stringify(payload)}`;
 
         function renderHealthAiBadge() {
             const b = document.getElementById('health-ai-mode-badge');
-            if (b) b.textContent = appState.geminiApiKey ? 'Gemini 2.5 Flash' : 'Coach Local';
+            if (b) b.textContent = appState.geminiApiKey ? getSelectedGeminiBadgeLabel() : 'Coach Local';
         }
 
         function getLatestHealthSnapshot() {
