@@ -41,24 +41,24 @@
   ],
   "shortcuts": [
     {
-      "name": "Foco & Estudo",
-      "short_name": "Foco",
-      "description": "Abrir timer de foco, agenda e tarefas do dia",
-      "url": "./index.html?tab=focus",
+      "name": "Agenda",
+      "short_name": "Agenda",
+      "description": "Abrir cronograma diário, hábitos e tarefas",
+      "url": "./index.html?tab=agenda",
       "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Serviços & Plantões",
+      "name": "Estudo",
+      "short_name": "Estudo",
+      "description": "Abrir timer de foco, áudio ambiente e artigo RSNA",
+      "url": "./index.html?tab=study",
+      "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Plantões",
       "short_name": "Plantões",
       "description": "Registrar e acompanhar plantões e serviços",
       "url": "./index.html?tab=work",
-      "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
-    },
-    {
-      "name": "Investimentos",
-      "short_name": "Carteira",
-      "description": "Consultar patrimônio, cotações e proventos",
-      "url": "./index.html?tab=investments",
       "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
     },
     {
