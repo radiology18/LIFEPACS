@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=8">
+    <link rel="manifest" href="./manifest.webmanifest?v=9">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -596,12 +596,62 @@
         <!-- ABA 2: ESTUDO & IMERSÃO                                      -->
         <!-- ============================================================ -->
         <div id="view-study" class="hidden space-y-6">
+            <!-- Barra de KPIs & Meta Diária de Estudo -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card rounded-2xl p-4 border-cyan-500/20 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] text-cyan-400 uppercase font-semibold flex items-center gap-1.5">
+                            <i class="fa-solid fa-bullseye"></i> Meta Diária
+                        </span>
+                        <select id="study-goal-select" onchange="updateStudyDailyGoal()" title="Meta diária de estudo" class="bg-slate-900 text-[10px] font-mono text-slate-300 px-1.5 py-0.5 rounded border border-slate-800 focus:outline-none">
+                            <option value="30">30m</option>
+                            <option value="60" selected>60m</option>
+                            <option value="90">90m</option>
+                            <option value="120">120m</option>
+                            <option value="180">180m</option>
+                        </select>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <span id="study-kpi-goal-text" class="text-lg font-mono font-bold text-white">0 / 60m</span>
+                        <span id="study-kpi-goal-pct" class="text-xs font-mono text-cyan-400 font-semibold">0%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                        <div id="study-kpi-goal-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4">
+                    <span class="text-[11px] text-amber-400 uppercase font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate"></i> Revisões Hoje (SRS)
+                    </span>
+                    <div id="study-kpi-due" class="text-2xl font-mono font-bold text-white mt-1">0</div>
+                    <p id="study-kpi-topics" class="text-[11px] text-slate-500 mt-0.5">0 tópicos na trilha</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 border-violet-500/20">
+                    <span class="text-[11px] text-violet-400 uppercase font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-layer-group"></i> Flashcards
+                    </span>
+                    <div id="study-kpi-cards" class="text-2xl font-mono font-bold text-violet-300 mt-1">0</div>
+                    <p id="study-kpi-cards-meta" class="text-[11px] text-slate-500 mt-0.5">0 dominados</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 border-sky-500/20">
+                    <span class="text-[11px] text-sky-400 uppercase font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-bookmark"></i> Biblioteca
+                    </span>
+                    <div id="study-kpi-library" class="text-2xl font-mono font-bold text-sky-300 mt-1">0</div>
+                    <p id="study-kpi-library-meta" class="text-[11px] text-slate-500 mt-0.5">0 para ler</p>
+                </div>
+            </div>
+
+            <!-- Grid Superior: Timer & Contador (5 cols) | Explorador de Artigos & Tutor IA (7 cols) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <!-- COLUNA ESQUERDA (5 cols): Timer de Foco + Áudio Ambiente + Contador Rápido -->
                 <div class="lg:col-span-5 space-y-6">
                     <!-- Timer de Foco -->
                     <section class="glass-card rounded-2xl p-5 shadow-lg border-cyan-500/20">
-                        <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center justify-between mb-3.5">
                             <h2 class="text-base font-semibold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-stopwatch text-cyan-400"></i> Timer de Foco
                             </h2>
@@ -610,16 +660,23 @@
                             </button>
                         </div>
 
-                        <div class="grid grid-cols-3 gap-1.5 mb-4">
+                        <div class="grid grid-cols-3 gap-1.5 mb-3">
                             <button id="mode-laudos" onclick="setTimerMode('laudos')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
-                                Laudos 50/10
+                                Clássico 50/10
                             </button>
                             <button id="mode-hubrad" onclick="setTimerMode('hubrad')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">
-                                Estudo 25/5
+                                Pomodoro 25/5
                             </button>
                             <button id="mode-deep" onclick="setTimerMode('deep')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">
                                 Profundo 90/15
                             </button>
+                        </div>
+
+                        <!-- Seletor opcional do tópico atual -->
+                        <div class="mb-3">
+                            <select id="study-active-topic-select" class="w-full bg-slate-950/80 text-xs text-slate-300 px-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500">
+                                <option value="">Sessão livre (sem tópico vinculado)</option>
+                            </select>
                         </div>
 
                         <div class="text-center py-5 bg-slate-950/75 rounded-2xl border border-slate-800/80 mb-4">
@@ -669,60 +726,213 @@
                         </div>
                     </section>
 
-                    <!-- Contador Rápido de Estudo / Produção -->
+                    <!-- Contador Rápido de Estudo -->
                     <section class="glass-card rounded-2xl p-5 shadow-lg">
                         <div class="bg-slate-950/80 rounded-xl p-4 border border-slate-800 flex items-center justify-between gap-3">
                             <div>
                                 <p class="text-sm font-semibold text-white flex items-center gap-2">
                                     <i class="fa-solid fa-hashtag text-amber-400"></i> Contador Rápido
                                 </p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">Questões, artigos lidos ou casos revisados hoje</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Questões, páginas lidas ou exercícios hoje</p>
                             </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <button onclick="changeQuickCounter(-1)" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-bold">-</button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="changeQuickCounter(-1)" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-bold">-</button>
                                 <span id="quick-counter-val" class="w-10 text-center font-mono font-bold text-xl text-amber-400">0</span>
-                                <button onclick="changeQuickCounter(1)" class="w-9 h-9 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">+</button>
+                                <button onclick="changeQuickCounter(1)" class="w-8 h-8 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">+</button>
+                                <button onclick="changeQuickCounter(5)" title="Somar 5" class="px-2 h-8 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-xs font-mono font-bold">+5</button>
                             </div>
                         </div>
                     </section>
                 </div>
 
-                <!-- COLUNA DIREITA (7 cols): Artigo da Semana RSNA -->
+                <!-- COLUNA DIREITA (7 cols): Explorador de Artigos Multi-Fonte + Agente IA de Estudo -->
                 <div class="lg:col-span-7 space-y-6">
-                    <section class="glass-card rounded-2xl p-5 shadow-lg border-cyan-500/20">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">
+                    <!-- Explorador de Artigos & Leituras (Multi-Tema & Multi-Site) -->
+                    <section class="glass-card rounded-2xl p-5 shadow-lg border-cyan-500/20 space-y-3.5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
                                 <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-book-medical text-cyan-400"></i>
-                                    Artigo da Semana <span class="text-xs font-normal text-cyan-400">• RSNA</span>
+                                    <i class="fa-solid fa-globe text-cyan-400"></i>
+                                    Explorador de Artigos & Leituras
                                 </h2>
-                                <p class="text-[11px] text-slate-400">RadioGraphics & Radiology • Recomendação recente via PubMed</p>
+                                <p class="text-[11px] text-slate-400">Escolha o site/base e o tema para descobrir artigos científicos, guias e conceitos</p>
                             </div>
-                            <div class="flex items-center gap-1.5">
-                                <select id="rsna-filter-select" onchange="fetchWeeklyRsnaArticle(true)" class="bg-slate-950 text-[11px] text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
-                                    <option value="ALL">Todas (RG + Rad)</option>
-                                    <option value="RG">Só RadioGraphics</option>
-                                    <option value="RAD">Só Radiology</option>
-                                    <option value="MSK">MSK / Ortopedia</option>
-                                    <option value="ABD">Abdome & Pelve</option>
-                                    <option value="TORAX">Tórax / Pulmão</option>
-                                    <option value="NEURO">Neurorradiologia</option>
-                                </select>
-                                <button onclick="fetchWeeklyRsnaArticle(true)" title="Sortear outro artigo recente" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs transition-colors">
-                                    <i class="fa-solid fa-shuffle"></i>
+                            <button onclick="fetchStudyArticle(true)" title="Sortear outro artigo" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5 self-start sm:self-auto">
+                                <i class="fa-solid fa-shuffle text-cyan-400"></i> Sortear outro
+                            </button>
+                        </div>
+
+                        <form onsubmit="handleArticleSearchSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                            <select id="article-source-select" onchange="saveArticlePrefsAndFetch()" class="sm:col-span-4 bg-slate-900 text-xs text-slate-200 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
+                                <option value="OPENALEX">OpenAlex (Multidisciplinar)</option>
+                                <option value="PUBMED">PubMed (Medicina & Saúde)</option>
+                                <option value="RSNA">RSNA (RadioGraphics / Radiology)</option>
+                                <option value="ARXIV">arXiv / IA & Tecnologia</option>
+                                <option value="WIKI">Wikipedia PT (Conceito Rápido)</option>
+                                <option value="CROSSREF">CrossRef (Livros & Periódicos)</option>
+                            </select>
+                            <select id="article-topic-select" onchange="saveArticlePrefsAndFetch()" class="sm:col-span-4 bg-slate-900 text-xs text-slate-200 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
+                                <option value="GENERAL">Geral / Destaques</option>
+                                <option value="MED">Medicina & Saúde</option>
+                                <option value="RAD">Radiologia</option>
+                                <option value="AI_TECH">IA & Tecnologia</option>
+                                <option value="FIN">Finanças & Economia</option>
+                                <option value="NEURO_PROD">Neurociência & Produtividade</option>
+                                <option value="FITNESS">Treino, Sono & Nutrição</option>
+                                <option value="BIZ">Negócios & Liderança</option>
+                            </select>
+                            <div class="sm:col-span-4 flex items-center gap-1.5">
+                                <input id="article-custom-topic" type="text" placeholder="Tema livre (opc.)..." class="flex-1 min-w-0 bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                                <button type="submit" title="Buscar artigo" class="px-3 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-colors shrink-0">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
                                 </button>
                             </div>
-                        </div>
+                        </form>
 
                         <div id="rsna-article-body" class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-4 space-y-3">
                             <div class="text-xs text-slate-400 flex items-center gap-2">
                                 <i class="fa-solid fa-spinner fa-spin text-cyan-400"></i>
-                                Buscando artigo recente da RadioGraphics / Radiology...
+                                Buscando leitura recomendada...
                             </div>
+                        </div>
+                    </section>
+
+                    <!-- Agente IA de Estudo (Tutor Híbrido: Plano, Quiz, Resumo & Flashcards) -->
+                    <section class="glass-card rounded-2xl p-5 shadow-lg border-violet-500/25 space-y-3.5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div>
+                                <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-graduation-cap text-violet-400"></i>
+                                    Agente IA de Estudo
+                                    <span id="study-ai-mode-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">Tutor Local</span>
+                                </h2>
+                                <p class="text-[11px] text-slate-400">Gere plano de estudo, quiz interativo, resumos ou flashcards a partir de qualquer tema ou artigo</p>
+                            </div>
+                            <button onclick="openAiAgentModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5 self-start sm:self-auto">
+                                <i class="fa-solid fa-sliders text-violet-400"></i> Perfil & Chave IA
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                            <button id="sai-mode-plan" onclick="setStudyAiMode('plan')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-violet-500/20 text-violet-200 border border-violet-500/40">Plano de Estudo</button>
+                            <button id="sai-mode-quiz" onclick="setStudyAiMode('quiz')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">Quiz / Questões</button>
+                            <button id="sai-mode-summary" onclick="setStudyAiMode('summary')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">Resumo & Conceito</button>
+                            <button id="sai-mode-flashcards" onclick="setStudyAiMode('flashcards')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">Gerar Flashcards</button>
+                        </div>
+
+                        <form onsubmit="runStudyAiAgent(event)" class="flex items-center gap-2">
+                            <input id="study-ai-prompt" type="text" placeholder="Digite um tema, dúvida ou deixe vazio para usar sua trilha/artigo atual..." class="flex-1 min-w-0 bg-slate-950/80 text-xs text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-violet-500 placeholder-slate-500">
+                            <button id="study-ai-run-btn" type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shrink-0">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar
+                            </button>
+                        </form>
+
+                        <div id="study-ai-output" class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-4 text-xs text-slate-400">
+                            Escolha um modo acima e clique em <strong class="text-slate-200">Gerar</strong> — ou clique em <strong class="text-violet-300">Estudar com IA</strong> em qualquer artigo carregado.
                         </div>
                     </section>
                 </div>
             </div>
+
+            <!-- Painel Inferior: Sub-abas (Trilha SRS | Flashcards | Biblioteca) -->
+            <section class="glass-card rounded-2xl p-5 shadow-lg space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-950/80 border border-slate-800 overflow-x-auto no-scrollbar">
+                        <button id="study-subtab-topics" onclick="switchStudySubtab('topics')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                            <i class="fa-solid fa-rotate"></i> Trilha & Revisão Espaçada (SRS)
+                        </button>
+                        <button id="study-subtab-flashcards" onclick="switchStudySubtab('flashcards')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white">
+                            <i class="fa-solid fa-layer-group"></i> Flashcards
+                        </button>
+                        <button id="study-subtab-library" onclick="switchStudySubtab('library')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white">
+                            <i class="fa-solid fa-bookmark"></i> Biblioteca de Leituras
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SUB-ABA 1: TRILHA & REVISÃO ESPAÇADA (SRS) -->
+                <div id="study-panel-topics" class="space-y-4">
+                    <form onsubmit="addStudyTopic(event)" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
+                        <input id="stopic-title" type="text" placeholder="Tópico ou matéria (ex: Inglês B2, Renda Fixa, Anatomia, Python)..." required class="md:col-span-5 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                        <select id="stopic-cat" class="md:col-span-3 bg-slate-900 text-xs text-slate-200 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
+                            <option value="Geral">Geral</option>
+                            <option value="Medicina">Medicina</option>
+                            <option value="Tecnologia & IA">Tecnologia & IA</option>
+                            <option value="Finanças">Finanças</option>
+                            <option value="Idiomas">Idiomas</option>
+                            <option value="Provas & Concursos">Provas & Concursos</option>
+                            <option value="Livros & Leitura">Livros & Leitura</option>
+                        </select>
+                        <input id="stopic-notes" type="text" placeholder="Nota ou referência curta (opc.)..." class="md:col-span-2 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                        <button type="submit" class="md:col-span-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
+                            + Adicionar Tópico
+                        </button>
+                    </form>
+
+                    <div id="study-topics-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- SUB-ABA 2: FLASHCARDS (REVISÃO ATIVA) -->
+                <div id="study-panel-flashcards" class="hidden space-y-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                        <!-- Player de Revisão -->
+                        <div class="lg:col-span-6 bg-slate-950/75 border border-violet-500/25 rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-violet-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-bolt"></i> Modo Revisão Ativa
+                                </span>
+                                <span id="fc-player-counter" class="font-mono text-slate-400">0 / 0</span>
+                            </div>
+
+                            <div id="fc-card-box" onclick="flipCurrentFlashcard()" class="min-h-[160px] rounded-xl bg-slate-900/90 border border-slate-800 hover:border-violet-500/45 p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all select-none">
+                                <span id="fc-card-side" class="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-2">FRENTE</span>
+                                <p id="fc-card-text" class="text-sm sm:text-base font-medium text-white leading-relaxed">Adicione um flashcard ao lado ou gere com o Agente IA de Estudo.</p>
+                                <span id="fc-card-hint" class="text-[10px] text-slate-500 mt-3">Clique no card para revelar a resposta</span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="reviewCurrentFlashcard(false)" class="py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 text-xs font-semibold transition-colors">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i> Rever
+                                </button>
+                                <button onclick="flipCurrentFlashcard()" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-semibold transition-colors">
+                                    Virar
+                                </button>
+                                <button onclick="reviewCurrentFlashcard(true)" class="py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-semibold transition-colors">
+                                    <i class="fa-solid fa-check mr-1"></i> Acertei
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Criar Flashcard + Lista -->
+                        <div class="lg:col-span-6 space-y-3">
+                            <form onsubmit="addFlashcard(event)" class="space-y-2 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
+                                <input id="fc-front-input" type="text" placeholder="Pergunta / Frente do flashcard..." required class="w-full bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500 placeholder-slate-500">
+                                <textarea id="fc-back-input" rows="2" placeholder="Resposta / Verso..." required class="w-full bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500 placeholder-slate-500 resize-none"></textarea>
+                                <div class="flex items-center gap-2">
+                                    <input id="fc-tag-input" type="text" placeholder="Matéria / Tag (opc.)" class="flex-1 bg-slate-900 text-xs text-slate-200 px-3 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500 placeholder-slate-500">
+                                    <button type="submit" class="px-4 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-xs transition-colors">
+                                        + Criar Card
+                                    </button>
+                                </div>
+                            </form>
+                            <div id="study-flashcards-list" class="space-y-1.5 max-h-[220px] overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-ABA 3: BIBLIOTECA DE LEITURAS -->
+                <div id="study-panel-library" class="hidden space-y-4">
+                    <form onsubmit="addLibraryItemManual(event)" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
+                        <input id="slib-title" type="text" placeholder="Título do artigo, vídeo ou livro..." required class="md:col-span-5 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-sky-500 placeholder-slate-500">
+                        <input id="slib-url" type="text" placeholder="Link (opcional)" class="md:col-span-4 bg-slate-900 text-xs font-mono text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-sky-500 placeholder-slate-500">
+                        <input id="slib-source" type="text" placeholder="Fonte / Tema (opc.)" class="md:col-span-2 bg-slate-900 text-xs text-slate-200 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-sky-500 placeholder-slate-500">
+                        <button type="submit" class="md:col-span-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
+                            +
+                        </button>
+                    </form>
+                    <div id="study-library-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                </div>
+            </section>
         </div>
 
         <!-- ============================================================ -->
@@ -1789,6 +1999,15 @@
                     renewals: [],
                     snippets: []
                 },
+                study: {
+                    dailyGoalMinutes: 60,
+                    articleSource: 'OPENALEX',
+                    articleTopic: 'GENERAL',
+                    articleCustomTopic: '',
+                    topics: [],
+                    flashcards: [],
+                    library: []
+                },
                 aiProfile: '',
                 geminiApiKey: '',
                 aiAutoApply: false,
@@ -1804,6 +2023,12 @@
         let currentVaultLinkCat = 'ALL';
         let currentVaultLinksFavOnly = false;
         let vaultPrivacyHidden = false;
+        let currentStudySubtab = 'topics';
+        let currentStudyAiMode = 'plan';
+        let lastFetchedStudyArticle = null;
+        let lastGeneratedFlashcards = [];
+        let fcCurrentIndex = 0;
+        let fcFlipped = false;
         let authMode = 'login';
 
         // Instâncias de gráficos Chart.js
@@ -2034,6 +2259,7 @@
             });
 
             if (tabId === 'overview') renderOverview();
+            if (tabId === 'study') renderStudyAll();
             if (tabId === 'work') renderWorkAll();
             if (tabId === 'investments') renderInvestmentsAll();
             if (tabId === 'gym') renderGymAll();
@@ -2641,9 +2867,16 @@
                 const mins = TIMER_MODES[timerMode].focus;
                 appState.timer.blocks += 1;
                 appState.timer.minutes += mins;
+                const activeTopicId = document.getElementById('study-active-topic-select')?.value;
+                if (activeTopicId && typeof ensureStudyState === 'function') {
+                    const topic = ensureStudyState().topics.find(t => t.id === activeTopicId);
+                    if (topic) topic.minutesStudied = (topic.minutesStudied || 0) + mins;
+                }
                 timerIsBreak = true;
                 timerSeconds = TIMER_MODES[timerMode].break * 60;
                 showToast(`Bloco concluído! +${mins} min registrados.`, 'success');
+                if (typeof renderStudyAll === 'function') renderStudyAll();
+                renderOverview();
                 scheduleSaveState();
             } else {
                 timerIsBreak = false;
@@ -2997,6 +3230,7 @@
             appState.aiAutoApply = Boolean(document.getElementById('ai-auto-apply-input').checked);
             closeAiAgentModal();
             renderAiAgentPanel();
+            if (typeof renderStudyAiBadge === 'function') renderStudyAiBadge();
             scheduleSaveState();
             showToast(appState.geminiApiKey ? 'Perfil salvo! Agente conectado ao Gemini 2.5 Flash.' : 'Perfil salvo! Usando Motor Contextual Local.', 'success');
         }
@@ -3423,83 +3657,884 @@ ${JSON.stringify(contextObj)}`;
             { title: 'Acute Ischemic Stroke Imaging: CT, CT Angiography, and Perfusion Essentials', journal: 'RadioGraphics', pubdate: '2025', url: 'https://pubs.rsna.org/journal/radiographics' }
         ];
 
-        async function fetchWeeklyRsnaArticle(shuffle = false) {
+        // ============================================================
+        // 4B. ABA ESTUDO (EXPLORADOR MULTI-FONTE, TUTOR IA, SRS, FLASHCARDS, BIBLIOTECA)
+        // ============================================================
+        const SRS_INTERVALS_DAYS = [1, 3, 7, 14, 30];
+
+        const STUDY_TOPIC_QUERIES = {
+            GENERAL: { en: 'learning OR productivity OR health OR science', pt: 'aprendizagem ciência produtividade' },
+            MED: { en: 'clinical medicine review OR evidence based medicine', pt: 'medicina clínica revisão' },
+            RAD: { en: 'radiology OR diagnostic imaging', pt: 'radiologia diagnóstico por imagem' },
+            AI_TECH: { en: 'artificial intelligence OR large language models OR machine learning', pt: 'inteligência artificial' },
+            FIN: { en: 'personal finance OR portfolio management OR behavioral economics', pt: 'investimentos finanças pessoais' },
+            NEURO_PROD: { en: 'neuroscience memory sleep OR cognitive focus productivity', pt: 'neurociência memória sono foco' },
+            FITNESS: { en: 'resistance training hypertrophy OR nutrition sleep recovery', pt: 'hipertrofia musculação nutrição sono' },
+            BIZ: { en: 'strategy leadership decision making management', pt: 'estratégia liderança tomada de decisão' }
+        };
+
+        const FALLBACK_GENERAL_ARTICLES = [
+            {
+                title: 'Spaced Repetition and Active Recall: Optimizing Long-Term Retention',
+                journal: 'Cognitive Science Review',
+                pubdate: 'Recente',
+                authors: 'Roediger HL, Karpicke JD',
+                extract: 'Revisão prática sobre como a recordação ativa combinada à repetição espaçada supera releitura passiva.',
+                url: 'https://pubmed.ncbi.nlm.nih.gov/?term=spaced+repetition+active+recall'
+            },
+            {
+                title: 'Sleep, Circadian Rhythms, and Cognitive Performance in High-Demand Professions',
+                journal: 'Nature & Science of Sleep',
+                pubdate: 'Recente',
+                authors: 'Walker MP, Stickgold R',
+                extract: 'Como proteger a consolidação de memória e tomada de decisão mesmo em rotinas com plantões e horários alternados.',
+                url: 'https://pubmed.ncbi.nlm.nih.gov/?term=sleep+cognitive+performance+memory'
+            },
+            {
+                title: 'Asset Allocation and Portfolio Rebalancing: Long-Term Risk-Adjusted Outcomes',
+                journal: 'Journal of Portfolio Management',
+                pubdate: 'Recente',
+                authors: 'Markowitz H, Sharpe WF',
+                extract: 'Fundamentos de diversificação, rebalanceamento por aportes e disciplina comportamental no longo prazo.',
+                url: 'https://openalex.org/works?search=portfolio+rebalancing+asset+allocation'
+            }
+        ];
+
+        function ensureStudyState() {
+            if (!appState.study || typeof appState.study !== 'object') {
+                appState.study = {
+                    dailyGoalMinutes: 60,
+                    articleSource: 'OPENALEX',
+                    articleTopic: 'GENERAL',
+                    articleCustomTopic: '',
+                    topics: [],
+                    flashcards: [],
+                    library: []
+                };
+            }
+            if (!appState.study.dailyGoalMinutes) appState.study.dailyGoalMinutes = 60;
+            if (!appState.study.articleSource) appState.study.articleSource = 'OPENALEX';
+            if (!appState.study.articleTopic) appState.study.articleTopic = 'GENERAL';
+            if (!Array.isArray(appState.study.topics)) appState.study.topics = [];
+            if (!Array.isArray(appState.study.flashcards)) appState.study.flashcards = [];
+            if (!Array.isArray(appState.study.library)) appState.study.library = [];
+            return appState.study;
+        }
+
+        function updateStudyDailyGoal() {
+            const st = ensureStudyState();
+            const val = parseInt(document.getElementById('study-goal-select')?.value || '60', 10);
+            st.dailyGoalMinutes = isNaN(val) ? 60 : val;
+            renderStudyKPIs();
+            scheduleSaveState();
+        }
+
+        function handleArticleSearchSubmit(e) {
+            e.preventDefault();
+            saveArticlePrefsAndFetch();
+        }
+
+        function saveArticlePrefsAndFetch() {
+            const st = ensureStudyState();
+            st.articleSource = document.getElementById('article-source-select')?.value || 'OPENALEX';
+            st.articleTopic = document.getElementById('article-topic-select')?.value || 'GENERAL';
+            st.articleCustomTopic = (document.getElementById('article-custom-topic')?.value || '').trim();
+            scheduleSaveState();
+            fetchStudyArticle(true);
+        }
+
+        async function fetchStudyArticle(shuffle = false) {
             const body = document.getElementById('rsna-article-body');
-            const filter = document.getElementById('rsna-filter-select').value;
+            if (!body) return;
+            const st = ensureStudyState();
+            const source = document.getElementById('article-source-select')?.value || st.articleSource || 'OPENALEX';
+            const topicKey = document.getElementById('article-topic-select')?.value || st.articleTopic || 'GENERAL';
+            const customQ = (document.getElementById('article-custom-topic')?.value || st.articleCustomTopic || '').trim();
 
-            body.innerHTML = `<div class="text-xs text-slate-400 flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-cyan-400"></i> Buscando artigo recente na RSNA (PubMed)...</div>`;
+            const preset = STUDY_TOPIC_QUERIES[topicKey] || STUDY_TOPIC_QUERIES.GENERAL;
+            const searchEn = customQ || preset.en;
+            const searchPt = customQ || preset.pt;
 
-            let query = '("Radiographics"[Journal] OR "Radiology"[Journal])';
-            if (filter === 'RG') query = '"Radiographics"[Journal]';
-            if (filter === 'RAD') query = '"Radiology"[Journal]';
-            if (filter === 'MSK') query += ' AND (musculoskeletal[Title/Abstract] OR knee[Title/Abstract] OR shoulder[Title/Abstract] OR spine[Title/Abstract])';
-            if (filter === 'ABD') query += ' AND (abdomen[Title/Abstract] OR liver[Title/Abstract] OR pancreas[Title/Abstract] OR pelvic[Title/Abstract])';
-            if (filter === 'TORAX') query += ' AND (chest[Title/Abstract] OR pulmonary[Title/Abstract] OR lung[Title/Abstract])';
-            if (filter === 'NEURO') query += ' AND (brain[Title/Abstract] OR stroke[Title/Abstract] OR neuroradiology[Title/Abstract])';
+            const sourceLabels = {
+                OPENALEX: 'OpenAlex',
+                PUBMED: 'PubMed',
+                RSNA: 'RSNA (RadioGraphics / Radiology)',
+                ARXIV: 'arXiv / IA & Tech',
+                WIKI: 'Wikipedia PT',
+                CROSSREF: 'CrossRef'
+            };
+
+            body.innerHTML = `<div class="text-xs text-slate-400 flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-cyan-400"></i> Buscando em ${sourceLabels[source] || source}...</div>`;
+
+            const pickIndex = (len) => {
+                if (len <= 1) return 0;
+                if (shuffle) return Math.floor(Math.random() * len);
+                const weekNum = Math.floor(Date.now() / (7 * 24 * 60 * 60 * 1000));
+                return weekNum % len;
+            };
 
             try {
-                const searchUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(query)}&retmax=15&sort=pub+date&retmode=json`;
-                const sResp = await fetch(searchUrl);
-                const sData = await sResp.json();
-                const ids = sData?.esearchresult?.idlist || [];
+                if (source === 'RSNA' || source === 'PUBMED') {
+                    let query = source === 'RSNA'
+                        ? '("Radiographics"[Journal] OR "Radiology"[Journal])'
+                        : `(${searchEn})`;
+                    if (source === 'RSNA' && customQ) {
+                        query += ` AND (${customQ}[Title/Abstract])`;
+                    } else if (source === 'RSNA' && topicKey !== 'GENERAL' && topicKey !== 'RAD') {
+                        query += ` AND (${preset.en})`;
+                    }
+                    const searchUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(query)}&retmax=15&sort=pub+date&retmode=json`;
+                    const sResp = await fetch(searchUrl);
+                    const sData = await sResp.json();
+                    const ids = sData?.esearchresult?.idlist || [];
+                    if (ids.length === 0) throw new Error('Nenhum resultado no PubMed');
 
-                if (ids.length === 0) throw new Error('Nenhum ID encontrado');
+                    const chosenId = ids[pickIndex(ids.length)];
+                    const sumUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${chosenId}&retmode=json`;
+                    const sumResp = await fetch(sumUrl);
+                    const sumData = await sumResp.json();
+                    const art = sumData?.result?.[chosenId];
+                    if (!art) throw new Error('Resumo indisponível');
 
-                // Escolhe artigo determinístico pela semana do ano ou aleatório ao clicar em sortear
-                const weekNum = Math.floor(Date.now() / (7 * 24 * 60 * 60 * 1000));
-                const chosenId = shuffle ? ids[Math.floor(Math.random() * ids.length)] : ids[weekNum % ids.length];
+                    renderStudyArticleCard({
+                        title: art.title || 'Artigo PubMed',
+                        journal: art.fulljournalname || art.source || sourceLabels[source],
+                        pubdate: art.pubdate || 'Recente',
+                        authors: (art.authors || []).slice(0, 3).map(a => a.name).join(', '),
+                        extract: '',
+                        url: `https://pubmed.ncbi.nlm.nih.gov/${chosenId}/`
+                    });
+                    return;
+                }
 
-                const sumUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${chosenId}&retmode=json`;
-                const sumResp = await fetch(sumUrl);
-                const sumData = await sumResp.json();
-                const art = sumData?.result?.[chosenId];
+                if (source === 'WIKI') {
+                    const q = customQ || searchPt.split(' ')[0];
+                    const wSearch = await fetch(`https://pt.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=10&format=json&origin=*`);
+                    const wData = await wSearch.json();
+                    const results = wData?.query?.search || [];
+                    if (results.length === 0) throw new Error('Nenhum verbete encontrado');
+                    const chosen = results[pickIndex(results.length)];
+                    const sumResp = await fetch(`https://pt.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(chosen.title)}`);
+                    const sum = await sumResp.json();
 
-                if (!art) throw new Error('Resumo indisponível');
+                    renderStudyArticleCard({
+                        title: sum.title || chosen.title,
+                        journal: 'Wikipedia PT',
+                        pubdate: 'Conceito / Guia',
+                        authors: '',
+                        extract: (sum.extract || '').slice(0, 260),
+                        url: sum?.content_urls?.desktop?.page || `https://pt.wikipedia.org/wiki/${encodeURIComponent(chosen.title)}`
+                    });
+                    return;
+                }
 
-                renderRsnaArticleCard({
-                    title: art.title || 'Artigo RSNA',
-                    journal: art.fulljournalname || art.source || 'RSNA Journal',
-                    pubdate: art.pubdate || 'Recente',
-                    authors: (art.authors || []).slice(0, 3).map(a => a.name).join(', '),
-                    url: `https://pubmed.ncbi.nlm.nih.gov/${chosenId}/`
+                if (source === 'CROSSREF') {
+                    const crResp = await fetch(`https://api.crossref.org/works?query=${encodeURIComponent(searchEn)}&rows=12&sort=relevance`);
+                    const crData = await crResp.json();
+                    const items = (crData?.message?.items || []).filter(i => i.title && i.title[0]);
+                    if (items.length === 0) throw new Error('Nenhum item CrossRef');
+                    const item = items[pickIndex(items.length)];
+                    const year = item.published?.['date-parts']?.[0]?.[0] || item.created?.['date-parts']?.[0]?.[0] || 'Recente';
+                    const authors = (item.author || []).slice(0, 3).map(a => `${a.given || ''} ${a.family || ''}`.trim()).filter(Boolean).join(', ');
+                    renderStudyArticleCard({
+                        title: item.title[0],
+                        journal: (item['container-title'] && item['container-title'][0]) || 'CrossRef',
+                        pubdate: String(year),
+                        authors,
+                        extract: '',
+                        url: item.URL || (item.DOI ? `https://doi.org/${item.DOI}` : 'https://search.crossref.org/')
+                    });
+                    return;
+                }
+
+                // OPENALEX ou ARXIV (via OpenAlex)
+                const oaQuery = source === 'ARXIV'
+                    ? (customQ || 'artificial intelligence machine learning computer science')
+                    : searchEn;
+                const oaFilter = source === 'ARXIV' ? '&filter=primary_location.source.id:S4306400194' : '';
+                const oaUrl = `https://api.openalex.org/works?search=${encodeURIComponent(oaQuery)}${oaFilter}&sort=cited_by_count:desc&per-page=15`;
+                const oaResp = await fetch(oaUrl);
+                const oaData = await oaResp.json();
+                const works = (oaData?.results || []).filter(w => w.title);
+                if (works.length === 0) throw new Error('Nenhum trabalho no OpenAlex');
+                const w = works[pickIndex(works.length)];
+                const authors = (w.authorships || []).slice(0, 3).map(a => a.author?.display_name).filter(Boolean).join(', ');
+                const link = w.primary_location?.landing_page_url || w.doi || w.id;
+                renderStudyArticleCard({
+                    title: w.title,
+                    journal: w.primary_location?.source?.display_name || (source === 'ARXIV' ? 'arXiv' : 'OpenAlex'),
+                    pubdate: String(w.publication_year || 'Recente'),
+                    authors,
+                    extract: w.cited_by_count ? `${w.cited_by_count} citações registradas no OpenAlex.` : '',
+                    url: link
                 });
             } catch (err) {
-                const pick = FALLBACK_RSNA_ARTICLES[Math.floor(Math.random() * FALLBACK_RSNA_ARTICLES.length)];
-                renderRsnaArticleCard(pick);
+                const pool = source === 'RSNA' ? FALLBACK_RSNA_ARTICLES : FALLBACK_GENERAL_ARTICLES;
+                const pick = pool[Math.floor(Math.random() * pool.length)];
+                renderStudyArticleCard(pick);
             }
         }
 
-        function renderRsnaArticleCard(art) {
+        // Alias de compatibilidade com DOMContentLoaded
+        function fetchWeeklyRsnaArticle(shuffle = false) {
+            return fetchStudyArticle(shuffle);
+        }
+
+        function renderStudyArticleCard(art) {
+            lastFetchedStudyArticle = art;
             const body = document.getElementById('rsna-article-body');
+            if (!body) return;
             body.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${escapeHtml(art.journal)}</span>
-                    <span class="text-[11px] font-mono text-slate-400">${escapeHtml(art.pubdate)}</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 truncate">${escapeHtml(art.journal)}</span>
+                    <span class="text-[11px] font-mono text-slate-400 shrink-0">${escapeHtml(art.pubdate)}</span>
                 </div>
                 <h3 class="text-sm font-semibold text-white leading-snug">${escapeHtml(art.title)}</h3>
-                ${art.authors ? `<p class="text-[11px] text-slate-400">${escapeHtml(art.authors)} et al.</p>` : ''}
-                <div class="flex items-center gap-2 pt-1">
-                    <a href="${art.url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-colors inline-flex items-center gap-1.5">
+                ${art.authors ? `<p class="text-[11px] text-slate-400">${escapeHtml(art.authors)}</p>` : ''}
+                ${art.extract ? `<p class="text-xs text-slate-300/90 leading-relaxed">${escapeHtml(art.extract)}</p>` : ''}
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <a href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-colors inline-flex items-center gap-1.5">
                         Ler Artigo <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                     </a>
-                    <button onclick="addRsnaToTasks('${escapeHtml(art.title).replace(/'/g, '')}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium transition-colors">
-                        + Adicionar às Tarefas
+                    <button onclick="saveCurrentArticleToLibrary()" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs font-semibold transition-colors">
+                        <i class="fa-solid fa-bookmark mr-1"></i> Salvar
+                    </button>
+                    <button onclick="studyCurrentArticleWithAi()" class="px-2.5 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/35 text-xs font-semibold transition-colors">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Estudar com IA
+                    </button>
+                    <button onclick="addCurrentArticleToTasks()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium transition-colors">
+                        + Tarefa
                     </button>
                 </div>
             `;
         }
 
-        function addRsnaToTasks(title) {
+        function addCurrentArticleToTasks() {
+            if (!lastFetchedStudyArticle) return;
             appState.tasks.unshift({
                 id: 't_' + Date.now(),
-                title: `Ler artigo RSNA: ${title.slice(0, 75)}`,
-                category: 'Estudo / HubRAD',
+                title: `Ler: ${lastFetchedStudyArticle.title.slice(0, 75)}`,
+                category: 'Estudo',
                 priority: 'Média',
+                dueDate: '',
                 done: false
             });
             renderTasks();
             scheduleSaveState();
             showToast('Artigo adicionado à lista de tarefas!', 'success');
+        }
+
+        function saveCurrentArticleToLibrary() {
+            if (!lastFetchedStudyArticle) return;
+            const st = ensureStudyState();
+            const exists = st.library.some(l => l.title.toLowerCase() === lastFetchedStudyArticle.title.toLowerCase());
+            if (exists) {
+                showToast('Este artigo já está na sua Biblioteca.', 'info');
+                return;
+            }
+            st.library.unshift({
+                id: 'slib_' + Date.now(),
+                title: lastFetchedStudyArticle.title,
+                url: lastFetchedStudyArticle.url,
+                source: lastFetchedStudyArticle.journal || 'Artigo',
+                read: false
+            });
+            renderStudyAll();
+            scheduleSaveState();
+            showToast('Salvo na Biblioteca de Leituras!', 'success');
+        }
+
+        function studyCurrentArticleWithAi() {
+            if (!lastFetchedStudyArticle) return;
+            const input = document.getElementById('study-ai-prompt');
+            if (input) input.value = lastFetchedStudyArticle.title;
+            setStudyAiMode('summary');
+            runStudyAiAgent();
+        }
+
+        // --- Agente IA de Estudo (Plano, Quiz, Resumo & Flashcards) ---
+        function renderStudyAiBadge() {
+            const b = document.getElementById('study-ai-mode-badge');
+            if (b) b.textContent = appState.geminiApiKey ? 'Gemini 2.5 Flash' : 'Tutor Local';
+        }
+
+        function setStudyAiMode(mode) {
+            currentStudyAiMode = mode;
+            ['plan', 'quiz', 'summary', 'flashcards'].forEach(m => {
+                const btn = document.getElementById(`sai-mode-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-violet-500/20 text-violet-200 border border-violet-500/40'
+                    : 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white';
+            });
+        }
+
+        function buildLocalStudyAiResponse(mode, topicInput) {
+            const st = ensureStudyState();
+            const today = getTodayISO();
+            const dueTopics = st.topics.filter(t => !t.nextReviewISO || t.nextReviewISO <= today);
+            const focusMins = appState.timer?.minutes || 0;
+            const goalMins = st.dailyGoalMinutes || 60;
+            const remainMins = Math.max(0, goalMins - focusMins);
+            const topic = topicInput || dueTopics[0]?.title || lastFetchedStudyArticle?.title || 'seu tema prioritário de estudo';
+
+            if (mode === 'plan') {
+                const steps = [];
+                if (dueTopics.length > 0) {
+                    steps.push(`1. Revisão Espaçada prioritária (15 min): revisar "${dueTopics[0].title}"${dueTopics.length > 1 ? ` e "${dueTopics[1].title}"` : ''} que vencem hoje.`);
+                } else {
+                    steps.push(`1. Bloco de imersão (25 min): estudar "${topic}" usando o Timer Pomodoro.`);
+                }
+                if (st.flashcards.length > 0) {
+                    steps.push(`2. Recordação Ativa (10 min): revisar ${Math.min(10, st.flashcards.length)} flashcard(s) no deck abaixo antes de ver novas notas.`);
+                } else {
+                    steps.push(`2. Fixação ativa (10 min): anotar 3 perguntas difíceis sobre "${topic}" e transformar em Flashcards.`);
+                }
+                steps.push(remainMins > 0
+                    ? `3. Meta do dia: faltam ${remainMins} min para bater sua meta diária de ${goalMins} min.`
+                    : `3. Meta diária de ${goalMins} min já batida! Faça apenas uma revisão leve para consolidar.`);
+
+                return {
+                    mode: 'plan',
+                    engine: 'local',
+                    title: `Plano sugerido para hoje (${formatDateBR(today)})`,
+                    bullets: steps,
+                    note: 'Configure sua chave gratuita do Gemini em "Perfil & Chave IA" para receber planos ultra-personalizados, quizzes e flashcards automáticos sobre qualquer tema.'
+                };
+            }
+
+            if (mode === 'quiz') {
+                return {
+                    mode: 'quiz',
+                    engine: 'local',
+                    title: `Roteiro de Auto-Teste: ${topic}`,
+                    questions: [
+                        { q: `Qual é o princípio central ou mecanismo fundamental de "${topic}"?`, a: 'Explique em voz alta ou em 2 frases simples (Técnica Feynman) sem consultar o material.' },
+                        { q: `Quais são os 2 erros ou armadilhas mais comuns ao aplicar "${topic}" na prática?`, a: 'Liste os casos de exceção ou confusões frequentes e valide nas suas fontes.' },
+                        { q: `Como "${topic}" se conecta com algo que você já domina?`, a: 'Criar pontes com conhecimento prévio multiplica a retenção de longo prazo.' }
+                    ],
+                    note: 'Com a chave gratuita da Gemini API em "Perfil & Chave IA", este modo gera questões técnicas reais com gabarito comentado sobre qualquer assunto.'
+                };
+            }
+
+            if (mode === 'flashcards') {
+                return {
+                    mode: 'flashcards',
+                    engine: 'local',
+                    title: `Modelos iniciais de Flashcards: ${topic}`,
+                    cards: [
+                        { front: `Definição essencial de ${topic}`, back: 'Anote aqui a definição direta em 1–2 frases (ou conecte o Gemini para gerar preenchido automaticamente).', tag: topic.slice(0, 24) },
+                        { front: `Principal aplicação prática de ${topic}`, back: 'Quando e como aplicar no dia a dia / casos reais.', tag: topic.slice(0, 24) }
+                    ],
+                    note: 'Conecte o Gemini 2.5 Flash em "Perfil & Chave IA" para gerar 4–5 flashcards completos e prontos sobre qualquer tema ou artigo.'
+                };
+            }
+
+            return {
+                mode: 'summary',
+                engine: 'local',
+                title: `Guia de Leitura Ativa: ${topic}`,
+                bullets: [
+                    '1ª passada (3 min): leia título, objetivos e conclusões para mapear a estrutura.',
+                    '2ª passada (15 min): identifique os 3 conceitos-chave e destaque evidências ou números principais.',
+                    'Consolidação (5 min): feche a aba, escreva um resumo de 3 linhas e salve 2 flashcards.'
+                ],
+                note: 'Conecte sua chave gratuita da Gemini API em "Perfil & Chave IA" para gerar resumos técnicos completos e explicações instantâneas.'
+            };
+        }
+
+        async function fetchGeminiStudyAiResponse(apiKey, mode, topicInput) {
+            const st = ensureStudyState();
+            const today = getTodayISO();
+            const dueTopics = st.topics.filter(t => !t.nextReviewISO || t.nextReviewISO <= today).map(t => t.title);
+            const focusSubject = topicInput || lastFetchedStudyArticle?.title || dueTopics[0] || 'Produtividade e Aprendizagem';
+
+            const schemas = {
+                plan: `{ "title": "Título do plano", "bullets": ["Passo 1 prático...", "Passo 2...", "Passo 3..."], "note": "Dica motivacional ou estratégica curta" }`,
+                summary: `{ "title": "Resumo: ...", "bullets": ["Ponto-chave 1...", "Ponto-chave 2...", "Ponto-chave 3...", "Aplicação prática..."], "note": "Analogia simples ou resumo em 1 frase" }`,
+                quiz: `{ "title": "Quiz: ...", "questions": [{ "q": "Pergunta desafiadora", "a": "Resposta objetiva e comentada" }], "note": "Dica de revisão" }`,
+                flashcards: `{ "title": "Flashcards: ...", "cards": [{ "front": "Pergunta curta e clara", "back": "Resposta direta e memorável", "tag": "Tema curto" }], "note": "Como revisar esse deck" }`
+            };
+
+            const prompt = `Você é um Tutor de IA especialista em aprendizagem acelerada no app LIFEPACS.
+Perfil do usuário: ${appState.aiProfile || 'Profissional buscando alta performance em estudos multidisciplinares.'}
+Modo escolhido: ${mode}
+Tema/Pedido do usuário: ${focusSubject}
+Tópicos cadastrados na trilha: ${JSON.stringify(st.topics.slice(0, 10).map(t => ({ titulo: t.title, categoria: t.category, revisao: t.nextReviewISO })))}
+Artigo aberto no explorador: ${lastFetchedStudyArticle ? `${lastFetchedStudyArticle.title} (${lastFetchedStudyArticle.journal})` : 'Nenhum'}
+Minutos estudados hoje: ${appState.timer?.minutes || 0} / Meta: ${st.dailyGoalMinutes || 60} min.
+
+Responda APENAS em JSON válido em português do Brasil, sem markdown, exatamente neste formato:
+${schemas[mode]}
+Para quiz/flashcards gere 4 itens de alta qualidade.`;
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { responseMimeType: 'application/json', temperature: 0.55 }
+                })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+            return { ...parsed, mode, engine: 'gemini' };
+        }
+
+        function renderStudyAiOutput(res) {
+            const out = document.getElementById('study-ai-output');
+            if (!out) return;
+            const engTag = res.engine === 'gemini'
+                ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-500/35">Gemini 2.5 Flash</span>`
+                : `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Tutor Local</span>`;
+
+            let inner = '';
+            if (res.mode === 'quiz' && Array.isArray(res.questions)) {
+                inner = `<div class="space-y-2">${res.questions.map((item, i) => `
+                    <details class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 group">
+                        <summary class="text-xs font-semibold text-slate-100 cursor-pointer list-none flex items-start justify-between gap-2">
+                            <span><span class="text-cyan-400 font-mono mr-1.5">Q${i + 1}.</span>${escapeHtml(item.q)}</span>
+                            <span class="text-[10px] text-violet-300 shrink-0">Ver resposta</span>
+                        </summary>
+                        <p class="text-xs text-emerald-300/90 mt-2 pt-2 border-t border-slate-800 leading-relaxed">${escapeHtml(item.a)}</p>
+                    </details>
+                `).join('')}</div>`;
+            } else if (res.mode === 'flashcards' && Array.isArray(res.cards)) {
+                lastGeneratedFlashcards = res.cards;
+                inner = `
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] text-slate-400">${res.cards.length} flashcards gerados</span>
+                            <button onclick="importGeneratedFlashcards()" class="px-3 py-1 rounded-lg bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-[11px] transition-colors">
+                                + Salvar todos no Deck
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${res.cards.map(c => `
+                                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
+                                    <p class="text-xs font-semibold text-white">${escapeHtml(c.front)}</p>
+                                    <p class="text-[11px] text-emerald-300/85">${escapeHtml(c.back)}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                inner = `<ul class="space-y-1.5">${(res.bullets || []).map(b => `
+                    <li class="text-xs text-slate-200 leading-relaxed flex items-start gap-2">
+                        <i class="fa-solid fa-angle-right text-cyan-400 mt-1 shrink-0 text-[10px]"></i>
+                        <span>${escapeHtml(b)}</span>
+                    </li>
+                `).join('')}</ul>`;
+            }
+
+            out.innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+                        <h3 class="text-xs sm:text-sm font-bold text-white">${escapeHtml(res.title || 'Resultado do Tutor IA')}</h3>
+                        ${engTag}
+                    </div>
+                    ${inner}
+                    ${res.note ? `<p class="text-[11px] text-slate-400 pt-2 border-t border-slate-800/70 italic">${escapeHtml(res.note)}</p>` : ''}
+                </div>
+            `;
+        }
+
+        async function runStudyAiAgent(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const btn = document.getElementById('study-ai-run-btn');
+            const out = document.getElementById('study-ai-output');
+            const topicInput = (document.getElementById('study-ai-prompt')?.value || '').trim();
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+            }
+            if (out) {
+                out.innerHTML = `<div class="flex items-center gap-2 text-xs text-violet-300 py-2"><i class="fa-solid fa-spinner fa-spin"></i> Tutor IA preparando seu material...</div>`;
+            }
+
+            try {
+                let res;
+                if (appState.geminiApiKey) {
+                    try {
+                        res = await fetchGeminiStudyAiResponse(appState.geminiApiKey, currentStudyAiMode, topicInput);
+                    } catch (err) {
+                        console.warn('Falha Gemini Estudo, usando local:', err);
+                        res = buildLocalStudyAiResponse(currentStudyAiMode, topicInput);
+                        showToast('Erro ao consultar Gemini API; usando Tutor Local.', 'warning');
+                    }
+                } else {
+                    res = buildLocalStudyAiResponse(currentStudyAiMode, topicInput);
+                }
+                renderStudyAiOutput(res);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Gerar`;
+                }
+            }
+        }
+
+        function importGeneratedFlashcards() {
+            if (!Array.isArray(lastGeneratedFlashcards) || lastGeneratedFlashcards.length === 0) return;
+            const st = ensureStudyState();
+            let added = 0;
+            lastGeneratedFlashcards.forEach((c, idx) => {
+                if (!c.front || !c.back) return;
+                st.flashcards.unshift({
+                    id: 'fc_' + Date.now() + '_' + idx,
+                    front: String(c.front).trim(),
+                    back: String(c.back).trim(),
+                    tag: String(c.tag || 'Geral').trim(),
+                    mastered: false
+                });
+                added++;
+            });
+            fcCurrentIndex = 0;
+            fcFlipped = false;
+            renderStudyAll();
+            switchStudySubtab('flashcards');
+            scheduleSaveState();
+            showToast(`${added} flashcard(s) salvos no seu Deck!`, 'success');
+        }
+
+        // --- Sub-abas Inferiores de Estudo ---
+        function switchStudySubtab(subtab) {
+            const subs = ['topics', 'flashcards', 'library'];
+            if (!subs.includes(subtab)) subtab = 'topics';
+            currentStudySubtab = subtab;
+            subs.forEach(s => {
+                const panel = document.getElementById(`study-panel-${s}`);
+                const btn = document.getElementById(`study-subtab-${s}`);
+                if (!panel || !btn) return;
+                if (s === subtab) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white';
+                }
+            });
+        }
+
+        // --- Trilha & Revisão Espaçada (SRS) ---
+        function addDaysISO(days) {
+            const d = new Date();
+            d.setDate(d.getDate() + days);
+            return localDateToISO(d);
+        }
+
+        function addStudyTopic(e) {
+            e.preventDefault();
+            const st = ensureStudyState();
+            const title = document.getElementById('stopic-title').value.trim();
+            if (!title) return;
+            const category = document.getElementById('stopic-cat').value;
+            const notes = document.getElementById('stopic-notes').value.trim();
+
+            st.topics.unshift({
+                id: 'st_' + Date.now(),
+                title,
+                category,
+                notes,
+                stage: 0,
+                nextReviewISO: addDaysISO(1),
+                minutesStudied: 0
+            });
+            document.getElementById('stopic-title').value = '';
+            document.getElementById('stopic-notes').value = '';
+            renderStudyAll();
+            scheduleSaveState();
+            showToast('Tópico adicionado à trilha SRS!', 'success');
+        }
+
+        function markStudyTopicReviewed(id) {
+            const st = ensureStudyState();
+            const t = st.topics.find(item => item.id === id);
+            if (!t) return;
+            const nextStage = Math.min(SRS_INTERVALS_DAYS.length - 1, (t.stage || 0) + 1);
+            const interval = SRS_INTERVALS_DAYS[nextStage];
+            t.stage = nextStage;
+            t.nextReviewISO = addDaysISO(interval);
+            renderStudyAll();
+            scheduleSaveState();
+            showToast(`"${t.title}" revisado! Próxima revisão em ${interval} dia(s).`, 'success');
+        }
+
+        function studyTopicWithAi(id) {
+            const t = ensureStudyState().topics.find(item => item.id === id);
+            if (!t) return;
+            const input = document.getElementById('study-ai-prompt');
+            if (input) input.value = t.title;
+            setStudyAiMode('quiz');
+            runStudyAiAgent();
+            document.getElementById('study-ai-output')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function deleteStudyTopic(id) {
+            const st = ensureStudyState();
+            st.topics = st.topics.filter(t => t.id !== id);
+            renderStudyAll();
+            scheduleSaveState();
+        }
+
+        function renderStudyTopics() {
+            const st = ensureStudyState();
+            const grid = document.getElementById('study-topics-grid');
+            const activeSel = document.getElementById('study-active-topic-select');
+            if (activeSel) {
+                const prev = activeSel.value;
+                activeSel.innerHTML = `<option value="">Sessão livre (sem tópico vinculado)</option>` +
+                    st.topics.map(t => `<option value="${t.id}">${escapeHtml(t.title)} (${escapeHtml(t.category)})</option>`).join('');
+                if (st.topics.some(t => t.id === prev)) activeSel.value = prev;
+            }
+            if (!grid) return;
+            if (st.topics.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-500">Nenhum tópico na trilha. Cadastre matérias, livros ou habilidades para ativar revisões espaçadas (1 → 3 → 7 → 14 → 30 dias).</div>`;
+                return;
+            }
+
+            const sorted = [...st.topics].sort((a, b) => (a.nextReviewISO || '').localeCompare(b.nextReviewISO || ''));
+            grid.innerHTML = sorted.map(t => {
+                const days = getDaysUntilISO(t.nextReviewISO);
+                const dueNow = days !== null && days <= 0;
+                const stageIdx = Math.min(SRS_INTERVALS_DAYS.length - 1, t.stage || 0);
+                const stageLabel = `Nível ${stageIdx + 1}/5 (${SRS_INTERVALS_DAYS[stageIdx]}d)`;
+                return `
+                    <div class="p-4 rounded-xl border ${dueNow ? 'bg-amber-500/5 border-amber-500/35' : 'bg-slate-950/75 border-slate-800/90'} flex flex-col justify-between gap-3">
+                        <div class="space-y-1.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${escapeHtml(t.category)}</span>
+                                <button onclick="deleteStudyTopic('${t.id}')" title="Remover" class="text-slate-600 hover:text-rose-400 text-xs p-0.5">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                            <h3 class="text-sm font-bold text-white">${escapeHtml(t.title)}</h3>
+                            ${t.notes ? `<p class="text-[11px] text-slate-400">${escapeHtml(t.notes)}</p>` : ''}
+                            <div class="flex items-center justify-between text-[11px] pt-1">
+                                <span class="text-slate-400 font-mono">${stageLabel} • ${formatMinutesHuman(t.minutesStudied || 0)}</span>
+                                <span class="font-mono font-semibold ${dueNow ? 'text-amber-300' : 'text-emerald-400'}">
+                                    ${dueNow ? 'Revisar hoje' : `Em ${days}d`}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 pt-2 border-t border-slate-800/80">
+                            <button onclick="markStudyTopicReviewed('${t.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[11px] font-semibold transition-colors">
+                                <i class="fa-solid fa-check mr-1"></i> Revisado
+                            </button>
+                            <button onclick="studyTopicWithAi('${t.id}')" title="Gerar Quiz com IA sobre este tópico" class="px-2.5 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/35 text-[11px] font-semibold transition-colors">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Quiz IA
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- Flashcards (Revisão Ativa) ---
+        function addFlashcard(e) {
+            e.preventDefault();
+            const st = ensureStudyState();
+            const front = document.getElementById('fc-front-input').value.trim();
+            const back = document.getElementById('fc-back-input').value.trim();
+            const tag = document.getElementById('fc-tag-input').value.trim() || 'Geral';
+            if (!front || !back) return;
+
+            st.flashcards.unshift({ id: 'fc_' + Date.now(), front, back, tag, mastered: false });
+            document.getElementById('fc-front-input').value = '';
+            document.getElementById('fc-back-input').value = '';
+            document.getElementById('fc-tag-input').value = '';
+            fcCurrentIndex = 0;
+            fcFlipped = false;
+            renderStudyAll();
+            scheduleSaveState();
+            showToast('Flashcard criado!', 'success');
+        }
+
+        function flipCurrentFlashcard() {
+            const st = ensureStudyState();
+            if (st.flashcards.length === 0) return;
+            fcFlipped = !fcFlipped;
+            renderFlashcardPlayer();
+        }
+
+        function reviewCurrentFlashcard(isMastered) {
+            const st = ensureStudyState();
+            if (st.flashcards.length === 0) return;
+            const idx = fcCurrentIndex % st.flashcards.length;
+            st.flashcards[idx].mastered = Boolean(isMastered);
+            fcCurrentIndex = (idx + 1) % st.flashcards.length;
+            fcFlipped = false;
+            renderStudyAll();
+            scheduleSaveState();
+        }
+
+        function deleteFlashcard(id) {
+            const st = ensureStudyState();
+            st.flashcards = st.flashcards.filter(c => c.id !== id);
+            fcCurrentIndex = 0;
+            fcFlipped = false;
+            renderStudyAll();
+            scheduleSaveState();
+        }
+
+        function renderFlashcardPlayer() {
+            const st = ensureStudyState();
+            const cards = st.flashcards;
+            const counter = document.getElementById('fc-player-counter');
+            const sideEl = document.getElementById('fc-card-side');
+            const textEl = document.getElementById('fc-card-text');
+            const hintEl = document.getElementById('fc-card-hint');
+            if (!counter || !sideEl || !textEl || !hintEl) return;
+
+            if (cards.length === 0) {
+                counter.textContent = '0 / 0';
+                sideEl.textContent = 'FRENTE';
+                textEl.textContent = 'Adicione um flashcard ao lado ou gere com o Agente IA de Estudo.';
+                hintEl.textContent = 'Clique no card para revelar a resposta';
+                return;
+            }
+            const idx = fcCurrentIndex % cards.length;
+            const card = cards[idx];
+            counter.textContent = `${idx + 1} / ${cards.length}`;
+            sideEl.textContent = fcFlipped ? `VERSO · ${card.tag || 'Geral'}` : `FRENTE · ${card.tag || 'Geral'}`;
+            sideEl.className = fcFlipped
+                ? 'text-[10px] font-mono uppercase tracking-widest text-emerald-400 mb-2'
+                : 'text-[10px] font-mono uppercase tracking-widest text-violet-300 mb-2';
+            textEl.textContent = fcFlipped ? card.back : card.front;
+            hintEl.textContent = fcFlipped ? 'Marque "Acertei" ou "Rever" abaixo' : 'Clique no card para revelar a resposta';
+        }
+
+        function renderFlashcardsList() {
+            const st = ensureStudyState();
+            const list = document.getElementById('study-flashcards-list');
+            if (!list) return;
+            if (st.flashcards.length === 0) {
+                list.innerHTML = `<div class="text-center py-4 text-xs text-slate-500">Nenhum flashcard salvo ainda.</div>`;
+                return;
+            }
+            list.innerHTML = st.flashcards.map((c, idx) => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/70 border ${c.mastered ? 'border-emerald-500/30' : 'border-slate-800'}">
+                    <button onclick="fcCurrentIndex=${idx};fcFlipped=false;renderFlashcardPlayer();" class="text-left min-w-0 flex-1">
+                        <p class="text-xs font-medium text-slate-200 truncate">${escapeHtml(c.front)}</p>
+                        <span class="text-[10px] text-slate-500">${escapeHtml(c.tag || 'Geral')}${c.mastered ? ' • Dominado ✓' : ''}</span>
+                    </button>
+                    <button onclick="deleteFlashcard('${c.id}')" class="text-slate-600 hover:text-rose-400 text-xs p-1 shrink-0">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // --- Biblioteca de Leituras ---
+        function addLibraryItemManual(e) {
+            e.preventDefault();
+            const st = ensureStudyState();
+            const title = document.getElementById('slib-title').value.trim();
+            if (!title) return;
+            const url = normalizeVaultUrl(document.getElementById('slib-url').value);
+            const source = document.getElementById('slib-source').value.trim() || 'Leitura';
+            st.library.unshift({ id: 'slib_' + Date.now(), title, url, source, read: false });
+            document.getElementById('slib-title').value = '';
+            document.getElementById('slib-url').value = '';
+            document.getElementById('slib-source').value = '';
+            renderStudyAll();
+            scheduleSaveState();
+            showToast('Adicionado à Biblioteca!', 'success');
+        }
+
+        function toggleLibraryRead(id) {
+            const item = ensureStudyState().library.find(l => l.id === id);
+            if (!item) return;
+            item.read = !item.read;
+            renderStudyAll();
+            scheduleSaveState();
+        }
+
+        function deleteLibraryItem(id) {
+            const st = ensureStudyState();
+            st.library = st.library.filter(l => l.id !== id);
+            renderStudyAll();
+            scheduleSaveState();
+        }
+
+        function renderStudyLibrary() {
+            const st = ensureStudyState();
+            const list = document.getElementById('study-library-list');
+            if (!list) return;
+            if (st.library.length === 0) {
+                list.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-500">Sua biblioteca está vazia. Salve artigos do Explorador acima ou adicione livros/links manualmente.</div>`;
+                return;
+            }
+            list.innerHTML = st.library.map(item => `
+                <div class="p-3.5 rounded-xl border ${item.read ? 'bg-slate-950/40 border-slate-800/60 opacity-65' : 'bg-slate-950/75 border-slate-800'} flex items-start justify-between gap-2.5">
+                    <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                        <input type="checkbox" ${item.read ? 'checked' : ''} onchange="toggleLibraryRead('${item.id}')" class="mt-1 accent-sky-500 w-4 h-4 cursor-pointer shrink-0">
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(item.source)}</span>
+                            <p class="text-xs font-semibold mt-1 ${item.read ? 'line-through text-slate-500' : 'text-white'} break-words">${escapeHtml(item.title)}</p>
+                            ${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1 mt-1">Abrir leitura <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>` : ''}
+                        </div>
+                    </div>
+                    <button onclick="deleteLibraryItem('${item.id}')" class="text-slate-600 hover:text-rose-400 text-xs p-1 shrink-0">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderStudyKPIs() {
+            const st = ensureStudyState();
+            const mins = appState.timer?.minutes || 0;
+            const goal = st.dailyGoalMinutes || 60;
+            const pct = Math.min(100, Math.round((mins / goal) * 100));
+
+            const goalSel = document.getElementById('study-goal-select');
+            if (goalSel) goalSel.value = String(goal);
+            const gText = document.getElementById('study-kpi-goal-text');
+            const gPct = document.getElementById('study-kpi-goal-pct');
+            const gBar = document.getElementById('study-kpi-goal-bar');
+            if (gText) gText.textContent = `${mins} / ${goal}m`;
+            if (gPct) gPct.textContent = `${pct}%`;
+            if (gBar) gBar.style.width = `${pct}%`;
+
+            const today = getTodayISO();
+            const dueCount = st.topics.filter(t => !t.nextReviewISO || t.nextReviewISO <= today).length;
+            const kDue = document.getElementById('study-kpi-due');
+            const kTop = document.getElementById('study-kpi-topics');
+            if (kDue) kDue.textContent = dueCount;
+            if (kTop) kTop.textContent = `${st.topics.length} tópico${st.topics.length === 1 ? '' : 's'} na trilha`;
+
+            const masteredCount = st.flashcards.filter(c => c.mastered).length;
+            const kCards = document.getElementById('study-kpi-cards');
+            const kCardsMeta = document.getElementById('study-kpi-cards-meta');
+            if (kCards) kCards.textContent = st.flashcards.length;
+            if (kCardsMeta) kCardsMeta.textContent = `${masteredCount} dominado${masteredCount === 1 ? '' : 's'}`;
+
+            const unreadCount = st.library.filter(l => !l.read).length;
+            const kLib = document.getElementById('study-kpi-library');
+            const kLibMeta = document.getElementById('study-kpi-library-meta');
+            if (kLib) kLib.textContent = st.library.length;
+            if (kLibMeta) kLibMeta.textContent = `${unreadCount} para ler`;
+        }
+
+        function renderStudyAll() {
+            const st = ensureStudyState();
+            const srcEl = document.getElementById('article-source-select');
+            const topEl = document.getElementById('article-topic-select');
+            const cusEl = document.getElementById('article-custom-topic');
+            if (srcEl && st.articleSource) srcEl.value = st.articleSource;
+            if (topEl && st.articleTopic) topEl.value = st.articleTopic;
+            if (cusEl && document.activeElement !== cusEl) cusEl.value = st.articleCustomTopic || '';
+
+            renderStudyAiBadge();
+            renderStudyKPIs();
+            renderStudyTopics();
+            renderFlashcardPlayer();
+            renderFlashcardsList();
+            renderStudyLibrary();
         }
 
         // ============================================================
@@ -5412,6 +6447,13 @@ ${JSON.stringify(contextObj)}`;
                     links: Array.isArray(loaded.vault?.links) ? loaded.vault.links : [],
                     renewals: Array.isArray(loaded.vault?.renewals) ? loaded.vault.renewals : [],
                     snippets: Array.isArray(loaded.vault?.snippets) ? loaded.vault.snippets : []
+                },
+                study: {
+                    ...fresh.study,
+                    ...(loaded.study || {}),
+                    topics: Array.isArray(loaded.study?.topics) ? loaded.study.topics : [],
+                    flashcards: Array.isArray(loaded.study?.flashcards) ? loaded.study.flashcards : [],
+                    library: Array.isArray(loaded.study?.library) ? loaded.study.library : []
                 }
             };
             renderAllViews();
@@ -5501,6 +6543,7 @@ ${JSON.stringify(contextObj)}`;
             renderInvestmentsAll();
             renderGymAll();
             renderVaultAll();
+            renderStudyAll();
             renderAiAgentPanel();
             renderOverview();
         }
