@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=7">
+    <link rel="manifest" href="./manifest.webmanifest?v=8">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -440,9 +440,9 @@
                         <p class="text-[11px] text-slate-400">Blocos horários do dia sincronizados automaticamente com seus plantões de hoje</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <label title="No Google Agenda: Configurações > Importar e exportar > Exportar (.ics)" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5">
+                        <label title="Importe o arquivo .ics exportado do Google Agenda, Apple Calendar ou Outlook" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-calendar-plus"></i> Importar .ics
-                            <input type="file" accept=".ics" onchange="importGoogleCalendarICS(event)" class="hidden">
+                            <input type="file" accept=".ics,.ical,.ifb,.icalendar,text/calendar" onchange="importGoogleCalendarICS(event)" class="hidden">
                         </label>
                         <button onclick="resetSmartSchedule()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium transition-colors">
                             <i class="fa-solid fa-wand-magic-sparkles mr-1 text-amber-400"></i> Rotina Padrão
@@ -452,13 +452,13 @@
 
                 <form onsubmit="addScheduleItem(event)" class="grid grid-cols-12 gap-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
                     <input id="sched-time" type="time" value="14:00" required class="col-span-4 sm:col-span-2 bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
-                    <input id="sched-title" type="text" placeholder="Compromisso ou bloco de estudo..." required class="col-span-8 sm:col-span-5 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                    <input id="sched-title" type="text" placeholder="Compromisso, tarefa ou bloco de foco..." required class="col-span-8 sm:col-span-5 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
                     <select id="sched-tag" class="col-span-7 sm:col-span-3 bg-slate-900 text-xs text-slate-200 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
-                        <option value="Residência">Residência / Laudos</option>
-                        <option value="Plantão">Plantão / Externo</option>
-                        <option value="Estudo">Estudo / HubRAD</option>
-                        <option value="Academia">Saúde / Treino</option>
-                        <option value="Pessoal">Pessoal / Descanso</option>
+                        <option value="Trabalho">Trabalho</option>
+                        <option value="Plantão">Plantão</option>
+                        <option value="Estudo">Estudo</option>
+                        <option value="Saúde">Saúde / Treino</option>
+                        <option value="Pessoal">Pessoal</option>
                     </select>
                     <button type="submit" class="col-span-5 sm:col-span-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
                         + Bloco
@@ -468,46 +468,88 @@
                 <div id="daily-schedule-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
             </section>
 
-            <!-- Grid Principal da Aba Agenda (Hábitos | Tarefas | Notas Rápidas) -->
+            <!-- Agente IA do Dia (Checklist Inteligente & Sugestões Personalizadas) -->
+            <section class="glass-card rounded-2xl p-5 shadow-lg space-y-4 border-violet-500/25">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-violet-400"></i>
+                            Agente IA da Rotina
+                            <span id="ai-mode-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">Motor Contextual</span>
+                        </h2>
+                        <p class="text-[11px] text-slate-400">Analisa sua agenda, plantões, tarefas, saúde e cofre para montar seu checklist e sugerir ajustes personalizados</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="ai-run-btn" onclick="runAgendaAiAgent()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm shadow-violet-500/20">
+                            <i class="fa-solid fa-bolt"></i> Gerar Sugestões & Checklist
+                        </button>
+                        <button onclick="openAiAgentModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-sliders text-violet-400"></i> Perfil & IA
+                        </button>
+                    </div>
+                </div>
+
+                <div id="ai-agent-output" class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-4 text-xs text-slate-400">
+                    Clique em <strong class="text-slate-200">Gerar Sugestões & Checklist</strong> para analisar seu dia agora (funciona offline com o motor local ou conectado ao <strong class="text-violet-300">Gemini 2.5 Flash</strong> em <em>Perfil & IA</em>).
+                </div>
+            </section>
+
+            <!-- Grid Principal da Aba Agenda (Consistência | Tarefas | Notas Rápidas) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- COLUNA ESQUERDA (3 cols): Consistência Diária -->
+                <!-- COLUNA ESQUERDA (3 cols): Consistência Diária (Checklist Editável + IA) -->
                 <div class="lg:col-span-3">
-                    <section class="glass-card rounded-2xl p-5 shadow-lg space-y-4">
+                    <section class="glass-card rounded-2xl p-5 shadow-lg space-y-3.5">
                         <div class="flex items-center justify-between">
                             <h2 class="text-base font-semibold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-fire text-amber-400"></i> Consistência
                             </h2>
-                            <span class="text-[10px] text-slate-400 bg-slate-900 px-2 py-0.5 rounded-full border border-slate-800">Checklist</span>
+                            <span id="habits-count-badge" class="text-[10px] font-mono text-slate-400 bg-slate-900 px-2 py-0.5 rounded-full border border-slate-800">0/0</span>
                         </div>
+
+                        <form onsubmit="addHabitItem(event)" class="flex items-center gap-1.5">
+                            <input id="habit-new-input" type="text" placeholder="Adicionar item ao checklist..." required class="flex-1 min-w-0 bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-amber-500 placeholder-slate-500">
+                            <button type="submit" title="Adicionar ao checklist" class="px-2.5 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/35 text-xs font-bold transition-colors shrink-0">
+                                +
+                            </button>
+                        </form>
+
                         <div id="habits-list" class="space-y-2"></div>
                     </section>
                 </div>
 
-                <!-- COLUNA CENTRAL (5 cols): Tarefas & Prioridades -->
+                <!-- COLUNA CENTRAL (5 cols): Tarefas & Prioridades (Geral) -->
                 <div class="lg:col-span-5">
                     <section class="glass-card rounded-2xl p-5 shadow-lg space-y-4">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-2">
                             <h2 class="text-base font-semibold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-list-check text-cyan-400"></i> Tarefas & Prioridades
                             </h2>
-                            <span id="tasks-count-badge" class="text-xs font-mono text-slate-400">0 pendentes</span>
+                            <div class="flex items-center gap-2">
+                                <span id="tasks-count-badge" class="text-xs font-mono text-slate-400">0 pendentes</span>
+                                <button id="tasks-clear-done-btn" onclick="clearCompletedTasks()" title="Remover tarefas concluídas" class="hidden text-[11px] text-slate-400 hover:text-rose-300 px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-800 transition-colors">
+                                    Limpar feitas
+                                </button>
+                            </div>
                         </div>
 
                         <form onsubmit="addTask(event)" class="space-y-2.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
-                            <input id="task-title-input" type="text" placeholder="Nova tarefa ou pendência..." required class="w-full bg-slate-900 text-sm text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                            <input id="task-title-input" type="text" placeholder="O que precisa ser feito?" required class="w-full bg-slate-900 text-sm text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
                             <div class="grid grid-cols-12 gap-2">
-                                <select id="task-cat-input" class="col-span-6 bg-slate-900 text-xs text-slate-200 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
-                                    <option value="Estudo / HubRAD">Estudo / HubRAD</option>
-                                    <option value="Radiologia / Laudos">Radiologia / Laudos</option>
-                                    <option value="Treino & Saúde">Treino & Saúde</option>
-                                    <option value="Pessoal / Finanças">Pessoal / Finanças</option>
+                                <select id="task-cat-input" class="col-span-5 sm:col-span-4 bg-slate-900 text-xs text-slate-200 px-2 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
+                                    <option value="Pessoal">Pessoal</option>
+                                    <option value="Trabalho">Trabalho</option>
+                                    <option value="Estudo">Estudo</option>
+                                    <option value="Finanças">Finanças</option>
+                                    <option value="Saúde">Saúde</option>
+                                    <option value="Projetos">Projetos</option>
                                 </select>
-                                <select id="task-prio-input" class="col-span-3 bg-slate-900 text-xs text-slate-200 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
+                                <select id="task-prio-input" class="col-span-3 bg-slate-900 text-xs text-slate-200 px-2 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
                                     <option value="Alta">Alta</option>
                                     <option value="Média" selected>Média</option>
                                     <option value="Baixa">Baixa</option>
                                 </select>
-                                <button type="submit" class="col-span-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-lg transition-colors">
+                                <input id="task-due-input" type="date" title="Prazo (opcional)" class="col-span-4 sm:col-span-3 bg-slate-900 text-[11px] font-mono text-slate-300 px-2 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
+                                <button type="submit" class="col-span-12 sm:col-span-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
                                     + Criar
                                 </button>
                             </div>
@@ -515,13 +557,15 @@
 
                         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
                             <button onclick="setTaskFilter('ALL')" id="tfilter-ALL" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 whitespace-nowrap">Todas</button>
-                            <button onclick="setTaskFilter('Estudo / HubRAD')" id="tfilter-Estudo / HubRAD" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 whitespace-nowrap">Estudo</button>
-                            <button onclick="setTaskFilter('Radiologia / Laudos')" id="tfilter-Radiologia / Laudos" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 whitespace-nowrap">Laudos</button>
-                            <button onclick="setTaskFilter('Treino & Saúde')" id="tfilter-Treino & Saúde" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 whitespace-nowrap">Saúde</button>
-                            <button onclick="setTaskFilter('Pessoal / Finanças')" id="tfilter-Pessoal / Finanças" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 whitespace-nowrap">Pessoal</button>
+                            <button onclick="setTaskFilter('Pessoal')" id="tfilter-Pessoal" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 whitespace-nowrap">Pessoal</button>
+                            <button onclick="setTaskFilter('Trabalho')" id="tfilter-Trabalho" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 whitespace-nowrap">Trabalho</button>
+                            <button onclick="setTaskFilter('Estudo')" id="tfilter-Estudo" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 whitespace-nowrap">Estudo</button>
+                            <button onclick="setTaskFilter('Finanças')" id="tfilter-Finanças" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 whitespace-nowrap">Finanças</button>
+                            <button onclick="setTaskFilter('Saúde')" id="tfilter-Saúde" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 whitespace-nowrap">Saúde</button>
+                            <button onclick="setTaskFilter('Projetos')" id="tfilter-Projetos" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 whitespace-nowrap">Projetos</button>
                         </div>
 
-                        <div id="tasks-container" class="space-y-2 max-h-[340px] overflow-y-auto pr-1"></div>
+                        <div id="tasks-container" class="space-y-2 max-h-[360px] overflow-y-auto pr-1"></div>
                     </section>
                 </div>
 
@@ -542,7 +586,7 @@
                             </div>
                         </div>
                         <p id="notes-status" class="text-[11px] text-slate-500 mb-3">Salvo automaticamente</p>
-                        <textarea id="scratchpad-textarea" oninput="handleNotesInput()" rows="16" placeholder="Anote resumos de artigos, macros de laudo, pendências de plantão ou lembretes rápidos..." class="w-full flex-1 bg-slate-950/80 text-xs sm:text-sm text-slate-200 p-3.5 rounded-xl border border-slate-800 focus:outline-none focus:border-violet-500 resize-none leading-relaxed"></textarea>
+                        <textarea id="scratchpad-textarea" oninput="handleNotesInput()" rows="16" placeholder="Anote ideias, lembretes, pendências do dia ou rascunhos rápidos..." class="w-full flex-1 bg-slate-950/80 text-xs sm:text-sm text-slate-200 p-3.5 rounded-xl border border-slate-800 focus:outline-none focus:border-violet-500 resize-none leading-relaxed"></textarea>
                     </section>
                 </div>
             </div>
@@ -1624,6 +1668,49 @@
         </div>
     </div>
 
+    <!-- Modal: Configurar Agente IA & Contexto Pessoal -->
+    <div id="ai-agent-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-lg rounded-2xl p-6 space-y-4 border-violet-500/35 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-violet-400"></i> Configurar Agente IA & Perfil
+                </h3>
+                <button onclick="closeAiAgentModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs font-semibold text-slate-200 block mb-1">Seu Contexto & Prioridades Atuais</label>
+                    <textarea id="ai-profile-input" rows="3" placeholder="Ex: Sou médico radiologista, faço plantões alternados, treino no fim da tarde, quero manter 1h de estudo/dia, priorizar sono e organizar finanças..." class="w-full bg-slate-900 text-xs text-white p-3 rounded-xl border border-slate-800 focus:outline-none focus:border-violet-500 placeholder-slate-500 leading-relaxed"></textarea>
+                    <p class="text-[10.5px] text-slate-500 mt-1">Quanto mais claro o seu contexto, mais certeiras ficam as sugestões do agente.</p>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-semibold text-slate-200">Chave Gemini API <span class="text-slate-400 font-normal">(Opcional — gratuita no Google AI Studio)</span></label>
+                        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] text-cyan-400 hover:text-cyan-300 underline">Criar chave grátis</a>
+                    </div>
+                    <input id="ai-gemini-key-input" type="password" placeholder="Cole sua chave AIza... (deixe em branco para usar o Motor Contextual Local)" class="w-full bg-slate-900 text-xs font-mono text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-violet-500 placeholder-slate-500">
+                    <p class="text-[10.5px] text-slate-500 mt-1">Salva apenas na sua conta pessoal. Sem chave, o app usa o Motor Contextual Local 100% offline.</p>
+                </div>
+
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
+                    <input id="ai-auto-apply-input" type="checkbox" class="accent-violet-500 w-4 h-4">
+                    <span class="text-xs text-slate-200">Inserir automaticamente os itens sugeridos no Checklist ao rodar o Agente</span>
+                </label>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeAiAgentModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">Cancelar</button>
+                <button onclick="saveAiAgentSettings()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 text-slate-950 font-bold text-xs">
+                    Salvar Configurações
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Container de Toasts -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1701,7 +1788,11 @@
                     links: [],
                     renewals: [],
                     snippets: []
-                }
+                },
+                aiProfile: '',
+                geminiApiKey: '',
+                aiAutoApply: false,
+                aiLastInsight: null
             };
         }
 
@@ -2181,9 +2272,11 @@
             }
 
             const tagColors = {
+                'Trabalho': 'text-cyan-300 bg-cyan-500/15 border-cyan-500/30',
                 'Residência': 'text-cyan-300 bg-cyan-500/15 border-cyan-500/30',
                 'Plantão': 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
                 'Estudo': 'text-violet-300 bg-violet-500/15 border-violet-500/30',
+                'Saúde': 'text-amber-300 bg-amber-500/15 border-amber-500/30',
                 'Academia': 'text-amber-300 bg-amber-500/15 border-amber-500/30',
                 'Pessoal': 'text-slate-300 bg-slate-800 border-slate-700'
             };
@@ -2247,38 +2340,246 @@
             showToast('Cronograma padrão restaurado.', 'info');
         }
 
+        function unescapeIcsText(str) {
+            return String(str || '')
+                .replace(/\\n/gi, ' ')
+                .replace(/\\,/g, ',')
+                .replace(/\\;/g, ';')
+                .replace(/\\\\/g, '\\')
+                .trim();
+        }
+
+        function parseIcsDateValue(rawPropLine) {
+            if (!rawPropLine) return null;
+            const colonIdx = rawPropLine.indexOf(':');
+            if (colonIdx === -1) return null;
+            const params = rawPropLine.slice(0, colonIdx).toUpperCase();
+            const val = rawPropLine.slice(colonIdx + 1).trim();
+
+            const m = val.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/i);
+            if (!m) return null;
+            const y = parseInt(m[1], 10);
+            const mo = parseInt(m[2], 10) - 1;
+            const d = parseInt(m[3], 10);
+            const isAllDay = params.includes('VALUE=DATE') || !m[4];
+
+            if (isAllDay) {
+                return { date: new Date(y, mo, d, 0, 0, 0), isAllDay: true };
+            }
+            const hh = parseInt(m[4], 10);
+            const mm = parseInt(m[5], 10);
+            const ss = parseInt(m[6] || '0', 10);
+            const isUtc = Boolean(m[7]);
+            const dt = isUtc ? new Date(Date.UTC(y, mo, d, hh, mm, ss)) : new Date(y, mo, d, hh, mm, ss);
+            return { date: dt, isAllDay: false };
+        }
+
+        function localDateToISO(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function icsEventOccursOnDate(startInfo, endInfo, rruleLine, exdateSet, targetDate) {
+            const targetStart = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 0, 0, 0);
+            const targetISO = localDateToISO(targetStart);
+            if (exdateSet.has(targetISO)) return false;
+
+            const startDay = new Date(startInfo.date.getFullYear(), startInfo.date.getMonth(), startInfo.date.getDate(), 0, 0, 0);
+            const startISO = localDateToISO(startDay);
+
+            // 1. Ocorrência direta no dia
+            if (startISO === targetISO) return true;
+
+            // 2. Evento de múltiplos dias (sem recorrência ou ocorrência inicial cruzando hoje)
+            if (endInfo && startDay < targetStart) {
+                const endDt = endInfo.date;
+                if (endInfo.isAllDay) {
+                    // Em RFC 5545, DTEND de dia inteiro é exclusivo
+                    const endDay = new Date(endDt.getFullYear(), endDt.getMonth(), endDt.getDate(), 0, 0, 0);
+                    if (targetStart < endDay) return true;
+                } else {
+                    if (endDt > targetStart) return true;
+                }
+            }
+
+            // 3. Eventos recorrentes (RRULE: DAILY / WEEKLY / MONTHLY / YEARLY)
+            if (!rruleLine || startDay > targetStart) return false;
+            const ruleStr = rruleLine.slice(rruleLine.indexOf(':') + 1).trim();
+            const parts = {};
+            ruleStr.split(';').forEach(pair => {
+                const [k, v] = pair.split('=');
+                if (k && v) parts[k.toUpperCase()] = v.toUpperCase();
+            });
+
+            if (parts.UNTIL) {
+                const untilParsed = parseIcsDateValue('UNTIL:' + parts.UNTIL);
+                if (untilParsed) {
+                    const untilDay = new Date(untilParsed.date.getFullYear(), untilParsed.date.getMonth(), untilParsed.date.getDate(), 23, 59, 59);
+                    if (targetStart > untilDay) return false;
+                }
+            }
+
+            const freq = parts.FREQ;
+            const interval = Math.max(1, parseInt(parts.INTERVAL || '1', 10));
+            const countLimit = parts.COUNT ? parseInt(parts.COUNT, 10) : null;
+            const diffDays = Math.round((targetStart - startDay) / 86400000);
+            const dayCodes = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+            const targetCode = dayCodes[targetStart.getDay()];
+
+            if (freq === 'DAILY') {
+                if (diffDays % interval !== 0) return false;
+                if (countLimit && (diffDays / interval) >= countLimit) return false;
+                return true;
+            }
+            if (freq === 'WEEKLY') {
+                const startWeekStart = new Date(startDay);
+                startWeekStart.setDate(startDay.getDate() - startDay.getDay());
+                const targetWeekStart = new Date(targetStart);
+                targetWeekStart.setDate(targetStart.getDate() - targetStart.getDay());
+                const diffWeeks = Math.round((targetWeekStart - startWeekStart) / (7 * 86400000));
+                if (diffWeeks % interval !== 0) return false;
+                const byDayList = parts.BYDAY
+                    ? parts.BYDAY.split(',').map(s => s.replace(/[^A-Z]/g, ''))
+                    : [dayCodes[startDay.getDay()]];
+                if (!byDayList.includes(targetCode)) return false;
+                if (countLimit) {
+                    const approxCount = Math.floor(diffWeeks / interval) * byDayList.length + 1;
+                    if (approxCount > countLimit) return false;
+                }
+                return true;
+            }
+            if (freq === 'MONTHLY') {
+                const diffMonths = (targetStart.getFullYear() - startDay.getFullYear()) * 12 + (targetStart.getMonth() - startDay.getMonth());
+                if (diffMonths < 0 || diffMonths % interval !== 0) return false;
+                if (countLimit && (diffMonths / interval) >= countLimit) return false;
+                const targetMonthDay = parts.BYMONTHDAY ? parseInt(parts.BYMONTHDAY, 10) : startDay.getDate();
+                return targetStart.getDate() === targetMonthDay;
+            }
+            if (freq === 'YEARLY') {
+                const diffYears = targetStart.getFullYear() - startDay.getFullYear();
+                if (diffYears < 0 || diffYears % interval !== 0) return false;
+                if (countLimit && (diffYears / interval) >= countLimit) return false;
+                return targetStart.getMonth() === startDay.getMonth() && targetStart.getDate() === startDay.getDate();
+            }
+            return false;
+        }
+
+        function inferScheduleTagFromTitle(title) {
+            const low = (title || '').toLowerCase();
+            if (/plant[aã]o|hospital|escala|sobreaviso/.test(low)) return 'Plantão';
+            if (/estud|aula|curso|prova|artigo|revis[aã]o|leitura|semin[aá]rio/.test(low)) return 'Estudo';
+            if (/treino|academia|corrida|pilates|m[eé]dico|dentista|consulta|fisioterap|terapia/.test(low)) return 'Saúde';
+            if (/reuni[aã]o|trabalho|cl[ií]nica|escrit[oó]rio|call|meeting|projeto/.test(low)) return 'Trabalho';
+            return 'Pessoal';
+        }
+
+        function parseIcsEventsForDate(rawText, targetDate) {
+            // RFC 5545 line unfolding (CRLF/LF seguido de espaço ou tab)
+            const unfolded = String(rawText || '')
+                .replace(/\r\n[ \t]/g, '')
+                .replace(/\n[ \t]/g, '')
+                .replace(/\r\n/g, '\n')
+                .replace(/\r/g, '\n');
+
+            const blocks = unfolded.split('BEGIN:VEVENT').slice(1);
+            const matched = [];
+
+            blocks.forEach((rawBlock) => {
+                const block = rawBlock.split('END:VEVENT')[0];
+                if (/^STATUS:CANCELLED/mi.test(block)) return;
+
+                const lines = block.split('\n');
+                const summaryLine = lines.find(l => /^SUMMARY(?:;[^:]*)?:/i.test(l));
+                const dtStartLine = lines.find(l => /^DTSTART(?:;[^:]*)?:/i.test(l));
+                const dtEndLine = lines.find(l => /^DTEND(?:;[^:]*)?:/i.test(l));
+                const rruleLine = lines.find(l => /^RRULE:/i.test(l));
+
+                if (!summaryLine || !dtStartLine) return;
+
+                const startInfo = parseIcsDateValue(dtStartLine);
+                if (!startInfo) return;
+                const endInfo = dtEndLine ? parseIcsDateValue(dtEndLine) : null;
+
+                // Datas excluídas (EXDATE)
+                const exdateSet = new Set();
+                lines.filter(l => /^EXDATE(?:;[^:]*)?:/i.test(l)).forEach(exLine => {
+                    const colon = exLine.indexOf(':');
+                    const prefix = exLine.slice(0, colon);
+                    const vals = exLine.slice(colon + 1).split(',');
+                    vals.forEach(v => {
+                        const parsedEx = parseIcsDateValue(`${prefix}:${v.trim()}`);
+                        if (parsedEx) exdateSet.add(localDateToISO(parsedEx.date));
+                    });
+                });
+
+                if (icsEventOccursOnDate(startInfo, endInfo, rruleLine, exdateSet, targetDate)) {
+                    const title = unescapeIcsText(summaryLine.slice(summaryLine.indexOf(':') + 1));
+                    if (!title) return;
+                    const hh = startInfo.isAllDay ? '08' : String(startInfo.date.getHours()).padStart(2, '0');
+                    const mm = startInfo.isAllDay ? '00' : String(startInfo.date.getMinutes()).padStart(2, '0');
+                    matched.push({
+                        time: `${hh}:${mm}`,
+                        title: startInfo.isAllDay ? `${title} (Dia todo)` : title,
+                        tag: inferScheduleTagFromTitle(title)
+                    });
+                }
+            });
+
+            return { totalEvents: blocks.length, matched };
+        }
+
         function importGoogleCalendarICS(e) {
             const file = e.target.files?.[0];
             if (!file) return;
+
+            if (/\.zip$/i.test(file.name)) {
+                showToast('O Google Agenda baixa um .zip. Extraia o arquivo e selecione o .ics que está dentro dele.', 'warning');
+                e.target.value = '';
+                return;
+            }
+
             const reader = new FileReader();
             reader.onload = (ev) => {
                 const text = String(ev.target.result || '');
-                const events = text.split('BEGIN:VEVENT').slice(1);
-                const todayCompact = getTodayISO().replace(/-/g, '');
-                let added = 0;
+                if (!text.includes('BEGIN:VCALENDAR') && !text.includes('BEGIN:VEVENT')) {
+                    showToast('Arquivo inválido: não parece ser um calendário .ics válido.', 'error');
+                    return;
+                }
 
-                events.forEach(block => {
-                    const summaryMatch = block.match(/SUMMARY:(.*)/);
-                    const startMatch = block.match(/DTSTART[^:]*:(\d{8})(T(\d{2})(\d{2}))?/);
-                    if (summaryMatch && startMatch && startMatch[1] === todayCompact) {
-                        const hh = startMatch[3] || '09';
-                        const mm = startMatch[4] || '00';
-                        appState.schedule.push({
-                            id: 'ics_' + Date.now() + '_' + added,
-                            time: `${hh}:${mm}`,
-                            title: summaryMatch[1].trim(),
-                            tag: 'Pessoal',
-                            done: false
-                        });
-                        added++;
+                const { totalEvents, matched } = parseIcsEventsForDate(text, new Date());
+                let added = 0;
+                let skippedDup = 0;
+
+                matched.forEach((evItem, idx) => {
+                    const normTitle = evItem.title.toLowerCase().trim();
+                    const exists = appState.schedule.some(s =>
+                        s.time === evItem.time && s.title.toLowerCase().trim() === normTitle
+                    );
+                    if (exists) {
+                        skippedDup++;
+                        return;
                     }
+                    appState.schedule.push({
+                        id: 'ics_' + Date.now() + '_' + idx,
+                        time: evItem.time,
+                        title: evItem.title,
+                        tag: evItem.tag,
+                        done: false
+                    });
+                    added++;
                 });
 
                 renderSchedule();
                 scheduleSaveState();
-                showToast(added > 0 ? `${added} evento(s) de hoje importados!` : 'Nenhum evento encontrado para a data de hoje no arquivo .ics.', added > 0 ? 'success' : 'info');
+
+                if (added > 0) {
+                    showToast(`${added} evento(s) de hoje importado(s) do .ics!${skippedDup > 0 ? ` (${skippedDup} já existiam)` : ''}`, 'success');
+                } else if (skippedDup > 0) {
+                    showToast(`Os ${skippedDup} evento(s) de hoje já estavam no seu cronograma.`, 'info');
+                } else {
+                    showToast(`Arquivo lido (${totalEvents} eventos no total), mas nenhum está agendado para hoje (${formatDateBR(getTodayISO())}).`, 'info');
+                }
             };
-            reader.readAsText(file);
+            reader.readAsText(file, 'UTF-8');
             e.target.value = '';
         }
 
@@ -2446,17 +2747,48 @@
             }
         }
 
-        // --- Hábitos & Contador ---
+        // --- Hábitos / Checklist Editável & Contador ---
         function renderHabits() {
             const list = document.getElementById('habits-list');
-            list.innerHTML = appState.habits.map(h => `
-                <label class="flex items-center gap-3 p-2.5 rounded-xl border ${h.done ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-slate-950/60 border-slate-800 text-slate-200'} cursor-pointer transition-colors">
-                    <input type="checkbox" ${h.done ? 'checked' : ''} onchange="toggleHabit('${h.id}')" class="accent-emerald-500 w-4 h-4 cursor-pointer">
-                    <span class="text-xs font-medium ${h.done ? 'line-through opacity-75' : ''}">${escapeHtml(h.label)}</span>
-                </label>
-            `).join('');
+            const doneCount = appState.habits.filter(h => h.done).length;
+            const badge = document.getElementById('habits-count-badge');
+            if (badge) badge.textContent = `${doneCount}/${appState.habits.length}`;
+
+            if (appState.habits.length === 0) {
+                list.innerHTML = `<div class="text-center py-4 text-xs text-slate-500">Nenhum item no checklist. Adicione acima ou gere com o Agente IA.</div>`;
+            } else {
+                list.innerHTML = appState.habits.map(h => `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${h.done ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-slate-950/60 border-slate-800 text-slate-200'} transition-colors">
+                        <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+                            <input type="checkbox" ${h.done ? 'checked' : ''} onchange="toggleHabit('${h.id}')" class="accent-emerald-500 w-4 h-4 cursor-pointer shrink-0">
+                            <span class="text-xs font-medium ${h.done ? 'line-through opacity-75' : ''} break-words">${escapeHtml(h.label)}</span>
+                            ${h.source === 'ai' ? `<span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/35 shrink-0">IA</span>` : ''}
+                        </label>
+                        <button onclick="deleteHabitItem('${h.id}')" title="Remover item" class="text-slate-600 hover:text-rose-400 text-[11px] p-1 shrink-0">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
             document.getElementById('quick-counter-val').textContent = appState.quickCounter;
             updateDailyProgress();
+        }
+
+        function addHabitItem(e) {
+            e.preventDefault();
+            const input = document.getElementById('habit-new-input');
+            const label = input.value.trim();
+            if (!label) return;
+            appState.habits.push({ id: 'h_' + Date.now(), label, done: false });
+            input.value = '';
+            renderHabits();
+            scheduleSaveState();
+        }
+
+        function deleteHabitItem(id) {
+            appState.habits = appState.habits.filter(h => h.id !== id);
+            renderHabits();
+            scheduleSaveState();
         }
 
         function toggleHabit(id) {
@@ -2475,10 +2807,24 @@
             scheduleSaveState();
         }
 
-        // --- Tarefas ---
+        // --- Tarefas & Prioridades (Gerais) ---
+        const TASK_CATEGORIES = ['Pessoal', 'Trabalho', 'Estudo', 'Finanças', 'Saúde', 'Projetos'];
+
+        function normalizeTaskCategory(cat) {
+            if (!cat) return 'Pessoal';
+            if (TASK_CATEGORIES.includes(cat)) return cat;
+            const legacyMap = {
+                'Estudo / HubRAD': 'Estudo',
+                'Radiologia / Laudos': 'Trabalho',
+                'Treino & Saúde': 'Saúde',
+                'Pessoal / Finanças': 'Pessoal'
+            };
+            return legacyMap[cat] || 'Pessoal';
+        }
+
         function setTaskFilter(cat) {
             currentTaskFilter = cat;
-            ['ALL', 'Estudo / HubRAD', 'Radiologia / Laudos', 'Treino & Saúde', 'Pessoal / Finanças'].forEach(c => {
+            ['ALL', ...TASK_CATEGORIES].forEach(c => {
                 const btn = document.getElementById(`tfilter-${c}`);
                 if (!btn) return;
                 btn.className = c === cat
@@ -2493,9 +2839,11 @@
             const title = document.getElementById('task-title-input').value.trim();
             const category = document.getElementById('task-cat-input').value;
             const priority = document.getElementById('task-prio-input').value;
+            const dueDate = document.getElementById('task-due-input')?.value || '';
             if (!title) return;
-            appState.tasks.unshift({ id: 't_' + Date.now(), title, category, priority, done: false });
+            appState.tasks.unshift({ id: 't_' + Date.now(), title, category, priority, dueDate, done: false });
             document.getElementById('task-title-input').value = '';
+            if (document.getElementById('task-due-input')) document.getElementById('task-due-input').value = '';
             renderTasks();
             scheduleSaveState();
         }
@@ -2515,14 +2863,58 @@
             scheduleSaveState();
         }
 
+        function clearCompletedTasks() {
+            const before = appState.tasks.length;
+            appState.tasks = appState.tasks.filter(t => !t.done);
+            const removed = before - appState.tasks.length;
+            if (removed > 0) {
+                renderTasks();
+                scheduleSaveState();
+                showToast(`${removed} tarefa(s) concluída(s) removida(s).`, 'info');
+            }
+        }
+
+        function sendTaskToSchedule(taskId) {
+            const t = appState.tasks.find(item => item.id === taskId);
+            if (!t) return;
+            const cat = normalizeTaskCategory(t.category);
+            const tagMap = { Trabalho: 'Trabalho', Estudo: 'Estudo', Saúde: 'Saúde', Finanças: 'Pessoal', Projetos: 'Trabalho', Pessoal: 'Pessoal' };
+            const now = new Date();
+            const nextH = String(Math.min(23, now.getHours() + 1)).padStart(2, '0');
+            appState.schedule.push({
+                id: 'sc_t_' + Date.now(),
+                time: `${nextH}:00`,
+                title: t.title,
+                tag: tagMap[cat] || 'Pessoal',
+                done: false
+            });
+            renderSchedule();
+            scheduleSaveState();
+            showToast(`"${t.title}" adicionada ao Cronograma às ${nextH}:00!`, 'success');
+        }
+
+        function getTaskDueBadgeHtml(dueDate) {
+            if (!dueDate) return '';
+            const days = getDaysUntilISO(dueDate);
+            if (days === null) return '';
+            if (days < 0) return `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/35">Atrasada</span>`;
+            if (days === 0) return `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">Hoje</span>`;
+            if (days === 1) return `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Amanhã</span>`;
+            const [y, m, d] = dueDate.split('-');
+            return `<span class="text-[10px] font-mono text-slate-400">${d}/${m}</span>`;
+        }
+
         function renderTasks() {
             const container = document.getElementById('tasks-container');
             const pendingCount = appState.tasks.filter(t => !t.done).length;
+            const doneCount = appState.tasks.length - pendingCount;
             document.getElementById('tasks-count-badge').textContent = `${pendingCount} pendente${pendingCount === 1 ? '' : 's'}`;
+            const clearBtn = document.getElementById('tasks-clear-done-btn');
+            if (clearBtn) clearBtn.classList.toggle('hidden', doneCount === 0);
 
             const filtered = currentTaskFilter === 'ALL'
                 ? appState.tasks
-                : appState.tasks.filter(t => t.category === currentTaskFilter);
+                : appState.tasks.filter(t => normalizeTaskCategory(t.category) === currentTaskFilter);
 
             if (filtered.length === 0) {
                 container.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Nenhuma tarefa nesta categoria.</div>`;
@@ -2530,30 +2922,474 @@
                 return;
             }
 
+            const prioRank = { Alta: 0, Média: 1, Baixa: 2 };
+            const sorted = [...filtered].sort((a, b) => {
+                if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+                const pr = (prioRank[a.priority] ?? 1) - (prioRank[b.priority] ?? 1);
+                if (pr !== 0) return pr;
+                if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+                if (a.dueDate) return -1;
+                if (b.dueDate) return 1;
+                return 0;
+            });
+
             const prioStyle = {
                 Alta: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
                 Média: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
                 Baixa: 'bg-slate-800 text-slate-400 border-slate-700'
             };
 
-            container.innerHTML = filtered.map(t => `
-                <div class="flex items-start justify-between gap-2.5 p-3 rounded-xl border ${t.done ? 'bg-slate-950/40 border-slate-800/50 opacity-60' : 'bg-slate-950/75 border-slate-800'}">
-                    <div class="flex items-start gap-2.5 min-w-0">
-                        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="mt-0.5 accent-cyan-500 w-4 h-4 cursor-pointer">
-                        <div class="min-w-0">
-                            <p class="text-xs font-medium ${t.done ? 'line-through text-slate-500' : 'text-slate-200'} break-words">${escapeHtml(t.title)}</p>
-                            <div class="flex items-center gap-1.5 mt-1">
-                                <span class="text-[10px] text-slate-400">${escapeHtml(t.category)}</span>
-                                <span class="text-[10px] px-1.5 py-0.5 rounded border ${prioStyle[t.priority] || prioStyle.Média}">${escapeHtml(t.priority)}</span>
+            const catStyle = {
+                Trabalho: 'text-cyan-300',
+                Estudo: 'text-violet-300',
+                Finanças: 'text-emerald-300',
+                Saúde: 'text-amber-300',
+                Projetos: 'text-sky-300',
+                Pessoal: 'text-slate-400'
+            };
+
+            container.innerHTML = sorted.map(t => {
+                const cat = normalizeTaskCategory(t.category);
+                return `
+                    <div class="flex items-start justify-between gap-2 p-3 rounded-xl border ${t.done ? 'bg-slate-950/40 border-slate-800/50 opacity-60' : 'bg-slate-950/75 border-slate-800'}">
+                        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="mt-0.5 accent-cyan-500 w-4 h-4 cursor-pointer shrink-0">
+                            <div class="min-w-0">
+                                <p class="text-xs font-medium ${t.done ? 'line-through text-slate-500' : 'text-slate-200'} break-words">${escapeHtml(t.title)}</p>
+                                <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                                    <span class="text-[10px] font-medium ${catStyle[cat] || 'text-slate-400'}">${escapeHtml(cat)}</span>
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded border ${prioStyle[t.priority] || prioStyle.Média}">${escapeHtml(t.priority)}</span>
+                                    ${!t.done ? getTaskDueBadgeHtml(t.dueDate) : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${!t.done ? `
+                                <button onclick="sendTaskToSchedule('${t.id}')" title="Enviar para o Cronograma de hoje" class="text-slate-500 hover:text-cyan-300 text-[11px] p-1">
+                                    <i class="fa-solid fa-calendar-plus"></i>
+                                </button>
+                            ` : ''}
+                            <button onclick="deleteTask('${t.id}')" title="Remover tarefa" class="text-slate-600 hover:text-rose-400 text-xs p-1">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            renderOverview();
+        }
+
+        // --- Agente IA da Rotina (Motor Contextual Local + Gemini API Opcional) ---
+        function openAiAgentModal() {
+            document.getElementById('ai-profile-input').value = appState.aiProfile || '';
+            document.getElementById('ai-gemini-key-input').value = appState.geminiApiKey || '';
+            document.getElementById('ai-auto-apply-input').checked = Boolean(appState.aiAutoApply);
+            document.getElementById('ai-agent-modal').classList.remove('hidden');
+        }
+
+        function closeAiAgentModal() {
+            document.getElementById('ai-agent-modal').classList.add('hidden');
+        }
+
+        function saveAiAgentSettings() {
+            appState.aiProfile = document.getElementById('ai-profile-input').value.trim();
+            appState.geminiApiKey = document.getElementById('ai-gemini-key-input').value.trim();
+            appState.aiAutoApply = Boolean(document.getElementById('ai-auto-apply-input').checked);
+            closeAiAgentModal();
+            renderAiAgentPanel();
+            scheduleSaveState();
+            showToast(appState.geminiApiKey ? 'Perfil salvo! Agente conectado ao Gemini 2.5 Flash.' : 'Perfil salvo! Usando Motor Contextual Local.', 'success');
+        }
+
+        function findFreeTimeWindows(scheduleItems) {
+            const minsList = scheduleItems
+                .filter(s => /^\d{2}:\d{2}$/.test(s.time))
+                .map(s => {
+                    const [h, m] = s.time.split(':').map(Number);
+                    return h * 60 + m;
+                })
+                .sort((a, b) => a - b);
+
+            const windows = [];
+            for (let i = 0; i < minsList.length - 1; i++) {
+                const gap = minsList[i + 1] - minsList[i];
+                if (gap >= 120) {
+                    const start = minsList[i] + 60;
+                    const hh = String(Math.floor(start / 60)).padStart(2, '0');
+                    const mm = String(start % 60).padStart(2, '0');
+                    windows.push(`${hh}:${mm}`);
+                }
+            }
+            return windows;
+        }
+
+        function buildLocalAgendaInsights() {
+            const today = getTodayISO();
+            const todayShifts = (appState.workServices || []).filter(s => s.date === today);
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const tomorrowISO = localDateToISO(tomorrow);
+            const tomorrowShifts = (appState.workServices || []).filter(s => s.date === tomorrowISO);
+
+            const sortedSched = [...appState.schedule].sort((a, b) => a.time.localeCompare(b.time));
+            const pendingTasks = (appState.tasks || []).filter(t => !t.done);
+            const highTasks = pendingTasks.filter(t => t.priority === 'Alta');
+            const overdueTasks = pendingTasks.filter(t => t.dueDate && getDaysUntilISO(t.dueDate) < 0);
+            const urgentVault = typeof getVaultUrgentItems === 'function' ? getVaultUrgentItems() : [];
+            const freeWindows = findFreeTimeWindows(sortedSched);
+            const profileLow = (appState.aiProfile || '').toLowerCase();
+
+            const checklistItems = [];
+            const suggestions = [];
+
+            const pushChecklist = (label, reason) => {
+                if (!checklistItems.some(i => i.label.toLowerCase() === label.toLowerCase())) {
+                    checklistItems.push({ label, reason });
+                }
+            };
+
+            // 1. Baseado nos blocos da agenda / .ics
+            const hasStudyBlock = sortedSched.some(s => s.tag === 'Estudo' || /estud|artigo|prova|aula/i.test(s.title));
+            const hasHealthBlock = sortedSched.some(s => s.tag === 'Saúde' || s.tag === 'Academia' || /treino|academia|corrida/i.test(s.title));
+            const hasMeeting = sortedSched.some(s => /reuni[aã]o|call|meeting|apresenta/i.test(s.title));
+
+            if (todayShifts.length > 0) {
+                pushChecklist('Separar garrafa de água e lanche para o plantão', `Plantão registrado hoje (${todayShifts[0].service})`);
+                pushChecklist('Revisar pendências rápidas antes de assumir o plantão', 'Evita acúmulo de tarefas ao sair do turno');
+                suggestions.push({
+                    title: 'Dia de plantão: proteja sua energia',
+                    detail: `Você tem plantão hoje (${todayShifts[0].service}). Reduza metas extras e foque apenas nas 1–2 prioridades críticas e hidratação.`,
+                    actionType: 'tab',
+                    actionLabel: 'Ver Plantões',
+                    actionPayload: 'work'
+                });
+            }
+
+            if (tomorrowShifts.length > 0) {
+                pushChecklist('Preparar mochila/roupa e dormir cedo para o plantão de amanhã', `Plantão agendado amanhã (${tomorrowShifts[0].service})`);
+            }
+
+            if (hasMeeting) {
+                pushChecklist('Revisar pauta 10 min antes da reunião de hoje', 'Identificado compromisso/reunião no cronograma');
+            }
+
+            if (overdueTasks.length > 0) {
+                pushChecklist(`Resolver tarefa atrasada: ${overdueTasks[0].title}`, 'Tarefa com prazo vencido na lista');
+                suggestions.push({
+                    title: 'Encaixe a tarefa atrasada logo no início',
+                    detail: `"${overdueTasks[0].title}" já passou do prazo. Jogue em um bloco curto hoje para tirar peso mental.`,
+                    actionType: 'schedule',
+                    actionLabel: '+ Jogar na Agenda',
+                    actionPayload: { time: freeWindows[0] || '15:00', title: overdueTasks[0].title, tag: 'Trabalho' }
+                });
+            } else if (highTasks.length > 0) {
+                pushChecklist(`Concluir prioridade alta: ${highTasks[0].title}`, 'Principal prioridade pendente do dia');
+            }
+
+            if (!hasStudyBlock && (appState.timer?.minutes || 0) < 25) {
+                const win = freeWindows[0] || '20:00';
+                pushChecklist('Fazer 1 bloco focado de estudo (25 min)', 'Nenhum bloco de estudo agendado hoje');
+                suggestions.push({
+                    title: `Janela sugerida para estudo às ${win}`,
+                    detail: 'Você ainda não registrou blocos de foco hoje. Um sprint curto de 25 min já mantém a constância sem pesar na rotina.',
+                    actionType: 'schedule',
+                    actionLabel: `+ Agendar às ${win}`,
+                    actionPayload: { time: win, title: 'Bloco de Estudo Focado (25 min)', tag: 'Estudo' }
+                });
+            }
+
+            if (!hasHealthBlock) {
+                const split = appState.gym?.currentSplit || 'A';
+                pushChecklist(`Separar 30–50 min para movimento / Treino ${split}`, 'Sem bloco de saúde/treino na agenda de hoje');
+            }
+
+            if (urgentVault.length > 0) {
+                pushChecklist(`Verificar vencimento no Cofre: ${urgentVault[0].title}`, 'Alerta próximo detectado no Radar de Vencimentos');
+                suggestions.push({
+                    title: `Atenção no Cofre: ${urgentVault[0].title}`,
+                    detail: urgentVault[0].days < 0
+                        ? `Este item venceu há ${Math.abs(urgentVault[0].days)} dia(s). Resolva e clique em Renovar no Cofre.`
+                        : `Vence em ${urgentVault[0].days} dia(s). Vale adiantar esta semana.`,
+                    actionType: 'tab',
+                    actionLabel: 'Abrir Cofre',
+                    actionPayload: 'vault'
+                });
+            }
+
+            if (profileLow.includes('sono') || profileLow.includes('dormir')) {
+                pushChecklist('Desligar telas 30 min antes de dormir', 'Alinhado ao seu perfil pessoal');
+            }
+            if (profileLow.includes('finan') || profileLow.includes('invest')) {
+                pushChecklist('Revisar gastos ou aportes da semana (5 min)', 'Alinhado ao seu perfil pessoal');
+            }
+
+            if (suggestions.length === 0) {
+                suggestions.push({
+                    title: 'Agenda equilibrada — proteja seu bloco principal',
+                    detail: `Você tem ${sortedSched.length} bloco(s) na agenda e ${pendingTasks.length} tarefa(s) pendente(s). Mantenha o ritmo e use o Timer de Foco na aba Estudo.`,
+                    actionType: 'tab',
+                    actionLabel: 'Abrir Estudo',
+                    actionPayload: 'study'
+                });
+            }
+
+            const briefing = todayShifts.length > 0
+                ? `Dia intenso com plantão (${todayShifts[0].service}) e ${sortedSched.length} bloco(s) na agenda. Priorize o essencial e evite sobrecarga.`
+                : `Você tem ${sortedSched.length} bloco(s) programados hoje e ${pendingTasks.length} tarefa(s) pendente(s)${freeWindows.length > 0 ? `, com janela livre por volta de ${freeWindows[0]}` : ''}.`;
+
+            return {
+                mode: 'local',
+                generatedAt: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+                briefing,
+                checklistItems: checklistItems.slice(0, 5),
+                suggestions: suggestions.slice(0, 3)
+            };
+        }
+
+        async function fetchGeminiAgendaInsights(apiKey) {
+            const today = getTodayISO();
+            const contextObj = {
+                dataHoje: formatDateBR(today),
+                perfilUsuario: appState.aiProfile || 'Usuário focado em organização pessoal, produtividade, estudos, finanças e saúde.',
+                agendaHoje: appState.schedule.map(s => ({ hora: s.time, titulo: s.title, tag: s.tag, feito: s.done })),
+                plantoesHoje: (appState.workServices || []).filter(s => s.date === today).map(s => ({ servico: s.service, tipo: s.type })),
+                checklistAtual: appState.habits.map(h => ({ item: h.label, feito: h.done })),
+                tarefasPendentes: (appState.tasks || []).filter(t => !t.done).slice(0, 10).map(t => ({
+                    titulo: t.title, categoria: normalizeTaskCategory(t.category), prioridade: t.priority, prazo: t.dueDate || null
+                })),
+                estudoHojeMinutos: appState.timer?.minutes || 0,
+                treinoSelecionado: appState.gym?.currentSplit || 'A',
+                aguaMl: appState.wellness?.waterMl || 0,
+                alertasCofre: typeof getVaultUrgentItems === 'function' ? getVaultUrgentItems().slice(0, 4) : []
+            };
+
+            const prompt = `Você é o Agente IA pessoal do app LIFEPACS. Analise o JSON de contexto do dia do usuário abaixo e responda APENAS em JSON válido (em português do Brasil), sem markdown, exatamente neste formato:
+{
+  "briefing": "Resumo direto de 1 a 2 frases sobre o dia do usuário.",
+  "checklistItems": [
+    { "label": "Item curto e prático (máx 60 chars) que NÃO esteja repetido em checklistAtual", "reason": "Motivo curto ligado à agenda/contexto" }
+  ],
+  "suggestions": [
+    { "title": "Título curto da sugestão", "detail": "Recomendação personalizada prática em 1-2 frases.", "suggestedTime": "HH:MM opcional se sugerir bloco na agenda ou string vazia", "suggestedTag": "Trabalho|Estudo|Saúde|Pessoal" }
+  ]
+}
+Regras: gere de 3 a 5 checklistItems realmente úteis e derivados da agenda/contexto, e de 2 a 3 suggestions personalizadas.
+Contexto:
+${JSON.stringify(contextObj)}`;
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: 'application/json',
+                        temperature: 0.5
+                    }
+                })
+            });
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const parsed = JSON.parse(rawText);
+
+            return {
+                mode: 'gemini',
+                generatedAt: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+                briefing: parsed.briefing || 'Análise concluída.',
+                checklistItems: Array.isArray(parsed.checklistItems) ? parsed.checklistItems.slice(0, 5) : [],
+                suggestions: (Array.isArray(parsed.suggestions) ? parsed.suggestions.slice(0, 3) : []).map(s => ({
+                    title: s.title || 'Sugestão',
+                    detail: s.detail || '',
+                    actionType: s.suggestedTime && /^\d{2}:\d{2}$/.test(s.suggestedTime) ? 'schedule' : 'task',
+                    actionLabel: s.suggestedTime && /^\d{2}:\d{2}$/.test(s.suggestedTime) ? `+ Agendar ${s.suggestedTime}` : '+ Criar Tarefa',
+                    actionPayload: s.suggestedTime && /^\d{2}:\d{2}$/.test(s.suggestedTime)
+                        ? { time: s.suggestedTime, title: s.title || 'Bloco sugerido', tag: s.suggestedTag || 'Pessoal' }
+                        : { title: s.title || 'Tarefa sugerida', category: s.suggestedTag || 'Pessoal' }
+                }))
+            };
+        }
+
+        function addAiChecklistItem(label) {
+            const clean = String(label || '').trim();
+            if (!clean) return false;
+            const exists = appState.habits.some(h => h.label.toLowerCase().trim() === clean.toLowerCase());
+            if (exists) {
+                showToast('Esse item já está no seu checklist.', 'info');
+                return false;
+            }
+            appState.habits.push({ id: 'hai_' + Date.now() + '_' + Math.floor(Math.random() * 1000), label: clean, done: false, source: 'ai' });
+            renderHabits();
+            renderAiAgentPanel();
+            scheduleSaveState();
+            return true;
+        }
+
+        function addAllAiChecklistItems() {
+            const items = appState.aiLastInsight?.checklistItems || [];
+            let count = 0;
+            items.forEach(item => {
+                const clean = String(item.label || '').trim();
+                if (!clean) return;
+                const exists = appState.habits.some(h => h.label.toLowerCase().trim() === clean.toLowerCase());
+                if (!exists) {
+                    appState.habits.push({ id: 'hai_' + Date.now() + '_' + count, label: clean, done: false, source: 'ai' });
+                    count++;
+                }
+            });
+            renderHabits();
+            renderAiAgentPanel();
+            scheduleSaveState();
+            showToast(count > 0 ? `${count} item(ns) adicionado(s) ao Checklist!` : 'Todos os itens sugeridos já estão no checklist.', count > 0 ? 'success' : 'info');
+        }
+
+        function applyAiSuggestionAction(idx) {
+            const s = appState.aiLastInsight?.suggestions?.[idx];
+            if (!s) return;
+            if (s.actionType === 'tab' && s.actionPayload) {
+                switchMainTab(s.actionPayload);
+            } else if (s.actionType === 'schedule' && s.actionPayload) {
+                appState.schedule.push({
+                    id: 'sc_ai_' + Date.now(),
+                    time: s.actionPayload.time || '15:00',
+                    title: s.actionPayload.title || s.title,
+                    tag: s.actionPayload.tag || 'Pessoal',
+                    done: false
+                });
+                renderSchedule();
+                scheduleSaveState();
+                showToast(`Bloco "${s.actionPayload.title}" adicionado à Agenda!`, 'success');
+            } else if (s.actionType === 'task' && s.actionPayload) {
+                appState.tasks.unshift({
+                    id: 't_ai_' + Date.now(),
+                    title: s.actionPayload.title || s.title,
+                    category: normalizeTaskCategory(s.actionPayload.category),
+                    priority: 'Média',
+                    dueDate: getTodayISO(),
+                    done: false
+                });
+                renderTasks();
+                scheduleSaveState();
+                showToast(`Tarefa "${s.actionPayload.title}" criada!`, 'success');
+            }
+        }
+
+        function renderAiAgentPanel() {
+            const badge = document.getElementById('ai-mode-badge');
+            if (badge) {
+                badge.textContent = appState.geminiApiKey ? 'Gemini 2.5 Flash' : 'Motor Contextual Local';
+            }
+            const out = document.getElementById('ai-agent-output');
+            if (!out) return;
+            const ins = appState.aiLastInsight;
+            if (!ins) {
+                out.innerHTML = `Clique em <strong class="text-slate-200">Gerar Sugestões &amp; Checklist</strong> para analisar seu dia agora (funciona offline com o motor local ou conectado ao <strong class="text-violet-300">Gemini 2.5 Flash</strong> em <em>Perfil &amp; IA</em>).`;
+                return;
+            }
+
+            const existingSet = new Set(appState.habits.map(h => h.label.toLowerCase().trim()));
+            const remainingCount = (ins.checklistItems || []).filter(i => !existingSet.has(String(i.label || '').toLowerCase().trim())).length;
+
+            out.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(ins.briefing)}</p>
+                        <span class="text-[10px] font-mono text-slate-500 shrink-0">${ins.mode === 'gemini' ? 'Gemini IA' : 'Local'} · ${escapeHtml(ins.generatedAt || '')}</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-6 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-violet-300">Sugestões para o Checklist</span>
+                                ${remainingCount > 0 ? `
+                                    <button onclick="addAllAiChecklistItems()" class="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200">
+                                        + Adicionar todos (${remainingCount})
+                                    </button>
+                                ` : `<span class="text-[10px] text-emerald-400">✓ Tudo adicionado</span>`}
+                            </div>
+                            <div class="space-y-1.5">
+                                ${(ins.checklistItems || []).map((item, idx) => {
+                                    const already = existingSet.has(String(item.label || '').toLowerCase().trim());
+                                    return `
+                                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                                            <div class="min-w-0">
+                                                <p class="text-xs font-medium text-slate-100">${escapeHtml(item.label)}</p>
+                                                ${item.reason ? `<p class="text-[10.5px] text-slate-500">${escapeHtml(item.reason)}</p>` : ''}
+                                            </div>
+                                            ${already
+                                                ? `<span class="text-[10px] text-emerald-400 font-semibold shrink-0 px-2">No checklist</span>`
+                                                : `<button onclick="addAiChecklistItem(appState.aiLastInsight.checklistItems[${idx}].label)" class="px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/35 text-[11px] font-semibold shrink-0">+ Checklist</button>`}
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 space-y-2">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-cyan-300 block">Recomendações Personalizadas</span>
+                            <div class="space-y-2">
+                                ${(ins.suggestions || []).map((s, idx) => `
+                                    <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <p class="text-xs font-semibold text-white">${escapeHtml(s.title)}</p>
+                                            ${s.actionLabel ? `
+                                                <button onclick="applyAiSuggestionAction(${idx})" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10.5px] font-semibold shrink-0 whitespace-nowrap">
+                                                    ${escapeHtml(s.actionLabel)}
+                                                </button>
+                                            ` : ''}
+                                        </div>
+                                        <p class="text-[11px] text-slate-400 leading-relaxed">${escapeHtml(s.detail)}</p>
+                                    </div>
+                                `).join('')}
                             </div>
                         </div>
                     </div>
-                    <button onclick="deleteTask('${t.id}')" class="text-slate-600 hover:text-rose-400 text-xs p-1">
-                        <i class="fa-solid fa-trash"></i>
-                    </button>
                 </div>
-            `).join('');
-            renderOverview();
+            `;
+        }
+
+        async function runAgendaAiAgent() {
+            const btn = document.getElementById('ai-run-btn');
+            const out = document.getElementById('ai-agent-output');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Analisando...`;
+            }
+            if (out) {
+                out.innerHTML = `<div class="flex items-center gap-2 text-xs text-violet-300 py-2"><i class="fa-solid fa-spinner fa-spin"></i> Analisando sua agenda, tarefas, saúde e contexto...</div>`;
+            }
+
+            try {
+                let result;
+                if (appState.geminiApiKey) {
+                    try {
+                        result = await fetchGeminiAgendaInsights(appState.geminiApiKey);
+                    } catch (err) {
+                        console.warn('Falha na Gemini API, usando motor local:', err);
+                        result = buildLocalAgendaInsights();
+                        showToast('Não foi possível contatar a Gemini API; usando Motor Contextual Local.', 'warning');
+                    }
+                } else {
+                    result = buildLocalAgendaInsights();
+                }
+
+                appState.aiLastInsight = result;
+                if (appState.aiAutoApply) {
+                    addAllAiChecklistItems();
+                } else {
+                    renderAiAgentPanel();
+                    scheduleSaveState();
+                    showToast('Análise do dia pronta!', 'success');
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-bolt"></i> Gerar Sugestões & Checklist`;
+                }
+            }
         }
 
         // --- Notas Rápidas ---
@@ -4665,6 +5501,7 @@
             renderInvestmentsAll();
             renderGymAll();
             renderVaultAll();
+            renderAiAgentPanel();
             renderOverview();
         }
 
