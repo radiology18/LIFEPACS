@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=6">
+    <link rel="manifest" href="./manifest.webmanifest?v=7">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -183,25 +183,28 @@
                 </div>
             </div>
 
-            <!-- 6 Abas Principais (Trilho Unificado) -->
+            <!-- 7 Abas Principais (Trilho Unificado) -->
             <nav aria-label="Navegação principal" class="flex items-center gap-1 p-1 rounded-2xl bg-slate-900/90 border border-slate-800/90 overflow-x-auto no-scrollbar">
-                <button id="nav-tab-overview" onclick="switchMainTab('overview')" class="px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-semibold transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 shadow-sm shadow-cyan-500/25">
+                <button id="nav-tab-overview" onclick="switchMainTab('overview')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 shadow-sm shadow-cyan-500/25">
                     <i class="fa-solid fa-table-cells-large text-[11px]"></i> Início
                 </button>
-                <button id="nav-tab-agenda" onclick="switchMainTab('agenda')" class="px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
+                <button id="nav-tab-agenda" onclick="switchMainTab('agenda')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
                     <i class="fa-solid fa-calendar-day text-[11px]"></i> Agenda
                 </button>
-                <button id="nav-tab-study" onclick="switchMainTab('study')" class="px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
+                <button id="nav-tab-study" onclick="switchMainTab('study')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
                     <i class="fa-solid fa-book-open text-[11px]"></i> Estudo
                 </button>
-                <button id="nav-tab-work" onclick="switchMainTab('work')" class="px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
+                <button id="nav-tab-work" onclick="switchMainTab('work')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
                     <i class="fa-solid fa-stethoscope text-[11px]"></i> Plantões
                 </button>
-                <button id="nav-tab-investments" onclick="switchMainTab('investments')" class="px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
+                <button id="nav-tab-investments" onclick="switchMainTab('investments')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
                     <i class="fa-solid fa-chart-line text-[11px]"></i> Investimentos
                 </button>
-                <button id="nav-tab-gym" onclick="switchMainTab('gym')" class="px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
+                <button id="nav-tab-gym" onclick="switchMainTab('gym')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
                     <i class="fa-solid fa-heart-pulse text-[11px]"></i> Saúde
+                </button>
+                <button id="nav-tab-vault" onclick="switchMainTab('vault')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
+                    <i class="fa-solid fa-vault text-[11px]"></i> Cofre
                 </button>
             </nav>
 
@@ -267,6 +270,17 @@
                     </button>
                 </div>
             </section>
+
+            <!-- Alerta Dinâmico de Vencimentos do Cofre (exibido apenas se houver item vencido ou <= 30d) -->
+            <div id="ov-vault-alert" class="hidden glass-card rounded-2xl px-4 py-3 border-amber-500/35 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 text-xs sm:text-sm text-amber-200">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-400 shrink-0"></i>
+                    <span id="ov-vault-alert-text">Você tem vencimentos próximos no Cofre.</span>
+                </div>
+                <button onclick="openVaultRenewalsFromOverview()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 text-xs font-semibold transition-colors whitespace-nowrap self-start sm:self-auto">
+                    Ver no Cofre <i class="fa-solid fa-arrow-right text-[10px] ml-1"></i>
+                </button>
+            </div>
 
             <!-- 4 KPIs Principais (Sinais Vitais dos Módulos) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1231,6 +1245,221 @@
                 </div>
             </div>
         </div>
+        <!-- ============================================================ -->
+        <!-- ABA 6: COFRE (DOCUMENTOS, LINKS, VENCIMENTOS E SNIPPETS)     -->
+        <!-- ============================================================ -->
+        <div id="view-vault" class="hidden space-y-6">
+            <!-- Cabeçalho & KPIs do Cofre -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card rounded-2xl p-4">
+                    <span class="text-[11px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-shield text-cyan-400"></i> Documentos
+                    </span>
+                    <div id="vault-kpi-docs" class="text-2xl font-mono font-bold text-white mt-1">0</div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Registros & anexos</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4">
+                    <span class="text-[11px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-link text-sky-400"></i> Links Rápidos
+                    </span>
+                    <div id="vault-kpi-links" class="text-2xl font-mono font-bold text-white mt-1">0</div>
+                    <p id="vault-kpi-links-fav" class="text-[11px] text-slate-500 mt-0.5">0 favoritos</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 border-amber-500/20">
+                    <span class="text-[11px] text-amber-400 uppercase font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-bell"></i> Radar de Vencimentos
+                    </span>
+                    <div id="vault-kpi-alerts" class="text-2xl font-mono font-bold text-amber-400 mt-1">0</div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Em alerta (≤ 30 dias)</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 border-violet-500/20">
+                    <span class="text-[11px] text-violet-400 uppercase font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-copy"></i> Cópias Rápidas
+                    </span>
+                    <div id="vault-kpi-snippets" class="text-2xl font-mono font-bold text-violet-300 mt-1">0</div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">PIX, banco, CNPJ & dados</p>
+                </div>
+            </div>
+
+            <!-- Barra de Subdivisões + Busca + Modo Privacidade -->
+            <section class="glass-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-cyan-500/20">
+                <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-950/80 border border-slate-800 overflow-x-auto no-scrollbar">
+                    <button id="vault-subtab-documents" onclick="switchVaultSubtab('documents')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                        <i class="fa-solid fa-file-shield"></i> Documentos
+                    </button>
+                    <button id="vault-subtab-links" onclick="switchVaultSubtab('links')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-link"></i> Links Rápidos
+                    </button>
+                    <button id="vault-subtab-renewals" onclick="switchVaultSubtab('renewals')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-bell"></i> Vencimentos
+                    </button>
+                    <button id="vault-subtab-snippets" onclick="switchVaultSubtab('snippets')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-copy"></i> Dados & Snippets
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1 lg:w-64">
+                        <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input id="vault-search-input" type="text" oninput="renderVaultAll()" placeholder="Buscar no cofre..." class="w-full bg-slate-950/80 text-xs text-white pl-8 pr-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                    </div>
+                    <button id="vault-privacy-btn" onclick="toggleVaultPrivacy()" title="Ocultar ou mostrar dados sensíveis na tela" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
+                        <i id="vault-privacy-icon" class="fa-solid fa-eye-slash text-cyan-400"></i>
+                        <span id="vault-privacy-label">Ocultar dados</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- SUBDIVISÃO 1: DOCUMENTOS & REGISTROS -->
+            <div id="vault-panel-documents" class="space-y-5">
+                <section class="glass-card rounded-2xl p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-file-shield text-cyan-400"></i> Documentos & Registros
+                            </h2>
+                            <p class="text-[11px] text-slate-400">Guarde números copiáveis, validade, link de nuvem e anexe PDFs ou fotos localmente</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="addVaultDocument(event)" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
+                        <input id="vdoc-title" type="text" placeholder="Título (ex: CRM, RQE, CNH, Passaporte, Diploma)..." required class="md:col-span-4 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                        <select id="vdoc-cat" class="md:col-span-3 bg-slate-900 text-xs text-slate-200 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
+                            <option value="Médico / CRM">Médico / CRM</option>
+                            <option value="Identidade">Identidade</option>
+                            <option value="Fiscal & Financeiro">Fiscal & Financeiro</option>
+                            <option value="Veículo & Imóvel">Veículo & Imóvel</option>
+                            <option value="Saúde & Viagem">Saúde & Viagem</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                        <input id="vdoc-number" type="text" placeholder="Número / Código (opcional)" class="md:col-span-3 bg-slate-900 text-xs font-mono text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                        <input id="vdoc-expiry" type="date" title="Data de validade (opcional)" class="md:col-span-2 bg-slate-900 text-xs font-mono text-slate-200 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
+
+                        <input id="vdoc-url" type="url" placeholder="Link do Drive / iCloud / PDF (opcional)" class="md:col-span-4 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                        <input id="vdoc-notes" type="text" placeholder="Observações curtas (ex: órgão emissor, pasta)..." class="md:col-span-4 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                        <label class="md:col-span-2 bg-slate-900 hover:bg-slate-800 text-xs text-slate-300 px-3 py-2 rounded-lg border border-slate-700 cursor-pointer flex items-center justify-center gap-1.5 truncate transition-colors" title="Anexar arquivo PDF ou imagem salvo localmente no navegador">
+                            <i class="fa-solid fa-paperclip text-cyan-400 shrink-0"></i>
+                            <span id="vdoc-file-label" class="truncate">Anexar PDF/Img</span>
+                            <input id="vdoc-file" type="file" accept=".pdf,image/*,.doc,.docx,.txt" onchange="updateVaultFileLabel(this)" class="hidden">
+                        </label>
+                        <button type="submit" class="md:col-span-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
+                            + Salvar Doc
+                        </button>
+                    </form>
+
+                    <div id="vdoc-cat-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+                    <div id="vault-documents-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+                </section>
+            </div>
+
+            <!-- SUBDIVISÃO 2: LINKS RÁPIDOS -->
+            <div id="vault-panel-links" class="hidden space-y-5">
+                <section class="glass-card rounded-2xl p-5 space-y-4">
+                    <div>
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-link text-sky-400"></i> Links & Ferramentas Frequentes
+                        </h2>
+                        <p class="text-[11px] text-slate-400">Central de acessos rápidos para PACS, escalas, estudo, corretora e serviços pessoais</p>
+                    </div>
+
+                    <form onsubmit="addVaultLink(event)" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
+                        <input id="vlink-title" type="text" placeholder="Nome (ex: RadRef, PACS Hospital, Corretora)..." required class="md:col-span-3 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-sky-500 placeholder-slate-500">
+                        <input id="vlink-url" type="text" placeholder="URL (ex: https://...)" required class="md:col-span-4 bg-slate-900 text-xs font-mono text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-sky-500 placeholder-slate-500">
+                        <select id="vlink-cat" class="md:col-span-2 bg-slate-900 text-xs text-slate-200 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-sky-500">
+                            <option value="Radiologia / PACS">Radiologia / PACS</option>
+                            <option value="Estudo & Artigos">Estudo & Artigos</option>
+                            <option value="Bancos & Corretora">Bancos & Corretora</option>
+                            <option value="Hospitais & Escalas">Hospitais & Escalas</option>
+                            <option value="Pessoal & Governo">Pessoal & Governo</option>
+                        </select>
+                        <input id="vlink-note" type="text" placeholder="Nota curta (opcional)" class="md:col-span-2 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-sky-500 placeholder-slate-500">
+                        <button type="submit" class="md:col-span-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
+                            + Link
+                        </button>
+                    </form>
+
+                    <div id="vlink-cat-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+                    <div id="vault-links-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+                </section>
+            </div>
+
+            <!-- SUBDIVISÃO 3: VENCIMENTOS & RADAR -->
+            <div id="vault-panel-renewals" class="hidden space-y-5">
+                <section class="glass-card rounded-2xl p-5 space-y-4">
+                    <div>
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-bell text-amber-400"></i> Radar de Vencimentos & Obrigações
+                        </h2>
+                        <p class="text-[11px] text-slate-400">Acompanhe anuidades, renovações e obrigações periódicas com aviso automático na Visão Geral</p>
+                    </div>
+
+                    <form onsubmit="addVaultRenewal(event)" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
+                        <input id="vren-title" type="text" placeholder="Obrigação (ex: Anuidade CRM, Seguro Auto, Certificado e-CPF)..." required class="md:col-span-4 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-amber-500 placeholder-slate-500">
+                        <input id="vren-date" type="date" required class="md:col-span-2 bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-amber-500">
+                        <select id="vren-cat" class="md:col-span-2 bg-slate-900 text-xs text-slate-200 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-amber-500">
+                            <option value="Profissional">Profissional</option>
+                            <option value="Documentos">Documentos</option>
+                            <option value="Veículo & Casa">Veículo & Casa</option>
+                            <option value="Fiscal & Financeiro">Fiscal & Financeiro</option>
+                            <option value="Saúde">Saúde</option>
+                        </select>
+                        <select id="vren-rec" class="md:col-span-2 bg-slate-900 text-xs text-slate-200 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-amber-500">
+                            <option value="Anual">Anual (+1 ano)</option>
+                            <option value="Semestral">Semestral (+6m)</option>
+                            <option value="Mensal">Mensal (+1m)</option>
+                            <option value="Único">Único</option>
+                        </select>
+                        <input id="vren-amount" type="number" step="0.01" placeholder="Valor R$ (opc.)" class="md:col-span-2 bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-amber-500 placeholder-slate-500">
+
+                        <input id="vren-notes" type="text" placeholder="Observações ou link de pagamento (opcional)..." class="md:col-span-10 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-amber-500 placeholder-slate-500">
+                        <button type="submit" class="md:col-span-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
+                            + Agendar
+                        </button>
+                    </form>
+
+                    <div id="vault-renewals-list" class="space-y-2.5"></div>
+                </section>
+            </div>
+
+            <!-- SUBDIVISÃO 4: DADOS & CÓPIAS RÁPIDAS (SNIPPETS) -->
+            <div id="vault-panel-snippets" class="hidden space-y-5">
+                <section class="glass-card rounded-2xl p-5 space-y-4">
+                    <div>
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-copy text-violet-400"></i> Dados & Cópias Rápidas (1-Clique)
+                        </h2>
+                        <p class="text-[11px] text-slate-400">Chave PIX, dados bancários para plantões, CNPJ/emissão de NF, endereços e carimbos</p>
+                    </div>
+
+                    <form onsubmit="addVaultSnippet(event)" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
+                        <input id="vsnip-title" type="text" placeholder="Título (ex: PIX Principal, Dados Bancários Plantão, CNPJ)..." required class="md:col-span-5 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500 placeholder-slate-500">
+                        <select id="vsnip-cat" class="md:col-span-3 bg-slate-900 text-xs text-slate-200 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
+                            <option value="PIX & Banco">PIX & Banco</option>
+                            <option value="Fiscal / NF">Fiscal / NF</option>
+                            <option value="Profissional">Profissional</option>
+                            <option value="Endereços">Endereços</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                        <label class="md:col-span-4 flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300 cursor-pointer">
+                            <input id="vsnip-sensitive" type="checkbox" checked class="accent-violet-500 w-3.5 h-3.5">
+                            <span>Ocultar no Modo Privacidade</span>
+                        </label>
+                        <textarea id="vsnip-content" rows="2" required placeholder="Conteúdo copiável (pode ter múltiplas linhas: banco, agência, conta, chave PIX...)..." class="md:col-span-10 bg-slate-900 text-xs font-mono text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500 placeholder-slate-500 resize-y"></textarea>
+                        <button type="submit" class="md:col-span-2 bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
+                            + Salvar
+                        </button>
+                    </form>
+
+                    <div id="vault-snippets-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+                </section>
+            </div>
+
+            <!-- Nota de Privacidade e Armazenamento -->
+            <p class="text-[11px] text-slate-500 flex items-center gap-2 px-1">
+                <i class="fa-solid fa-shield-halved text-cyan-500/70"></i>
+                <span>Registros, links, vencimentos e snippets sincronizam com sua conta na nuvem. Anexos PDF/imagem ficam salvos localmente neste dispositivo (IndexedDB) para manter a sincronização rápida. Evite guardar senhas bancárias em texto puro.</span>
+            </p>
+        </div>
     </main>
 
     <!-- ============================================================ -->
@@ -1466,6 +1695,12 @@
                     waterMl: 0,
                     sleepHours: 7,
                     energy: 4
+                },
+                vault: {
+                    documents: [],
+                    links: [],
+                    renewals: [],
+                    snippets: []
                 }
             };
         }
@@ -1473,6 +1708,11 @@
         let appState = createFreshState();
         let currentTaskFilter = 'ALL';
         let currentWorkChartMode = 'payment';
+        let currentVaultSubtab = 'documents';
+        let currentVaultDocCat = 'ALL';
+        let currentVaultLinkCat = 'ALL';
+        let currentVaultLinksFavOnly = false;
+        let vaultPrivacyHidden = false;
         let authMode = 'login';
 
         // Instâncias de gráficos Chart.js
@@ -1681,11 +1921,11 @@
         }
 
         // ============================================================
-        // 3. NAVEGAÇÃO ENTRE AS 6 ABAS + VISÃO GERAL (COCKPIT)
+        // 3. NAVEGAÇÃO ENTRE AS 7 ABAS + VISÃO GERAL (COCKPIT)
         // ============================================================
         function switchMainTab(tabId) {
             if (tabId === 'focus') tabId = 'agenda';
-            const tabs = ['overview', 'agenda', 'study', 'work', 'investments', 'gym'];
+            const tabs = ['overview', 'agenda', 'study', 'work', 'investments', 'gym', 'vault'];
             if (!tabs.includes(tabId)) tabId = 'overview';
             appState.activeTab = tabId;
 
@@ -1695,10 +1935,10 @@
                 if (!view || !btn) return;
                 if (t === tabId) {
                     view.classList.remove('hidden');
-                    btn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-semibold transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 shadow-sm shadow-cyan-500/25';
+                    btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 shadow-sm shadow-cyan-500/25';
                 } else {
                     view.classList.add('hidden');
-                    btn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75';
+                    btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75';
                 }
             });
 
@@ -1706,6 +1946,7 @@
             if (tabId === 'work') renderWorkAll();
             if (tabId === 'investments') renderInvestmentsAll();
             if (tabId === 'gym') renderGymAll();
+            if (tabId === 'vault') renderVaultAll();
         }
 
         function formatMinutesHuman(mins) {
@@ -1878,6 +2119,23 @@
                             <span class="text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${prioBadge[t.priority] || prioBadge.Média}">${escapeHtml(t.priority)}</span>
                         </div>
                     `).join('');
+                }
+            }
+            // 8. Alerta de Vencimentos do Cofre (<= 30 dias)
+            const alertBox = document.getElementById('ov-vault-alert');
+            const alertText = document.getElementById('ov-vault-alert-text');
+            if (alertBox && alertText && typeof getVaultUrgentItems === 'function') {
+                const urgent = getVaultUrgentItems();
+                if (urgent.length > 0) {
+                    const top = urgent[0];
+                    const whenLabel = top.days < 0
+                        ? `vencido há ${Math.abs(top.days)}d`
+                        : (top.days === 0 ? 'vence hoje' : `vence em ${top.days}d`);
+                    const extra = urgent.length > 1 ? ` (+${urgent.length - 1} outro${urgent.length - 1 > 1 ? 's' : ''})` : '';
+                    alertText.textContent = `Atenção no Cofre: "${top.title}" (${whenLabel})${extra}.`;
+                    alertBox.classList.remove('hidden');
+                } else {
+                    alertBox.classList.add('hidden');
                 }
             }
         }
@@ -3556,6 +3814,715 @@
         }
 
         // ============================================================
+        // 7B. ABA COFRE (DOCUMENTOS, LINKS, VENCIMENTOS, SNIPPETS & INDEXEDDB)
+        // ============================================================
+        const VaultFileStore = (() => {
+            const DB_NAME = 'lifepacs_vault_files_v1';
+            const STORE = 'files';
+
+            function openDB() {
+                return new Promise((resolve, reject) => {
+                    if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
+                    const req = indexedDB.open(DB_NAME, 1);
+                    req.onupgradeneeded = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains(STORE)) {
+                            db.createObjectStore(STORE);
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            }
+
+            return {
+                async save(id, file) {
+                    const db = await openDB();
+                    return new Promise((resolve, reject) => {
+                        const tx = db.transaction(STORE, 'readwrite');
+                        tx.objectStore(STORE).put({
+                            blob: file,
+                            name: file.name,
+                            type: file.type || 'application/octet-stream',
+                            size: file.size
+                        }, id);
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => reject(tx.error);
+                    });
+                },
+                async get(id) {
+                    const db = await openDB();
+                    return new Promise((resolve, reject) => {
+                        const tx = db.transaction(STORE, 'readonly');
+                        const req = tx.objectStore(STORE).get(id);
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => reject(req.error);
+                    });
+                },
+                async remove(id) {
+                    try {
+                        const db = await openDB();
+                        return await new Promise((resolve, reject) => {
+                            const tx = db.transaction(STORE, 'readwrite');
+                            tx.objectStore(STORE).delete(id);
+                            tx.oncomplete = () => resolve();
+                            tx.onerror = () => reject(tx.error);
+                        });
+                    } catch {
+                        return;
+                    }
+                }
+            };
+        })();
+
+        function ensureVaultState() {
+            if (!appState.vault || typeof appState.vault !== 'object') {
+                appState.vault = { documents: [], links: [], renewals: [], snippets: [] };
+            }
+            if (!Array.isArray(appState.vault.documents)) appState.vault.documents = [];
+            if (!Array.isArray(appState.vault.links)) appState.vault.links = [];
+            if (!Array.isArray(appState.vault.renewals)) appState.vault.renewals = [];
+            if (!Array.isArray(appState.vault.snippets)) appState.vault.snippets = [];
+            return appState.vault;
+        }
+
+        function getDaysUntilISO(isoDate) {
+            if (!isoDate) return null;
+            const parts = String(isoDate).split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) return null;
+            const target = new Date(parts[0], parts[1] - 1, parts[2]);
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            return Math.round((target - today) / 86400000);
+        }
+
+        function formatDateBR(isoDate) {
+            if (!isoDate) return '';
+            const parts = String(isoDate).split('-');
+            return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : isoDate;
+        }
+
+        function formatBytesShort(bytes) {
+            const b = Number(bytes) || 0;
+            if (b < 1024) return `${b} B`;
+            if (b < 1048576) return `${(b / 1024).toFixed(0)} KB`;
+            return `${(b / 1048576).toFixed(1)} MB`;
+        }
+
+        function getExpiryBadgeHtml(isoDate) {
+            const days = getDaysUntilISO(isoDate);
+            if (days === null) return '';
+            if (days < 0) {
+                return `<span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/35">Vencido há ${Math.abs(days)}d</span>`;
+            }
+            if (days === 0) {
+                return `<span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-500/40">Vence hoje</span>`;
+            }
+            if (days <= 30) {
+                return `<span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35">Em ${days}d</span>`;
+            }
+            return `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Em ${days}d</span>`;
+        }
+
+        function getVaultUrgentItems() {
+            const v = ensureVaultState();
+            const items = [];
+            v.renewals.forEach(r => {
+                const days = getDaysUntilISO(r.dueDate);
+                if (days !== null && days <= 30) items.push({ title: r.title, days, kind: 'renewal' });
+            });
+            v.documents.forEach(d => {
+                const days = getDaysUntilISO(d.expiry);
+                if (days !== null && days <= 30) items.push({ title: d.title, days, kind: 'document' });
+            });
+            return items.sort((a, b) => a.days - b.days);
+        }
+
+        function openVaultRenewalsFromOverview() {
+            const urgent = getVaultUrgentItems();
+            const targetSub = urgent.length > 0 && urgent[0].kind === 'document' ? 'documents' : 'renewals';
+            switchMainTab('vault');
+            switchVaultSubtab(targetSub);
+        }
+
+        function switchVaultSubtab(subtab) {
+            const subs = ['documents', 'links', 'renewals', 'snippets'];
+            if (!subs.includes(subtab)) subtab = 'documents';
+            currentVaultSubtab = subtab;
+
+            subs.forEach(s => {
+                const panel = document.getElementById(`vault-panel-${s}`);
+                const btn = document.getElementById(`vault-subtab-${s}`);
+                if (!panel || !btn) return;
+                if (s === subtab) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white';
+                }
+            });
+            renderVaultAll();
+        }
+
+        function toggleVaultPrivacy() {
+            vaultPrivacyHidden = !vaultPrivacyHidden;
+            const icon = document.getElementById('vault-privacy-icon');
+            const label = document.getElementById('vault-privacy-label');
+            const btn = document.getElementById('vault-privacy-btn');
+            if (icon) icon.className = vaultPrivacyHidden ? 'fa-solid fa-eye text-amber-400' : 'fa-solid fa-eye-slash text-cyan-400';
+            if (label) label.textContent = vaultPrivacyHidden ? 'Mostrar dados' : 'Ocultar dados';
+            if (btn) {
+                btn.className = vaultPrivacyHidden
+                    ? 'px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors'
+                    : 'px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors';
+            }
+            renderVaultAll();
+        }
+
+        function normalizeVaultUrl(raw) {
+            const trimmed = (raw || '').trim();
+            if (!trimmed) return '';
+            const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+            try {
+                const parsed = new URL(candidate);
+                return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '';
+            } catch {
+                return '';
+            }
+        }
+
+        function getDomainLabel(urlStr) {
+            try {
+                return new URL(urlStr).hostname.replace(/^www\./i, '');
+            } catch {
+                return urlStr;
+            }
+        }
+
+        function updateVaultFileLabel(input) {
+            const lbl = document.getElementById('vdoc-file-label');
+            if (!lbl) return;
+            const f = input?.files?.[0];
+            lbl.textContent = f ? f.name : 'Anexar PDF/Img';
+        }
+
+        // --- Documentos ---
+        async function addVaultDocument(e) {
+            e.preventDefault();
+            const v = ensureVaultState();
+            const title = document.getElementById('vdoc-title').value.trim();
+            if (!title) return;
+            const cat = document.getElementById('vdoc-cat').value;
+            const number = document.getElementById('vdoc-number').value.trim();
+            const expiry = document.getElementById('vdoc-expiry').value;
+            const url = normalizeVaultUrl(document.getElementById('vdoc-url').value);
+            const notes = document.getElementById('vdoc-notes').value.trim();
+            const fileInput = document.getElementById('vdoc-file');
+            const file = fileInput?.files?.[0] || null;
+
+            const id = 'vdoc-' + Date.now();
+            const docEntry = {
+                id,
+                title,
+                category: cat,
+                number,
+                expiry,
+                url,
+                notes,
+                hasLocalFile: false,
+                fileName: '',
+                fileSize: 0,
+                fileType: ''
+            };
+
+            if (file) {
+                try {
+                    await VaultFileStore.save(id, file);
+                    docEntry.hasLocalFile = true;
+                    docEntry.fileName = file.name;
+                    docEntry.fileSize = file.size;
+                    docEntry.fileType = file.type || '';
+                } catch (err) {
+                    showToast('Registro salvo, mas não foi possível armazenar o anexo localmente.', 'warning');
+                }
+            }
+
+            v.documents.unshift(docEntry);
+            document.getElementById('vdoc-title').value = '';
+            document.getElementById('vdoc-number').value = '';
+            document.getElementById('vdoc-expiry').value = '';
+            document.getElementById('vdoc-url').value = '';
+            document.getElementById('vdoc-notes').value = '';
+            if (fileInput) fileInput.value = '';
+            updateVaultFileLabel(null);
+
+            renderVaultAll();
+            renderOverview();
+            scheduleSaveState();
+            showToast('Documento salvo no Cofre!', 'success');
+        }
+
+        async function openVaultAttachment(docId) {
+            try {
+                const record = await VaultFileStore.get(docId);
+                if (!record || !record.blob) {
+                    showToast('Anexo não encontrado neste dispositivo (anexos locais ficam apenas no navegador onde foram enviados).', 'warning');
+                    return;
+                }
+                const objUrl = URL.createObjectURL(record.blob);
+                const opened = window.open(objUrl, '_blank', 'noopener,noreferrer');
+                if (!opened) {
+                    const a = document.createElement('a');
+                    a.href = objUrl;
+                    a.download = record.name || 'documento';
+                    a.click();
+                }
+                setTimeout(() => URL.revokeObjectURL(objUrl), 60000);
+            } catch {
+                showToast('Não foi possível abrir o anexo local.', 'error');
+            }
+        }
+
+        function copyVaultDocNumber(docId) {
+            const doc = ensureVaultState().documents.find(d => d.id === docId);
+            if (doc && doc.number) copyTextSafe(doc.number, `Número de "${doc.title}" copiado!`);
+        }
+
+        function deleteVaultDocument(docId) {
+            const v = ensureVaultState();
+            v.documents = v.documents.filter(d => d.id !== docId);
+            VaultFileStore.remove(docId);
+            renderVaultAll();
+            renderOverview();
+            scheduleSaveState();
+            showToast('Documento removido.', 'info');
+        }
+
+        function setVaultDocCat(cat) {
+            currentVaultDocCat = cat;
+            renderVaultDocuments();
+        }
+
+        function renderVaultDocuments() {
+            const v = ensureVaultState();
+            const q = (document.getElementById('vault-search-input')?.value || '').trim().toLowerCase();
+            const cats = ['ALL', 'Médico / CRM', 'Identidade', 'Fiscal & Financeiro', 'Veículo & Imóvel', 'Saúde & Viagem', 'Outros'];
+            const filterEl = document.getElementById('vdoc-cat-filters');
+            if (filterEl) {
+                filterEl.innerHTML = cats.map(c => `
+                    <button onclick="setVaultDocCat('${c}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${currentVaultDocCat === c ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'}">
+                        ${c === 'ALL' ? 'Todos' : escapeHtml(c)}
+                    </button>
+                `).join('');
+            }
+
+            const filtered = v.documents.filter(d => {
+                if (currentVaultDocCat !== 'ALL' && d.category !== currentVaultDocCat) return false;
+                if (!q) return true;
+                return `${d.title} ${d.category} ${d.number} ${d.notes} ${d.fileName}`.toLowerCase().includes(q);
+            });
+
+            const grid = document.getElementById('vault-documents-grid');
+            if (!grid) return;
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-500">Nenhum documento encontrado. Adicione CRM, RQE, CNH, diplomas ou apólices acima.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(d => {
+                const maskedNum = d.number ? (vaultPrivacyHidden ? '••••••••••' : escapeHtml(d.number)) : '';
+                return `
+                    <div class="bg-slate-950/75 border border-slate-800/90 hover:border-cyan-500/35 rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors">
+                        <div class="space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${escapeHtml(d.category)}</span>
+                                    <h3 class="text-sm font-bold text-white mt-1.5 break-words">${escapeHtml(d.title)}</h3>
+                                </div>
+                                <button onclick="deleteVaultDocument('${d.id}')" title="Remover" class="text-slate-600 hover:text-rose-400 p-1 text-xs shrink-0">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+
+                            ${d.number ? `
+                                <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                                    <span class="text-xs font-mono text-slate-200 truncate">${maskedNum}</span>
+                                    <button onclick="copyVaultDocNumber('${d.id}')" title="Copiar número" class="text-[11px] text-cyan-400 hover:text-cyan-300 font-semibold shrink-0 flex items-center gap-1">
+                                        <i class="fa-regular fa-copy"></i> Copiar
+                                    </button>
+                                </div>
+                            ` : ''}
+
+                            ${d.expiry ? `
+                                <div class="flex items-center justify-between text-[11px] text-slate-400">
+                                    <span>Validade: <strong class="font-mono text-slate-200">${formatDateBR(d.expiry)}</strong></span>
+                                    ${getExpiryBadgeHtml(d.expiry)}
+                                </div>
+                            ` : ''}
+
+                            ${d.notes ? `<p class="text-[11px] text-slate-400 leading-relaxed">${escapeHtml(d.notes)}</p>` : ''}
+                        </div>
+
+                        ${(d.url || d.hasLocalFile) ? `
+                            <div class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-800/80">
+                                ${d.hasLocalFile ? `
+                                    <button onclick="openVaultAttachment('${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[11px] font-semibold flex items-center gap-1.5 max-w-full">
+                                        <i class="fa-solid fa-paperclip shrink-0"></i>
+                                        <span class="truncate">${escapeHtml(d.fileName || 'Anexo')} (${formatBytesShort(d.fileSize)})</span>
+                                    </button>
+                                ` : ''}
+                                ${d.url ? `
+                                    <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-[11px] font-medium flex items-center gap-1.5">
+                                        <i class="fa-solid fa-arrow-up-right-from-square text-sky-400 text-[10px]"></i> Abrir link
+                                    </a>
+                                ` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- Links Rápidos ---
+        function addVaultLink(e) {
+            e.preventDefault();
+            const v = ensureVaultState();
+            const title = document.getElementById('vlink-title').value.trim();
+            const url = normalizeVaultUrl(document.getElementById('vlink-url').value);
+            if (!title || !url) return;
+            const cat = document.getElementById('vlink-cat').value;
+            const note = document.getElementById('vlink-note').value.trim();
+
+            v.links.unshift({
+                id: 'vlink-' + Date.now(),
+                title,
+                url,
+                category: cat,
+                note,
+                favorite: false
+            });
+
+            document.getElementById('vlink-title').value = '';
+            document.getElementById('vlink-url').value = '';
+            document.getElementById('vlink-note').value = '';
+
+            renderVaultAll();
+            scheduleSaveState();
+            showToast('Link salvo no Cofre!', 'success');
+        }
+
+        function toggleVaultLinkFav(id) {
+            const item = ensureVaultState().links.find(l => l.id === id);
+            if (!item) return;
+            item.favorite = !item.favorite;
+            renderVaultAll();
+            scheduleSaveState();
+        }
+
+        function copyVaultLinkUrl(id) {
+            const item = ensureVaultState().links.find(l => l.id === id);
+            if (item) copyTextSafe(item.url, 'Link copiado!');
+        }
+
+        function deleteVaultLink(id) {
+            const v = ensureVaultState();
+            v.links = v.links.filter(l => l.id !== id);
+            renderVaultAll();
+            scheduleSaveState();
+        }
+
+        function setVaultLinkCat(cat) {
+            currentVaultLinkCat = cat;
+            renderVaultLinks();
+        }
+
+        function toggleVaultLinksFavOnly() {
+            currentVaultLinksFavOnly = !currentVaultLinksFavOnly;
+            renderVaultLinks();
+        }
+
+        function renderVaultLinks() {
+            const v = ensureVaultState();
+            const q = (document.getElementById('vault-search-input')?.value || '').trim().toLowerCase();
+            const cats = ['ALL', 'Radiologia / PACS', 'Estudo & Artigos', 'Bancos & Corretora', 'Hospitais & Escalas', 'Pessoal & Governo'];
+            const filterEl = document.getElementById('vlink-cat-filters');
+            if (filterEl) {
+                filterEl.innerHTML = `
+                    <button onclick="toggleVaultLinksFavOnly()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${currentVaultLinksFavOnly ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'}">
+                        <i class="fa-solid fa-star text-[10px] mr-1"></i> Favoritos
+                    </button>
+                ` + cats.map(c => `
+                    <button onclick="setVaultLinkCat('${c}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${currentVaultLinkCat === c ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'}">
+                        ${c === 'ALL' ? 'Todos' : escapeHtml(c)}
+                    </button>
+                `).join('');
+            }
+
+            const filtered = [...v.links]
+                .sort((a, b) => Number(Boolean(b.favorite)) - Number(Boolean(a.favorite)))
+                .filter(l => {
+                    if (currentVaultLinksFavOnly && !l.favorite) return false;
+                    if (currentVaultLinkCat !== 'ALL' && l.category !== currentVaultLinkCat) return false;
+                    if (!q) return true;
+                    return `${l.title} ${l.url} ${l.category} ${l.note}`.toLowerCase().includes(q);
+                });
+
+            const grid = document.getElementById('vault-links-grid');
+            if (!grid) return;
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-500">Nenhum link salvo. Cadastre seus acessos rápidos (PACS, RadRef, escalas, corretora...).</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(l => `
+                <div class="bg-slate-950/75 border ${l.favorite ? 'border-amber-500/35' : 'border-slate-800/90'} hover:border-sky-500/40 rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors">
+                    <div class="space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(l.category)}</span>
+                            <div class="flex items-center gap-1">
+                                <button onclick="toggleVaultLinkFav('${l.id}')" title="Favoritar" class="p-1 text-xs ${l.favorite ? 'text-amber-400' : 'text-slate-600 hover:text-amber-300'}">
+                                    <i class="fa-${l.favorite ? 'solid' : 'regular'} fa-star"></i>
+                                </button>
+                                <button onclick="copyVaultLinkUrl('${l.id}')" title="Copiar URL" class="p-1 text-xs text-slate-500 hover:text-cyan-300">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                                <button onclick="deleteVaultLink('${l.id}')" title="Remover" class="p-1 text-xs text-slate-600 hover:text-rose-400">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="block group">
+                            <h3 class="text-sm font-bold text-white group-hover:text-sky-300 transition-colors flex items-center gap-1.5">
+                                <span class="truncate">${escapeHtml(l.title)}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-500 group-hover:text-sky-400 shrink-0"></i>
+                            </h3>
+                            <p class="text-[11px] font-mono text-slate-500 truncate mt-0.5">${escapeHtml(getDomainLabel(l.url))}</p>
+                        </a>
+                        ${l.note ? `<p class="text-[11px] text-slate-400">${escapeHtml(l.note)}</p>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- Vencimentos & Radar ---
+        function addVaultRenewal(e) {
+            e.preventDefault();
+            const v = ensureVaultState();
+            const title = document.getElementById('vren-title').value.trim();
+            const dueDate = document.getElementById('vren-date').value;
+            if (!title || !dueDate) return;
+            const cat = document.getElementById('vren-cat').value;
+            const recurrence = document.getElementById('vren-rec').value;
+            const amtRaw = document.getElementById('vren-amount').value;
+            const amount = amtRaw !== '' && !isNaN(parseFloat(amtRaw)) ? parseFloat(amtRaw) : null;
+            const notes = document.getElementById('vren-notes').value.trim();
+
+            v.renewals.push({
+                id: 'vren-' + Date.now(),
+                title,
+                dueDate,
+                category: cat,
+                recurrence,
+                amount,
+                notes
+            });
+
+            document.getElementById('vren-title').value = '';
+            document.getElementById('vren-date').value = '';
+            document.getElementById('vren-amount').value = '';
+            document.getElementById('vren-notes').value = '';
+
+            renderVaultAll();
+            renderOverview();
+            scheduleSaveState();
+            showToast('Vencimento adicionado ao Radar!', 'success');
+        }
+
+        function advanceVaultRenewal(id) {
+            const v = ensureVaultState();
+            const item = v.renewals.find(r => r.id === id);
+            if (!item) return;
+
+            if (item.recurrence === 'Único') {
+                v.renewals = v.renewals.filter(r => r.id !== id);
+                renderVaultAll();
+                renderOverview();
+                scheduleSaveState();
+                showToast(`"${item.title}" marcado como concluído!`, 'success');
+                return;
+            }
+
+            const parts = String(item.dueDate).split('-').map(Number);
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            if (item.recurrence === 'Anual') d.setFullYear(d.getFullYear() + 1);
+            else if (item.recurrence === 'Semestral') d.setMonth(d.getMonth() + 6);
+            else if (item.recurrence === 'Mensal') d.setMonth(d.getMonth() + 1);
+
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            item.dueDate = `${yyyy}-${mm}-${dd}`;
+
+            renderVaultAll();
+            renderOverview();
+            scheduleSaveState();
+            showToast(`"${item.title}" renovado para ${formatDateBR(item.dueDate)}!`, 'success');
+        }
+
+        function deleteVaultRenewal(id) {
+            const v = ensureVaultState();
+            v.renewals = v.renewals.filter(r => r.id !== id);
+            renderVaultAll();
+            renderOverview();
+            scheduleSaveState();
+        }
+
+        function renderVaultRenewals() {
+            const v = ensureVaultState();
+            const q = (document.getElementById('vault-search-input')?.value || '').trim().toLowerCase();
+            const filtered = [...v.renewals]
+                .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''))
+                .filter(r => !q || `${r.title} ${r.category} ${r.notes} ${r.recurrence}`.toLowerCase().includes(q));
+
+            const list = document.getElementById('vault-renewals-list');
+            if (!list) return;
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">Nenhum vencimento cadastrado. Adicione anuidade CRM, seguro, IPVA, CNH ou certificado digital.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(r => {
+                const days = getDaysUntilISO(r.dueDate);
+                const urgentBorder = days !== null && days < 0
+                    ? 'border-rose-500/40 bg-rose-500/5'
+                    : (days !== null && days <= 30 ? 'border-amber-500/35 bg-amber-500/5' : 'border-slate-800/90 bg-slate-950/75');
+                return `
+                    <div class="rounded-xl border ${urgentBorder} p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-bold text-white">${escapeHtml(r.title)}</span>
+                                ${getExpiryBadgeHtml(r.dueDate)}
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-slate-400">${escapeHtml(r.category)}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-slate-400">${escapeHtml(r.recurrence)}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                                <span>Data: <strong class="font-mono text-slate-200">${formatDateBR(r.dueDate)}</strong></span>
+                                ${r.amount !== null ? `<span>Estimado: <strong class="font-mono text-amber-300">${formatBRL(r.amount)}</strong></span>` : ''}
+                                ${r.notes ? `<span class="truncate">${escapeHtml(r.notes)}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="advanceVaultRenewal('${r.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                                <i class="fa-solid fa-check"></i> ${r.recurrence === 'Único' ? 'Concluir' : 'Renovar'}
+                            </button>
+                            <button onclick="deleteVaultRenewal('${r.id}')" title="Remover" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-500 hover:text-rose-400 border border-slate-800 text-xs">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- Dados & Snippets ---
+        function addVaultSnippet(e) {
+            e.preventDefault();
+            const v = ensureVaultState();
+            const title = document.getElementById('vsnip-title').value.trim();
+            const content = document.getElementById('vsnip-content').value.trim();
+            if (!title || !content) return;
+            const cat = document.getElementById('vsnip-cat').value;
+            const sensitive = Boolean(document.getElementById('vsnip-sensitive').checked);
+
+            v.snippets.unshift({
+                id: 'vsnip-' + Date.now(),
+                title,
+                category: cat,
+                content,
+                sensitive
+            });
+
+            document.getElementById('vsnip-title').value = '';
+            document.getElementById('vsnip-content').value = '';
+
+            renderVaultAll();
+            scheduleSaveState();
+            showToast('Dado rápido salvo no Cofre!', 'success');
+        }
+
+        function copyVaultSnippet(id) {
+            const item = ensureVaultState().snippets.find(s => s.id === id);
+            if (item) copyTextSafe(item.content, `"${item.title}" copiado!`);
+        }
+
+        function deleteVaultSnippet(id) {
+            const v = ensureVaultState();
+            v.snippets = v.snippets.filter(s => s.id !== id);
+            renderVaultAll();
+            scheduleSaveState();
+        }
+
+        function renderVaultSnippets() {
+            const v = ensureVaultState();
+            const q = (document.getElementById('vault-search-input')?.value || '').trim().toLowerCase();
+            const filtered = v.snippets.filter(s => !q || `${s.title} ${s.category} ${s.content}`.toLowerCase().includes(q));
+
+            const grid = document.getElementById('vault-snippets-grid');
+            if (!grid) return;
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-500">Nenhum dado rápido salvo. Cadastre PIX, dados bancários de plantão, CNPJ ou endereço para copiar em 1 clique.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(s => {
+                const displayVal = (vaultPrivacyHidden && s.sensitive) ? '••••••••••••••••••••' : escapeHtml(s.content);
+                return `
+                    <div class="bg-slate-950/75 border border-slate-800/90 hover:border-violet-500/40 rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors">
+                        <div class="space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">${escapeHtml(s.category)}</span>
+                                    <h3 class="text-sm font-bold text-white mt-1.5">${escapeHtml(s.title)}</h3>
+                                </div>
+                                <button onclick="deleteVaultSnippet('${s.id}')" title="Remover" class="text-slate-600 hover:text-rose-400 p-1 text-xs shrink-0">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                            <pre class="text-xs font-mono text-slate-300 bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 whitespace-pre-wrap break-words leading-relaxed">${displayVal}</pre>
+                        </div>
+                        <button onclick="copyVaultSnippet('${s.id}')" class="w-full py-2 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/35 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i> Copiar
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderVaultAll() {
+            const v = ensureVaultState();
+            const kpiDocs = document.getElementById('vault-kpi-docs');
+            const kpiLinks = document.getElementById('vault-kpi-links');
+            const kpiLinksFav = document.getElementById('vault-kpi-links-fav');
+            const kpiAlerts = document.getElementById('vault-kpi-alerts');
+            const kpiSnips = document.getElementById('vault-kpi-snippets');
+
+            if (kpiDocs) kpiDocs.textContent = v.documents.length;
+            if (kpiLinks) kpiLinks.textContent = v.links.length;
+            if (kpiLinksFav) {
+                const favs = v.links.filter(l => l.favorite).length;
+                kpiLinksFav.textContent = `${favs} favorito${favs === 1 ? '' : 's'}`;
+            }
+            if (kpiAlerts) kpiAlerts.textContent = getVaultUrgentItems().length;
+            if (kpiSnips) kpiSnips.textContent = v.snippets.length;
+
+            renderVaultDocuments();
+            renderVaultLinks();
+            renderVaultRenewals();
+            renderVaultSnippets();
+        }
+
+        // ============================================================
         // 8. BACKUP JSON & CONTROLES DE CONTA
         // ============================================================
         function exportBackupJSON() {
@@ -3603,7 +4570,13 @@
                     ...(loaded.gym || {}),
                     splits: { ...fresh.gym.splits, ...(loaded.gym?.splits || {}) }
                 },
-                wellness: { ...fresh.wellness, ...(loaded.wellness || {}) }
+                wellness: { ...fresh.wellness, ...(loaded.wellness || {}) },
+                vault: {
+                    documents: Array.isArray(loaded.vault?.documents) ? loaded.vault.documents : [],
+                    links: Array.isArray(loaded.vault?.links) ? loaded.vault.links : [],
+                    renewals: Array.isArray(loaded.vault?.renewals) ? loaded.vault.renewals : [],
+                    snippets: Array.isArray(loaded.vault?.snippets) ? loaded.vault.snippets : []
+                }
             };
             renderAllViews();
         }
@@ -3691,6 +4664,7 @@
             renderWorkAll();
             renderInvestmentsAll();
             renderGymAll();
+            renderVaultAll();
             renderOverview();
         }
 
@@ -3722,9 +4696,9 @@
             switchMainTab(appState.activeTab || 'overview');
             fetchWeeklyRsnaArticle(false);
 
-            // Atalhos PWA (?tab=overview|agenda|study|work|investments|gym)
+            // Atalhos PWA (?tab=overview|agenda|study|work|investments|gym|vault)
             const tabParam = new URLSearchParams(window.location.search).get('tab');
-            if (tabParam && ['overview', 'agenda', 'study', 'focus', 'work', 'investments', 'gym'].includes(tabParam)) {
+            if (tabParam && ['overview', 'agenda', 'study', 'focus', 'work', 'investments', 'gym', 'vault'].includes(tabParam)) {
                 switchMainTab(tabParam);
             }
 
