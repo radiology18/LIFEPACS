@@ -2,8 +2,18 @@
 <html lang="pt-BR" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Foco & Rotina • Dashboard R3</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>LIFEPACS • Foco & Rotina • Dashboard R3</title>
+    <meta name="description" content="Painel pessoal de foco, rotina, estudos, serviços, plantões, investimentos e treinos com sincronização em nuvem.">
+    <meta name="theme-color" content="#090d16">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="LIFEPACS">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -37,6 +47,10 @@
             background-color: #090d16;
             color: #f1f5f9;
             font-family: 'Inter', sans-serif;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        header {
+            padding-top: env(safe-area-inset-top);
         }
         .glass-card {
             background: rgba(15, 23, 42, 0.8);
@@ -89,6 +103,9 @@
 
                 <!-- Ações Mobile -->
                 <div class="flex lg:hidden items-center gap-1.5">
+                    <button id="pwa-install-btn-mobile" onclick="triggerPwaInstall()" title="Instalar App" class="hidden px-2.5 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </button>
                     <button onclick="openAccountModal()" title="Conta & Nuvem" class="px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs flex items-center gap-1.5">
                         <span id="cloud-dot-mobile" class="w-2 h-2 rounded-full bg-amber-400"></span>
                         <i class="fa-solid fa-cloud text-cyan-400"></i>
@@ -121,6 +138,9 @@
 
             <!-- Conta & Backup Desktop -->
             <div class="hidden lg:flex items-center gap-2">
+                <button id="pwa-install-btn-desktop" onclick="triggerPwaInstall()" title="Instalar como aplicativo" class="hidden px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-down"></i> Instalar App
+                </button>
                 <button onclick="openAccountModal()" title="Conta e Sincronização na Nuvem" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs font-medium transition-colors flex items-center gap-2">
                     <span id="cloud-dot-desktop" class="w-2 h-2 rounded-full bg-amber-400"></span>
                     <span id="cloud-status-label">Entrar / Nuvem</span>
@@ -1101,6 +1121,42 @@
             <div class="flex justify-end gap-2">
                 <button onclick="closeConfirmModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">Cancelar</button>
                 <button id="confirm-ok-btn" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Instruções de Instalação PWA (iOS / Safari) -->
+    <div id="pwa-ios-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-sm rounded-2xl p-6 space-y-4 border-slate-700 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen-button text-cyan-400"></i> Instalar LIFEPACS
+                </h3>
+                <button onclick="closePwaIosModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Para instalar o <strong>LIFEPACS</strong> na tela inicial do seu iPhone ou iPad:
+            </p>
+            <ol class="space-y-2.5 text-xs text-slate-200">
+                <li class="flex items-start gap-2.5 bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
+                    <span class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold flex items-center justify-center shrink-0">1</span>
+                    <span>Toque no botão <strong>Compartilhar</strong> <i class="fa-solid fa-arrow-up-from-bracket text-cyan-400 mx-0.5"></i> na barra do Safari.</span>
+                </li>
+                <li class="flex items-start gap-2.5 bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
+                    <span class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold flex items-center justify-center shrink-0">2</span>
+                    <span>Role para baixo e toque em <strong>Adicionar à Tela de Início</strong>.</span>
+                </li>
+                <li class="flex items-start gap-2.5 bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
+                    <span class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold flex items-center justify-center shrink-0">3</span>
+                    <span>Confirme tocando em <strong>Adicionar</strong>.</span>
+                </li>
+            </ol>
+            <div class="flex justify-end">
+                <button onclick="closePwaIosModal()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">
+                    Entendi
+                </button>
             </div>
         </div>
     </div>
@@ -3241,7 +3297,105 @@
 
             renderAllViews();
             fetchWeeklyRsnaArticle(false);
+
+            // Atalhos PWA (?tab=focus|work|investments|gym)
+            const tabParam = new URLSearchParams(window.location.search).get('tab');
+            if (tabParam && ['focus', 'work', 'investments', 'gym'].includes(tabParam)) {
+                switchMainTab(tabParam);
+            }
+
+            initPwaSupport();
         });
+
+        // ============================================================
+        // 10. PWA: INSTALAÇÃO & SERVICE WORKER OFFLINE
+        // ============================================================
+        let deferredPwaPrompt = null;
+
+        function isPwaStandalone() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function isIosBrowser() {
+            return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+        }
+
+        function setPwaInstallButtonsVisible(visible) {
+            const deskBtn = document.getElementById('pwa-install-btn-desktop');
+            const mobBtn = document.getElementById('pwa-install-btn-mobile');
+            if (deskBtn) deskBtn.classList.toggle('hidden', !visible);
+            if (mobBtn) mobBtn.classList.toggle('hidden', !visible);
+        }
+
+        function openPwaIosModal() {
+            const el = document.getElementById('pwa-ios-modal');
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closePwaIosModal() {
+            const el = document.getElementById('pwa-ios-modal');
+            if (el) el.classList.add('hidden');
+        }
+
+        async function triggerPwaInstall() {
+            if (deferredPwaPrompt) {
+                deferredPwaPrompt.prompt();
+                const choice = await deferredPwaPrompt.userChoice;
+                if (choice && choice.outcome === 'accepted') {
+                    setPwaInstallButtonsVisible(false);
+                }
+                deferredPwaPrompt = null;
+                return;
+            }
+            if (isIosBrowser() && !isPwaStandalone()) {
+                openPwaIosModal();
+                return;
+            }
+            showToast('Use o menu do navegador para instalar este aplicativo.', 'info');
+        }
+
+        function initPwaSupport() {
+            if (!isPwaStandalone() && isIosBrowser()) {
+                setPwaInstallButtonsVisible(true);
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPwaPrompt = e;
+                if (!isPwaStandalone()) {
+                    setPwaInstallButtonsVisible(true);
+                }
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredPwaPrompt = null;
+                setPwaInstallButtonsVisible(false);
+                showToast('LIFEPACS instalado com sucesso!', 'success');
+            });
+
+            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+                const registerSw = () => {
+                    navigator.serviceWorker.register('./sw.js', { scope: './' })
+                        .then((reg) => {
+                            reg.addEventListener('updatefound', () => {
+                                const newWorker = reg.installing;
+                                if (!newWorker) return;
+                                newWorker.addEventListener('statechange', () => {
+                                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                        showToast('Nova versão do LIFEPACS disponível! Recarregue para atualizar.', 'info');
+                                    }
+                                });
+                            });
+                        })
+                        .catch((err) => console.warn('Service Worker não registrado:', err));
+                };
+                if (document.readyState === 'complete') {
+                    registerSw();
+                } else {
+                    window.addEventListener('load', registerSw);
+                }
+            }
+        }
     </script>
 
     <!-- ============================================================ -->

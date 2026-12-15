@@ -1,10 +1,12 @@
 # LIFEPACS — Foco & Rotina • Dashboard R3
 
-Painel pessoal de foco, rotina, estudos, trabalho, investimentos e treinos com sincronização em nuvem (Firebase).
+Painel pessoal de foco, rotina, estudos, serviços, plantões, investimentos e treinos com sincronização em nuvem (Firebase) e suporte a **PWA instalável** (Android, iOS e Desktop).
 
-## Acesso online (GitHub Pages)
+## Acesso online & Instalação (PWA)
 
 - **App:** https://radiology18.github.io/LIFEPACS/
+- **Android / Desktop (Chrome, Edge):** abra o link acima e clique em **Instalar App** no cabeçalho (ou no ícone de instalação na barra de endereço).
+- **iPhone / iPad (Safari):** abra o link acima → toque em **Compartilhar** → **Adicionar à Tela de Início**.
 
 ## Como baixar / rodar localmente
 
@@ -13,4 +15,8 @@ git clone https://github.com/radiology18/LIFEPACS.git
 cd LIFEPACS
 ```
 
-Depois basta abrir o arquivo `index.html` no navegador (ou rodar um servidor HTTP local).
+Para testar o PWA localmente (Service Worker requer HTTP/HTTPS), sirva a pasta com qualquer servidor estático, por exemplo:
+
+```bash
+npx serve .
+```

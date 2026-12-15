@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="44" y="44" width="424" height="424" rx="88" fill="url(#badge)"/>
+  <rect x="44" y="44" width="424" height="424" rx="88" fill="none" stroke="#67e8f9" stroke-opacity="0.35" stroke-width="6"/>
+  <text x="256" y="294" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="800" font-size="210" letter-spacing="-8" fill="#020617">R3</text>
+  <text x="256" y="388" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="40" letter-spacing="8" fill="#0f172a" opacity="0.82">LIFEPACS</text>
+</svg>
