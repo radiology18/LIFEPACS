@@ -1,8 +1,8 @@
 {
   "id": "/LIFEPACS/",
-  "name": "LIFEPACS — Foco & Rotina • Dashboard R3",
+  "name": "LIFEPACS — Central de Vida",
   "short_name": "LIFEPACS",
-  "description": "Painel pessoal de foco, rotina, estudos, serviços, plantões, investimentos e treinos com sincronização em nuvem.",
+  "description": "Central de Vida: foco, estudos, serviços, plantões, investimentos e saúde com sincronização em nuvem.",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "/LIFEPACS/",
@@ -12,28 +12,28 @@
   "orientation": "any",
   "background_color": "#090d16",
   "theme_color": "#090d16",
-  "categories": ["productivity", "medical", "finance", "fitness"],
+  "categories": ["productivity", "medical", "finance", "health"],
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "./icons/icon-192.png?v=4",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "./icons/icon-512.png?v=4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-maskable-192.png",
+      "src": "./icons/icon-maskable-192.png?v=4",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "./icons/icon-maskable-512.png",
+      "src": "./icons/icon-maskable-512.png?v=4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -45,28 +45,28 @@
       "short_name": "Foco",
       "description": "Abrir timer de foco, agenda e tarefas do dia",
       "url": "./index.html?tab=focus",
-      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Serviços & Plantões",
       "short_name": "Plantões",
       "description": "Registrar e acompanhar plantões e serviços",
       "url": "./index.html?tab=work",
-      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Investimentos",
       "short_name": "Carteira",
       "description": "Consultar patrimônio, cotações e proventos",
       "url": "./index.html?tab=investments",
-      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Academia & Bem-Estar",
-      "short_name": "Treino",
-      "description": "Abrir ficha de treino e timer de descanso",
+      "name": "Saúde",
+      "short_name": "Saúde",
+      "description": "Abrir treinos, descanso e rotina de saúde",
       "url": "./index.html?tab=gym",
-      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

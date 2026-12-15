@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>LIFEPACS • Foco & Rotina • Dashboard R3</title>
-    <meta name="description" content="Painel pessoal de foco, rotina, estudos, serviços, plantões, investimentos e treinos com sincronização em nuvem.">
+    <title>LIFEPACS • Central de Vida</title>
+    <meta name="description" content="LIFEPACS — Central de Vida: foco, estudos, serviços, plantões, investimentos e saúde com sincronização em nuvem.">
     <meta name="theme-color" content="#090d16">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=3">
-    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+    <link rel="manifest" href="./manifest.webmanifest?v=4">
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -23,6 +23,7 @@
             theme: {
                 extend: {
                     fontFamily: {
+                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
                         sans: ['Inter', 'sans-serif'],
                         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
                     }
@@ -31,10 +32,10 @@
         };
     </script>
 
-    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -43,8 +44,13 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <style>
+        html {
+            color-scheme: dark;
+        }
         body {
             background-color: #090d16;
+            background-image: radial-gradient(ellipse 80% 42% at 50% -8%, rgba(14, 165, 233, 0.09), transparent 70%);
+            background-repeat: no-repeat;
             color: #f1f5f9;
             font-family: 'Inter', sans-serif;
             padding-bottom: env(safe-area-inset-bottom);
@@ -52,10 +58,32 @@
         header {
             padding-top: env(safe-area-inset-top);
         }
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+        .font-mono, .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
         .glass-card {
-            background: rgba(15, 23, 42, 0.8);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(51, 65, 85, 0.65);
+            background: rgba(13, 20, 36, 0.86);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(51, 65, 85, 0.58);
+            box-shadow: 0 1px 0 rgba(148, 163, 184, 0.05) inset;
+            transition: border-color 180ms ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(71, 85, 105, 0.78);
+        }
+        :focus-visible {
+            outline: 2px solid rgba(34, 211, 238, 0.75);
+            outline-offset: 2px;
+        }
+        .no-scrollbar {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
         }
         ::-webkit-scrollbar {
             width: 6px;
@@ -85,73 +113,111 @@
     <!-- ============================================================ -->
     <!-- CABEÇALHO E NAVEGAÇÃO PRINCIPAL                              -->
     <!-- ============================================================ -->
-    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <header class="sticky top-0 z-40 bg-[#070b14]/88 backdrop-blur-xl border-b border-slate-800/75 shadow-[0_8px_28px_-14px_rgba(0,0,0,0.7)]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:gap-4">
             <!-- Marca & Data -->
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-slate-950 font-extrabold text-lg shrink-0">
-                        R3
+                    <!-- Logo LIFEPACS (PACS + Pulso Vital) -->
+                    <div class="w-10 h-10 shrink-0 drop-shadow-[0_2px_10px_rgba(6,182,212,0.22)]" aria-hidden="true">
+                        <svg viewBox="0 0 512 512" fill="none" class="w-full h-full">
+                            <defs>
+                                <linearGradient id="hdr-bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#111c33"/>
+                                    <stop offset="100%" stop-color="#050811"/>
+                                </linearGradient>
+                                <linearGradient id="hdr-ring" x1="88" y1="88" x2="424" y2="424" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.78"/>
+                                    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.72"/>
+                                </linearGradient>
+                                <linearGradient id="hdr-pulse" x1="132" y1="256" x2="380" y2="256" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#67e8f9"/>
+                                    <stop offset="50%" stop-color="#22d3ee"/>
+                                    <stop offset="100%" stop-color="#3b82f6"/>
+                                </linearGradient>
+                            </defs>
+                            <rect width="512" height="512" rx="120" fill="url(#hdr-bg)"/>
+                            <rect x="10" y="10" width="492" height="492" rx="112" stroke="#38bdf8" stroke-opacity="0.26" stroke-width="8"/>
+                            <path d="M 118 190 A 152 152 0 0 1 190 118" stroke="url(#hdr-ring)" stroke-width="18" stroke-linecap="round"/>
+                            <path d="M 322 118 A 152 152 0 0 1 394 190" stroke="url(#hdr-ring)" stroke-width="18" stroke-linecap="round"/>
+                            <path d="M 394 322 A 152 152 0 0 1 322 394" stroke="url(#hdr-ring)" stroke-width="18" stroke-linecap="round"/>
+                            <path d="M 190 394 A 152 152 0 0 1 118 322" stroke="url(#hdr-ring)" stroke-width="18" stroke-linecap="round"/>
+                            <line x1="256" y1="74" x2="256" y2="112" stroke="#67e8f9" stroke-opacity="0.82" stroke-width="14" stroke-linecap="round"/>
+                            <line x1="256" y1="400" x2="256" y2="438" stroke="#38bdf8" stroke-opacity="0.72" stroke-width="14" stroke-linecap="round"/>
+                            <line x1="74" y1="256" x2="108" y2="256" stroke="#67e8f9" stroke-opacity="0.62" stroke-width="14" stroke-linecap="round"/>
+                            <line x1="404" y1="256" x2="438" y2="256" stroke="#3b82f6" stroke-opacity="0.62" stroke-width="14" stroke-linecap="round"/>
+                            <polyline points="138,258 182,258 206,222 234,324 274,164 308,292 332,258 374,258" stroke="url(#hdr-pulse)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="274" cy="164" r="18" fill="#cffafe"/>
+                        </svg>
                     </div>
-                    <div>
-                        <h1 class="text-base sm:text-lg font-bold text-white leading-tight tracking-tight">
-                            Foco & Rotina <span class="text-cyan-400 font-medium">• Dashboard</span>
+                    <div class="min-w-0">
+                        <h1 class="font-display text-[17px] sm:text-[18px] font-extrabold tracking-tight leading-none flex items-center">
+                            <span class="text-white">LIFE</span><span class="text-cyan-400">PACS</span>
                         </h1>
-                        <p id="current-date-label" class="text-[11px] text-slate-400 capitalize">Carregando data...</p>
+                        <p class="text-[11px] text-slate-400 leading-none mt-1.5 flex items-center gap-1.5 whitespace-nowrap">
+                            <span class="text-slate-300 font-medium">Central de Vida</span>
+                            <span class="text-slate-600" aria-hidden="true">·</span>
+                            <span id="current-date-label" class="capitalize text-slate-400">Carregando...</span>
+                        </p>
                     </div>
                 </div>
 
                 <!-- Ações Mobile -->
                 <div class="flex lg:hidden items-center gap-1.5">
-                    <button id="pwa-install-btn-mobile" onclick="triggerPwaInstall()" title="Instalar App" class="hidden px-2.5 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 text-xs flex items-center gap-1.5">
+                    <button id="pwa-install-btn-mobile" onclick="triggerPwaInstall()" title="Instalar App" class="hidden px-2.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs flex items-center gap-1.5 transition-colors">
                         <i class="fa-solid fa-mobile-screen-button"></i>
                     </button>
-                    <button onclick="openAccountModal()" title="Conta & Nuvem" class="px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs flex items-center gap-1.5">
+                    <button onclick="openAccountModal()" title="Conta & Nuvem" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800/90 text-xs flex items-center gap-1.5 transition-colors">
                         <span id="cloud-dot-mobile" class="w-2 h-2 rounded-full bg-amber-400"></span>
                         <i class="fa-solid fa-cloud text-cyan-400"></i>
                     </button>
-                    <button onclick="exportBackupJSON()" title="Exportar Backup (.json)" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs">
+                    <div class="flex items-center p-0.5 rounded-xl bg-slate-900/90 border border-slate-800/90">
+                        <button onclick="exportBackupJSON()" title="Exportar Backup (.json)" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-cyan-300 text-xs transition-colors">
+                            <i class="fa-solid fa-download"></i>
+                        </button>
+                        <label title="Restaurar Backup (.json)" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-emerald-300 text-xs cursor-pointer transition-colors">
+                            <i class="fa-solid fa-upload"></i>
+                            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Abas Principais (Trilho Unificado) -->
+            <nav aria-label="Navegação principal" class="flex items-center gap-1 p-1 rounded-2xl bg-slate-900/90 border border-slate-800/90 overflow-x-auto no-scrollbar">
+                <button id="nav-tab-focus" onclick="switchMainTab('focus')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-semibold transition-all duration-150 flex items-center gap-2 whitespace-nowrap bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 shadow-sm shadow-cyan-500/25">
+                    <i class="fa-solid fa-bullseye text-[12px]"></i> Foco & Estudo
+                </button>
+                <button id="nav-tab-work" onclick="switchMainTab('work')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-medium transition-all duration-150 flex items-center gap-2 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
+                    <i class="fa-solid fa-stethoscope text-[12px]"></i> Serviços & Plantões
+                </button>
+                <button id="nav-tab-investments" onclick="switchMainTab('investments')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-medium transition-all duration-150 flex items-center gap-2 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
+                    <i class="fa-solid fa-chart-line text-[12px]"></i> Investimentos
+                </button>
+                <button id="nav-tab-gym" onclick="switchMainTab('gym')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-medium transition-all duration-150 flex items-center gap-2 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
+                    <i class="fa-solid fa-heart-pulse text-[12px]"></i> Saúde
+                </button>
+            </nav>
+
+            <!-- Conta & Ações Compactas Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="pwa-install-btn-desktop" onclick="triggerPwaInstall()" title="Instalar como aplicativo" class="hidden px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-down"></i> Instalar
+                </button>
+                <button onclick="openAccountModal()" title="Conta e Sincronização na Nuvem" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800/90 text-xs font-medium transition-colors flex items-center gap-2">
+                    <span id="cloud-dot-desktop" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="cloud-status-label">Entrar / Nuvem</span>
+                </button>
+                <div class="flex items-center p-0.5 rounded-xl bg-slate-900/90 border border-slate-800/90">
+                    <button onclick="exportBackupJSON()" title="Exportar Backup (.json)" aria-label="Exportar Backup (.json)" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-cyan-300 text-xs transition-colors flex items-center">
                         <i class="fa-solid fa-download"></i>
                     </button>
-                    <label title="Restaurar Backup (.json)" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs cursor-pointer">
+                    <span class="w-px h-4 bg-slate-800" aria-hidden="true"></span>
+                    <label title="Restaurar Backup (.json)" aria-label="Restaurar Backup (.json)" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-emerald-300 text-xs transition-colors flex items-center cursor-pointer">
                         <i class="fa-solid fa-upload"></i>
                         <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
                     </label>
                 </div>
-            </div>
-
-            <!-- 4 Abas Principais -->
-            <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
-                <button id="nav-tab-focus" onclick="switchMainTab('focus')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 whitespace-nowrap bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20">
-                    <i class="fa-solid fa-bullseye"></i> Foco & Estudo
-                </button>
-                <button id="nav-tab-work" onclick="switchMainTab('work')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 whitespace-nowrap bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
-                    <i class="fa-solid fa-stethoscope"></i> Serviços & Plantões
-                </button>
-                <button id="nav-tab-investments" onclick="switchMainTab('investments')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 whitespace-nowrap bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
-                    <i class="fa-solid fa-chart-line"></i> Investimentos
-                </button>
-                <button id="nav-tab-gym" onclick="switchMainTab('gym')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 whitespace-nowrap bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
-                    <i class="fa-solid fa-heart-pulse"></i> Academia & Bem-Estar
-                </button>
-            </nav>
-
-            <!-- Conta & Backup Desktop -->
-            <div class="hidden lg:flex items-center gap-2">
-                <button id="pwa-install-btn-desktop" onclick="triggerPwaInstall()" title="Instalar como aplicativo" class="hidden px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 text-xs font-semibold transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-circle-down"></i> Instalar App
-                </button>
-                <button onclick="openAccountModal()" title="Conta e Sincronização na Nuvem" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs font-medium transition-colors flex items-center gap-2">
-                    <span id="cloud-dot-desktop" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span id="cloud-status-label">Entrar / Nuvem</span>
-                </button>
-                <button onclick="exportBackupJSON()" title="Baixar cópia de segurança (.json)" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-download text-cyan-400"></i> Backup
-                </button>
-                <label title="Restaurar dados (.json)" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-upload text-emerald-400"></i> Restaurar
-                    <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
-                </label>
             </div>
         </div>
     </header>
@@ -1199,7 +1265,7 @@
             { id: 's1', time: '07:30', title: 'Residência / Rotina Matinal', tag: 'Residência', done: false },
             { id: 's2', time: '12:30', title: 'Almoço & Pausa Descompressão', tag: 'Pessoal', done: false },
             { id: 's3', time: '18:00', title: 'Academia (Treino do Dia)', tag: 'Academia', done: false },
-            { id: 's4', time: '20:00', title: 'Estudo R3 / Artigo da Semana', tag: 'Estudo', done: false }
+            { id: 's4', time: '20:00', title: 'Estudo & Artigo da Semana', tag: 'Estudo', done: false }
         ];
 
         function createFreshState() {
@@ -1459,10 +1525,10 @@
                 if (!view || !btn) return;
                 if (t === tabId) {
                     view.classList.remove('hidden');
-                    btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 whitespace-nowrap bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20';
+                    btn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-semibold transition-all duration-150 flex items-center gap-2 whitespace-nowrap bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 shadow-sm shadow-cyan-500/25';
                 } else {
                     view.classList.add('hidden');
-                    btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 whitespace-nowrap bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800';
+                    btn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-medium transition-all duration-150 flex items-center gap-2 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75';
                 }
             });
 
@@ -3148,7 +3214,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `backup-dashboard-r3-${getTodayISO()}.json`;
+            a.download = `backup-lifepacs-${getTodayISO()}.json`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('Backup (.json) exportado!', 'success');
@@ -3278,7 +3344,12 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             const now = new Date();
-            document.getElementById('current-date-label').textContent = now.toLocaleDateString('pt-BR', {
+            const compactDate = now.toLocaleDateString('pt-BR', {
+                weekday: 'short', day: '2-digit', month: 'short'
+            }).replace(/\./g, '').replace(/\s+de\s+/gi, ' ');
+            const dateEl = document.getElementById('current-date-label');
+            dateEl.textContent = compactDate;
+            dateEl.title = now.toLocaleDateString('pt-BR', {
                 weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
             });
             document.getElementById('svc-date').value = getTodayISO();
