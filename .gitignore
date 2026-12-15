@@ -1,0 +1,15 @@
+# Sistema / Editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Logs e temporários
+*.log
+*.tmp
+
+# Dependências e variáveis locais (futuras melhorias)
+node_modules/
+.env
+.env.local
