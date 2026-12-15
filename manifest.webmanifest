@@ -1,8 +1,8 @@
 {
   "id": "/LIFEPACS/",
-  "name": "LIFEPACS — Central de Vida",
+  "name": "LIFEPACS — Estação Pessoal",
   "short_name": "LIFEPACS",
-  "description": "Central de Vida: foco, estudos, serviços, plantões, investimentos e saúde com sincronização em nuvem.",
+  "description": "Estação Pessoal: foco, estudos, serviços, plantões, investimentos e saúde com sincronização em nuvem.",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "/LIFEPACS/",

@@ -1,6 +1,6 @@
-# LIFEPACS — Central de Vida
+# LIFEPACS — Estação Pessoal
 
-Central pessoal de foco, estudos, serviços, plantões, investimentos e saúde com sincronização em nuvem (Firebase) e suporte a **PWA instalável** (Android, iOS e Desktop).
+Estação pessoal de foco, estudos, serviços, plantões, investimentos e saúde com sincronização em nuvem (Firebase) e suporte a **PWA instalável** (Android, iOS e Desktop).
 
 ## Acesso online & Instalação (PWA)
 

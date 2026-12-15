@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>LIFEPACS • Central de Vida</title>
-    <meta name="description" content="LIFEPACS — Central de Vida: foco, estudos, serviços, plantões, investimentos e saúde com sincronização em nuvem.">
+    <title>LIFEPACS • Estação Pessoal</title>
+    <meta name="description" content="LIFEPACS — Estação Pessoal: foco, estudos, serviços, plantões, investimentos e saúde com sincronização em nuvem.">
     <meta name="theme-color" content="#090d16">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=4">
+    <link rel="manifest" href="./manifest.webmanifest?v=5">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -23,8 +23,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'Plus Jakarta Sans', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
                         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
                     }
                 }
@@ -32,10 +32,10 @@
         };
     </script>
 
-    <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+    <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -52,14 +52,14 @@
             background-image: radial-gradient(ellipse 80% 42% at 50% -8%, rgba(14, 165, 233, 0.09), transparent 70%);
             background-repeat: no-repeat;
             color: #f1f5f9;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             padding-bottom: env(safe-area-inset-bottom);
         }
         header {
             padding-top: env(safe-area-inset-top);
         }
         h1, h2, h3, .font-display {
-            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
         }
         .font-mono, .tabular-nums {
             font-variant-numeric: tabular-nums;
@@ -151,13 +151,13 @@
                         </svg>
                     </div>
                     <div class="min-w-0">
-                        <h1 class="font-display text-[17px] sm:text-[18px] font-extrabold tracking-tight leading-none flex items-center">
-                            <span class="text-white">LIFE</span><span class="text-cyan-400">PACS</span>
+                        <h1 class="font-display text-[19px] sm:text-[20px] font-bold tracking-[-0.03em] leading-none flex items-center">
+                            <span class="text-white">LIFE</span><span class="bg-gradient-to-r from-cyan-300 via-cyan-400 to-sky-400 bg-clip-text text-transparent">PACS</span>
                         </h1>
-                        <p class="text-[11px] text-slate-400 leading-none mt-1.5 flex items-center gap-1.5 whitespace-nowrap">
-                            <span class="text-slate-300 font-medium">Central de Vida</span>
-                            <span class="text-slate-600" aria-hidden="true">·</span>
-                            <span id="current-date-label" class="capitalize text-slate-400">Carregando...</span>
+                        <p class="leading-none mt-1.5 flex items-center gap-1.5 whitespace-nowrap">
+                            <span class="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-300/85">Estação Pessoal</span>
+                            <span class="text-slate-600 text-[10px]" aria-hidden="true">·</span>
+                            <span id="current-date-label" class="font-mono text-[10.5px] capitalize text-slate-400">Carregando...</span>
                         </p>
                     </div>
                 </div>
