@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=9">
+    <link rel="manifest" href="./manifest.webmanifest?v=10">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -939,27 +939,43 @@
         <!-- ABA 2: SERVIÇOS & PLANTÕES                                   -->
         <!-- ============================================================ -->
         <div id="view-work" class="hidden space-y-6">
-            <!-- KPIs Financeiros dos Serviços -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- KPIs Financeiros dos Serviços (com A Receber focado no mês atual + Meta Mensal) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div class="glass-card rounded-2xl p-4">
                     <span class="text-[11px] text-slate-400 uppercase font-semibold">Total Lançado</span>
-                    <div id="work-kpi-total" class="text-2xl font-mono font-bold text-white mt-1">R$ 0,00</div>
-                    <p id="work-kpi-count" class="text-[11px] text-slate-500 mt-1">0 serviços cadastrados</p>
+                    <div id="work-kpi-total" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1">R$ 0,00</div>
+                    <p id="work-kpi-count" class="text-[11px] text-slate-500 mt-1">0 serviços • Ticket: R$ 0,00</p>
                 </div>
                 <div class="glass-card rounded-2xl p-4 border-emerald-500/20">
                     <span class="text-[11px] text-emerald-400 uppercase font-semibold">Já Recebido (Pago)</span>
-                    <div id="work-kpi-paid" class="text-2xl font-mono font-bold text-emerald-400 mt-1">R$ 0,00</div>
-                    <p class="text-[11px] text-slate-500 mt-1">Serviços confirmados como pagos</p>
+                    <div id="work-kpi-paid" class="text-xl sm:text-2xl font-mono font-bold text-emerald-400 mt-1">R$ 0,00</div>
+                    <p id="work-kpi-paid-sub" class="text-[11px] text-slate-500 mt-1">Serviços confirmados</p>
                 </div>
-                <div class="glass-card rounded-2xl p-4 border-amber-500/20">
-                    <span class="text-[11px] text-amber-400 uppercase font-semibold">A Receber (Pendente)</span>
-                    <div id="work-kpi-pending" class="text-2xl font-mono font-bold text-amber-400 mt-1">R$ 0,00</div>
-                    <p class="text-[11px] text-slate-500 mt-1">Com valor já definido</p>
+                <div class="glass-card rounded-2xl p-4 border-amber-500/30 bg-amber-500/[0.03]">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] text-amber-400 uppercase font-semibold">A Receber (Mês)</span>
+                        <span id="work-kpi-curr-month-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">MÊS</span>
+                    </div>
+                    <div id="work-kpi-pending" class="text-xl sm:text-2xl font-mono font-bold text-amber-400 mt-1">R$ 0,00</div>
+                    <p id="work-kpi-pending-sub" class="text-[11px] text-slate-400 mt-1 truncate">Outros meses: R$ 0,00</p>
                 </div>
                 <div class="glass-card rounded-2xl p-4 border-cyan-500/20">
                     <span class="text-[11px] text-cyan-400 uppercase font-semibold">Valores "A Definir"</span>
-                    <div id="work-kpi-tbd" class="text-2xl font-mono font-bold text-cyan-400 mt-1">0</div>
-                    <p class="text-[11px] text-slate-500 mt-1">Turnos aguardando fechamento</p>
+                    <div id="work-kpi-tbd" class="text-xl sm:text-2xl font-mono font-bold text-cyan-400 mt-1">0</div>
+                    <p class="text-[11px] text-slate-500 mt-1">Turnos aguardando valor</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 border-violet-500/20 space-y-1.5">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] text-violet-300 uppercase font-semibold">Meta do Mês</span>
+                        <input id="work-monthly-goal-input" type="number" step="500" min="0" placeholder="R$ meta" onchange="updateWorkMonthlyGoal(this.value)" title="Defina sua meta mensal de recebimento" class="w-20 text-right bg-slate-900 text-[10.5px] font-mono text-violet-200 px-1.5 py-0.5 rounded border border-slate-800 focus:outline-none focus:border-violet-500">
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <span id="work-kpi-goal-val" class="text-base font-mono font-bold text-white">R$ 0,00</span>
+                        <span id="work-kpi-goal-pct" class="text-xs font-mono font-bold text-violet-300">0%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                        <div id="work-kpi-goal-bar" class="h-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all duration-500" style="width: 0%"></div>
+                    </div>
                 </div>
             </div>
 
@@ -970,13 +986,13 @@
                         <h2 class="text-base font-semibold text-white flex items-center gap-2">
                             <i class="fa-solid fa-calendar-check text-emerald-400"></i> Fluxo de Caixa por Mês de Recebimento
                         </h2>
-                        <p class="text-xs text-slate-400">Clique em um mês para filtrar a tabela de serviços abaixo</p>
+                        <p class="text-xs text-slate-400">Clique em um mês para filtrar a tabela abaixo (clique novamente para limpar)</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="openReceiptModal()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
+                        <button onclick="openReceiptModal()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition-colors">
                             <i class="fa-solid fa-file-invoice-dollar mr-1"></i> Gerar Recibo / Resumo
                         </button>
-                        <button onclick="exportWorkCSV()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium">
+                        <button onclick="exportWorkCSV()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium transition-colors">
                             <i class="fa-solid fa-file-csv mr-1 text-cyan-400"></i> Exportar CSV
                         </button>
                     </div>
@@ -984,14 +1000,16 @@
                 <div id="work-payment-cards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3"></div>
             </section>
 
-            <!-- Gráficos de Serviços -->
+            <!-- Gráficos de Serviços (Múltiplas Visualizações) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <section class="lg:col-span-8 glass-card rounded-2xl p-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                        <h3 class="text-sm font-semibold text-white">Evolução Mensal dos Serviços</h3>
-                        <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
-                            <button id="chart-mode-payment" onclick="setWorkChartMode('payment')" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500 text-slate-950">Por Mês de Recebimento</button>
-                            <button id="chart-mode-competence" onclick="setWorkChartMode('competence')" class="px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white">Por Mês de Referência</button>
+                        <h3 id="work-evo-chart-title" class="text-sm font-semibold text-white">Recebimento Mensal (Pago vs Pendente)</h3>
+                        <div class="inline-flex flex-wrap rounded-xl bg-slate-950 p-1 border border-slate-800 gap-0.5">
+                            <button id="chart-mode-payment" onclick="setWorkChartMode('payment')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500 text-slate-950">Pago vs Pend.</button>
+                            <button id="chart-mode-competence" onclick="setWorkChartMode('competence')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white">Referência</button>
+                            <button id="chart-mode-trend" onclick="setWorkChartMode('trend')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white">Tendência & Acum.</button>
+                            <button id="chart-mode-volume" onclick="setWorkChartMode('volume')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white">Qtd. Turnos</button>
                         </div>
                     </div>
                     <div class="h-64 relative">
@@ -1000,7 +1018,14 @@
                 </section>
 
                 <section class="lg:col-span-4 glass-card rounded-2xl p-5">
-                    <h3 class="text-sm font-semibold text-white mb-4">Participação por Serviço</h3>
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <h3 id="work-brk-chart-title" class="text-sm font-semibold text-white">Por Serviço</h3>
+                        <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 gap-0.5">
+                            <button id="brk-mode-service" onclick="setWorkBreakMode('service')" class="px-2 py-0.5 rounded-lg text-[10.5px] font-semibold bg-cyan-500 text-slate-950">Local</button>
+                            <button id="brk-mode-type" onclick="setWorkBreakMode('type')" class="px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-slate-400 hover:text-white">Tipo</button>
+                            <button id="brk-mode-ticket" onclick="setWorkBreakMode('ticket')" class="px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-slate-400 hover:text-white">Ticket</button>
+                        </div>
+                    </div>
                     <div class="h-64 relative flex items-center justify-center">
                         <canvas id="work-breakdown-chart"></canvas>
                     </div>
@@ -1009,34 +1034,48 @@
 
             <!-- Cadastro e Tabela de Serviços -->
             <section class="glass-card rounded-2xl p-5 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-clipboard-list text-cyan-400"></i> Relação de Serviços & Plantões
-                    </h2>
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-list text-cyan-400"></i> Relação de Serviços & Plantões
+                        </h2>
+                        <p id="work-filtered-summary" class="text-[11px] text-slate-400 mt-0.5">Exibindo 0 lançamentos</p>
+                    </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <input id="work-filter-search" type="text" oninput="renderWorkTable()" placeholder="Buscar local ou obs..." class="bg-slate-950 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500 w-36 sm:w-44">
                         <select id="work-filter-comp" onchange="renderWorkTable()" class="bg-slate-950 text-xs text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-800">
-                            <option value="ALL">Todos Meses de Referência</option>
+                            <option value="ALL">Todas Referências</option>
                         </select>
-                        <select id="work-filter-pay" onchange="renderWorkTable()" class="bg-slate-950 text-xs text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-800">
-                            <option value="ALL">Todos Meses de Recebimento</option>
+                        <select id="work-filter-pay" onchange="renderWorkTable(); renderWorkKPIsAndCards();" class="bg-slate-950 text-xs text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            <option value="ALL">Todos Recebimentos</option>
                         </select>
+                        <select id="work-filter-status" onchange="renderWorkTable()" class="bg-slate-950 text-xs text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            <option value="ALL">Todos Status</option>
+                            <option value="PENDING">Pendentes</option>
+                            <option value="PAID">Pagos</option>
+                            <option value="TBD">A Definir</option>
+                        </select>
+                        <button id="work-bulk-pay-btn" onclick="markFilteredServicesPaid()" title="Marcar todos os pendentes filtrados como pagos" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-semibold transition-colors">
+                            <i class="fa-solid fa-check-double mr-1"></i> Quitar filtrados
+                        </button>
                         <button onclick="resetWorkFilters()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs text-slate-400 border border-slate-800">Limpar</button>
                     </div>
                 </div>
 
-                <!-- Formulário de Novo Serviço -->
+                <!-- Formulário de Novo Serviço (com autocompletar de locais e meses automáticos) -->
+                <datalist id="work-services-datalist"></datalist>
                 <form onsubmit="handleAddService(event)" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Data</label>
-                        <input id="svc-date" type="date" required class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800">
+                        <input id="svc-date" type="date" required onchange="autofillWorkMonthsFromDate(this.value)" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800">
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Mês Referência</label>
-                        <input id="svc-comp" type="text" placeholder="Ex: NOV/26" required class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 uppercase">
+                        <input id="svc-comp" type="text" placeholder="Ex: DEZ/26" required class="bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800 uppercase">
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Serviço / Local</label>
-                        <input id="svc-name" type="text" placeholder="Ex: USG MADRE" required class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 uppercase">
+                        <input id="svc-name" type="text" list="work-services-datalist" placeholder="Ex: USG MADRE" required class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 uppercase">
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Tipo</label>
@@ -1047,15 +1086,17 @@
                             <option value="PLANTÃO">PLANTÃO</option>
                             <option value="LAUDO">LAUDO</option>
                             <option value="BOLSA">BOLSA</option>
+                            <option value="CONSULTA">CONSULTA</option>
+                            <option value="OUTRO">OUTRO</option>
                         </select>
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Valor (R$)</label>
-                        <input id="svc-value" type="number" step="0.01" placeholder="Vazio=A definir" class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800">
+                        <input id="svc-value" type="number" step="0.01" placeholder="Vazio=A definir" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800">
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Mês Recebimento</label>
-                        <input id="svc-pay" type="text" placeholder="Ex: DEZ/26" required class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 uppercase">
+                        <input id="svc-pay" type="text" placeholder="Ex: JAN/27" required class="bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800 uppercase">
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Observação</label>
@@ -1068,23 +1109,23 @@
                     </div>
                 </form>
 
-                <!-- Tabela -->
-                <div class="overflow-x-auto">
+                <!-- Tabela Polida -->
+                <div class="overflow-x-auto rounded-xl border border-slate-800/80">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                            <tr class="bg-slate-950/80 border-b border-slate-800 text-[10.5px] uppercase tracking-wider text-slate-400">
                                 <th class="py-2.5 px-3">Data</th>
                                 <th class="py-2.5 px-3">Referência</th>
-                                <th class="py-2.5 px-3">Serviço</th>
+                                <th class="py-2.5 px-3">Serviço / Local</th>
                                 <th class="py-2.5 px-3">Tipo</th>
                                 <th class="py-2.5 px-3 text-right">Valor (R$)</th>
                                 <th class="py-2.5 px-3">Recebimento</th>
                                 <th class="py-2.5 px-3">Obs</th>
                                 <th class="py-2.5 px-3 text-center">Status</th>
-                                <th class="py-2.5 px-3 text-right">Ação</th>
+                                <th class="py-2.5 px-3 text-right">Ações</th>
                             </tr>
                         </thead>
-                        <tbody id="work-table-body" class="divide-y divide-slate-800/70 text-xs"></tbody>
+                        <tbody id="work-table-body" class="divide-y divide-slate-800/60 text-xs"></tbody>
                     </table>
                 </div>
             </section>
@@ -1878,6 +1919,72 @@
         </div>
     </div>
 
+    <!-- Modal: Editar Serviço / Plantão -->
+    <div id="edit-service-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-lg rounded-2xl p-6 space-y-4 border-cyan-500/30 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-cyan-400"></i> Editar Lançamento
+                </h3>
+                <button onclick="closeEditServiceModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="saveEditedService(event)" class="space-y-3">
+                <input id="edit-svc-id" type="hidden">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[10px] uppercase text-slate-400 block mb-1">Data</label>
+                        <input id="edit-svc-date" type="date" required class="w-full bg-slate-900 text-xs font-mono text-white px-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="text-[10px] uppercase text-slate-400 block mb-1">Tipo</label>
+                        <select id="edit-svc-type" class="w-full bg-slate-900 text-xs text-white px-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500">
+                            <option value="USG">USG</option>
+                            <option value="TC">TC</option>
+                            <option value="RM">RM</option>
+                            <option value="PLANTÃO">PLANTÃO</option>
+                            <option value="LAUDO">LAUDO</option>
+                            <option value="BOLSA">BOLSA</option>
+                            <option value="CONSULTA">CONSULTA</option>
+                            <option value="OUTRO">OUTRO</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] uppercase text-slate-400 block mb-1">Serviço / Local</label>
+                    <input id="edit-svc-name" type="text" list="work-services-datalist" required class="w-full bg-slate-900 text-xs text-white px-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500 uppercase">
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="text-[10px] uppercase text-slate-400 block mb-1">Mês Referência</label>
+                        <input id="edit-svc-comp" type="text" required class="w-full bg-slate-900 text-xs font-mono text-white px-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500 uppercase">
+                    </div>
+                    <div>
+                        <label class="text-[10px] uppercase text-slate-400 block mb-1">Mês Recebimento</label>
+                        <input id="edit-svc-pay" type="text" required class="w-full bg-slate-900 text-xs font-mono text-white px-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500 uppercase">
+                    </div>
+                    <div>
+                        <label class="text-[10px] uppercase text-slate-400 block mb-1">Valor (R$)</label>
+                        <input id="edit-svc-value" type="number" step="0.01" placeholder="A definir" class="w-full bg-slate-900 text-xs font-mono text-white px-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] uppercase text-slate-400 block mb-1">Observação</label>
+                    <input id="edit-svc-obs" type="text" placeholder="Opcional" class="w-full bg-slate-900 text-xs text-white px-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500">
+                </div>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
+                    <input id="edit-svc-paid" type="checkbox" class="accent-emerald-500 w-4 h-4">
+                    <span class="text-xs text-slate-200 font-medium">Marcar como Pago / Recebido</span>
+                </label>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeEditServiceModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Modal: Configurar Agente IA & Contexto Pessoal -->
     <div id="ai-agent-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="glass-card w-full max-w-lg rounded-2xl p-6 space-y-4 border-violet-500/35 shadow-2xl">
@@ -1978,6 +2085,7 @@
                 schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
                 tasks: [],
                 workServices: [],
+                workMonthlyGoal: 0,
                 investments: [],
                 invTargets: { 'Ações': 35, 'FIIs': 25, 'ETFs': 15, 'Renda Fixa': 25 },
                 invHistory: [],
@@ -2018,6 +2126,7 @@
         let appState = createFreshState();
         let currentTaskFilter = 'ALL';
         let currentWorkChartMode = 'payment';
+        let currentWorkBreakMode = 'service';
         let currentVaultSubtab = 'documents';
         let currentVaultDocCat = 'ALL';
         let currentVaultLinkCat = 'ALL';
@@ -2342,18 +2451,27 @@
                 studyMetaEl.textContent = `${appState.timer?.blocks || 0} blocos • ${appState.quickCounter || 0} no contador`;
             }
 
-            // 3. Plantões & Caixa
-            let workPaid = 0, workPending = 0, workTbd = 0;
+            // 3. Plantões & Caixa (A receber focado no mês atual)
+            const currMonthScore = (now.getFullYear() * 100) + (now.getMonth() + 1);
+            const currMonthLbl = getCurrentMonthLabel();
+            let workPaid = 0, workPendingMonth = 0, workPendingOther = 0, workTbd = 0;
             (appState.workServices || []).forEach(s => {
-                if (s.value === null || isNaN(s.value)) workTbd++;
-                else if (s.paid) workPaid += Number(s.value);
-                else workPending += Number(s.value);
+                if (s.value === null || isNaN(s.value)) {
+                    workTbd++;
+                } else if (s.paid) {
+                    workPaid += Number(s.value);
+                } else {
+                    const pScore = getMonthSortScore(s.pay, s.date, 'payment');
+                    if (pScore === currMonthScore) workPendingMonth += Number(s.value);
+                    else workPendingOther += Number(s.value);
+                }
             });
             const workPendEl = document.getElementById('ov-kpi-work-pending');
             const workMetaEl = document.getElementById('ov-kpi-work-meta');
             if (workPendEl && workMetaEl) {
-                workPendEl.textContent = formatBRL(workPending);
-                workMetaEl.textContent = `A receber • Pago: ${formatBRL(workPaid)}${workTbd > 0 ? ` • ${workTbd} a definir` : ''}`;
+                workPendEl.textContent = formatBRL(workPendingMonth);
+                const otherTxt = workPendingOther > 0 ? ` • Outros: ${formatBRL(workPendingOther)}` : '';
+                workMetaEl.textContent = `A receber (${currMonthLbl})${otherTxt}${workTbd > 0 ? ` • ${workTbd} a definir` : ''}`;
             }
 
             // 4. Investimentos
@@ -4540,6 +4658,29 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         // ============================================================
         // 5. ABA 2: SERVIÇOS & PLANTÕES
         // ============================================================
+        function getMonthLabelFromDateObj(d) {
+            const months = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+            return `${months[d.getMonth()]}/${String(d.getFullYear()).slice(-2)}`;
+        }
+
+        function autofillWorkMonthsFromDate(isoDate) {
+            if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return;
+            const [y, m, day] = isoDate.split('-').map(Number);
+            const refDate = new Date(y, m - 1, day);
+            const payDate = new Date(y, m, 1);
+            const compEl = document.getElementById('svc-comp');
+            const payEl = document.getElementById('svc-pay');
+            if (compEl) compEl.value = getMonthLabelFromDateObj(refDate);
+            if (payEl) payEl.value = getMonthLabelFromDateObj(payDate);
+        }
+
+        function updateWorkMonthlyGoal(rawVal) {
+            const parsed = parseFloat(rawVal);
+            appState.workMonthlyGoal = (!isNaN(parsed) && parsed > 0) ? parsed : 0;
+            renderWorkKPIsAndCards();
+            scheduleSaveState();
+        }
+
         function handleAddService(e) {
             e.preventDefault();
             const date = document.getElementById('svc-date').value;
@@ -4564,12 +4705,70 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             showToast('Serviço lançado com sucesso!', 'success');
         }
 
+        function openEditServiceModal(id) {
+            const svc = appState.workServices.find(s => s.id === id);
+            if (!svc) return;
+            document.getElementById('edit-svc-id').value = svc.id;
+            document.getElementById('edit-svc-date').value = svc.date || getTodayISO();
+            document.getElementById('edit-svc-type').value = svc.type || 'PLANTÃO';
+            document.getElementById('edit-svc-name').value = svc.service || '';
+            document.getElementById('edit-svc-comp').value = svc.comp || '';
+            document.getElementById('edit-svc-pay').value = svc.pay || '';
+            document.getElementById('edit-svc-value').value = (svc.value !== null && !isNaN(svc.value)) ? svc.value : '';
+            document.getElementById('edit-svc-obs').value = svc.obs || '';
+            document.getElementById('edit-svc-paid').checked = Boolean(svc.paid);
+            document.getElementById('edit-service-modal').classList.remove('hidden');
+        }
+
+        function closeEditServiceModal() {
+            document.getElementById('edit-service-modal').classList.add('hidden');
+        }
+
+        function saveEditedService(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-svc-id').value;
+            const svc = appState.workServices.find(s => s.id === id);
+            if (!svc) return;
+            svc.date = document.getElementById('edit-svc-date').value;
+            svc.type = document.getElementById('edit-svc-type').value;
+            svc.service = document.getElementById('edit-svc-name').value.trim().toUpperCase();
+            svc.comp = document.getElementById('edit-svc-comp').value.trim().toUpperCase();
+            svc.pay = document.getElementById('edit-svc-pay').value.trim().toUpperCase();
+            const rawVal = document.getElementById('edit-svc-value').value.trim();
+            svc.value = rawVal === '' ? null : parseFloat(rawVal);
+            svc.obs = document.getElementById('edit-svc-obs').value.trim();
+            svc.paid = Boolean(document.getElementById('edit-svc-paid').checked);
+
+            closeEditServiceModal();
+            renderWorkAll();
+            renderSchedule();
+            scheduleSaveState();
+            showToast('Lançamento atualizado!', 'success');
+        }
+
+        function duplicateService(id) {
+            const svc = appState.workServices.find(s => s.id === id);
+            if (!svc) return;
+            const copy = {
+                ...svc,
+                id: 'w_' + Date.now(),
+                paid: false
+            };
+            appState.workServices.unshift(copy);
+            renderWorkAll();
+            renderSchedule();
+            scheduleSaveState();
+            showToast(`"${svc.service}" duplicado! Clique no lápis para ajustar a data se precisar.`, 'success');
+        }
+
         function updateServiceValue(id, rawVal) {
             const svc = appState.workServices.find(s => s.id === id);
             if (!svc) return;
             svc.value = rawVal === '' ? null : parseFloat(rawVal);
             renderWorkKPIsAndCards();
+            renderWorkTable();
             renderWorkCharts();
+            renderOverview();
             scheduleSaveState();
         }
 
@@ -4589,24 +4788,54 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             showToast('Lançamento removido.', 'info');
         }
 
+        function markFilteredServicesPaid() {
+            const list = getFilteredWorkServices().filter(s => !s.paid);
+            if (list.length === 0) return;
+            list.forEach(s => { s.paid = true; });
+            renderWorkAll();
+            scheduleSaveState();
+            showToast(`${list.length} lançamento(s) marcados como pagos!`, 'success');
+        }
+
         function setWorkChartMode(mode) {
             currentWorkChartMode = mode;
-            const btnPay = document.getElementById('chart-mode-payment');
-            const btnComp = document.getElementById('chart-mode-competence');
-            btnPay.className = mode === 'payment' ? 'px-3 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500 text-slate-950' : 'px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white';
-            btnComp.className = mode === 'competence' ? 'px-3 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500 text-slate-950' : 'px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white';
+            ['payment', 'competence', 'trend', 'volume'].forEach(m => {
+                const btn = document.getElementById(`chart-mode-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500 text-slate-950'
+                    : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white';
+            });
+            renderWorkCharts();
+        }
+
+        function setWorkBreakMode(mode) {
+            currentWorkBreakMode = mode;
+            ['service', 'type', 'ticket'].forEach(m => {
+                const btn = document.getElementById(`brk-mode-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'px-2 py-0.5 rounded-lg text-[10.5px] font-semibold bg-cyan-500 text-slate-950'
+                    : 'px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-slate-400 hover:text-white';
+            });
             renderWorkCharts();
         }
 
         function resetWorkFilters() {
             document.getElementById('work-filter-comp').value = 'ALL';
             document.getElementById('work-filter-pay').value = 'ALL';
+            const st = document.getElementById('work-filter-status');
+            if (st) st.value = 'ALL';
+            const srch = document.getElementById('work-filter-search');
+            if (srch) srch.value = '';
+            renderWorkKPIsAndCards();
             renderWorkTable();
         }
 
         function filterByPaymentMonth(month) {
             const sel = document.getElementById('work-filter-pay');
             sel.value = sel.value === month ? 'ALL' : month;
+            renderWorkKPIsAndCards();
             renderWorkTable();
         }
 
@@ -4615,6 +4844,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             renderWorkKPIsAndCards();
             renderWorkTable();
             renderWorkCharts();
+            renderOverview();
         }
 
         function populateWorkFilterDropdowns() {
@@ -4625,7 +4855,9 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
             const compMap = {};
             const payMap = {};
+            const uniqueLocals = new Set();
             appState.workServices.forEach(s => {
+                if (s.service) uniqueLocals.add(s.service);
                 if (s.comp) {
                     const sc = getMonthSortScore(s.comp, s.date, 'competence');
                     if (!compMap[s.comp] || sc < compMap[s.comp]) compMap[s.comp] = sc;
@@ -4639,42 +4871,96 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const comps = Object.keys(compMap).sort((a, b) => compMap[a] - compMap[b]);
             const pays = Object.keys(payMap).sort((a, b) => payMap[a] - payMap[b]);
 
-            compSel.innerHTML = `<option value="ALL">Todos Meses de Referência</option>` + comps.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-            paySel.innerHTML = `<option value="ALL">Todos Meses de Recebimento</option>` + pays.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+            compSel.innerHTML = `<option value="ALL">Todas Referências</option>` + comps.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            paySel.innerHTML = `<option value="ALL">Todos Recebimentos</option>` + pays.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
 
             if (comps.includes(prevComp)) compSel.value = prevComp;
             if (pays.includes(prevPay)) paySel.value = prevPay;
+
+            const dl = document.getElementById('work-services-datalist');
+            if (dl) {
+                dl.innerHTML = [...uniqueLocals].sort().map(loc => `<option value="${escapeHtml(loc)}">`).join('');
+            }
         }
 
         function renderWorkKPIsAndCards() {
-            let total = 0, paid = 0, pending = 0, tbd = 0;
+            const now = new Date();
+            const currMonthScore = (now.getFullYear() * 100) + (now.getMonth() + 1);
+            const currMonthLabel = getCurrentMonthLabel();
+
+            let total = 0, valuedCount = 0, paid = 0, paidCount = 0;
+            let pendingCurrentMonth = 0, pendingOtherMonths = 0, tbd = 0;
+            let currentMonthTotal = 0;
             const byPayMonth = {};
 
             appState.workServices.forEach(s => {
+                const score = getMonthSortScore(s.pay, s.date, 'payment');
+                const isCurrPayMonth = score === currMonthScore;
+
                 if (s.value === null || isNaN(s.value)) {
                     tbd++;
                 } else {
                     const v = Number(s.value);
                     total += v;
-                    if (s.paid) paid += v;
-                    else pending += v;
+                    valuedCount++;
+                    if (isCurrPayMonth) currentMonthTotal += v;
+                    if (s.paid) {
+                        paid += v;
+                        paidCount++;
+                    } else if (isCurrPayMonth) {
+                        pendingCurrentMonth += v;
+                    } else {
+                        pendingOtherMonths += v;
+                    }
                 }
-                const score = getMonthSortScore(s.pay, s.date, 'payment');
-                if (!byPayMonth[s.pay]) byPayMonth[s.pay] = { total: 0, count: 0, paidCount: 0, sortScore: score };
+
+                if (!byPayMonth[s.pay]) byPayMonth[s.pay] = { total: 0, paidTotal: 0, pendingTotal: 0, count: 0, paidCount: 0, sortScore: score };
                 else if (score < byPayMonth[s.pay].sortScore) byPayMonth[s.pay].sortScore = score;
 
                 byPayMonth[s.pay].count++;
                 if (s.paid) byPayMonth[s.pay].paidCount++;
-                if (s.value !== null && !isNaN(s.value)) byPayMonth[s.pay].total += Number(s.value);
+                if (s.value !== null && !isNaN(s.value)) {
+                    const v = Number(s.value);
+                    byPayMonth[s.pay].total += v;
+                    if (s.paid) byPayMonth[s.pay].paidTotal += v;
+                    else byPayMonth[s.pay].pendingTotal += v;
+                }
             });
 
+            const avgTicket = valuedCount > 0 ? total / valuedCount : 0;
             document.getElementById('work-kpi-total').textContent = formatBRL(total);
-            document.getElementById('work-kpi-count').textContent = `${appState.workServices.length} serviço(s) cadastrado(s)`;
+            document.getElementById('work-kpi-count').textContent = `${appState.workServices.length} turno(s) • Ticket: ${formatBRL(avgTicket)}`;
             document.getElementById('work-kpi-paid').textContent = formatBRL(paid);
-            document.getElementById('work-kpi-pending').textContent = formatBRL(pending);
+            const paidSubEl = document.getElementById('work-kpi-paid-sub');
+            if (paidSubEl) paidSubEl.textContent = `${paidCount} serviço(s) quitado(s)`;
+
+            document.getElementById('work-kpi-pending').textContent = formatBRL(pendingCurrentMonth);
+            const currBadge = document.getElementById('work-kpi-curr-month-badge');
+            if (currBadge) currBadge.textContent = currMonthLabel;
+            const pendSub = document.getElementById('work-kpi-pending-sub');
+            if (pendSub) {
+                pendSub.textContent = pendingOtherMonths > 0
+                    ? `Outros meses: ${formatBRL(pendingOtherMonths)}`
+                    : `Somente pendentes de ${currMonthLabel}`;
+            }
+
             document.getElementById('work-kpi-tbd').textContent = tbd;
 
+            // Meta mensal
+            const goal = Number(appState.workMonthlyGoal) || 0;
+            const goalInput = document.getElementById('work-monthly-goal-input');
+            if (goalInput && document.activeElement !== goalInput) goalInput.value = goal > 0 ? goal : '';
+            const goalValEl = document.getElementById('work-kpi-goal-val');
+            const goalPctEl = document.getElementById('work-kpi-goal-pct');
+            const goalBarEl = document.getElementById('work-kpi-goal-bar');
+            const goalPct = goal > 0 ? Math.min(100, Math.round((currentMonthTotal / goal) * 100)) : 0;
+            if (goalValEl) goalValEl.textContent = formatBRL(currentMonthTotal);
+            if (goalPctEl) goalPctEl.textContent = goal > 0 ? `${goalPct}%` : 'Defina meta';
+            if (goalBarEl) goalBarEl.style.width = `${goalPct}%`;
+
+            // Cards de Fluxo de Caixa por Mês
             const cards = document.getElementById('work-payment-cards');
+            const activePayFilter = document.getElementById('work-filter-pay')?.value || 'ALL';
             const months = Object.keys(byPayMonth).sort((a, b) => byPayMonth[a].sortScore - byPayMonth[b].sortScore);
             if (months.length === 0) {
                 cards.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-3">Lance seu primeiro serviço abaixo para visualizar o fluxo mensal de recebimento.</div>`;
@@ -4683,51 +4969,98 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             cards.innerHTML = months.map(m => {
                 const info = byPayMonth[m];
                 const allPaid = info.count > 0 && info.paidCount === info.count;
+                const isSelected = activePayFilter === m;
+                const isCurr = info.sortScore === currMonthScore;
+                const borderCls = isSelected
+                    ? 'border-cyan-400 ring-1 ring-cyan-400/50 bg-cyan-500/10'
+                    : (allPaid ? 'border-emerald-500/40 bg-slate-950/75 hover:bg-slate-900' : (isCurr ? 'border-amber-500/40 bg-amber-500/[0.04] hover:bg-slate-900' : 'border-slate-800 bg-slate-950/75 hover:bg-slate-900'));
                 return `
-                    <button onclick="filterByPaymentMonth('${escapeHtml(m)}')" class="text-left p-3 rounded-xl bg-slate-950/75 hover:bg-slate-900 border ${allPaid ? 'border-emerald-500/40' : 'border-slate-800'} transition-all">
-                        <span class="text-[10px] font-bold uppercase text-slate-400 block">${escapeHtml(m)}</span>
-                        <span class="text-sm font-mono font-bold ${allPaid ? 'text-emerald-400' : 'text-white'} block mt-0.5">${formatBRL(info.total)}</span>
-                        <span class="text-[10px] text-slate-500">${info.paidCount}/${info.count} pagos</span>
+                    <button onclick="filterByPaymentMonth('${escapeHtml(m)}')" class="text-left p-3 rounded-xl border ${borderCls} transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-bold uppercase ${isSelected ? 'text-cyan-300' : (isCurr ? 'text-amber-300' : 'text-slate-400')}">${escapeHtml(m)}</span>
+                            ${isCurr ? `<span class="text-[9px] font-mono px-1 rounded bg-amber-500/20 text-amber-300">ATUAL</span>` : ''}
+                        </div>
+                        <span class="text-sm font-mono font-bold ${allPaid ? 'text-emerald-400' : 'text-white'} block mt-1">${formatBRL(info.total)}</span>
+                        <span class="text-[10px] text-slate-500 block mt-0.5">${info.paidCount}/${info.count} pagos${info.pendingTotal > 0 ? ` • Falta ${formatBRL(info.pendingTotal)}` : ''}</span>
                     </button>
                 `;
             }).join('');
         }
 
+        function getFilteredWorkServices() {
+            const fComp = document.getElementById('work-filter-comp')?.value || 'ALL';
+            const fPay = document.getElementById('work-filter-pay')?.value || 'ALL';
+            const fStatus = document.getElementById('work-filter-status')?.value || 'ALL';
+            const q = (document.getElementById('work-filter-search')?.value || '').trim().toLowerCase();
+
+            return appState.workServices
+                .filter(s => {
+                    if (fComp !== 'ALL' && s.comp !== fComp) return false;
+                    if (fPay !== 'ALL' && s.pay !== fPay) return false;
+                    if (fStatus === 'PAID' && !s.paid) return false;
+                    if (fStatus === 'PENDING' && (s.paid || s.value === null || isNaN(s.value))) return false;
+                    if (fStatus === 'TBD' && !(s.value === null || isNaN(s.value))) return false;
+                    if (q && !`${s.service} ${s.type} ${s.obs || ''} ${s.comp} ${s.pay}`.toLowerCase().includes(q)) return false;
+                    return true;
+                })
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        }
+
         function renderWorkTable() {
             const tbody = document.getElementById('work-table-body');
-            const fComp = document.getElementById('work-filter-comp').value;
-            const fPay = document.getElementById('work-filter-pay').value;
+            const list = getFilteredWorkServices();
 
-            const list = appState.workServices.filter(s =>
-                (fComp === 'ALL' || s.comp === fComp) &&
-                (fPay === 'ALL' || s.pay === fPay)
-            );
+            let filtTotal = 0, filtPaid = 0, filtPending = 0, pendingCount = 0;
+            list.forEach(s => {
+                if (!s.paid) pendingCount++;
+                if (s.value !== null && !isNaN(s.value)) {
+                    const v = Number(s.value);
+                    filtTotal += v;
+                    if (s.paid) filtPaid += v;
+                    else filtPending += v;
+                }
+            });
+
+            const summaryEl = document.getElementById('work-filtered-summary');
+            if (summaryEl) {
+                summaryEl.textContent = `${list.length} lançamento(s) • Total: ${formatBRL(filtTotal)} • Pago: ${formatBRL(filtPaid)} • Pendente: ${formatBRL(filtPending)}`;
+            }
+            const bulkBtn = document.getElementById('work-bulk-pay-btn');
+            if (bulkBtn) bulkBtn.classList.toggle('hidden', pendingCount === 0);
 
             if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500">Nenhum serviço lançado ainda. Preencha o formulário acima para começar.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500">Nenhum serviço encontrado para o filtro atual.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = list.map(s => `
-                <tr class="hover:bg-slate-900/50 transition-colors">
-                    <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(s.date)}</td>
-                    <td class="py-2.5 px-3 text-slate-300 font-medium">${escapeHtml(s.comp)}</td>
+                <tr class="hover:bg-slate-900/60 transition-colors">
+                    <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(formatDateBR(s.date))}</td>
+                    <td class="py-2.5 px-3 font-mono text-slate-300 font-medium whitespace-nowrap">${escapeHtml(s.comp)}</td>
                     <td class="py-2.5 px-3 text-white font-semibold">${escapeHtml(s.service)}</td>
-                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 text-[10px] font-bold">${escapeHtml(s.type)}</span></td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-800/90 text-cyan-300 border border-slate-700/80 text-[10px] font-bold">${escapeHtml(s.type)}</span></td>
                     <td class="py-2.5 px-3 text-right">
-                        <input type="number" step="0.01" value="${s.value !== null && !isNaN(s.value) ? s.value : ''}" placeholder="A definir" onchange="updateServiceValue('${s.id}', this.value)" class="w-24 text-right bg-slate-950 text-xs font-mono text-white px-2 py-1 rounded border border-slate-800 focus:outline-none focus:border-cyan-500">
+                        <input type="number" step="0.01" value="${s.value !== null && !isNaN(s.value) ? s.value : ''}" placeholder="A definir" onchange="updateServiceValue('${s.id}', this.value)" class="w-24 text-right bg-slate-950 text-xs font-mono text-white px-2 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
                     </td>
-                    <td class="py-2.5 px-3 text-emerald-300 font-medium">${escapeHtml(s.pay)}</td>
-                    <td class="py-2.5 px-3 text-slate-400 max-w-[140px] truncate">${escapeHtml(s.obs || '—')}</td>
+                    <td class="py-2.5 px-3 font-mono text-emerald-300 font-medium whitespace-nowrap">${escapeHtml(s.pay)}</td>
+                    <td class="py-2.5 px-3 text-slate-400 max-w-[150px] truncate" title="${escapeHtml(s.obs || '')}">${escapeHtml(s.obs || '—')}</td>
                     <td class="py-2.5 px-3 text-center">
                         <button onclick="toggleServicePaid('${s.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${s.paid ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-amber-500/15 text-amber-300 border-amber-500/40'}">
                             ${s.paid ? 'PAGO' : 'PENDENTE'}
                         </button>
                     </td>
-                    <td class="py-2.5 px-3 text-right">
-                        <button onclick="deleteService('${s.id}')" title="Excluir" class="text-slate-500 hover:text-rose-400 p-1">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+                    <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                            <button onclick="openEditServiceModal('${s.id}')" title="Editar lançamento" class="text-slate-400 hover:text-cyan-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="duplicateService('${s.id}')" title="Duplicar lançamento" class="text-slate-400 hover:text-emerald-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                            <button onclick="deleteService('${s.id}')" title="Excluir" class="text-slate-500 hover:text-rose-400 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
                     </td>
                 </tr>
             `).join('');
@@ -4740,67 +5073,240 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
             const grouped = {};
             const byService = {};
+            const byServiceCount = {};
+            const byType = {};
 
             appState.workServices.forEach(s => {
-                const v = (s.value !== null && !isNaN(s.value)) ? Number(s.value) : 0;
-                const key = currentWorkChartMode === 'payment' ? s.pay : s.comp;
-                const score = getMonthSortScore(key, s.date, currentWorkChartMode);
-                if (!grouped[key]) grouped[key] = { total: 0, sortScore: score };
+                const hasVal = s.value !== null && !isNaN(s.value);
+                const v = hasVal ? Number(s.value) : 0;
+                const axisRole = (currentWorkChartMode === 'competence' || currentWorkChartMode === 'volume') ? 'competence' : 'payment';
+                const key = (axisRole === 'competence' ? s.comp : s.pay) || 'SEM MÊS';
+                const score = getMonthSortScore(key, s.date, axisRole);
+                if (!grouped[key]) grouped[key] = { total: 0, paid: 0, pending: 0, count: 0, sortScore: score };
                 else if (score < grouped[key].sortScore) grouped[key].sortScore = score;
                 grouped[key].total += v;
+                grouped[key].count += 1;
+                if (s.paid) grouped[key].paid += v;
+                else grouped[key].pending += v;
 
                 byService[s.service] = (byService[s.service] || 0) + v;
+                if (hasVal) byServiceCount[s.service] = (byServiceCount[s.service] || 0) + 1;
+                byType[s.type] = (byType[s.type] || 0) + v;
             });
 
             const labels = Object.keys(grouped).sort((a, b) => grouped[a].sortScore - grouped[b].sortScore);
-            const values = labels.map(k => grouped[k].total);
+            const safeLabels = labels.length ? labels : ['Sem dados'];
+            const titleEl = document.getElementById('work-evo-chart-title');
+
+            const fmtCurrencyTick = (v) => 'R$ ' + Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+            const currencyTooltip = {
+                callbacks: {
+                    label: (ctx) => `${ctx.dataset.label}: ${formatBRL(ctx.parsed.y ?? ctx.parsed)}`
+                }
+            };
 
             if (workEvoChart) workEvoChart.destroy();
-            workEvoChart = new Chart(evoCanvas, {
-                type: 'bar',
-                data: {
-                    labels: labels.length ? labels : ['Sem dados'],
-                    datasets: [{
-                        label: currentWorkChartMode === 'payment' ? 'Recebimento (R$)' : 'Referência (R$)',
-                        data: values.length ? values : [0],
-                        backgroundColor: 'rgba(6, 182, 212, 0.7)',
-                        borderColor: '#22d3ee',
-                        borderWidth: 1,
-                        borderRadius: 8
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
-                        y: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(51,65,85,0.4)' } }
-                    }
-                }
-            });
 
-            const sLabels = Object.keys(byService);
-            const sValues = sLabels.map(k => byService[k]);
-            if (workBreakChart) workBreakChart.destroy();
-            workBreakChart = new Chart(brkCanvas, {
-                type: 'doughnut',
-                data: {
-                    labels: sLabels.length ? sLabels : ['Sem dados'],
-                    datasets: [{
-                        data: sValues.length ? sValues : [1],
-                        backgroundColor: sValues.length ? ['#06b6d4', '#10b981', '#8b5cf6', '#f59e0b', '#f43f5e', '#3b82f6'] : ['#1e293b'],
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 } }
+            if (currentWorkChartMode === 'payment') {
+                if (titleEl) titleEl.textContent = 'Recebimento Mensal (Pago vs Pendente)';
+                workEvoChart = new Chart(evoCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: safeLabels,
+                        datasets: [
+                            {
+                                label: 'Pago',
+                                data: labels.length ? labels.map(k => grouped[k].paid) : [0],
+                                backgroundColor: 'rgba(16, 185, 129, 0.78)',
+                                borderColor: '#34d399',
+                                borderWidth: 1,
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Pendente',
+                                data: labels.length ? labels.map(k => grouped[k].pending) : [0],
+                                backgroundColor: 'rgba(245, 158, 11, 0.75)',
+                                borderColor: '#fbbf24',
+                                borderWidth: 1,
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'top', labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 } }, tooltip: currencyTooltip },
+                        scales: {
+                            x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+                            y: { stacked: true, ticks: { color: '#94a3b8', font: { size: 11 }, callback: fmtCurrencyTick }, grid: { color: 'rgba(51,65,85,0.35)' } }
+                        }
                     }
-                }
-            });
+                });
+            } else if (currentWorkChartMode === 'trend') {
+                if (titleEl) titleEl.textContent = 'Tendência Mensal & Acumulado (Recebimento)';
+                let running = 0;
+                const monthlyVals = labels.length ? labels.map(k => grouped[k].total) : [0];
+                const cumulativeVals = monthlyVals.map(v => { running += v; return running; });
+                workEvoChart = new Chart(evoCanvas, {
+                    type: 'line',
+                    data: {
+                        labels: safeLabels,
+                        datasets: [
+                            {
+                                label: 'Mensal',
+                                data: monthlyVals,
+                                borderColor: '#22d3ee',
+                                backgroundColor: 'rgba(34, 211, 238, 0.14)',
+                                fill: true,
+                                tension: 0.35,
+                                pointRadius: 4
+                            },
+                            {
+                                label: 'Acumulado',
+                                data: cumulativeVals,
+                                borderColor: '#a78bfa',
+                                backgroundColor: 'transparent',
+                                borderDash: [5, 4],
+                                tension: 0.3,
+                                pointRadius: 3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'top', labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 } }, tooltip: currencyTooltip },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 11 }, callback: fmtCurrencyTick }, grid: { color: 'rgba(51,65,85,0.35)' } }
+                        }
+                    }
+                });
+            } else if (currentWorkChartMode === 'volume') {
+                if (titleEl) titleEl.textContent = 'Quantidade de Plantões / Serviços por Mês';
+                workEvoChart = new Chart(evoCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: safeLabels,
+                        datasets: [{
+                            label: 'Turnos',
+                            data: labels.length ? labels.map(k => grouped[k].count) : [0],
+                            backgroundColor: 'rgba(139, 92, 246, 0.72)',
+                            borderColor: '#a78bfa',
+                            borderWidth: 1,
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(51,65,85,0.35)' } }
+                        }
+                    }
+                });
+            } else {
+                if (titleEl) titleEl.textContent = 'Produção por Mês de Referência (Competência)';
+                workEvoChart = new Chart(evoCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: safeLabels,
+                        datasets: [{
+                            label: 'Referência',
+                            data: labels.length ? labels.map(k => grouped[k].total) : [0],
+                            backgroundColor: 'rgba(6, 182, 212, 0.72)',
+                            borderColor: '#22d3ee',
+                            borderWidth: 1,
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: currencyTooltip },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 11 }, callback: fmtCurrencyTick }, grid: { color: 'rgba(51,65,85,0.35)' } }
+                        }
+                    }
+                });
+            }
+
+            // Gráfico Lateral (Local / Tipo / Ticket Médio)
+            const brkTitleEl = document.getElementById('work-brk-chart-title');
+            const palette = ['#06b6d4', '#10b981', '#8b5cf6', '#f59e0b', '#f43f5e', '#3b82f6', '#14b8a6', '#ec4899'];
+            if (workBreakChart) workBreakChart.destroy();
+
+            if (currentWorkBreakMode === 'ticket') {
+                if (brkTitleEl) brkTitleEl.textContent = 'Ticket Médio por Local';
+                const entries = Object.keys(byServiceCount)
+                    .map(loc => ({ loc, avg: byServiceCount[loc] > 0 ? byService[loc] / byServiceCount[loc] : 0 }))
+                    .sort((a, b) => b.avg - a.avg)
+                    .slice(0, 7);
+                workBreakChart = new Chart(brkCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: entries.length ? entries.map(e => e.loc) : ['Sem dados'],
+                        datasets: [{
+                            label: 'Ticket Médio',
+                            data: entries.length ? entries.map(e => e.avg) : [0],
+                            backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                            borderColor: '#34d399',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: (ctx) => `Média: ${formatBRL(ctx.parsed.x)}` } }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: fmtCurrencyTick }, grid: { color: 'rgba(51,65,85,0.3)' } },
+                            y: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } }
+                        }
+                    }
+                });
+            } else {
+                const mapObj = currentWorkBreakMode === 'type' ? byType : byService;
+                if (brkTitleEl) brkTitleEl.textContent = currentWorkBreakMode === 'type' ? 'Participação por Tipo' : 'Participação por Local';
+                const sLabels = Object.keys(mapObj);
+                const sValues = sLabels.map(k => mapObj[k]);
+                const sumAll = sValues.reduce((a, b) => a + b, 0) || 1;
+                workBreakChart = new Chart(brkCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: sLabels.length ? sLabels : ['Sem dados'],
+                        datasets: [{
+                            data: sValues.length ? sValues : [1],
+                            backgroundColor: sValues.length ? sLabels.map((_, i) => palette[i % palette.length]) : ['#1e293b'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '62%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 11 } },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => {
+                                        if (!sValues.length) return 'Sem dados';
+                                        const pct = ((ctx.parsed / sumAll) * 100).toFixed(1);
+                                        return `${ctx.label}: ${formatBRL(ctx.parsed)} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
         }
 
         function openReceiptModal() {
@@ -4836,7 +5342,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const lines = list.map(s => {
                 const v = (s.value !== null && !isNaN(s.value)) ? Number(s.value) : 0;
                 total += v;
-                return `• ${s.date} | ${s.service} (${s.type}) | Ref: ${s.comp} | ${formatBRL(s.value)}`;
+                return `• ${formatDateBR(s.date)} | ${s.service} (${s.type}) | Ref: ${s.comp} | ${formatBRL(s.value)}`;
             });
             const text = `RESUMO DE SERVIÇOS PRESTADOS\nRecebimento: ${m === 'ALL' ? 'Geral' : m}\nLocal: ${svc === 'ALL' ? 'Todos' : svc}\n----------------------------------------\n${lines.length ? lines.join('\n') : 'Nenhum serviço encontrado.'}\n----------------------------------------\nTOTAL: ${formatBRL(total)}`;
             document.getElementById('receipt-textarea').value = text;
@@ -6559,6 +7065,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
             });
             document.getElementById('svc-date').value = getTodayISO();
+            autofillWorkMonthsFromDate(getTodayISO());
             const divMonthEl = document.getElementById('div-month');
             if (divMonthEl && !divMonthEl.value) divMonthEl.value = getCurrentMonthLabel();
 
