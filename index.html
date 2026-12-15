@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=11">
+    <link rel="manifest" href="./manifest.webmanifest?v=12">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -1463,10 +1463,194 @@
         </div>
 
         <!-- ============================================================ -->
-        <!-- ABA 4: ACADEMIA & BEM-ESTAR                                  -->
+        <!-- ============================================================ -->
+        <!-- ABA 4: SAÚDE, BIOMETRIA, TREINOS LIVRES & IA                 -->
         <!-- ============================================================ -->
         <div id="view-gym" class="hidden space-y-6">
-            <!-- Topo: Resumo de Saúde Diária (Água, Sono, Treinos da Semana) -->
+            <!-- KPIs Biométricos & Sinais Vitais (6 cards) -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                <div class="glass-card rounded-2xl p-3.5">
+                    <span class="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-weight-scale text-cyan-400"></i> Peso & IMC
+                    </span>
+                    <div id="health-kpi-bmi" class="text-xl font-mono font-bold text-white mt-1">—</div>
+                    <p id="health-kpi-bmi-sub" class="text-[10.5px] text-slate-400 mt-0.5 truncate">Informe peso e altura</p>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5">
+                    <span class="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-person text-emerald-400"></i> Gordura & Magra
+                    </span>
+                    <div id="health-kpi-bf" class="text-xl font-mono font-bold text-emerald-400 mt-1">—</div>
+                    <p id="health-kpi-bf-sub" class="text-[10.5px] text-slate-400 mt-0.5 truncate">Massa magra: —</p>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5">
+                    <span class="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-heart-pulse text-rose-400"></i> FC Repouso
+                    </span>
+                    <div id="health-kpi-hr" class="text-xl font-mono font-bold text-white mt-1">—</div>
+                    <p id="health-kpi-hr-sub" class="text-[10.5px] text-slate-400 mt-0.5 truncate">Sem leitura</p>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5">
+                    <span class="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-stethoscope text-amber-400"></i> Pressão Arterial
+                    </span>
+                    <div id="health-kpi-bp" class="text-xl font-mono font-bold text-white mt-1">—</div>
+                    <p id="health-kpi-bp-sub" class="text-[10.5px] text-slate-400 mt-0.5 truncate">mmHg</p>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5">
+                    <span class="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-shoe-prints text-sky-400"></i> Passos & SpO2
+                    </span>
+                    <div id="health-kpi-steps" class="text-xl font-mono font-bold text-sky-300 mt-1">—</div>
+                    <p id="health-kpi-spo2-sub" class="text-[10.5px] text-slate-400 mt-0.5 truncate">SpO2: —</p>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5 border-violet-500/20">
+                    <span class="text-[10px] text-violet-300 uppercase font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-fire-flame-curved"></i> Metas Auto
+                    </span>
+                    <div id="health-kpi-protein" class="text-base font-mono font-bold text-violet-300 mt-1">— g prot</div>
+                    <p id="health-kpi-water-goal" class="text-[10.5px] text-slate-400 mt-0.5 truncate">Água: 3.000 ml</p>
+                </div>
+            </div>
+
+            <!-- Painel Biométrico + Integração Samsung Health / Health Connect / Apple Health + Gráficos -->
+            <section class="glass-card rounded-2xl p-5 space-y-4 border-cyan-500/20">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-notes-medical text-cyan-400"></i> Biometria, Sinais Vitais & Integração de Apps
+                        </h2>
+                        <p id="health-sync-status" class="text-[11px] text-slate-400">Importe arquivos do Samsung Health, Health Connect / Google Fit ou Apple Health, ou registre suas medidas abaixo</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label title="Selecione um ou mais arquivos .csv, .json ou .xml exportados do Samsung Health, Health Connect, Google Fit ou Apple Health" class="px-3.5 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-import"></i> Importar Samsung / Health Connect / Apple
+                            <input type="file" accept=".csv,.json,.xml,.txt" multiple onchange="importHealthAppFiles(event)" class="hidden">
+                        </label>
+                        <button onclick="openHealthExportHelpModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium transition-colors flex items-center gap-1">
+                            <i class="fa-regular fa-circle-question text-cyan-400"></i> Como exportar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulário de Registro Biométrico Completo -->
+                <form onsubmit="handleAddHealthEntry(event)" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-11 gap-2 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <div class="flex flex-col gap-1 lg:col-span-2">
+                        <label class="text-[10px] text-slate-400 uppercase">Data</label>
+                        <input id="h-date" type="date" required class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[10px] text-slate-400 uppercase">Altura (cm)</label>
+                        <input id="h-height" type="number" step="0.5" placeholder="178" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[10px] text-slate-400 uppercase">Peso (kg)</label>
+                        <input id="h-weight" type="number" step="0.1" placeholder="78.5" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[10px] text-slate-400 uppercase">Gordura %</label>
+                        <input id="h-bf" type="number" step="0.1" placeholder="16.5" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[10px] text-slate-400 uppercase">Cintura cm</label>
+                        <input id="h-waist" type="number" step="0.5" placeholder="84" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[10px] text-slate-400 uppercase">FC (bpm)</label>
+                        <input id="h-hr" type="number" placeholder="60" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[10px] text-slate-400 uppercase">PA Sis</label>
+                        <input id="h-sys" type="number" placeholder="120" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[10px] text-slate-400 uppercase">PA Dia</label>
+                        <input id="h-dia" type="number" placeholder="80" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[10px] text-slate-400 uppercase">Passos / SpO2</label>
+                        <div class="grid grid-cols-2 gap-1">
+                            <input id="h-steps" type="number" placeholder="8000" title="Passos no dia" class="bg-slate-900 text-[11px] font-mono text-white px-1.5 py-2 rounded-lg border border-slate-800">
+                            <input id="h-spo2" type="number" step="0.1" placeholder="98" title="SpO2 (%)" class="bg-slate-900 text-[11px] font-mono text-white px-1.5 py-2 rounded-lg border border-slate-800">
+                        </div>
+                    </div>
+                    <div class="flex flex-col justify-end col-span-2 sm:col-span-4 lg:col-span-1">
+                        <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
+                            + Salvar
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Gráfico de Evolução Biométrica (4 Modos) + Histórico Recente -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                    <div class="lg:col-span-8 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 id="health-chart-title" class="text-xs font-semibold text-slate-200">Evolução: Peso (kg) & % Gordura</h3>
+                            <div class="inline-flex flex-wrap rounded-lg bg-slate-900 p-0.5 border border-slate-800 gap-0.5">
+                                <button id="hchart-body" onclick="setHealthChartMode('body')" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-cyan-500 text-slate-950">Peso & BF%</button>
+                                <button id="hchart-bp" onclick="setHealthChartMode('bp')" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">Pressão</button>
+                                <button id="hchart-cardio" onclick="setHealthChartMode('cardio')" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">FC & Passos</button>
+                                <button id="hchart-bmi" onclick="setHealthChartMode('bmi')" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">IMC & Magra</button>
+                            </div>
+                        </div>
+                        <div class="h-52 relative">
+                            <canvas id="health-metrics-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-semibold text-slate-300">Histórico de Medições</h3>
+                            <span id="health-history-count" class="text-[10.5px] font-mono text-slate-500">0 registros</span>
+                        </div>
+                        <div id="health-history-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Agente IA de Saúde & Prescrição de Treinos -->
+            <section class="glass-card rounded-2xl p-5 space-y-4 border-emerald-500/25">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-heart-circle-bolt text-emerald-400"></i>
+                            Agente IA de Saúde & Treinos
+                            <span id="health-ai-mode-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Coach Local</span>
+                        </h2>
+                        <p class="text-[11px] text-slate-400">Usa seus dados de IMC, % gordura, FC, pressão arterial, sono, energia e objetivo para gerar treinos e recomendações sob medida</p>
+                    </div>
+                    <button onclick="openAiAgentModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5 self-start lg:self-auto">
+                        <i class="fa-solid fa-sliders text-violet-400"></i> Perfil & Chave IA
+                    </button>
+                </div>
+
+                <form onsubmit="runHealthAiAgent(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <select id="health-ai-goal" onchange="saveHealthPrefs()" class="sm:col-span-3 bg-slate-900 text-xs text-slate-200 px-2.5 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500">
+                        <option value="hipertrofia">Objetivo: Hipertrofia</option>
+                        <option value="recomposicao">Objetivo: Emagrecimento / Recomposição</option>
+                        <option value="condicionamento">Objetivo: Condicionamento & Cardio</option>
+                        <option value="forca">Objetivo: Força</option>
+                        <option value="longevidade">Objetivo: Mobilidade & Longevidade</option>
+                        <option value="recuperacao">Objetivo: Recuperação Ativa</option>
+                    </select>
+                    <select id="health-ai-equip" onchange="saveHealthPrefs()" class="sm:col-span-3 bg-slate-900 text-xs text-slate-200 px-2.5 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500">
+                        <option value="academia">Local: Academia Completa</option>
+                        <option value="halteres">Local: Halteres / Casa</option>
+                        <option value="peso_corporal">Local: Peso Corporal</option>
+                        <option value="ar_livre">Local: Corrida / Ao Ar Livre</option>
+                    </select>
+                    <input id="health-ai-prompt" type="text" placeholder="Pedido específico (opc., ex: treino 40 min costas/core, sem impacto joelho)..." class="sm:col-span-4 bg-slate-950/80 text-xs text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 placeholder-slate-500">
+                    <button id="health-ai-run-btn" type="submit" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Sugerir Treino
+                    </button>
+                </form>
+
+                <div id="health-ai-output" class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-4 text-xs text-slate-400">
+                    Escolha seu objetivo e equipamento acima e clique em <strong class="text-emerald-300">Sugerir Treino</strong> — a IA analisa automaticamente seu IMC, % gordura, FC, PA, sono e energia para montar uma ficha importável em 1 clique.
+                </div>
+            </section>
+
+            <!-- Barra Diária: Hidratação (Meta Auto), Sono & Energia, Descanso entre Séries -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <!-- Hidratação -->
                 <section class="glass-card rounded-2xl p-4 space-y-3 border-cyan-500/20">
@@ -1505,7 +1689,7 @@
                     </div>
                 </section>
 
-                <!-- Cronômetro de Descanso & Frequência -->
+                <!-- Cronômetro de Descanso -->
                 <section class="glass-card rounded-2xl p-4 space-y-3 border-emerald-500/20">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-emerald-300 flex items-center gap-2">
@@ -1522,28 +1706,57 @@
                 </section>
             </div>
 
-            <!-- Grid Principal da Aba Academia & Bem-Estar -->
+            <!-- Grid Inferior: Treinos 100% Livres & Personalizáveis (7 cols) | Respiração & Zonas/Bem-Estar (5 cols) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-                <!-- COLUNA ESQUERDA (7 cols): Ficha ABC & Cargas -->
+                <!-- COLUNA ESQUERDA (7 cols): Fichas Livres de Treino & Cargas -->
                 <section class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-dumbbell text-emerald-400"></i> Ficha de Treino ABC
+                                <i class="fa-solid fa-dumbbell text-emerald-400"></i> Meus Treinos (Personalizável)
                             </h2>
-                            <p id="gym-week-summary" class="text-xs text-slate-400">Marque os exercícios concluídos e atualize suas cargas (kg)</p>
+                            <p id="gym-week-summary" class="text-xs text-slate-400">Crie suas próprias divisões, importe da IA ou escolha um modelo pronto</p>
                         </div>
-                        <button onclick="finishWorkoutSession()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors flex items-center gap-1.5">
-                            <i class="fa-solid fa-circle-check"></i> Concluir Treino e Avançar
+                        <button onclick="finishWorkoutSession()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-circle-check"></i> Concluir Treino
                         </button>
                     </div>
 
-                    <!-- Seletor A / B / C -->
-                    <div class="grid grid-cols-3 gap-2">
-                        <button id="gym-tab-A" onclick="selectGymSplit('A')" class="py-2 px-3 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all">Treino A • Peito/Tríceps</button>
-                        <button id="gym-tab-B" onclick="selectGymSplit('B')" class="py-2 px-3 rounded-xl text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white transition-all">Treino B • Costas/Bíceps</button>
-                        <button id="gym-tab-C" onclick="selectGymSplit('C')" class="py-2 px-3 rounded-xl text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white transition-all">Treino C • Pernas/Ombro</button>
+                    <!-- Criar Novo Treino ou Aplicar Modelo Pronto -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                        <form onsubmit="createCustomWorkout(event)" class="sm:col-span-7 flex items-center gap-1.5">
+                            <input id="new-workout-name" type="text" placeholder="Novo treino (ex: Upper, Full Body, Corrida)..." required class="flex-1 min-w-0 bg-slate-900 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500 placeholder-slate-500">
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35 text-xs font-semibold shrink-0">
+                                + Criar
+                            </button>
+                        </form>
+                        <div class="sm:col-span-5 flex items-center gap-1.5">
+                            <select id="workout-template-select" class="flex-1 min-w-0 bg-slate-900 text-xs text-slate-200 px-2 py-1.5 rounded-lg border border-slate-800">
+                                <option value="">Carregar modelo pronto...</option>
+                                <option value="fullbody">Full Body (Corpo Todo)</option>
+                                <option value="upper_lower">Upper / Lower (AB)</option>
+                                <option value="ppl">Push / Pull / Legs (PPL)</option>
+                                <option value="abc">ABC Clássico</option>
+                                <option value="home">Em Casa (Peso Corporal)</option>
+                                <option value="cardio_mob">Cardio & Mobilidade</option>
+                            </select>
+                            <button type="button" onclick="applyWorkoutTemplate()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-semibold shrink-0">
+                                Aplicar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Seletor Dinâmico de Treinos do Usuário -->
+                    <div class="flex items-center justify-between gap-2">
+                        <div id="gym-workouts-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 flex-1"></div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="renameCurrentWorkout()" title="Renomear treino atual" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-cyan-300 border border-slate-800 text-xs">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="deleteCurrentWorkout()" title="Excluir treino atual" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-rose-400 border border-slate-800 text-xs">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Lista de Exercícios -->
@@ -1551,15 +1764,15 @@
 
                     <!-- Adicionar Exercício Personalizado -->
                     <form onsubmit="addGymExercise(event)" class="grid grid-cols-12 gap-2 pt-3 border-t border-slate-800">
-                        <input id="gym-ex-name" type="text" placeholder="Novo exercício (ex: Supino Inclinado)" required class="col-span-6 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500">
-                        <input id="gym-ex-sets" type="text" placeholder="Séries (ex: 3x10)" value="3x10" required class="col-span-3 bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500">
+                        <input id="gym-ex-name" type="text" placeholder="Novo exercício (ex: Remada Curvada, Corrida 5km)" required class="col-span-6 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500">
+                        <input id="gym-ex-sets" type="text" placeholder="Séries/Tempo" value="3x10" required class="col-span-3 bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500">
                         <button type="submit" class="col-span-3 bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 font-semibold text-xs rounded-lg transition-colors">
                             + Exercício
                         </button>
                     </form>
                 </section>
 
-                <!-- COLUNA DIREITA (5 cols): Respiração Guiada & Dicas de Bem-Estar -->
+                <!-- COLUNA DIREITA (5 cols): Respiração Guiada & Metas Fisiológicas -->
                 <div class="lg:col-span-5 space-y-6">
                     <!-- Respiração Guiada Anti-Estresse -->
                     <section class="glass-card rounded-2xl p-5 space-y-4 border-cyan-500/20">
@@ -1568,42 +1781,25 @@
                                 <h3 class="text-sm font-semibold text-white flex items-center gap-2">
                                     <i class="fa-solid fa-wind text-cyan-400"></i> Pausa Respiratória (4-4-4)
                                 </h3>
-                                <p class="text-[11px] text-slate-400">1 minuto para baixar cortisol entre plantões ou estudos</p>
+                                <p class="text-[11px] text-slate-400">1 minuto para regular foco e frequência cardíaca</p>
                             </div>
                             <button id="breath-toggle-btn" onclick="toggleBreathingGuide()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-colors">
                                 Iniciar
                             </button>
                         </div>
-                        <div class="flex items-center justify-center py-4">
-                            <div id="breath-circle" class="w-28 h-28 rounded-full bg-gradient-to-br from-cyan-500/30 to-blue-600/30 border-2 border-cyan-400/60 flex items-center justify-center text-center p-2 transition-all">
+                        <div class="flex items-center justify-center py-3">
+                            <div id="breath-circle" class="w-24 h-24 rounded-full bg-gradient-to-br from-cyan-500/30 to-blue-600/30 border-2 border-cyan-400/60 flex items-center justify-center text-center p-2 transition-all">
                                 <span id="breath-phase-text" class="text-xs font-bold text-cyan-200">Pronto</span>
                             </div>
                         </div>
                     </section>
 
-                    <!-- Dicas Práticas de Bem-Estar & Ergonomia -->
+                    <!-- Resumo Fisiológico Dinâmico -->
                     <section class="glass-card rounded-2xl p-5 space-y-3">
                         <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-leaf text-emerald-400"></i> Guia de Bem-Estar & Rotina Saudável
+                            <i class="fa-solid fa-heart-circle-check text-emerald-400"></i> Painel Fisiológico & Referências
                         </h3>
-                        <div class="space-y-2.5 text-xs">
-                            <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
-                                <p class="font-semibold text-cyan-300 mb-0.5"><i class="fa-solid fa-eye mr-1.5"></i> Regra 20-20-20 (Telas & Laudos)</p>
-                                <p class="text-slate-400 leading-relaxed">A cada 20 minutos olhando monitores, olhe para um ponto a 6 metros por 20 segundos para reduzir fadiga ocular e cefaleia tensional.</p>
-                            </div>
-                            <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
-                                <p class="font-semibold text-emerald-300 mb-0.5"><i class="fa-solid fa-drumstick-bite mr-1.5"></i> Proteína & Consistência</p>
-                                <p class="text-slate-400 leading-relaxed">Mire em 1,6 a 2,0 g/kg de proteína ao dia distribuídos em 3–4 refeições e 35 ml/kg de água — especialmente em dias de plantão corrido.</p>
-                            </div>
-                            <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
-                                <p class="font-semibold text-violet-300 mb-0.5"><i class="fa-solid fa-bed mr-1.5"></i> Higiene do Sono & Cafeína</p>
-                                <p class="text-slate-400 leading-relaxed">Evite cafeína nas 8 horas antes de dormir e priorize 10 minutos de luz solar natural pela manhã para regular o ciclo circadiano.</p>
-                            </div>
-                            <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
-                                <p class="font-semibold text-amber-300 mb-0.5"><i class="fa-solid fa-person-walking mr-1.5"></i> Mobilidade Cervical & Lombar</p>
-                                <p class="text-slate-400 leading-relaxed">Levante-se por 2 minutos a cada hora para descomprimir a lombar e fazer rotação leve de ombros e pescoço.</p>
-                            </div>
-                        </div>
+                        <div id="health-physiology-panel" class="space-y-2.5 text-xs"></div>
                     </section>
                 </div>
             </div>
@@ -1987,6 +2183,38 @@
         </div>
     </div>
 
+    <!-- Modal: Como Exportar Dados do Samsung Health / Health Connect / Apple Health -->
+    <div id="health-export-help-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-lg rounded-2xl p-6 space-y-4 border-cyan-500/35 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen text-cyan-400"></i> Integrar Apps de Saúde
+                </h3>
+                <button onclick="closeHealthExportHelpModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                    <p class="font-bold text-cyan-300 mb-1">Samsung Health (Android / Galaxy Watch)</p>
+                    <p class="text-slate-400">Abra o Samsung Health → <strong>Configurações</strong> → <strong>Baixar dados pessoais</strong>. Extraia a pasta baixada e selecione os arquivos <code>.csv</code> desejados (ex: <em>weight</em>, <em>heart_rate</em>, <em>blood_pressure</em>, <em>step_daily_trend</em>, <em>oxygen_saturation</em>) no botão <strong>Importar</strong>.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                    <p class="font-bold text-emerald-300 mb-1">Health Connect / Google Fit / Outros</p>
+                    <p class="text-slate-400">Exporte em <code>.json</code> ou <code>.csv</code> (via Health Connect / Google Takeout / Garmin / planilhas). O importador detecta automaticamente colunas de peso, % gordura, FC, PA sistólica/diastólica, SpO2 e passos.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                    <p class="font-bold text-violet-300 mb-1">Apple Health (iPhone / Apple Watch)</p>
+                    <p class="text-slate-400">Abra o app Saúde → toque na sua foto → <strong>Exportar todos os dados de saúde</strong>. Extraia o ZIP e importe o arquivo <code>export.xml</code>.</p>
+                </div>
+                <p class="text-[11px] text-slate-500">Todos os arquivos são lidos localmente no seu navegador; apenas o resumo biométrico por data é salvo na sua conta.</p>
+            </div>
+            <div class="flex justify-end">
+                <button onclick="closeHealthExportHelpModal()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">Entendi</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal: Registrar Novo Aporte em Ativo (Recalcula PM e Proventos Automaticamente) -->
     <div id="inv-aporte-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="glass-card w-full max-w-md rounded-2xl p-6 space-y-4 border-emerald-500/35 shadow-2xl">
@@ -2199,12 +2427,24 @@
                 gym: {
                     currentSplit: 'A',
                     weeklyCompleted: 0,
+                    workoutLabels: {
+                        A: 'Treino A • Peito & Tríceps',
+                        B: 'Treino B • Costas & Bíceps',
+                        C: 'Treino C • Pernas & Ombro'
+                    },
                     splits: JSON.parse(JSON.stringify(DEFAULT_GYM_SPLITS))
                 },
                 wellness: {
                     waterMl: 0,
                     sleepHours: 7,
                     energy: 4
+                },
+                health: {
+                    heightCm: null,
+                    goal: 'hipertrofia',
+                    equip: 'academia',
+                    lastImportLabel: '',
+                    history: []
                 },
                 vault: {
                     documents: [],
@@ -2236,6 +2476,9 @@
         let currentInvRightChart = 'evo';
         let currentInvDivChart = 'monthly';
         let lastInvAiPlan = null;
+        let currentHealthChartMode = 'body';
+        let healthMetricsChart = null;
+        let lastHealthAiPlan = null;
         let currentVaultSubtab = 'documents';
         let currentVaultDocCat = 'ALL';
         let currentVaultLinkCat = 'ALL';
@@ -2621,13 +2864,14 @@
             }
 
             // 6. Preview Saúde & Hábitos
-            const split = appState.gym?.currentSplit || 'A';
+            const split = appState.gym?.currentSplit || Object.keys(appState.gym?.splits || {})[0] || 'A';
             const exercises = (appState.gym?.splits && appState.gym.splits[split]) || [];
             const doneEx = exercises.filter(e => e.done).length;
+            const splitLabel = (appState.gym?.workoutLabels && appState.gym.workoutLabels[split]) || `Treino ${split}`;
             const splitEl = document.getElementById('ov-gym-split');
             const gymProgEl = document.getElementById('ov-gym-progress');
             const waterEl = document.getElementById('ov-water-text');
-            if (splitEl) splitEl.textContent = `Treino ${split}`;
+            if (splitEl) splitEl.textContent = splitLabel;
             if (gymProgEl) gymProgEl.textContent = `${doneEx}/${exercises.length} exercícios`;
             if (waterEl) waterEl.textContent = `${appState.wellness?.waterMl || 0} ml`;
 
@@ -3459,6 +3703,7 @@
             renderAiAgentPanel();
             if (typeof renderStudyAiBadge === 'function') renderStudyAiBadge();
             if (typeof renderInvAiBadge === 'function') renderInvAiBadge();
+            if (typeof renderHealthAiBadge === 'function') renderHealthAiBadge();
             scheduleSaveState();
             showToast(appState.geminiApiKey ? 'Perfil salvo! Agente conectado ao Gemini 2.5 Flash.' : 'Perfil salvo! Usando Motor Contextual Local.', 'success');
         }
@@ -6858,8 +7103,1070 @@ ${JSON.stringify(payload)}`;
         }
 
         // ============================================================
-        // 7. ABA 4: ACADEMIA & BEM-ESTAR
+        // 7. ABA 4: SAÚDE, BIOMETRIA, APPS DE SAÚDE, TREINOS LIVRES & IA
         // ============================================================
+        const WORKOUT_TEMPLATES = {
+            fullbody: {
+                labels: { FB1: 'Full Body A', FB2: 'Full Body B' },
+                splits: {
+                    FB1: [
+                        { id: 'fb1_1', name: 'Agachamento Livre ou Hack', sets: '4x8-10', weight: '', done: false },
+                        { id: 'fb1_2', name: 'Supino Reto ou Halteres', sets: '3x8-10', weight: '', done: false },
+                        { id: 'fb1_3', name: 'Remada Curvada ou Máquina', sets: '3x10', weight: '', done: false },
+                        { id: 'fb1_4', name: 'Desenvolvimento Ombros', sets: '3x10', weight: '', done: false },
+                        { id: 'fb1_5', name: 'Prancha Abdominal', sets: '3x45s', weight: '', done: false }
+                    ],
+                    FB2: [
+                        { id: 'fb2_1', name: 'Levantamento Terra Romeno (Stiff)', sets: '4x8-10', weight: '', done: false },
+                        { id: 'fb2_2', name: 'Puxada Frente ou Barra Fixa', sets: '3x8-10', weight: '', done: false },
+                        { id: 'fb2_3', name: 'Supino Inclinado com Halteres', sets: '3x10', weight: '', done: false },
+                        { id: 'fb2_4', name: 'Afundo / Passada', sets: '3x10/lado', weight: '', done: false },
+                        { id: 'fb2_5', name: 'Elevação Lateral + Rosca/Tríceps', sets: '3x12', weight: '', done: false }
+                    ]
+                }
+            },
+            upper_lower: {
+                labels: { UP: 'Upper (Superiores)', LOW: 'Lower (Inferiores)' },
+                splits: {
+                    UP: [
+                        { id: 'up1', name: 'Supino Reto', sets: '4x8-10', weight: '', done: false },
+                        { id: 'up2', name: 'Puxada Frente', sets: '4x8-10', weight: '', done: false },
+                        { id: 'up3', name: 'Desenvolvimento Halteres', sets: '3x10', weight: '', done: false },
+                        { id: 'up4', name: 'Remada Baixa', sets: '3x10-12', weight: '', done: false },
+                        { id: 'up5', name: 'Bíceps + Tríceps Bi-set', sets: '3x12', weight: '', done: false }
+                    ],
+                    LOW: [
+                        { id: 'lw1', name: 'Agachamento / Leg Press', sets: '4x8-10', weight: '', done: false },
+                        { id: 'lw2', name: 'Mesa Flexora ou Stiff', sets: '4x10', weight: '', done: false },
+                        { id: 'lw3', name: 'Cadeira Extensora', sets: '3x12', weight: '', done: false },
+                        { id: 'lw4', name: 'Panturrilha em Pé', sets: '4x15', weight: '', done: false },
+                        { id: 'lw5', name: 'Abdominal Infra / Prancha', sets: '3x15', weight: '', done: false }
+                    ]
+                }
+            },
+            ppl: {
+                labels: { PUSH: 'Push (Empurrar)', PULL: 'Pull (Puxar)', LEGS: 'Legs (Pernas)' },
+                splits: {
+                    PUSH: [
+                        { id: 'ps1', name: 'Supino Reto', sets: '4x8-10', weight: '', done: false },
+                        { id: 'ps2', name: 'Supino Inclinado Halteres', sets: '3x10', weight: '', done: false },
+                        { id: 'ps3', name: 'Desenvolvimento Ombros', sets: '3x10', weight: '', done: false },
+                        { id: 'ps4', name: 'Elevação Lateral', sets: '3x12-15', weight: '', done: false },
+                        { id: 'ps5', name: 'Tríceps Corda', sets: '3x12', weight: '', done: false }
+                    ],
+                    PULL: [
+                        { id: 'pl1', name: 'Puxada Frente', sets: '4x8-10', weight: '', done: false },
+                        { id: 'pl2', name: 'Remada Curvada / Baixa', sets: '4x10', weight: '', done: false },
+                        { id: 'pl3', name: 'Face Pull (Posterior Ombro)', sets: '3x15', weight: '', done: false },
+                        { id: 'pl4', name: 'Rosca Direta', sets: '3x10-12', weight: '', done: false },
+                        { id: 'pl5', name: 'Rosca Martelo', sets: '3x12', weight: '', done: false }
+                    ],
+                    LEGS: [
+                        { id: 'lg1', name: 'Agachamento Livre / Hack', sets: '4x8-10', weight: '', done: false },
+                        { id: 'lg2', name: 'Leg Press 45°', sets: '3x12', weight: '', done: false },
+                        { id: 'lg3', name: 'Mesa Flexora', sets: '4x10-12', weight: '', done: false },
+                        { id: 'lg4', name: 'Panturrilha', sets: '4x15', weight: '', done: false },
+                        { id: 'lg5', name: 'Prancha / Core', sets: '3x45s', weight: '', done: false }
+                    ]
+                }
+            },
+            abc: {
+                labels: { A: 'Treino A • Peito & Tríceps', B: 'Treino B • Costas & Bíceps', C: 'Treino C • Pernas & Ombro' },
+                splits: JSON.parse(JSON.stringify(DEFAULT_GYM_SPLITS))
+            },
+            home: {
+                labels: { CASA_A: 'Casa • Força & Core', CASA_B: 'Casa • Pernas & Cardio' },
+                splits: {
+                    CASA_A: [
+                        { id: 'hm1', name: 'Flexão de Braço (ou Inclinada)', sets: '4x10-15', weight: 'BW', done: false },
+                        { id: 'hm2', name: 'Remada com Mochila/Halter', sets: '4x12', weight: '', done: false },
+                        { id: 'hm3', name: 'Pike Push-up (Ombros)', sets: '3x10', weight: 'BW', done: false },
+                        { id: 'hm4', name: 'Prancha Isométrica', sets: '3x45s', weight: 'BW', done: false }
+                    ],
+                    CASA_B: [
+                        { id: 'hm5', name: 'Agachamento Livre / Búlgaro', sets: '4x12-15', weight: 'BW', done: false },
+                        { id: 'hm6', name: 'Ponte de Glúteo Unilateral', sets: '3x12/lado', weight: 'BW', done: false },
+                        { id: 'hm7', name: 'Polichinelo / Corrida Estacionária', sets: '4x45s', weight: 'BW', done: false },
+                        { id: 'hm8', name: 'Alongamento Mobilidade Quadril', sets: '2x60s', weight: '', done: false }
+                    ]
+                }
+            },
+            cardio_mob: {
+                labels: { CARDIO: 'Cardio Zona 2', MOB: 'Mobilidade & Core' },
+                splits: {
+                    CARDIO: [
+                        { id: 'cd1', name: 'Aquecimento Caminhada Leve', sets: '5 min', weight: '', done: false },
+                        { id: 'cd2', name: 'Corrida / Bike / Elíptico Zona 2 (60–70% FCmáx)', sets: '30–40 min', weight: '', done: false },
+                        { id: 'cd3', name: 'Desaceleração + Respiração Nasal', sets: '5 min', weight: '', done: false }
+                    ],
+                    MOB: [
+                        { id: 'mb1', name: 'Mobilidade Torácica (Gato-Camelo + Rotação)', sets: '2x10', weight: '', done: false },
+                        { id: 'mb2', name: 'Mobilidade de Quadril (90/90)', sets: '2x45s/lado', weight: '', done: false },
+                        { id: 'mb3', name: 'Dead Bug + Bird Dog (Estabilidade Lombar)', sets: '3x10/lado', weight: '', done: false },
+                        { id: 'mb4', name: 'Alongamento Cervical & Peitoral', sets: '2x40s', weight: '', done: false }
+                    ]
+                }
+            }
+        };
+
+        function ensureGymAndHealthState() {
+            if (!appState.gym || typeof appState.gym !== 'object') {
+                appState.gym = { currentSplit: 'A', weeklyCompleted: 0, workoutLabels: {}, splits: JSON.parse(JSON.stringify(DEFAULT_GYM_SPLITS)) };
+            }
+            if (!appState.gym.splits || Object.keys(appState.gym.splits).length === 0) {
+                appState.gym.splits = JSON.parse(JSON.stringify(DEFAULT_GYM_SPLITS));
+            }
+            if (!appState.gym.workoutLabels || typeof appState.gym.workoutLabels !== 'object') {
+                appState.gym.workoutLabels = {};
+            }
+            const defaultNames = {
+                A: 'Treino A • Peito & Tríceps',
+                B: 'Treino B • Costas & Bíceps',
+                C: 'Treino C • Pernas & Ombro'
+            };
+            Object.keys(appState.gym.splits).forEach(k => {
+                if (!appState.gym.workoutLabels[k]) {
+                    appState.gym.workoutLabels[k] = defaultNames[k] || k;
+                }
+            });
+            if (!appState.gym.splits[appState.gym.currentSplit]) {
+                appState.gym.currentSplit = Object.keys(appState.gym.splits)[0];
+            }
+
+            if (!appState.health || typeof appState.health !== 'object') {
+                appState.health = { heightCm: null, goal: 'hipertrofia', equip: 'academia', lastImportLabel: '', history: [] };
+            }
+            if (!Array.isArray(appState.health.history)) appState.health.history = [];
+            if (!appState.health.goal) appState.health.goal = 'hipertrofia';
+            if (!appState.health.equip) appState.health.equip = 'academia';
+        }
+
+        function openHealthExportHelpModal() {
+            document.getElementById('health-export-help-modal')?.classList.remove('hidden');
+        }
+        function closeHealthExportHelpModal() {
+            document.getElementById('health-export-help-modal')?.classList.add('hidden');
+        }
+
+        function saveHealthPrefs() {
+            ensureGymAndHealthState();
+            appState.health.goal = document.getElementById('health-ai-goal')?.value || 'hipertrofia';
+            appState.health.equip = document.getElementById('health-ai-equip')?.value || 'academia';
+            renderHealthBiometrics();
+            scheduleSaveState();
+        }
+
+        function renderHealthAiBadge() {
+            const b = document.getElementById('health-ai-mode-badge');
+            if (b) b.textContent = appState.geminiApiKey ? 'Gemini 2.5 Flash' : 'Coach Local';
+        }
+
+        function getLatestHealthSnapshot() {
+            ensureGymAndHealthState();
+            const hist = [...appState.health.history].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            const latest = {
+                heightCm: appState.health.heightCm ? Number(appState.health.heightCm) : null,
+                weight: null,
+                bodyFat: null,
+                waist: null,
+                hr: null,
+                sys: null,
+                dia: null,
+                steps: null,
+                spo2: null,
+                lastDate: hist[0]?.date || null
+            };
+            for (const row of hist) {
+                if (latest.weight === null && row.weight > 0) latest.weight = Number(row.weight);
+                if (latest.bodyFat === null && row.bodyFat > 0) latest.bodyFat = Number(row.bodyFat);
+                if (latest.waist === null && row.waist > 0) latest.waist = Number(row.waist);
+                if (latest.hr === null && row.hr > 0) latest.hr = Number(row.hr);
+                if (latest.sys === null && row.sys > 0 && row.dia > 0) { latest.sys = Number(row.sys); latest.dia = Number(row.dia); }
+                if (latest.steps === null && row.steps > 0) latest.steps = Number(row.steps);
+                if (latest.spo2 === null && row.spo2 > 0) latest.spo2 = Number(row.spo2);
+            }
+            if (latest.weight && latest.heightCm && latest.heightCm > 50) {
+                const hm = latest.heightCm / 100;
+                latest.bmi = Number((latest.weight / (hm * hm)).toFixed(1));
+            } else {
+                latest.bmi = null;
+            }
+            if (latest.weight && latest.bodyFat) {
+                latest.fatMass = Number((latest.weight * (latest.bodyFat / 100)).toFixed(1));
+                latest.leanMass = Number((latest.weight - latest.fatMass).toFixed(1));
+            } else {
+                latest.fatMass = null;
+                latest.leanMass = null;
+            }
+            return latest;
+        }
+
+        function classifyBMI(bmi) {
+            if (!bmi) return { label: 'Informe peso/altura', cls: 'text-slate-400' };
+            if (bmi < 18.5) return { label: 'Abaixo do peso', cls: 'text-sky-300' };
+            if (bmi < 25) return { label: 'Eutrófico (Normal)', cls: 'text-emerald-400' };
+            if (bmi < 30) return { label: 'Sobrepeso', cls: 'text-amber-400' };
+            if (bmi < 35) return { label: 'Obesidade Grau I', cls: 'text-rose-400' };
+            return { label: 'Obesidade Grau II+', cls: 'text-rose-400' };
+        }
+
+        function classifyBP(sys, dia) {
+            if (!sys || !dia) return { label: 'Sem leitura', cls: 'text-slate-400', urgent: false };
+            if (sys < 120 && dia < 80) return { label: 'Ótima', cls: 'text-emerald-400', urgent: false };
+            if (sys < 130 && dia < 85) return { label: 'Normal', cls: 'text-cyan-300', urgent: false };
+            if (sys < 140 && dia < 90) return { label: 'Pré-hipertensão', cls: 'text-amber-400', urgent: false };
+            return { label: 'Elevada (atenção)', cls: 'text-rose-400', urgent: true };
+        }
+
+        function getDynamicWaterGoalMl() {
+            const snap = getLatestHealthSnapshot();
+            if (snap.weight && snap.weight >= 40) {
+                return Math.min(5000, Math.max(2000, Math.round((snap.weight * 35) / 100) * 100));
+            }
+            return 3000;
+        }
+
+        function upsertHealthDayRecord(dateISO, fields, source = 'manual') {
+            ensureGymAndHealthState();
+            if (!dateISO || !/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) return;
+            let row = appState.health.history.find(r => r.date === dateISO);
+            if (!row) {
+                row = { date: dateISO, source };
+                appState.health.history.push(row);
+            }
+            ['weight', 'bodyFat', 'waist', 'hr', 'sys', 'dia', 'steps', 'spo2'].forEach(k => {
+                if (fields[k] !== undefined && fields[k] !== null && !isNaN(fields[k]) && Number(fields[k]) > 0) {
+                    row[k] = Number(Number(fields[k]).toFixed(1));
+                }
+            });
+            if (source && source !== 'manual') row.source = source;
+            // Mantém os 120 dias mais recentes ordenados para preservar leveza no Firestore
+            appState.health.history.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            if (appState.health.history.length > 120) {
+                appState.health.history = appState.health.history.slice(-120);
+            }
+        }
+
+        function handleAddHealthEntry(e) {
+            e.preventDefault();
+            ensureGymAndHealthState();
+            const date = document.getElementById('h-date').value || getTodayISO();
+            const hVal = parseFloat(document.getElementById('h-height').value);
+            if (!isNaN(hVal) && hVal >= 100 && hVal <= 240) {
+                appState.health.heightCm = hVal;
+            }
+
+            const readNum = (id) => {
+                const raw = document.getElementById(id)?.value?.trim();
+                if (!raw) return null;
+                const n = parseFloat(raw);
+                return isNaN(n) ? null : n;
+            };
+
+            const fields = {
+                weight: readNum('h-weight'),
+                bodyFat: readNum('h-bf'),
+                waist: readNum('h-waist'),
+                hr: readNum('h-hr'),
+                sys: readNum('h-sys'),
+                dia: readNum('h-dia'),
+                steps: readNum('h-steps'),
+                spo2: readNum('h-spo2')
+            };
+
+            const hasAny = Object.values(fields).some(v => v !== null && v > 0);
+            if (!hasAny && !(!isNaN(hVal) && hVal > 0)) {
+                showToast('Preencha ao menos uma medição para salvar.', 'info');
+                return;
+            }
+            if (hasAny) upsertHealthDayRecord(date, fields, 'manual');
+
+            ['h-weight', 'h-bf', 'h-waist', 'h-hr', 'h-sys', 'h-dia', 'h-steps', 'h-spo2'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+
+            renderGymAll();
+            scheduleSaveState();
+            showToast('Medições biométricas registradas!', 'success');
+        }
+
+        function deleteHealthEntry(dateISO) {
+            ensureGymAndHealthState();
+            appState.health.history = appState.health.history.filter(r => r.date !== dateISO);
+            renderGymAll();
+            scheduleSaveState();
+        }
+
+        // --- Importador Multi-App (Samsung Health CSV, Health Connect JSON/CSV, Apple Health XML) ---
+        function parseFlexibleDateToISO(raw) {
+            if (!raw) return null;
+            const s = String(raw).trim();
+            const iso = s.match(/(\d{4})[-./](\d{2})[-./](\d{2})/);
+            if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+            const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+            if (br) return `${br[3]}-${br[2]}-${br[1]}`;
+            const num = Number(s);
+            if (!isNaN(num) && num > 1000000000000) {
+                return localDateToISO(new Date(num));
+            }
+            const parsed = new Date(s);
+            if (!isNaN(parsed.getTime())) return localDateToISO(parsed);
+            return null;
+        }
+
+        function parseHealthAppFileText(filename, text) {
+            const outByDate = {};
+            let detectedHeight = null;
+            let sourceName = 'Importado';
+            const ensureDay = (d) => {
+                if (!outByDate[d]) outByDate[d] = {};
+                return outByDate[d];
+            };
+
+            const cleanText = String(text || '').trim();
+            if (!cleanText) return { sourceName, detectedHeight, days: outByDate };
+
+            // 1. Apple Health XML (export.xml)
+            if (cleanText.startsWith('<') && (cleanText.includes('<Record') || cleanText.includes('HealthData'))) {
+                sourceName = 'Apple Health';
+                const recRe = /<Record\b[^>]*type="([^"]+)"[^>]*>/gi;
+                let m;
+                const stepSums = {};
+                const restingHrDays = new Set();
+                while ((m = recRe.exec(cleanText)) !== null) {
+                    const tag = m[0];
+                    const type = m[1];
+                    const valM = tag.match(/value="([^"]+)"/i);
+                    const dtM = tag.match(/startDate="([^"]+)"/i);
+                    if (!valM || !dtM) continue;
+                    const dateISO = parseFlexibleDateToISO(dtM[1]);
+                    const val = parseFloat(valM[1]);
+                    if (!dateISO || isNaN(val)) continue;
+
+                    if (type.includes('BodyMassIndex')) continue;
+                    if (type.includes('BodyMass')) ensureDay(dateISO).weight = val;
+                    else if (type.includes('Height')) detectedHeight = val < 3 ? Number((val * 100).toFixed(1)) : val;
+                    else if (type.includes('BodyFatPercentage')) ensureDay(dateISO).bodyFat = val <= 1 ? Number((val * 100).toFixed(1)) : val;
+                    else if (type.includes('RestingHeartRate')) { ensureDay(dateISO).hr = Math.round(val); restingHrDays.add(dateISO); }
+                    else if (type.includes('HeartRate') && !restingHrDays.has(dateISO)) ensureDay(dateISO).hr = Math.round(val);
+                    else if (type.includes('BloodPressureSystolic')) ensureDay(dateISO).sys = Math.round(val);
+                    else if (type.includes('BloodPressureDiastolic')) ensureDay(dateISO).dia = Math.round(val);
+                    else if (type.includes('OxygenSaturation')) ensureDay(dateISO).spo2 = val <= 1 ? Number((val * 100).toFixed(1)) : val;
+                    else if (type.includes('StepCount')) stepSums[dateISO] = (stepSums[dateISO] || 0) + val;
+                }
+                Object.entries(stepSums).forEach(([d, sum]) => { ensureDay(d).steps = Math.round(sum); });
+                return { sourceName, detectedHeight, days: outByDate };
+            }
+
+            // 2. JSON (Health Connect / Google Fit / Genérico)
+            if (cleanText.startsWith('{') || cleanText.startsWith('[')) {
+                sourceName = 'Health Connect / JSON';
+                try {
+                    const parsed = JSON.parse(cleanText);
+                    const arr = Array.isArray(parsed)
+                        ? parsed
+                        : (Array.isArray(parsed.records) ? parsed.records
+                            : (Array.isArray(parsed.data) ? parsed.data : [parsed]));
+                    arr.forEach(item => {
+                        if (!item || typeof item !== 'object') return;
+                        const d = parseFlexibleDateToISO(item.date || item.time || item.startTime || item.start_time || item.timestamp || getTodayISO());
+                        if (!d) return;
+                        const day = ensureDay(d);
+                        const h = parseFloat(item.heightCm ?? item.height_cm ?? item.height ?? item.altura);
+                        if (!isNaN(h) && h > 0) detectedHeight = h < 3 ? Number((h * 100).toFixed(1)) : h;
+                        const w = parseFloat(item.weight ?? item.weightKg ?? item.weight_kg ?? item.peso);
+                        if (!isNaN(w) && w > 0) day.weight = w;
+                        const bf = parseFloat(item.bodyFat ?? item.bodyFatPercentage ?? item.body_fat ?? item.gordura);
+                        if (!isNaN(bf) && bf > 0) day.bodyFat = bf <= 1 ? Number((bf * 100).toFixed(1)) : bf;
+                        const waist = parseFloat(item.waist ?? item.waistCm ?? item.cintura);
+                        if (!isNaN(waist) && waist > 0) day.waist = waist;
+                        const hr = parseFloat(item.restingHeartRate ?? item.heartRate ?? item.heart_rate ?? item.bpm ?? item.fc);
+                        if (!isNaN(hr) && hr > 0) day.hr = hr;
+                        const sys = parseFloat(item.systolic ?? item.pa_sis ?? item.bloodPressureSystolic);
+                        const dia = parseFloat(item.diastolic ?? item.pa_dia ?? item.bloodPressureDiastolic);
+                        if (!isNaN(sys) && sys > 0) day.sys = sys;
+                        if (!isNaN(dia) && dia > 0) day.dia = dia;
+                        const st = parseFloat(item.steps ?? item.stepCount ?? item.step_count ?? item.passos ?? item.count);
+                        if (!isNaN(st) && st > 0) day.steps = Math.round(st);
+                        const sp = parseFloat(item.spo2 ?? item.oxygenSaturation ?? item.oxygen_saturation);
+                        if (!isNaN(sp) && sp > 0) day.spo2 = sp <= 1 ? Number((sp * 100).toFixed(1)) : sp;
+                    });
+                } catch {}
+                return { sourceName, detectedHeight, days: outByDate };
+            }
+
+            // 3. CSV (Samsung Health 2-row header ou CSV genérico)
+            const lines = cleanText.split(/\r?\n/).filter(l => l.trim().length > 0);
+            if (lines.length < 2) return { sourceName, detectedHeight, days: outByDate };
+
+            let headerIdx = 0;
+            if (/^com\.samsung\.shealth/i.test(lines[0]) || /^com\.samsung\.health/i.test(lines[0])) {
+                sourceName = 'Samsung Health';
+                headerIdx = 1;
+            } else if (/samsung/i.test(filename || '')) {
+                sourceName = 'Samsung Health';
+            } else {
+                sourceName = 'CSV Saúde';
+            }
+
+            const sep = (lines[headerIdx].split(';').length > lines[headerIdx].split(',').length) ? ';' : ',';
+            const headers = lines[headerIdx].split(sep).map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
+            const findCol = (patterns) => headers.findIndex(h => patterns.some(p => p.test(h)));
+
+            const colDate = findCol([/start_time|day_time|create_time|update_time|(?:^|\.)date$|^data$|timestamp/]);
+            const colWeight = findCol([/(?:^|\.)weight$|weight_kg|^peso$/]);
+            const colHeight = findCol([/(?:^|\.)height$|height_cm|^altura$/]);
+            const colBf = findCol([/body_fat|fat_percent|gordura|(?:^|\.)bf$/]);
+            const colWaist = findCol([/waist|cintura|abdom/]);
+            const colHr = findCol([/heart_rate|resting_hr|(?:^|\.)bpm$|^fc$/]);
+            const colSys = findCol([/systolic|pa_sis|sistolica/]);
+            const colDia = findCol([/diastolic|pa_dia|diastolica/]);
+            const colSteps = findCol([/step_count|(?:^|\.)steps$|^passos$|(?:^|\.)count$/]);
+            const colSpo2 = findCol([/(?:^|\.)spo2$|oxygen_saturation|saturacao/]);
+
+            for (let i = headerIdx + 1; i < lines.length; i++) {
+                const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+                const rawD = colDate >= 0 ? cols[colDate] : getTodayISO();
+                const d = parseFlexibleDateToISO(rawD);
+                if (!d) continue;
+                const day = ensureDay(d);
+                const numAt = (idx) => {
+                    if (idx < 0 || idx >= cols.length || !cols[idx]) return null;
+                    const v = parseFloat(cols[idx].replace(',', '.'));
+                    return isNaN(v) ? null : v;
+                };
+                const h = numAt(colHeight);
+                if (h && h > 0) detectedHeight = h < 3 ? Number((h * 100).toFixed(1)) : h;
+                const w = numAt(colWeight); if (w && w > 20 && w < 350) day.weight = w;
+                const bf = numAt(colBf); if (bf && bf > 0) day.bodyFat = bf <= 1 ? Number((bf * 100).toFixed(1)) : bf;
+                const ws = numAt(colWaist); if (ws && ws > 40) day.waist = ws;
+                const hr = numAt(colHr); if (hr && hr >= 30 && hr <= 220) day.hr = Math.round(hr);
+                const sy = numAt(colSys); if (sy && sy >= 60 && sy <= 260) day.sys = Math.round(sy);
+                const di = numAt(colDia); if (di && di >= 30 && di <= 180) day.dia = Math.round(di);
+                const st = numAt(colSteps); if (st && st > 0) day.steps = Math.round(st);
+                const sp = numAt(colSpo2); if (sp && sp > 0) day.spo2 = sp <= 1 ? Number((sp * 100).toFixed(1)) : sp;
+            }
+
+            return { sourceName, detectedHeight, days: outByDate };
+        }
+
+        async function importHealthAppFiles(e) {
+            const files = Array.from(e.target.files || []);
+            if (files.length === 0) return;
+            ensureGymAndHealthState();
+
+            let daysImported = 0;
+            const sourcesUsed = new Set();
+
+            for (const file of files) {
+                try {
+                    const text = await file.text();
+                    const parsed = parseHealthAppFileText(file.name, text);
+                    if (parsed.detectedHeight && parsed.detectedHeight >= 100 && parsed.detectedHeight <= 240) {
+                        appState.health.heightCm = parsed.detectedHeight;
+                    }
+                    const dayEntries = Object.entries(parsed.days);
+                    dayEntries.forEach(([dateISO, fields]) => {
+                        if (Object.keys(fields).length > 0) {
+                            upsertHealthDayRecord(dateISO, fields, parsed.sourceName);
+                            daysImported++;
+                            sourcesUsed.add(parsed.sourceName);
+                        }
+                    });
+                } catch (err) {
+                    console.warn('Erro ao ler arquivo de saúde:', file.name, err);
+                }
+            }
+
+            e.target.value = '';
+            if (daysImported > 0) {
+                appState.health.lastImportLabel = `Última importação: ${[...sourcesUsed].join(', ')} (${formatDateBR(getTodayISO())})`;
+                renderGymAll();
+                scheduleSaveState();
+                showToast(`${daysImported} registro(s) importado(s) de ${[...sourcesUsed].join(' + ')}!`, 'success');
+            } else {
+                showToast('Nenhuma métrica reconhecida nos arquivos selecionados. Veja o guia "Como exportar".', 'warning');
+            }
+        }
+
+        function setHealthChartMode(mode) {
+            currentHealthChartMode = mode;
+            ['body', 'bp', 'cardio', 'bmi'].forEach(m => {
+                const btn = document.getElementById(`hchart-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'px-2 py-0.5 rounded text-[10px] font-semibold bg-cyan-500 text-slate-950'
+                    : 'px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white';
+            });
+            renderHealthChart();
+        }
+
+        function renderHealthChart() {
+            ensureGymAndHealthState();
+            const canvas = document.getElementById('health-metrics-chart');
+            const titleEl = document.getElementById('health-chart-title');
+            if (!canvas) return;
+
+            const hist = [...appState.health.history].sort((a, b) => (a.date || '').localeCompare(b.date || '')).slice(-24);
+            const labels = hist.length ? hist.map(r => formatDateBR(r.date).slice(0, 5)) : ['Sem dados'];
+            const hm = appState.health.heightCm ? appState.health.heightCm / 100 : null;
+
+            if (healthMetricsChart) healthMetricsChart.destroy();
+
+            if (currentHealthChartMode === 'bp') {
+                if (titleEl) titleEl.textContent = 'Pressão Arterial (Sistólica / Diastólica mmHg)';
+                healthMetricsChart = new Chart(canvas, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: 'Sistólica', data: hist.length ? hist.map(r => r.sys ?? null) : [null], borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.12)', spanGaps: true, tension: 0.3 },
+                            { label: 'Diastólica', data: hist.length ? hist.map(r => r.dia ?? null) : [null], borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.12)', spanGaps: true, tension: 0.3 }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10.5 }, boxWidth: 10 } } },
+                        scales: { x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.35)' } } }
+                    }
+                });
+            } else if (currentHealthChartMode === 'cardio') {
+                if (titleEl) titleEl.textContent = 'FC de Repouso (bpm) & Passos/dia';
+                healthMetricsChart = new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            { type: 'bar', label: 'Passos', data: hist.length ? hist.map(r => r.steps ?? 0) : [0], backgroundColor: 'rgba(56,189,248,0.45)', borderRadius: 5, yAxisID: 'y1' },
+                            { type: 'line', label: 'FC (bpm)', data: hist.length ? hist.map(r => r.hr ?? null) : [null], borderColor: '#f43f5e', spanGaps: true, tension: 0.3, yAxisID: 'y' }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10.5 }, boxWidth: 10 } } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+                            y: { position: 'left', ticks: { color: '#fb7185', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.35)' } },
+                            y1: { position: 'right', ticks: { color: '#38bdf8', font: { size: 10 } }, grid: { drawOnChartArea: false } }
+                        }
+                    }
+                });
+            } else if (currentHealthChartMode === 'bmi') {
+                if (titleEl) titleEl.textContent = 'IMC & Massa Magra (kg)';
+                healthMetricsChart = new Chart(canvas, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: 'IMC', data: hist.length ? hist.map(r => (r.weight && hm) ? Number((r.weight / (hm * hm)).toFixed(1)) : null) : [null], borderColor: '#a78bfa', spanGaps: true, tension: 0.3, yAxisID: 'y' },
+                            { label: 'Massa Magra (kg)', data: hist.length ? hist.map(r => (r.weight && r.bodyFat) ? Number((r.weight * (1 - r.bodyFat / 100)).toFixed(1)) : null) : [null], borderColor: '#10b981', spanGaps: true, tension: 0.3, yAxisID: 'y1' }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10.5 }, boxWidth: 10 } } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+                            y: { position: 'left', ticks: { color: '#c4b5fd', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.35)' } },
+                            y1: { position: 'right', ticks: { color: '#34d399', font: { size: 10 } }, grid: { drawOnChartArea: false } }
+                        }
+                    }
+                });
+            } else {
+                if (titleEl) titleEl.textContent = 'Evolução: Peso (kg) & % Gordura';
+                healthMetricsChart = new Chart(canvas, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: 'Peso (kg)', data: hist.length ? hist.map(r => r.weight ?? null) : [null], borderColor: '#22d3ee', backgroundColor: 'rgba(34,211,238,0.12)', fill: true, spanGaps: true, tension: 0.35, yAxisID: 'y' },
+                            { label: 'Gordura (%)', data: hist.length ? hist.map(r => r.bodyFat ?? null) : [null], borderColor: '#10b981', spanGaps: true, tension: 0.35, yAxisID: 'y1' }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10.5 }, boxWidth: 10 } } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+                            y: { position: 'left', ticks: { color: '#67e8f9', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.35)' } },
+                            y1: { position: 'right', ticks: { color: '#34d399', font: { size: 10 } }, grid: { drawOnChartArea: false } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function renderHealthBiometrics() {
+            ensureGymAndHealthState();
+            const snap = getLatestHealthSnapshot();
+            const bmiInfo = classifyBMI(snap.bmi);
+            const bpInfo = classifyBP(snap.sys, snap.dia);
+            const waterGoal = getDynamicWaterGoalMl();
+            const proteinFactor = appState.health.goal === 'hipertrofia' || appState.health.goal === 'recomposicao' ? 1.9 : 1.6;
+            const proteinGrams = snap.weight ? Math.round(snap.weight * proteinFactor) : null;
+
+            const hInput = document.getElementById('h-height');
+            if (hInput && appState.health.heightCm && document.activeElement !== hInput) hInput.value = appState.health.heightCm;
+            const dInput = document.getElementById('h-date');
+            if (dInput && !dInput.value) dInput.value = getTodayISO();
+
+            const goalSel = document.getElementById('health-ai-goal');
+            const eqSel = document.getElementById('health-ai-equip');
+            if (goalSel) goalSel.value = appState.health.goal || 'hipertrofia';
+            if (eqSel) eqSel.value = appState.health.equip || 'academia';
+
+            const statusEl = document.getElementById('health-sync-status');
+            if (statusEl && appState.health.lastImportLabel) statusEl.textContent = appState.health.lastImportLabel;
+
+            const bmiEl = document.getElementById('health-kpi-bmi');
+            const bmiSub = document.getElementById('health-kpi-bmi-sub');
+            if (bmiEl) bmiEl.textContent = snap.bmi ? `${snap.weight}kg · ${snap.bmi}` : (snap.weight ? `${snap.weight} kg` : '—');
+            if (bmiSub) { bmiSub.textContent = bmiInfo.label; bmiSub.className = `text-[10.5px] mt-0.5 truncate ${bmiInfo.cls}`; }
+
+            const bfEl = document.getElementById('health-kpi-bf');
+            const bfSub = document.getElementById('health-kpi-bf-sub');
+            if (bfEl) bfEl.textContent = snap.bodyFat ? `${snap.bodyFat}%` : '—';
+            if (bfSub) bfSub.textContent = snap.leanMass ? `Magra: ${snap.leanMass}kg • Gorda: ${snap.fatMass}kg` : 'Massa magra: —';
+
+            const hrEl = document.getElementById('health-kpi-hr');
+            const hrSub = document.getElementById('health-kpi-hr-sub');
+            if (hrEl) hrEl.textContent = snap.hr ? `${snap.hr} bpm` : '—';
+            if (hrSub) hrSub.textContent = snap.hr ? (snap.hr < 60 ? 'Condicionamento atlético' : (snap.hr <= 75 ? 'Repouso saudável' : 'Acima da média')) : 'Sem leitura';
+
+            const bpEl = document.getElementById('health-kpi-bp');
+            const bpSub = document.getElementById('health-kpi-bp-sub');
+            if (bpEl) bpEl.textContent = (snap.sys && snap.dia) ? `${snap.sys}/${snap.dia}` : '—';
+            if (bpSub) { bpSub.textContent = bpInfo.label; bpSub.className = `text-[10.5px] mt-0.5 truncate ${bpInfo.cls}`; }
+
+            const stEl = document.getElementById('health-kpi-steps');
+            const spEl = document.getElementById('health-kpi-spo2-sub');
+            if (stEl) stEl.textContent = snap.steps ? snap.steps.toLocaleString('pt-BR') : '—';
+            if (spEl) spEl.textContent = snap.spo2 ? `SpO2: ${snap.spo2}%` : 'SpO2: —';
+
+            const prEl = document.getElementById('health-kpi-protein');
+            const wgEl = document.getElementById('health-kpi-water-goal');
+            if (prEl) prEl.textContent = proteinGrams ? `${proteinGrams}g prot/dia` : '— g prot';
+            if (wgEl) wgEl.textContent = `Água: ${waterGoal.toLocaleString('pt-BR')} ml`;
+
+            // Histórico recente
+            const histList = document.getElementById('health-history-list');
+            const histCount = document.getElementById('health-history-count');
+            const sorted = [...appState.health.history].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            if (histCount) histCount.textContent = `${sorted.length} registro${sorted.length === 1 ? '' : 's'}`;
+            if (histList) {
+                if (sorted.length === 0) {
+                    histList.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Nenhuma medição ainda. Registre acima ou importe do Samsung Health / Health Connect / Apple Health.</div>`;
+                } else {
+                    histList.innerHTML = sorted.slice(0, 20).map(r => {
+                        const parts = [];
+                        if (r.weight) parts.push(`${r.weight}kg`);
+                        if (r.bodyFat) parts.push(`BF ${r.bodyFat}%`);
+                        if (r.hr) parts.push(`FC ${r.hr}`);
+                        if (r.sys && r.dia) parts.push(`PA ${r.sys}/${r.dia}`);
+                        if (r.steps) parts.push(`${r.steps} passos`);
+                        if (r.spo2) parts.push(`SpO2 ${r.spo2}%`);
+                        return `
+                            <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px]">
+                                <div class="min-w-0">
+                                    <span class="font-mono font-bold text-cyan-400 mr-1.5">${formatDateBR(r.date)}</span>
+                                    <span class="text-slate-200">${parts.join(' · ') || 'Registro'}</span>
+                                </div>
+                                <button onclick="deleteHealthEntry('${r.date}')" title="Remover" class="text-slate-600 hover:text-rose-400 p-1 shrink-0">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // Painel fisiológico dinâmico
+            const physPanel = document.getElementById('health-physiology-panel');
+            if (physPanel) {
+                const whr = (snap.waist && snap.heightCm) ? (snap.waist / snap.heightCm) : null;
+                const sleepH = appState.wellness?.sleepHours || 7;
+                physPanel.innerHTML = `
+                    <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+                        <p class="font-semibold text-emerald-300 mb-0.5"><i class="fa-solid fa-drumstick-bite mr-1.5"></i> Proteína & Hidratação Calculadas</p>
+                        <p class="text-slate-400 leading-relaxed">${snap.weight ? `Para <strong>${snap.weight} kg</strong> (${appState.health.goal}), mire em <strong>${proteinGrams} g/dia</strong> de proteína e <strong>${waterGoal.toLocaleString('pt-BR')} ml</strong> de água (35 ml/kg).` : 'Cadastre seu peso para calcular automaticamente suas metas diárias de proteína e hidratação.'}</p>
+                    </div>
+                    ${whr ? `
+                        <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+                            <p class="font-semibold ${whr < 0.5 ? 'text-cyan-300' : 'text-amber-300'} mb-0.5"><i class="fa-solid fa-ruler mr-1.5"></i> Razão Cintura / Estatura: ${whr.toFixed(2)}</p>
+                            <p class="text-slate-400 leading-relaxed">${whr < 0.5 ? 'Dentro da faixa cardiometabólica ideal (< 0,50).' : 'Acima de 0,50 — priorize déficit calórico leve, sono e cardio zona 2.'}</p>
+                        </div>
+                    ` : ''}
+                    <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+                        <p class="font-semibold text-violet-300 mb-0.5"><i class="fa-solid fa-bed mr-1.5"></i> Recuperação & Sono (${Number(sleepH).toFixed(1)}h)</p>
+                        <p class="text-slate-400 leading-relaxed">${sleepH < 6 ? 'Sono curto detectado: prefira treino técnico/moderado hoje e evite cafeína após 14h.' : 'Boa janela de recuperação! Aproveite para progredir cargas com técnica limpa.'}</p>
+                    </div>
+                `;
+            }
+
+            renderHealthAiBadge();
+            renderHealthChart();
+        }
+
+        // --- Agente IA de Saúde & Treinos ---
+        function buildLocalHealthAiPlan(goal, equip, customReq) {
+            const snap = getLatestHealthSnapshot();
+            const bpInfo = classifyBP(snap.sys, snap.dia);
+            const sleepH = appState.wellness?.sleepHours || 7;
+            const energy = appState.wellness?.energy || 4;
+            const alerts = [];
+
+            if (bpInfo.urgent) {
+                alerts.push(`Pressão arterial elevada (${snap.sys}/${snap.dia} mmHg): evite manobra de Valsalva/cargas máximas hoje; priorize aeróbico moderado e acompanhamento médico.`);
+            }
+            if (sleepH < 6 || energy <= 2) {
+                alerts.push(`Recuperação baixa (sono ${sleepH}h / energia ${energy}/5): volume reduzido hoje para evitar sobrecarga.`);
+            }
+            if (snap.bmi && snap.bmi >= 28) {
+                alerts.push(`IMC ${snap.bmi}: preferência por baixo impacto articular + progressão segura de força e passos diários.`);
+            }
+
+            let workoutName = 'Treino Personalizado IA';
+            let exercises = [];
+
+            if (bpInfo.urgent || goal === 'recuperacao' || (sleepH < 5.5 && energy <= 2)) {
+                workoutName = 'Recuperação Ativa & Cardio Leve';
+                exercises = [
+                    { name: 'Caminhada ou Bike Zona 2 (leve/moderada)', sets: '25-30 min', note: 'Respiração contínua sem prender o ar' },
+                    { name: 'Mobilidade Torácica + Quadril 90/90', sets: '2x10/lado', note: 'Amplitude controlada' },
+                    { name: 'Dead Bug + Ponte de Glúteo', sets: '3x12', note: 'Core estável sem sobrecarga lombar' },
+                    { name: 'Alongamento Cervical e Cadeia Posterior', sets: '2x45s', note: 'Relaxamento' }
+                ];
+            } else if (equip === 'peso_corporal' || equip === 'halteres') {
+                workoutName = equip === 'halteres' ? 'Full Body com Halteres' : 'Calistenia Funcional em Casa';
+                exercises = equip === 'halteres' ? [
+                    { name: 'Agachamento Goblet com Halter', sets: '4x10-12', note: 'Foco em cadência' },
+                    { name: 'Supino no Chão / Banco com Halteres', sets: '4x10', note: 'Descanso 75s' },
+                    { name: 'Remada Unilateral (Serrote)', sets: '4x10/lado', note: 'Escápula firme' },
+                    { name: 'Desenvolvimento em Pé com Halteres', sets: '3x10-12', note: 'Core ativado' },
+                    { name: 'Stiff com Halteres + Prancha', sets: '3x12 + 40s', note: 'Finalizador' }
+                ] : [
+                    { name: 'Agachamento Livre ou Búlgaro', sets: '4x12-15', note: 'Controle na descida' },
+                    { name: 'Flexão de Braço (ou Inclinada)', sets: '4x10-15', note: 'Peito e tríceps' },
+                    { name: 'Remada Invertida ou Australiana', sets: '4x10', note: 'Costas e postura' },
+                    { name: 'Ponte de Glúteo + Prancha', sets: '3x15 + 45s', note: 'Core e posterior' }
+                ];
+            } else if (goal === 'condicionamento' || equip === 'ar_livre') {
+                workoutName = 'Condicionamento & Cardio Metabólico';
+                exercises = [
+                    { name: 'Aquecimento Mobilidade Dinâmica', sets: '5 min', note: 'Tornozelo, quadril e ombros' },
+                    { name: 'Corrida / Bike Zona 2 Contínua', sets: '30 min', note: '65–75% FC máx' },
+                    { name: 'Tiros Moderados (1 min forte / 1 min leve)', sets: '6x', note: 'Condicionamento VO2' },
+                    { name: 'Core: Prancha + Prancha Lateral', sets: '3x35s', note: 'Estabilidade de tronco' }
+                ];
+            } else if (goal === 'recomposicao') {
+                workoutName = 'Força + Gasto Calórico (Recomposição)';
+                exercises = [
+                    { name: 'Leg Press ou Agachamento', sets: '4x10-12', note: 'Grande grupo muscular' },
+                    { name: 'Supino Inclinado + Puxada Frente (Bi-set)', sets: '4x10', note: 'Otimiza tempo e densidade' },
+                    { name: 'Stiff ou Mesa Flexora', sets: '3x12', note: 'Posterior de coxa' },
+                    { name: 'Remada Baixa + Elevação Lateral', sets: '3x12', note: 'Postura e ombros' },
+                    { name: 'Inclinado na Esteira (Zona 2)', sets: '15-20 min', note: 'Pós-treino' }
+                ];
+            } else if (goal === 'longevidade') {
+                workoutName = 'Força Funcional & Longevidade';
+                exercises = [
+                    { name: 'Agachamento Taça / Box Squat', sets: '3x10', note: 'Saúde articular' },
+                    { name: 'Farmer Walk (Caminhada do Fazendeiro)', sets: '3x30m', note: 'Força de pegada e core' },
+                    { name: 'Puxada Frente + Face Pull', sets: '3x12', note: 'Saúde escapular' },
+                    { name: 'Levantamento Terra Romeno Leve', sets: '3x10', note: 'Cadeia posterior' },
+                    { name: 'Cardio Zona 2 (Bike/Caminhada Rápida)', sets: '20 min', note: 'Saúde cardiovascular' }
+                ];
+            } else {
+                workoutName = goal === 'forca' ? 'Força Base (Compostos)' : 'Hipertrofia Full Body / Upper';
+                exercises = [
+                    { name: 'Supino Reto Barra ou Halteres', sets: goal === 'forca' ? '5x5' : '4x8-10', note: 'Descanso 90–120s' },
+                    { name: 'Puxada Frente ou Barra Fixa', sets: goal === 'forca' ? '4x6' : '4x8-10', note: 'Amplitude completa' },
+                    { name: 'Agachamento ou Leg Press 45°', sets: goal === 'forca' ? '4x6' : '4x10', note: 'Progressão gradual' },
+                    { name: 'Remada Curvada / Máquina', sets: '3x10', note: 'Controle excêntrico' },
+                    { name: 'Elevação Lateral + Tríceps/Bíceps', sets: '3x12', note: 'Volume acessório' }
+                ];
+            }
+
+            if (customReq) {
+                workoutName = `${workoutName} (${customReq.slice(0, 26)})`;
+            }
+
+            const bioSummary = [
+                snap.bmi ? `IMC ${snap.bmi}` : null,
+                snap.bodyFat ? `BF ${snap.bodyFat}%` : null,
+                snap.hr ? `FC ${snap.hr} bpm` : null,
+                (snap.sys && snap.dia) ? `PA ${snap.sys}/${snap.dia}` : null,
+                `Sono ${sleepH}h`,
+                `Energia ${energy}/5`
+            ].filter(Boolean).join(' • ');
+
+            return {
+                engine: 'local',
+                analysis: `Leitura atual (${bioSummary}): treino calibrado para objetivo "${goal}" (${equip}).`,
+                alerts,
+                workoutName,
+                exercises,
+                tips: [
+                    `Meta de água hoje: ${getDynamicWaterGoalMl().toLocaleString('pt-BR')} ml (consumido: ${appState.wellness?.waterMl || 0} ml).`,
+                    snap.steps ? `Última marca de passos: ${snap.steps.toLocaleString('pt-BR')} — mantenha regularidade acima de 7.500–8.000/dia.` : 'Importe seus dados do Samsung Health / Health Connect para a IA cruzar passos, FC e sono automaticamente.'
+                ]
+            };
+        }
+
+        async function fetchGeminiHealthAiPlan(apiKey, goal, equip, customReq) {
+            const snap = getLatestHealthSnapshot();
+            const ctx = {
+                objetivo: goal,
+                equipamento: equip,
+                pedidoEspecifico: customReq || 'Montar melhor treino para hoje considerando os sinais vitais.',
+                perfilUsuario: appState.aiProfile || '',
+                biometria: snap,
+                sonoHoras: appState.wellness?.sleepHours || 7,
+                energia1a5: appState.wellness?.energy || 4,
+                aguaMlHoje: appState.wellness?.waterMl || 0,
+                treinosExistentes: Object.values(appState.gym.workoutLabels || {})
+            };
+
+            const prompt = `Você é um Coach de Saúde e Educação Física baseado em evidências integrado ao app LIFEPACS.
+Analise os biomarcadores e contexto abaixo e gere um treino seguro e personalizado. Se a PA >= 140/90 ou sono muito baixo, adapte com segurança e coloque alerta.
+Responda APENAS em JSON válido (português do Brasil), sem markdown:
+{
+  "analysis": "Avaliação objetiva dos biomarcadores + estratégia do treino em 1-2 frases.",
+  "alerts": ["Alerta clínico/segurança ou recuperação se houver (0 a 2 itens)"],
+  "workoutName": "Nome curto e claro do treino sugerido (máx 32 chars)",
+  "exercises": [
+    { "name": "Nome do exercício", "sets": "Ex: 4x8-10 ou 20 min", "note": "Dica técnica curta" }
+  ],
+  "tips": ["Recomendação personalizada de nutrição/hidratação/sono 1", "Recomendação 2"]
+}
+Gere de 5 a 7 exercícios bem estruturados.
+Contexto:
+${JSON.stringify(ctx)}`;
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { responseMimeType: 'application/json', temperature: 0.5 }
+                })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+            return {
+                engine: 'gemini',
+                analysis: parsed.analysis || 'Análise concluída.',
+                alerts: Array.isArray(parsed.alerts) ? parsed.alerts : [],
+                workoutName: parsed.workoutName || 'Treino IA',
+                exercises: Array.isArray(parsed.exercises) ? parsed.exercises : [],
+                tips: Array.isArray(parsed.tips) ? parsed.tips : []
+            };
+        }
+
+        function renderHealthAiOutput(plan) {
+            lastHealthAiPlan = plan;
+            const out = document.getElementById('health-ai-output');
+            if (!out) return;
+            const engTag = plan.engine === 'gemini'
+                ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-500/35">Gemini 2.5 Flash</span>`
+                : `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Coach Local</span>`;
+
+            out.innerHTML = `
+                <div class="space-y-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(plan.analysis)}</p>
+                        <div class="shrink-0">${engTag}</div>
+                    </div>
+
+                    ${plan.alerts && plan.alerts.length ? `
+                        <div class="space-y-1.5">
+                            ${plan.alerts.map(a => `
+                                <div class="text-[11px] px-3 py-2 rounded-lg bg-amber-500/10 text-amber-200 border border-amber-500/35 flex items-start gap-2">
+                                    <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-0.5 shrink-0"></i>
+                                    <span>${escapeHtml(a)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-dumbbell text-emerald-400"></i> ${escapeHtml(plan.workoutName)}
+                            </h3>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button onclick="saveAiWorkoutAsNew()" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] transition-colors">
+                                    + Salvar como Novo Treino
+                                </button>
+                                <button onclick="appendAiExercisesToCurrent()" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 font-semibold text-[11px] transition-colors">
+                                    + Adicionar ao Treino Atual
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${(plan.exercises || []).map(ex => `
+                                <div class="p-2.5 rounded-lg bg-slate-950/75 border border-slate-800/90 flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-semibold text-white">${escapeHtml(ex.name)}</p>
+                                        ${ex.note ? `<p class="text-[10.5px] text-slate-400 mt-0.5">${escapeHtml(ex.note)}</p>` : ''}
+                                    </div>
+                                    <span class="text-[10.5px] font-mono font-bold text-emerald-400 shrink-0">${escapeHtml(ex.sets)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    ${plan.tips && plan.tips.length ? `
+                        <ul class="space-y-1">
+                            ${plan.tips.map(t => `<li class="text-[11px] text-slate-400 flex items-start gap-1.5"><i class="fa-solid fa-check text-emerald-400 mt-0.5 text-[10px]"></i><span>${escapeHtml(t)}</span></li>`).join('')}
+                        </ul>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        async function runHealthAiAgent(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            ensureGymAndHealthState();
+            const btn = document.getElementById('health-ai-run-btn');
+            const out = document.getElementById('health-ai-output');
+            const goal = document.getElementById('health-ai-goal')?.value || 'hipertrofia';
+            const equip = document.getElementById('health-ai-equip')?.value || 'academia';
+            const customReq = (document.getElementById('health-ai-prompt')?.value || '').trim();
+
+            if (btn) { btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`; }
+            if (out) out.innerHTML = `<div class="flex items-center gap-2 text-xs text-emerald-300 py-2"><i class="fa-solid fa-spinner fa-spin"></i> Analisando seus biomarcadores e montando treino...</div>`;
+
+            try {
+                let plan;
+                if (appState.geminiApiKey) {
+                    try {
+                        plan = await fetchGeminiHealthAiPlan(appState.geminiApiKey, goal, equip, customReq);
+                    } catch (err) {
+                        console.warn('Falha Gemini Saúde, usando Coach Local:', err);
+                        plan = buildLocalHealthAiPlan(goal, equip, customReq);
+                        showToast('Falha na Gemini API; usando Coach Local.', 'warning');
+                    }
+                } else {
+                    plan = buildLocalHealthAiPlan(goal, equip, customReq);
+                }
+                renderHealthAiOutput(plan);
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Sugerir Treino`; }
+            }
+        }
+
+        function saveAiWorkoutAsNew() {
+            if (!lastHealthAiPlan || !Array.isArray(lastHealthAiPlan.exercises)) return;
+            ensureGymAndHealthState();
+            const id = 'W_' + Date.now();
+            const label = lastHealthAiPlan.workoutName || 'Treino IA';
+            appState.gym.workoutLabels[id] = label;
+            appState.gym.splits[id] = lastHealthAiPlan.exercises.map((ex, idx) => ({
+                id: 'ex_ai_' + Date.now() + '_' + idx,
+                name: ex.name || 'Exercício',
+                sets: ex.sets || '3x10',
+                weight: '',
+                done: false
+            }));
+            appState.gym.currentSplit = id;
+            renderGymAll();
+            scheduleSaveState();
+            showToast(`"${label}" criado e selecionado nos seus treinos!`, 'success');
+        }
+
+        function appendAiExercisesToCurrent() {
+            if (!lastHealthAiPlan || !Array.isArray(lastHealthAiPlan.exercises)) return;
+            ensureGymAndHealthState();
+            const cur = appState.gym.currentSplit;
+            if (!appState.gym.splits[cur]) appState.gym.splits[cur] = [];
+            lastHealthAiPlan.exercises.forEach((ex, idx) => {
+                appState.gym.splits[cur].push({
+                    id: 'ex_ai_' + Date.now() + '_' + idx,
+                    name: ex.name || 'Exercício',
+                    sets: ex.sets || '3x10',
+                    weight: '',
+                    done: false
+                });
+            });
+            renderGymAll();
+            scheduleSaveState();
+            showToast(`${lastHealthAiPlan.exercises.length} exercício(s) adicionados ao treino atual!`, 'success');
+        }
+
+        // --- Treinos Livres & Personalizáveis ---
+        function createCustomWorkout(e) {
+            e.preventDefault();
+            ensureGymAndHealthState();
+            const input = document.getElementById('new-workout-name');
+            const name = input.value.trim();
+            if (!name) return;
+            const id = 'W_' + Date.now();
+            appState.gym.workoutLabels[id] = name;
+            appState.gym.splits[id] = [];
+            appState.gym.currentSplit = id;
+            input.value = '';
+            renderGymAll();
+            scheduleSaveState();
+            showToast(`Treino "${name}" criado! Adicione exercícios ou peça sugestões à IA.`, 'success');
+        }
+
+        function applyWorkoutTemplate() {
+            const key = document.getElementById('workout-template-select')?.value;
+            if (!key || !WORKOUT_TEMPLATES[key]) {
+                showToast('Selecione um modelo pronto primeiro.', 'info');
+                return;
+            }
+            ensureGymAndHealthState();
+            const tpl = WORKOUT_TEMPLATES[key];
+            const firstNewKey = Object.keys(tpl.splits)[0];
+            Object.keys(tpl.splits).forEach(k => {
+                const uniqueKey = appState.gym.splits[k] ? `${k}_${String(Date.now()).slice(-4)}` : k;
+                appState.gym.workoutLabels[uniqueKey] = tpl.labels[k] || k;
+                appState.gym.splits[uniqueKey] = JSON.parse(JSON.stringify(tpl.splits[k])).map((ex, i) => ({
+                    ...ex,
+                    id: `ex_${uniqueKey}_${Date.now()}_${i}`
+                }));
+                if (k === firstNewKey) appState.gym.currentSplit = uniqueKey;
+            });
+            document.getElementById('workout-template-select').value = '';
+            renderGymAll();
+            scheduleSaveState();
+            showToast('Modelo de treino adicionado às suas fichas!', 'success');
+        }
+
+        function renameCurrentWorkout() {
+            ensureGymAndHealthState();
+            const cur = appState.gym.currentSplit;
+            const oldName = appState.gym.workoutLabels[cur] || cur;
+            const nextName = window.prompt('Novo nome para este treino:', oldName);
+            if (!nextName || !nextName.trim()) return;
+            appState.gym.workoutLabels[cur] = nextName.trim();
+            renderGymAll();
+            scheduleSaveState();
+            showToast('Treino renomeado!', 'success');
+        }
+
+        function deleteCurrentWorkout() {
+            ensureGymAndHealthState();
+            const keys = Object.keys(appState.gym.splits);
+            if (keys.length <= 1) {
+                showToast('Mantenha pelo menos 1 ficha de treino.', 'warning');
+                return;
+            }
+            const cur = appState.gym.currentSplit;
+            const name = appState.gym.workoutLabels[cur] || cur;
+            delete appState.gym.splits[cur];
+            delete appState.gym.workoutLabels[cur];
+            appState.gym.currentSplit = Object.keys(appState.gym.splits)[0];
+            renderGymAll();
+            scheduleSaveState();
+            showToast(`Treino "${name}" removido.`, 'info');
+        }
+
         function handleWorkoutSelectChange() {
             const val = document.getElementById('header-workout-select').value;
             appState.gym.currentSplit = val;
@@ -6869,47 +8176,63 @@ ${JSON.stringify(payload)}`;
 
         function selectGymSplit(split) {
             appState.gym.currentSplit = split;
-            document.getElementById('header-workout-select').value = split;
             renderGymAll();
             scheduleSaveState();
         }
 
         function renderGymAll() {
-            const split = appState.gym.currentSplit || 'A';
-            ['A', 'B', 'C'].forEach(s => {
-                const btn = document.getElementById(`gym-tab-${s}`);
-                if (!btn) return;
-                btn.className = s === split
-                    ? 'py-2 px-3 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all'
-                    : 'py-2 px-3 rounded-xl text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white transition-all';
-            });
+            ensureGymAndHealthState();
+            const split = appState.gym.currentSplit;
+            const keys = Object.keys(appState.gym.splits);
 
-            document.getElementById('gym-week-summary').textContent = `Treinos concluídos: ${appState.gym.weeklyCompleted || 0} • Registre suas cargas (kg)`;
+            // Sincroniza dropdown de treino na aba Agenda
+            const headerSel = document.getElementById('header-workout-select');
+            if (headerSel) {
+                headerSel.innerHTML = keys.map(k => `<option value="${escapeHtml(k)}" class="bg-slate-900">${escapeHtml(appState.gym.workoutLabels[k] || k)}</option>`).join('');
+                headerSel.value = split;
+            }
+
+            // Renderiza abas dinâmicas de treinos
+            const tabsEl = document.getElementById('gym-workouts-tabs');
+            if (tabsEl) {
+                tabsEl.innerHTML = keys.map(k => `
+                    <button onclick="selectGymSplit('${escapeHtml(k)}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${k === split ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'}">
+                        ${escapeHtml(appState.gym.workoutLabels[k] || k)}
+                    </button>
+                `).join('');
+            }
+
+            document.getElementById('gym-week-summary').textContent = `Treinos concluídos: ${appState.gym.weeklyCompleted || 0} • ${keys.length} ficha(s) personalizada(s)`;
 
             const list = document.getElementById('gym-exercises-list');
             const exercises = appState.gym.splits[split] || [];
-            list.innerHTML = exercises.map(ex => `
-                <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${ex.done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-slate-950/70 border-slate-800'}">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <input type="checkbox" ${ex.done ? 'checked' : ''} onchange="toggleGymExercise('${ex.id}')" class="accent-emerald-500 w-4 h-4 cursor-pointer">
-                        <div class="min-w-0">
-                            <p class="text-xs font-semibold ${ex.done ? 'line-through text-emerald-300/70' : 'text-white'} truncate">${escapeHtml(ex.name)}</p>
-                            <span class="text-[10px] font-mono text-slate-400">${escapeHtml(ex.sets)}</span>
+            if (exercises.length === 0) {
+                list.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Esta ficha está vazia. Adicione exercícios abaixo ou clique em "Sugerir Treino" no Agente IA acima.</div>`;
+            } else {
+                list.innerHTML = exercises.map(ex => `
+                    <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${ex.done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-slate-950/70 border-slate-800'}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <input type="checkbox" ${ex.done ? 'checked' : ''} onchange="toggleGymExercise('${ex.id}')" class="accent-emerald-500 w-4 h-4 cursor-pointer shrink-0">
+                            <div class="min-w-0">
+                                <p class="text-xs font-semibold ${ex.done ? 'line-through text-emerald-300/70' : 'text-white'} truncate">${escapeHtml(ex.name)}</p>
+                                <span class="text-[10px] font-mono text-slate-400">${escapeHtml(ex.sets)}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <input type="text" value="${escapeHtml(ex.weight)}" placeholder="kg" onchange="updateGymWeight('${ex.id}', this.value)" class="w-16 text-center bg-slate-900 text-xs font-mono text-white px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-emerald-500">
+                            <button onclick="deleteGymExercise('${ex.id}')" class="text-slate-600 hover:text-rose-400 p-1 text-xs">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <input type="text" value="${escapeHtml(ex.weight)}" placeholder="kg" onchange="updateGymWeight('${ex.id}', this.value)" class="w-16 text-center bg-slate-900 text-xs font-mono text-white px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-emerald-500">
-                        <button onclick="deleteGymExercise('${ex.id}')" class="text-slate-600 hover:text-rose-400 p-1 text-xs">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
+                `).join('');
+            }
 
-            // Hidratação
+            // Hidratação (com meta dinâmica baseada no peso)
             const water = appState.wellness.waterMl || 0;
-            const pct = Math.min(100, Math.round((water / 3000) * 100));
-            document.getElementById('water-label').textContent = `${water} / 3000 ml`;
+            const waterGoal = getDynamicWaterGoalMl();
+            const pct = Math.min(100, Math.round((water / waterGoal) * 100));
+            document.getElementById('water-label').textContent = `${water} / ${waterGoal} ml`;
             document.getElementById('water-bar').style.width = `${pct}%`;
 
             // Sono & Energia
@@ -6922,6 +8245,9 @@ ${JSON.stringify(payload)}`;
                     <i class="fa-solid fa-bolt"></i>
                 </button>
             `).join('');
+
+            renderHealthBiometrics();
+            renderOverview();
         }
 
         function toggleGymExercise(id) {
@@ -6945,6 +8271,7 @@ ${JSON.stringify(payload)}`;
 
         function addGymExercise(e) {
             e.preventDefault();
+            ensureGymAndHealthState();
             const name = document.getElementById('gym-ex-name').value.trim();
             const sets = document.getElementById('gym-ex-sets').value.trim() || '3x10';
             if (!name) return;
@@ -6964,26 +8291,27 @@ ${JSON.stringify(payload)}`;
         }
 
         function finishWorkoutSession() {
-            const order = { A: 'B', B: 'C', C: 'A' };
+            ensureGymAndHealthState();
+            const keys = Object.keys(appState.gym.splits);
             const current = appState.gym.currentSplit;
+            const currentName = appState.gym.workoutLabels[current] || current;
             (appState.gym.splits[current] || []).forEach(e => e.done = false);
             appState.gym.weeklyCompleted = (appState.gym.weeklyCompleted || 0) + 1;
-            appState.gym.currentSplit = order[current] || 'A';
-            document.getElementById('header-workout-select').value = appState.gym.currentSplit;
+            const idx = keys.indexOf(current);
+            appState.gym.currentSplit = keys[(idx + 1) % keys.length];
 
-            // Marca hábito de treino como feito
             const trainHabit = appState.habits.find(h => h.id === 'h1');
             if (trainHabit) trainHabit.done = true;
 
             renderGymAll();
             renderHabits();
             scheduleSaveState();
-            showToast(`Treino ${current} concluído! Próximo: Treino ${appState.gym.currentSplit}.`, 'success');
+            showToast(`"${currentName}" concluído! Próximo: ${appState.gym.workoutLabels[appState.gym.currentSplit]}.`, 'success');
         }
 
         function addWater(ml) {
             appState.wellness.waterMl = (appState.wellness.waterMl || 0) + ml;
-            if (appState.wellness.waterMl >= 3000) {
+            if (appState.wellness.waterMl >= getDynamicWaterGoalMl()) {
                 const h = appState.habits.find(x => x.id === 'h2');
                 if (h) h.done = true;
                 renderHabits();
@@ -7001,6 +8329,7 @@ ${JSON.stringify(payload)}`;
         function updateSleepHours(val) {
             appState.wellness.sleepHours = parseFloat(val);
             document.getElementById('sleep-status-badge').textContent = `${appState.wellness.sleepHours.toFixed(1)}h`;
+            renderHealthBiometrics();
             scheduleSaveState();
         }
 
@@ -7823,9 +9152,15 @@ ${JSON.stringify(payload)}`;
                 gym: {
                     ...fresh.gym,
                     ...(loaded.gym || {}),
-                    splits: { ...fresh.gym.splits, ...(loaded.gym?.splits || {}) }
+                    workoutLabels: { ...fresh.gym.workoutLabels, ...(loaded.gym?.workoutLabels || {}) },
+                    splits: { ...(loaded.gym?.splits && Object.keys(loaded.gym.splits).length ? loaded.gym.splits : fresh.gym.splits) }
                 },
                 wellness: { ...fresh.wellness, ...(loaded.wellness || {}) },
+                health: {
+                    ...fresh.health,
+                    ...(loaded.health || {}),
+                    history: Array.isArray(loaded.health?.history) ? loaded.health.history : []
+                },
                 vault: {
                     documents: Array.isArray(loaded.vault?.documents) ? loaded.vault.documents : [],
                     links: Array.isArray(loaded.vault?.links) ? loaded.vault.links : [],
