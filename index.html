@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=10">
+    <link rel="manifest" href="./manifest.webmanifest?v=11">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -1135,27 +1135,32 @@
         <!-- ABA 3: INVESTIMENTOS & BALANCEAMENTO                         -->
         <!-- ============================================================ -->
         <div id="view-investments" class="hidden space-y-6">
-            <!-- KPIs da Carteira -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- KPIs da Carteira (com Yield on Cost e Proventos Automáticos) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div class="glass-card rounded-2xl p-4">
                     <span class="text-[11px] text-slate-400 uppercase font-semibold">Patrimônio Atual</span>
-                    <div id="inv-kpi-total" class="text-2xl font-mono font-bold text-white mt-1">R$ 0,00</div>
+                    <div id="inv-kpi-total" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1">R$ 0,00</div>
                     <p id="inv-kpi-assets-count" class="text-[11px] text-slate-500 mt-1">0 ativos na carteira</p>
                 </div>
                 <div class="glass-card rounded-2xl p-4">
                     <span class="text-[11px] text-slate-400 uppercase font-semibold">Custo Aplicado</span>
-                    <div id="inv-kpi-cost" class="text-2xl font-mono font-bold text-slate-200 mt-1">R$ 0,00</div>
-                    <p class="text-[11px] text-slate-500 mt-1">Soma de Qtd × Preço Médio</p>
+                    <div id="inv-kpi-cost" class="text-xl sm:text-2xl font-mono font-bold text-slate-200 mt-1">R$ 0,00</div>
+                    <p id="inv-kpi-aportes-month" class="text-[11px] text-slate-500 mt-1">Aportes mês: R$ 0,00</p>
                 </div>
                 <div class="glass-card rounded-2xl p-4 border-cyan-500/20">
                     <span class="text-[11px] text-cyan-400 uppercase font-semibold">Resultado (Lucro/Prej.)</span>
-                    <div id="inv-kpi-pnl" class="text-2xl font-mono font-bold text-emerald-400 mt-1">R$ 0,00</div>
+                    <div id="inv-kpi-pnl" class="text-xl sm:text-2xl font-mono font-bold text-emerald-400 mt-1">R$ 0,00</div>
                     <p id="inv-kpi-pnl-pct" class="text-[11px] text-slate-400 mt-1">0,00% sobre o custo</p>
                 </div>
-                <div class="glass-card rounded-2xl p-4 border-violet-500/20">
-                    <span class="text-[11px] text-violet-400 uppercase font-semibold">Proventos Estimados</span>
-                    <div id="inv-kpi-div-month" class="text-2xl font-mono font-bold text-violet-300 mt-1">R$ 0,00/mês</div>
+                <div class="glass-card rounded-2xl p-4 border-violet-500/25 bg-violet-500/[0.03]">
+                    <span class="text-[11px] text-violet-300 uppercase font-semibold">Proventos Auto / Mês</span>
+                    <div id="inv-kpi-div-month" class="text-xl sm:text-2xl font-mono font-bold text-violet-300 mt-1">R$ 0,00/mês</div>
                     <p id="inv-kpi-div-year" class="text-[11px] text-slate-400 mt-1">R$ 0,00 em 12 meses</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 border-emerald-500/20">
+                    <span class="text-[11px] text-emerald-400 uppercase font-semibold">Yield on Cost (YoC)</span>
+                    <div id="inv-kpi-yoc" class="text-xl sm:text-2xl font-mono font-bold text-emerald-400 mt-1">0,00%</div>
+                    <p id="inv-kpi-dy-avg" class="text-[11px] text-slate-400 mt-1">DY médio atual: 0,00%</p>
                 </div>
             </div>
 
@@ -1164,13 +1169,15 @@
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-scale-balanced text-violet-400"></i> Balanceamento da Carteira & Indicação de Aporte
+                            <i class="fa-solid fa-scale-balanced text-violet-400"></i> Balanceamento & Simulador de Aporte
                         </h2>
-                        <p class="text-xs text-slate-400">Defina suas metas percentuais por classe e simule seu próximo aporte para saber exatamente onde investir</p>
+                        <p id="inv-aporte-impact-label" class="text-xs text-slate-400">Defina suas metas por classe e simule seu aporte para ver a distribuição e o ganho de renda passiva</p>
                     </div>
-                    <div class="flex items-center gap-2 bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800">
-                        <label class="text-xs text-slate-300 font-medium whitespace-nowrap">Novo Aporte (R$):</label>
-                        <input id="inv-aporte-input" type="number" step="100" value="2000" oninput="renderRebalancePanel()" class="w-28 bg-slate-900 text-xs font-mono text-emerald-400 font-bold px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:border-violet-500">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-2 bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800">
+                            <label class="text-xs text-slate-300 font-medium whitespace-nowrap">Novo Aporte (R$):</label>
+                            <input id="inv-aporte-input" type="number" step="100" value="2000" oninput="renderRebalancePanel(); renderInvestmentCharts();" class="w-28 bg-slate-900 text-xs font-mono text-emerald-400 font-bold px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:border-violet-500">
+                        </div>
                     </div>
                 </div>
 
@@ -1222,14 +1229,53 @@
                     </div>
                 </div>
 
-                <!-- Sugestões de Balanceamento -->
+                <!-- Sugestões por Classe -->
                 <div id="rebalance-recommendations" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"></div>
             </section>
 
-            <!-- Gráficos de Investimentos -->
+            <!-- Agente IA de Investimentos & Sugestão Inteligente de Aportes -->
+            <section class="glass-card rounded-2xl p-5 space-y-4 border-cyan-500/25">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-robot text-cyan-400"></i>
+                            Agente IA de Aportes & Carteira
+                            <span id="inv-ai-mode-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Motor Quantitativo</span>
+                        </h2>
+                        <p class="text-[11px] text-slate-400">Analisa concentração, preço médio, metas e dividend yield para sugerir ativo por ativo onde alocar seu próximo aporte</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="inv-ai-strategy" onchange="saveInvStrategyPref()" class="bg-slate-900 text-xs text-slate-200 px-2.5 py-1.5 rounded-xl border border-slate-700 focus:outline-none focus:border-cyan-500">
+                            <option value="equilibrado">Estratégia: Equilibrado</option>
+                            <option value="renda">Foco: Renda Passiva (DY)</option>
+                            <option value="crescimento">Foco: Crescimento / Desconto</option>
+                            <option value="defensivo">Foco: Defensivo / Caixa</option>
+                        </select>
+                        <button id="inv-ai-run-btn" onclick="runInvestmentAiAgent()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 hover:from-cyan-300 hover:to-violet-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm shadow-cyan-500/20">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Analisar & Sugerir Aporte
+                        </button>
+                        <button onclick="openAiAgentModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-sliders text-violet-400"></i> IA
+                        </button>
+                    </div>
+                </div>
+
+                <div id="inv-ai-output" class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-4 text-xs text-slate-400">
+                    Defina o valor do <strong class="text-slate-200">Novo Aporte (R$)</strong> acima e clique em <strong class="text-cyan-300">Analisar &amp; Sugerir Aporte</strong> para receber a distribuição inteligente ativo por ativo e o diagnóstico da carteira.
+                </div>
+            </section>
+
+            <!-- Gráficos de Investimentos (6 Visualizações Interativas) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <section class="lg:col-span-5 glass-card rounded-2xl p-5">
-                    <h3 class="text-sm font-semibold text-white mb-4">Alocação Atual vs Meta (%)</h3>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 id="inv-left-chart-title" class="text-sm font-semibold text-white">Alocação Atual vs Meta (%)</h3>
+                        <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 gap-0.5">
+                            <button id="inv-lchart-alloc" onclick="setInvLeftChartMode('alloc')" class="px-2 py-0.5 rounded-lg text-[10.5px] font-semibold bg-violet-500 text-slate-950">Meta</button>
+                            <button id="inv-lchart-assets" onclick="setInvLeftChartMode('assets')" class="px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-slate-400 hover:text-white">Ativos</button>
+                            <button id="inv-lchart-pnl" onclick="setInvLeftChartMode('pnl')" class="px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-slate-400 hover:text-white">Lucro/Prej.</button>
+                        </div>
+                    </div>
                     <div class="h-64 relative">
                         <canvas id="inv-allocation-chart"></canvas>
                     </div>
@@ -1237,10 +1283,17 @@
 
                 <section class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-sm font-semibold text-white">Evolução Patrimonial</h3>
-                        <button onclick="recordPatrimonySnapshot()" class="px-3 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/30 text-xs font-semibold">
-                            <i class="fa-solid fa-camera mr-1"></i> Registrar Mês Atual
-                        </button>
+                        <h3 id="inv-right-chart-title" class="text-sm font-semibold text-white">Evolução Patrimonial</h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 gap-0.5">
+                                <button id="inv-rchart-evo" onclick="setInvRightChartMode('evo')" class="px-2 py-0.5 rounded-lg text-[10.5px] font-semibold bg-emerald-500 text-slate-950">Evolução</button>
+                                <button id="inv-rchart-proj" onclick="setInvRightChartMode('proj')" class="px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-slate-400 hover:text-white">Projeção 10a</button>
+                                <button id="inv-rchart-aportes" onclick="setInvRightChartMode('aportes')" class="px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-slate-400 hover:text-white">Aportes/Mês</button>
+                            </div>
+                            <button onclick="recordPatrimonySnapshot()" class="px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/30 text-[11px] font-semibold">
+                                <i class="fa-solid fa-camera mr-1"></i> Snapshot
+                            </button>
+                        </div>
                     </div>
                     <div class="h-60 relative">
                         <canvas id="inv-evolution-chart"></canvas>
@@ -1248,18 +1301,25 @@
                 </section>
             </div>
 
-            <!-- Cadastro de Ativos & Tabela com Cotações Ao Vivo -->
+            <!-- Cadastro de Ativos & Tabela com Cotações Ao Vivo + Botão +Aporte -->
             <section class="glass-card rounded-2xl p-5 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-semibold text-white flex items-center gap-2">
                             <i class="fa-solid fa-wallet text-violet-400"></i> Minha Carteira & Cotações B3
                         </h2>
-                        <p id="inv-quote-status" class="text-[11px] text-slate-400">Clique em "Atualizar Cotações" ou no botão ↻ de cada ativo individualmente</p>
+                        <p id="inv-quote-status" class="text-[11px] text-slate-400">Use "+ Aporte" em qualquer ativo para recalcular automaticamente o Preço Médio e os proventos</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <select id="inv-class-filter" onchange="renderInvestmentsTable()" class="bg-slate-950 text-xs text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            <option value="ALL">Todas Classes</option>
+                            <option value="Ações">Ações</option>
+                            <option value="FIIs">FIIs</option>
+                            <option value="ETFs">ETFs</option>
+                            <option value="Renda Fixa">Renda Fixa</option>
+                        </select>
                         <button onclick="openBrapiTokenModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium">
-                            <i class="fa-solid fa-key mr-1 text-amber-400"></i> Token Brapi (Opcional)
+                            <i class="fa-solid fa-key mr-1 text-amber-400"></i> Token Brapi
                         </button>
                         <button id="btn-fetch-all-quotes" onclick="fetchAllLiveQuotes()" class="px-3.5 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-xs transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-rotate"></i> Atualizar Cotações
@@ -1284,19 +1344,19 @@
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Quantidade</label>
-                        <input id="inv-qty" type="number" step="0.0001" placeholder="Ex: 50" required class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800">
+                        <input id="inv-qty" type="number" step="0.0001" placeholder="Ex: 50" required class="bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800">
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Preço Médio (R$)</label>
-                        <input id="inv-avg" type="number" step="0.01" placeholder="Ex: 35.50" required class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800">
+                        <input id="inv-avg" type="number" step="0.01" placeholder="Ex: 35.50" required class="bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800">
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Preço Atual (R$)</label>
-                        <input id="inv-live" type="number" step="0.01" placeholder="Opcional" class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800">
+                        <input id="inv-live" type="number" step="0.01" placeholder="Opcional" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800">
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">DY Anual (%)</label>
-                        <input id="inv-dy" type="number" step="0.1" placeholder="Ex: 10.5" class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800">
+                        <input id="inv-dy" type="number" step="0.1" placeholder="Ex: 10.5" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800">
                     </div>
                     <div class="flex flex-col justify-end">
                         <button type="submit" class="bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
@@ -1306,41 +1366,43 @@
                 </form>
 
                 <!-- Tabela de Ativos -->
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto rounded-xl border border-slate-800/80">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                            <tr class="bg-slate-950/80 border-b border-slate-800 text-[10.5px] uppercase tracking-wider text-slate-400">
                                 <th class="py-2.5 px-3">Ativo</th>
                                 <th class="py-2.5 px-3">Classe</th>
                                 <th class="py-2.5 px-3 text-right">Qtd</th>
-                                <th class="py-2.5 px-3 text-right">PM (Editável)</th>
-                                <th class="py-2.5 px-3 text-right">Cotação Atual</th>
+                                <th class="py-2.5 px-3 text-right">PM</th>
+                                <th class="py-2.5 px-3 text-right">Atual</th>
+                                <th class="py-2.5 px-3 text-right">DY %</th>
                                 <th class="py-2.5 px-3 text-right">Var %</th>
                                 <th class="py-2.5 px-3 text-right">Posição</th>
+                                <th class="py-2.5 px-3 text-right">Renda/Mês</th>
                                 <th class="py-2.5 px-3 text-center">Sinal</th>
                                 <th class="py-2.5 px-3 text-right">Ações</th>
                             </tr>
                         </thead>
-                        <tbody id="inv-table-body" class="divide-y divide-slate-800/70 text-xs"></tbody>
+                        <tbody id="inv-table-body" class="divide-y divide-slate-800/60 text-xs"></tbody>
                     </table>
                 </div>
             </section>
 
-            <!-- Proventos & Dividendos Recebidos por Mês -->
+            <!-- Proventos Mensais Automáticos & Histórico -->
             <section class="glass-card rounded-2xl p-5 space-y-4 border-emerald-500/20">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-coins text-emerald-400"></i> Proventos Recebidos por Mês
+                            <i class="fa-solid fa-coins text-emerald-400"></i> Proventos Mensais Automáticos
                         </h2>
-                        <p class="text-[11px] text-slate-400">Calcule automaticamente com base na sua carteira (dividendos reais B3 / DY) ou lance manualmente</p>
+                        <p class="text-[11px] text-slate-400">Recalculado automaticamente com base nos seus ativos, aportes e DY% (ou sincronize dividendos reais da B3)</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span id="inv-div-total-badge" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-xs font-bold">
-                            Total Recebido: R$ 0,00
+                            Auto Mês Atual: R$ 0,00
                         </span>
                         <button id="btn-auto-dividends" onclick="autoCalculateMonthDividends()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors flex items-center gap-1.5">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i> Calcular Mês Automaticamente
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Sincronizar Dividendos Reais B3
                         </button>
                     </div>
                 </div>
@@ -1349,7 +1411,7 @@
                 <form onsubmit="handleAddDividend(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Mês / Ano</label>
-                        <input id="div-month" type="text" placeholder="Ex: DEZ/26" required class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 uppercase">
+                        <input id="div-month" type="text" placeholder="Ex: DEZ/26" required class="bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800 uppercase">
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Ativo</label>
@@ -1366,7 +1428,7 @@
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Valor Recebido (R$)</label>
-                        <input id="div-value" type="number" step="0.01" placeholder="Ex: 125.40" required class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800">
+                        <input id="div-value" type="number" step="0.01" placeholder="Ex: 125.40" required class="bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800">
                     </div>
                     <div class="flex flex-col justify-end col-span-2 sm:col-span-1">
                         <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
@@ -1375,20 +1437,26 @@
                     </div>
                 </form>
 
-                <!-- Gráfico Mensal + Lista de Lançamentos -->
+                <!-- Gráfico de Proventos (2 Modos) + Lista de Lançamentos -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                    <div class="lg:col-span-7 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
-                        <h3 class="text-xs font-semibold text-slate-300 mb-3">Histórico Mensal de Proventos (R$)</h3>
+                    <div class="lg:col-span-7 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 id="inv-div-chart-title" class="text-xs font-semibold text-slate-300">Proventos Mensais (Histórico + Auto Atual)</h3>
+                            <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 gap-0.5">
+                                <button id="inv-dchart-monthly" onclick="setInvDivChartMode('monthly')" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500 text-slate-950">Por Mês</button>
+                                <button id="inv-dchart-byasset" onclick="setInvDivChartMode('byasset')" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">Por Ativo</button>
+                            </div>
+                        </div>
                         <div class="h-56 relative">
                             <canvas id="inv-dividends-chart"></canvas>
                         </div>
                     </div>
                     <div class="lg:col-span-5 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-2">
                         <div class="flex items-center justify-between">
-                            <h3 class="text-xs font-semibold text-slate-300">Lançamentos Registrados</h3>
+                            <h3 class="text-xs font-semibold text-slate-300">Detalhamento de Proventos</h3>
                             <span id="inv-div-count" class="text-[11px] font-mono text-slate-500">0 registros</span>
                         </div>
-                        <div id="inv-dividends-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+                        <div id="inv-dividends-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
                     </div>
                 </div>
             </section>
@@ -1919,6 +1987,41 @@
         </div>
     </div>
 
+    <!-- Modal: Registrar Novo Aporte em Ativo (Recalcula PM e Proventos Automaticamente) -->
+    <div id="inv-aporte-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md rounded-2xl p-6 space-y-4 border-emerald-500/35 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-circle-plus text-emerald-400"></i>
+                    Registrar Aporte — <span id="aporte-modal-ticker" class="text-cyan-400 font-mono">ATIVO</span>
+                </h3>
+                <button onclick="closeAssetAporteModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="confirmAssetAporte(event)" class="space-y-3">
+                <input id="aporte-modal-id" type="hidden">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[10px] uppercase text-slate-400 block mb-1">Qtd Comprada</label>
+                        <input id="aporte-modal-qty" type="number" step="0.0001" min="0.0001" required oninput="previewAssetAportePM()" class="w-full bg-slate-900 text-xs font-mono text-white px-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="text-[10px] uppercase text-slate-400 block mb-1">Preço Pago (R$)</label>
+                        <input id="aporte-modal-price" type="number" step="0.01" min="0.01" required oninput="previewAssetAportePM()" class="w-full bg-slate-900 text-xs font-mono text-white px-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div id="aporte-modal-preview" class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300 space-y-1">
+                    Preencha quantidade e preço para simular o novo Preço Médio e o ganho nos proventos mensais.
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeAssetAporteModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">Confirmar Aporte</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Modal: Editar Serviço / Plantão -->
     <div id="edit-service-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="glass-card w-full max-w-lg rounded-2xl p-6 space-y-4 border-cyan-500/30 shadow-2xl">
@@ -2090,6 +2193,8 @@
                 invTargets: { 'Ações': 35, 'FIIs': 25, 'ETFs': 15, 'Renda Fixa': 25 },
                 invHistory: [],
                 invDividends: [],
+                invContributions: [],
+                invStrategy: 'equilibrado',
                 brapiToken: '',
                 gym: {
                     currentSplit: 'A',
@@ -2127,6 +2232,10 @@
         let currentTaskFilter = 'ALL';
         let currentWorkChartMode = 'payment';
         let currentWorkBreakMode = 'service';
+        let currentInvLeftChart = 'alloc';
+        let currentInvRightChart = 'evo';
+        let currentInvDivChart = 'monthly';
+        let lastInvAiPlan = null;
         let currentVaultSubtab = 'documents';
         let currentVaultDocCat = 'ALL';
         let currentVaultLinkCat = 'ALL';
@@ -3349,6 +3458,7 @@
             closeAiAgentModal();
             renderAiAgentPanel();
             if (typeof renderStudyAiBadge === 'function') renderStudyAiBadge();
+            if (typeof renderInvAiBadge === 'function') renderInvAiBadge();
             scheduleSaveState();
             showToast(appState.geminiApiKey ? 'Perfil salvo! Agente conectado ao Gemini 2.5 Flash.' : 'Perfil salvo! Usando Motor Contextual Local.', 'success');
         }
@@ -5371,10 +5481,46 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         }
 
         // ============================================================
-        // 6. ABA 3: INVESTIMENTOS, BALANCEAMENTO & COTAÇÕES EM TEMPO REAL
+        // 6. ABA 3: INVESTIMENTOS, IA DE APORTES, PROVENTOS AUTO & COTAÇÕES
         // ============================================================
+        function ensureInvExtras() {
+            if (!Array.isArray(appState.invDividends)) appState.invDividends = [];
+            if (!Array.isArray(appState.invContributions)) appState.invContributions = [];
+            if (!Array.isArray(appState.invHistory)) appState.invHistory = [];
+            if (!appState.invStrategy) appState.invStrategy = 'equilibrado';
+        }
+
+        function syncAutoCurrentMonthDividends() {
+            ensureInvExtras();
+            const monthLabel = getCurrentMonthLabel();
+            // Remove somente projeções automáticas ("auto aporte/DY") do mês atual; preserva lançamentos manuais e reais B3
+            appState.invDividends = appState.invDividends.filter(d => !(d.month === monthLabel && d.source === 'auto carteira'));
+
+            appState.investments.forEach(asset => {
+                if (!asset.dy || asset.dy <= 0 || !asset.qty || asset.qty <= 0) return;
+                // Se já existe lançamento manual ou real B3 para este ativo neste mês, não duplica
+                const hasManualOrReal = appState.invDividends.some(d =>
+                    d.month === monthLabel && d.ticker === asset.ticker && d.source !== 'auto carteira'
+                );
+                if (hasManualOrReal) return;
+
+                const monthlyVal = ((asset.qty * asset.live) * (asset.dy / 100)) / 12;
+                if (monthlyVal > 0.01) {
+                    appState.invDividends.unshift({
+                        id: 'div_auto_' + asset.id + '_' + monthLabel,
+                        month: monthLabel,
+                        ticker: asset.ticker,
+                        type: asset.cls === 'FIIs' ? 'Rendimento FII' : (asset.cls === 'Renda Fixa' ? 'Renda Fixa' : 'Dividendo'),
+                        value: Number(monthlyVal.toFixed(2)),
+                        source: 'auto carteira'
+                    });
+                }
+            });
+        }
+
         function handleAddAsset(e) {
             e.preventDefault();
+            ensureInvExtras();
             const ticker = document.getElementById('inv-ticker').value.trim().toUpperCase();
             const cls = document.getElementById('inv-class').value;
             const qty = parseFloat(document.getElementById('inv-qty').value);
@@ -5390,6 +5536,22 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 ticker, cls, qty, avg, live, dy, quoteOk: false
             });
 
+            const totalInvested = qty * avg;
+            if (totalInvested > 0) {
+                appState.invContributions.unshift({
+                    id: 'ap_' + Date.now(),
+                    date: getTodayISO(),
+                    month: getCurrentMonthLabel(),
+                    ticker,
+                    cls,
+                    qty,
+                    price: avg,
+                    total: Number(totalInvested.toFixed(2))
+                });
+            }
+
+            syncAutoCurrentMonthDividends();
+
             document.getElementById('inv-ticker').value = '';
             document.getElementById('inv-qty').value = '';
             document.getElementById('inv-avg').value = '';
@@ -5398,7 +5560,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
             renderInvestmentsAll();
             scheduleSaveState();
-            showToast(`${ticker} adicionado à carteira!`, 'success');
+            showToast(`${ticker} adicionado e proventos do mês atualizados!`, 'success');
         }
 
         function updateAssetLiveManual(id, val) {
@@ -5407,6 +5569,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const num = parseFloat(val);
             if (!isNaN(num) && num >= 0) {
                 a.live = num;
+                syncAutoCurrentMonthDividends();
                 renderInvestmentsAll();
                 scheduleSaveState();
             }
@@ -5430,6 +5593,19 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const num = parseFloat(val);
             if (!isNaN(num) && num >= 0) {
                 a.qty = num;
+                syncAutoCurrentMonthDividends();
+                renderInvestmentsAll();
+                scheduleSaveState();
+            }
+        }
+
+        function updateAssetDyManual(id, val) {
+            const a = appState.investments.find(x => x.id === id);
+            if (!a) return;
+            const num = parseFloat(val);
+            if (!isNaN(num) && num >= 0) {
+                a.dy = num;
+                syncAutoCurrentMonthDividends();
                 renderInvestmentsAll();
                 scheduleSaveState();
             }
@@ -5437,9 +5613,87 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
         function deleteAsset(id) {
             appState.investments = appState.investments.filter(x => x.id !== id);
+            syncAutoCurrentMonthDividends();
             renderInvestmentsAll();
             scheduleSaveState();
             showToast('Ativo removido.', 'info');
+        }
+
+        // --- Modal: Novo Aporte em Ativo (Recalcula Preço Médio + Proventos Auto) ---
+        function openAssetAporteModal(id, prefillQty = '') {
+            const a = appState.investments.find(x => x.id === id);
+            if (!a) return;
+            document.getElementById('aporte-modal-id').value = a.id;
+            document.getElementById('aporte-modal-ticker').textContent = a.ticker;
+            document.getElementById('aporte-modal-qty').value = prefillQty !== '' ? prefillQty : '';
+            document.getElementById('aporte-modal-price').value = Number(a.live || a.avg || 0).toFixed(2);
+            previewAssetAportePM();
+            document.getElementById('inv-aporte-modal').classList.remove('hidden');
+        }
+
+        function closeAssetAporteModal() {
+            document.getElementById('inv-aporte-modal').classList.add('hidden');
+        }
+
+        function previewAssetAportePM() {
+            const id = document.getElementById('aporte-modal-id').value;
+            const a = appState.investments.find(x => x.id === id);
+            const prevEl = document.getElementById('aporte-modal-preview');
+            if (!a || !prevEl) return;
+
+            const buyQty = parseFloat(document.getElementById('aporte-modal-qty').value) || 0;
+            const buyPrice = parseFloat(document.getElementById('aporte-modal-price').value) || 0;
+            if (buyQty <= 0 || buyPrice <= 0) {
+                prevEl.innerHTML = `Posição atual: <strong class="font-mono text-white">${a.qty}</strong> un. a PM <strong class="font-mono text-cyan-300">${formatBRL(a.avg)}</strong>.`;
+                return;
+            }
+
+            const aporteTotal = buyQty * buyPrice;
+            const newQty = a.qty + buyQty;
+            const newAvg = ((a.qty * a.avg) + aporteTotal) / newQty;
+            const addedMonthlyDiv = ((buyQty * buyPrice) * ((a.dy || 0) / 100)) / 12;
+
+            prevEl.innerHTML = `
+                <div class="flex justify-between"><span>Valor do aporte:</span><strong class="font-mono text-emerald-400">${formatBRL(aporteTotal)}</strong></div>
+                <div class="flex justify-between"><span>Nova quantidade:</span><strong class="font-mono text-white">${Number(newQty.toFixed(4))} un.</strong></div>
+                <div class="flex justify-between"><span>Novo Preço Médio:</span><strong class="font-mono text-cyan-300">${formatBRL(newAvg)}</strong></div>
+                ${addedMonthlyDiv > 0 ? `<div class="flex justify-between text-violet-300"><span>Ganho nos proventos/mês:</span><strong class="font-mono">+${formatBRL(addedMonthlyDiv)}/mês</strong></div>` : ''}
+            `;
+        }
+
+        function confirmAssetAporte(e) {
+            e.preventDefault();
+            ensureInvExtras();
+            const id = document.getElementById('aporte-modal-id').value;
+            const a = appState.investments.find(x => x.id === id);
+            if (!a) return;
+
+            const buyQty = parseFloat(document.getElementById('aporte-modal-qty').value);
+            const buyPrice = parseFloat(document.getElementById('aporte-modal-price').value);
+            if (isNaN(buyQty) || buyQty <= 0 || isNaN(buyPrice) || buyPrice <= 0) return;
+
+            const aporteTotal = buyQty * buyPrice;
+            const newQty = a.qty + buyQty;
+            a.avg = Number((((a.qty * a.avg) + aporteTotal) / newQty).toFixed(4));
+            a.qty = Number(newQty.toFixed(4));
+            if (!a.quoteOk) a.live = buyPrice;
+
+            appState.invContributions.unshift({
+                id: 'ap_' + Date.now(),
+                date: getTodayISO(),
+                month: getCurrentMonthLabel(),
+                ticker: a.ticker,
+                cls: a.cls,
+                qty: buyQty,
+                price: buyPrice,
+                total: Number(aporteTotal.toFixed(2))
+            });
+
+            syncAutoCurrentMonthDividends();
+            closeAssetAporteModal();
+            renderInvestmentsAll();
+            scheduleSaveState();
+            showToast(`Aporte em ${a.ticker} (${formatBRL(aporteTotal)}) registrado! PM e proventos atualizados.`, 'success');
         }
 
         function updateTargetAllocation() {
@@ -5453,7 +5707,55 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             scheduleSaveState();
         }
 
+        function saveInvStrategyPref() {
+            ensureInvExtras();
+            appState.invStrategy = document.getElementById('inv-ai-strategy')?.value || 'equilibrado';
+            scheduleSaveState();
+        }
+
+        function renderInvAiBadge() {
+            const b = document.getElementById('inv-ai-mode-badge');
+            if (b) b.textContent = appState.geminiApiKey ? 'Gemini 2.5 Flash' : 'Motor Quantitativo';
+        }
+
+        function setInvLeftChartMode(mode) {
+            currentInvLeftChart = mode;
+            ['alloc', 'assets', 'pnl'].forEach(m => {
+                const btn = document.getElementById(`inv-lchart-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'px-2 py-0.5 rounded-lg text-[10.5px] font-semibold bg-violet-500 text-slate-950'
+                    : 'px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-slate-400 hover:text-white';
+            });
+            renderInvestmentCharts();
+        }
+
+        function setInvRightChartMode(mode) {
+            currentInvRightChart = mode;
+            ['evo', 'proj', 'aportes'].forEach(m => {
+                const btn = document.getElementById(`inv-rchart-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'px-2 py-0.5 rounded-lg text-[10.5px] font-semibold bg-emerald-500 text-slate-950'
+                    : 'px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-slate-400 hover:text-white';
+            });
+            renderInvestmentCharts();
+        }
+
+        function setInvDivChartMode(mode) {
+            currentInvDivChart = mode;
+            ['monthly', 'byasset'].forEach(m => {
+                const btn = document.getElementById(`inv-dchart-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500 text-slate-950'
+                    : 'px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white';
+            });
+            renderDividendsSection();
+        }
+
         function renderInvestmentsAll() {
+            ensureInvExtras();
             const classes = ['Ações', 'FIIs', 'ETFs', 'Renda Fixa'];
             classes.forEach(c => {
                 const el = document.getElementById(`target-${c}`);
@@ -5461,6 +5763,10 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                     el.value = appState.invTargets[c];
                 }
             });
+            const stratSel = document.getElementById('inv-ai-strategy');
+            if (stratSel && appState.invStrategy) stratSel.value = appState.invStrategy;
+
+            syncAutoCurrentMonthDividends();
 
             let totalLive = 0, totalCost = 0, annualDiv = 0;
             appState.investments.forEach(a => {
@@ -5472,41 +5778,62 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
             const pnl = totalLive - totalCost;
             const pnlPct = totalCost > 0 ? (pnl / totalCost) * 100 : 0;
+            const yoc = totalCost > 0 ? (annualDiv / totalCost) * 100 : 0;
+            const dyAvg = totalLive > 0 ? (annualDiv / totalLive) * 100 : 0;
+
+            const currMonthLbl = getCurrentMonthLabel();
+            const aportesMes = appState.invContributions
+                .filter(c => c.month === currMonthLbl)
+                .reduce((acc, c) => acc + Number(c.total || 0), 0);
 
             document.getElementById('inv-kpi-total').textContent = formatBRL(totalLive);
             document.getElementById('inv-kpi-assets-count').textContent = `${appState.investments.length} ativo(s) na carteira`;
             document.getElementById('inv-kpi-cost').textContent = formatBRL(totalCost);
+            const apMesEl = document.getElementById('inv-kpi-aportes-month');
+            if (apMesEl) apMesEl.textContent = `Aportes ${currMonthLbl}: ${formatBRL(aportesMes)}`;
 
             const pnlEl = document.getElementById('inv-kpi-pnl');
             pnlEl.textContent = `${pnl >= 0 ? '+' : ''}${formatBRL(pnl)}`;
-            pnlEl.className = `text-2xl font-mono font-bold mt-1 ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            pnlEl.className = `text-xl sm:text-2xl font-mono font-bold mt-1 ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
             document.getElementById('inv-kpi-pnl-pct').textContent = `${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}% sobre o custo`;
 
             document.getElementById('inv-kpi-div-month').textContent = `${formatBRL(annualDiv / 12)}/mês`;
             document.getElementById('inv-kpi-div-year').textContent = `${formatBRL(annualDiv)} estimados em 12m`;
 
+            const yocEl = document.getElementById('inv-kpi-yoc');
+            const dyEl = document.getElementById('inv-kpi-dy-avg');
+            if (yocEl) yocEl.textContent = `${yoc.toFixed(2)}%`;
+            if (dyEl) dyEl.textContent = `DY médio atual: ${dyAvg.toFixed(2)}%`;
+
+            renderInvAiBadge();
             renderRebalancePanel();
             renderInvestmentsTable();
             renderInvestmentCharts();
             renderDividendsSection();
+            renderOverview();
         }
 
         function renderRebalancePanel() {
             const classes = ['Ações', 'FIIs', 'ETFs', 'Renda Fixa'];
             const byClass = { 'Ações': 0, 'FIIs': 0, 'ETFs': 0, 'Renda Fixa': 0 };
-            let totalLive = 0;
+            const dyByClass = { 'Ações': 0, 'FIIs': 0, 'ETFs': 0, 'Renda Fixa': 0 };
+            let totalLive = 0, totalAnnualDiv = 0;
 
             appState.investments.forEach(a => {
                 const pos = a.qty * a.live;
                 totalLive += pos;
-                if (byClass[a.cls] !== undefined) byClass[a.cls] += pos;
+                const d = pos * ((a.dy || 0) / 100);
+                totalAnnualDiv += d;
+                if (byClass[a.cls] !== undefined) {
+                    byClass[a.cls] += pos;
+                    dyByClass[a.cls] += d;
+                }
             });
 
             const aporte = Math.max(0, parseFloat(document.getElementById('inv-aporte-input').value) || 0);
             const futureTotal = totalLive + aporte;
             const targetSum = classes.reduce((acc, c) => acc + (appState.invTargets[c] || 0), 0) || 100;
 
-            // Calcula déficit de cada classe após o novo aporte
             const deficits = {};
             let totalPositiveDeficit = 0;
 
@@ -5522,10 +5849,17 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 if (diff > 0) totalPositiveDeficit += diff;
             });
 
+            const portfolioDyAvg = totalLive > 0 ? (totalAnnualDiv / totalLive) : 0.09;
+            let projectedAddedMonthlyDiv = 0;
+
             const container = document.getElementById('rebalance-recommendations');
             container.innerHTML = classes.map(c => {
                 const diff = deficits[c];
                 const suggestedAporte = (diff > 0 && totalPositiveDeficit > 0) ? (diff / totalPositiveDeficit) * aporte : 0;
+                const clsDy = byClass[c] > 0 ? (dyByClass[c] / byClass[c]) : portfolioDyAvg;
+                const estMonthlyGain = (suggestedAporte * clsDy) / 12;
+                projectedAddedMonthlyDiv += estMonthlyGain;
+
                 const statusBadge = diff > 50
                     ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">APORTAR</span>`
                     : (diff < -50
@@ -5542,61 +5876,381 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                         <p class="text-xs font-semibold ${suggestedAporte > 0 ? 'text-emerald-400' : 'text-slate-500'}">
                             ${suggestedAporte > 0 ? `Sugestão: +${formatBRL(suggestedAporte)}` : 'Aguardar (sem aporte)'}
                         </p>
+                        ${estMonthlyGain > 0.05 ? `<p class="text-[10.5px] font-mono text-violet-300/90">Impacto: +${formatBRL(estMonthlyGain)}/mês</p>` : ''}
                     </div>
                 `;
             }).join('');
+
+            const impactLbl = document.getElementById('inv-aporte-impact-label');
+            if (impactLbl) {
+                if (aporte > 0 && projectedAddedMonthlyDiv > 0.05) {
+                    const newMonthly = (totalAnnualDiv / 12) + projectedAddedMonthlyDiv;
+                    impactLbl.innerHTML = `Simulando aporte de <strong class="font-mono text-emerald-400">${formatBRL(aporte)}</strong>: ganho estimado de <strong class="font-mono text-violet-300">+${formatBRL(projectedAddedMonthlyDiv)}/mês</strong> → projeção de <strong class="font-mono text-white">${formatBRL(newMonthly)}/mês</strong>.`;
+                } else {
+                    impactLbl.textContent = 'Defina suas metas por classe e simule seu aporte para ver a distribuição e o ganho de renda passiva.';
+                }
+            }
+        }
+
+        // --- Agente IA de Investimentos & Sugestão Inteligente de Aportes ---
+        function buildLocalInvestmentAiPlan(aporte, strategy) {
+            const classes = ['Ações', 'FIIs', 'ETFs', 'Renda Fixa'];
+            const assets = appState.investments || [];
+            if (assets.length === 0) {
+                return {
+                    engine: 'local',
+                    diagnosis: 'Sua carteira ainda está vazia. Cadastre seus ativos abaixo ou defina suas metas para começar.',
+                    alerts: ['Comece construindo uma reserva em Renda Fixa de liquidez diária antes de concentrar em renda variável.'],
+                    allocations: [],
+                    tips: ['Preencha o DY% anual de cada ativo para ativar o cálculo automático de proventos mensais.']
+                };
+            }
+
+            const totalLive = assets.reduce((acc, a) => acc + (a.qty * a.live), 0);
+            const totalCost = assets.reduce((acc, a) => acc + (a.qty * a.avg), 0);
+            const byClass = { 'Ações': 0, 'FIIs': 0, 'ETFs': 0, 'Renda Fixa': 0 };
+            assets.forEach(a => { if (byClass[a.cls] !== undefined) byClass[a.cls] += (a.qty * a.live); });
+
+            const targetSum = classes.reduce((acc, c) => acc + (appState.invTargets[c] || 0), 0) || 100;
+            const futureTotal = totalLive + aporte;
+            const classDeficits = {};
+            let totalPosDef = 0;
+            classes.forEach(c => {
+                const ideal = futureTotal * ((appState.invTargets[c] || 0) / targetSum);
+                const def = ideal - byClass[c];
+                classDeficits[c] = def;
+                if (def > 0) totalPosDef += def;
+            });
+
+            // Alertas de concentração e carteira
+            const alerts = [];
+            assets.forEach(a => {
+                const pos = a.qty * a.live;
+                const weight = totalLive > 0 ? (pos / totalLive) * 100 : 0;
+                if (weight >= 25 && a.cls !== 'Renda Fixa' && a.cls !== 'ETFs') {
+                    alerts.push(`${a.ticker} representa ${weight.toFixed(1)}% da carteira (concentração elevada).`);
+                }
+            });
+            const missingDy = assets.filter(a => !a.dy || a.dy <= 0).length;
+            if (missingDy > 0) {
+                alerts.push(`${missingDy} ativo(s) sem DY% preenchido — preencha na tabela para refinar o cálculo de proventos.`);
+            }
+
+            // Pontuação quantitativa ativo por ativo
+            const scored = assets.map(a => {
+                const pos = a.qty * a.live;
+                const weight = totalLive > 0 ? (pos / totalLive) * 100 : 0;
+                const diffPct = a.avg > 0 ? ((a.live - a.avg) / a.avg) * 100 : 0;
+                const clsNeed = classDeficits[a.cls] > 0 ? (classDeficits[a.cls] / (totalPosDef || 1)) : 0;
+
+                let score = 10 + (clsNeed * 60);
+                // Penaliza alta concentração individual
+                if (weight > 22 && a.cls !== 'Renda Fixa') score -= (weight - 22) * 1.4;
+                // Recompensa desconto frente ao PM
+                if (diffPct < 0) score += Math.min(20, Math.abs(diffPct) * 1.3);
+
+                if (strategy === 'renda') {
+                    score += (a.dy || 0) * 2.4;
+                    if (a.cls === 'FIIs') score += 10;
+                } else if (strategy === 'crescimento') {
+                    if (a.cls === 'Ações' || a.cls === 'ETFs') score += 14;
+                    if (diffPct < -2) score += 10;
+                } else if (strategy === 'defensivo') {
+                    if (a.cls === 'Renda Fixa') score += 28;
+                    if (a.cls === 'ETFs') score += 8;
+                } else {
+                    // Equilibrado
+                    score += (a.dy || 0) * 0.9;
+                }
+
+                return { asset: a, score: Math.max(1, score), weight, diffPct, clsNeed };
+            }).sort((a, b) => b.score - a.score);
+
+            const picks = scored.slice(0, Math.min(4, scored.length));
+            const scoreSum = picks.reduce((acc, p) => acc + p.score, 0) || 1;
+            const allocations = picks.map(p => {
+                const amount = Number(((p.score / scoreSum) * aporte).toFixed(2));
+                const price = p.asset.live || p.asset.avg || 1;
+                const estQty = (p.asset.cls === 'Renda Fixa') ? Number((amount / price).toFixed(2)) : Math.max(0, Math.floor(amount / price));
+                const monthlyGain = (amount * ((p.asset.dy || 0) / 100)) / 12;
+
+                const reasons = [];
+                if (p.clsNeed > 0.15) reasons.push(`classe ${p.asset.cls} abaixo da meta`);
+                if (p.diffPct <= -2) reasons.push(`${Math.abs(p.diffPct).toFixed(1)}% abaixo do seu PM`);
+                if ((p.asset.dy || 0) >= 8) reasons.push(`DY atrativo (${p.asset.dy}%)`);
+                if (p.weight < 12) reasons.push(`ajuda a diversificar (peso atual ${p.weight.toFixed(1)}%)`);
+
+                return {
+                    id: p.asset.id,
+                    ticker: p.asset.ticker,
+                    cls: p.asset.cls,
+                    amount,
+                    estQty,
+                    monthlyGain,
+                    reason: reasons.length ? reasons.join(' • ') : `melhor equilíbrio para estratégia ${strategy}`
+                };
+            });
+
+            const totalMonthlyGain = allocations.reduce((acc, x) => acc + x.monthlyGain, 0);
+            const pnlPct = totalCost > 0 ? ((totalLive - totalCost) / totalCost) * 100 : 0;
+
+            return {
+                engine: 'local',
+                diagnosis: `Carteira de ${formatBRL(totalLive)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}% vs custo) em ${assets.length} ativos. Alocação otimizada para estratégia "${strategy}" priorizando rebalanceamento sem vender ativos.`,
+                alerts,
+                allocations,
+                tips: [
+                    totalMonthlyGain > 0
+                        ? `Seguindo esta distribuição de ${formatBRL(aporte)}, sua renda passiva sobe cerca de +${formatBRL(totalMonthlyGain)}/mês.`
+                        : 'Adicione o DY% nos ativos para ver exatamente quanto cada aporte adiciona em proventos mensais.',
+                    'Conecte sua chave gratuita do Gemini em "IA" para análises qualitativas mais profundas de setores e riscos.'
+                ]
+            };
+        }
+
+        async function fetchGeminiInvestmentAiPlan(apiKey, aporte, strategy) {
+            const assets = appState.investments || [];
+            const totalLive = assets.reduce((acc, a) => acc + a.qty * a.live, 0);
+            const payload = {
+                novoAporteBRL: aporte,
+                estrategia: strategy,
+                perfilUsuario: appState.aiProfile || 'Investidor pessoa física focado em consistência de longo prazo.',
+                metasPorClassePct: appState.invTargets,
+                patrimonioTotalBRL: Number(totalLive.toFixed(2)),
+                ativos: assets.map(a => ({
+                    ticker: a.ticker,
+                    classe: a.cls,
+                    qtd: a.qty,
+                    precoMedio: a.avg,
+                    cotacaoAtual: a.live,
+                    posicaoBRL: Number((a.qty * a.live).toFixed(2)),
+                    pesoPct: totalLive > 0 ? Number((((a.qty * a.live) / totalLive) * 100).toFixed(1)) : 0,
+                    dyAnualPct: a.dy || 0
+                }))
+            };
+
+            const prompt = `Você é um analista quantitativo de apoio educacional integrado ao app LIFEPACS.
+Analise a carteira abaixo e sugira como distribuir o novoAporteBRL entre os ativos existentes (ou indique se falta diversificação em alguma classe).
+Responda APENAS em JSON válido (português do Brasil), sem markdown:
+{
+  "diagnosis": "Diagnóstico objetivo da carteira em 1-2 frases (risco, diversificação, equilíbrio).",
+  "alerts": ["Alerta curto de concentração ou desbalanceamento (0 a 3 itens)"],
+  "allocations": [
+    { "ticker": "TICKER exatamente como está em ativos", "amount": 500, "reason": "Motivo curto e técnico (meta, desconto PM, DY, diversificação)" }
+  ],
+  "tips": ["Dica prática 1", "Dica prática 2"]
+}
+Regras: a soma de allocations[].amount deve aproximar novoAporteBRL (${aporte}); escolha de 2 a 4 ativos mais oportunos.
+Carteira:
+${JSON.stringify(payload)}`;
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
+                })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+
+            const allocations = (Array.isArray(parsed.allocations) ? parsed.allocations : []).map(item => {
+                const match = assets.find(a => a.ticker.toUpperCase() === String(item.ticker || '').toUpperCase());
+                const amount = Number(item.amount) || 0;
+                const price = match ? (match.live || match.avg || 1) : 1;
+                const estQty = match ? (match.cls === 'Renda Fixa' ? Number((amount / price).toFixed(2)) : Math.max(0, Math.floor(amount / price))) : 0;
+                const monthlyGain = match ? ((amount * ((match.dy || 0) / 100)) / 12) : 0;
+                return {
+                    id: match ? match.id : null,
+                    ticker: match ? match.ticker : String(item.ticker || '').toUpperCase(),
+                    cls: match ? match.cls : 'Outro',
+                    amount,
+                    estQty,
+                    monthlyGain,
+                    reason: item.reason || ''
+                };
+            });
+
+            return {
+                engine: 'gemini',
+                diagnosis: parsed.diagnosis || 'Análise concluída.',
+                alerts: Array.isArray(parsed.alerts) ? parsed.alerts : [],
+                allocations,
+                tips: Array.isArray(parsed.tips) ? parsed.tips : []
+            };
+        }
+
+        function renderInvestmentAiOutput(plan) {
+            lastInvAiPlan = plan;
+            const out = document.getElementById('inv-ai-output');
+            if (!out) return;
+
+            const engBadge = plan.engine === 'gemini'
+                ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-500/35">Gemini 2.5 Flash</span>`
+                : `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Motor Quantitativo Local</span>`;
+
+            out.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(plan.diagnosis)}</p>
+                        <div class="shrink-0">${engBadge}</div>
+                    </div>
+
+                    ${plan.alerts && plan.alerts.length ? `
+                        <div class="flex flex-wrap gap-2">
+                            ${plan.alerts.map(al => `
+                                <span class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-200 border border-amber-500/30 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-triangle-exclamation text-amber-400 text-[10px]"></i> ${escapeHtml(al)}
+                                </span>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${plan.allocations && plan.allocations.length ? `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            ${plan.allocations.map(al => `
+                                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between gap-2.5">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div>
+                                            <div class="flex items-center gap-2">
+                                                <span class="text-sm font-bold text-white font-mono">${escapeHtml(al.ticker)}</span>
+                                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${escapeHtml(al.cls)}</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(al.reason)}</p>
+                                        </div>
+                                        <div class="text-right shrink-0">
+                                            <span class="text-sm font-mono font-bold text-emerald-400 block">${formatBRL(al.amount)}</span>
+                                            ${al.estQty > 0 ? `<span class="text-[10px] font-mono text-slate-400">≈ ${al.estQty} un.</span>` : ''}
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+                                        <span class="text-[10.5px] font-mono text-violet-300">${al.monthlyGain > 0.05 ? `+${formatBRL(al.monthlyGain)}/mês est.` : 'Rebalanceamento'}</span>
+                                        ${al.id ? `
+                                            <button onclick="openAssetAporteModal('${al.id}', ${al.estQty > 0 ? al.estQty : "''"})" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[11px] font-semibold transition-colors">
+                                                + Registrar Aporte
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${plan.tips && plan.tips.length ? `
+                        <ul class="space-y-1 pt-1">
+                            ${plan.tips.map(tp => `<li class="text-[11px] text-slate-400 flex items-start gap-1.5"><i class="fa-solid fa-lightbulb text-cyan-400 mt-0.5 text-[10px]"></i><span>${escapeHtml(tp)}</span></li>`).join('')}
+                        </ul>
+                    ` : ''}
+                    <p class="text-[10px] text-slate-500">Análise educacional de apoio à decisão pessoal baseada nas suas metas; não constitui recomendação regulada de valores mobiliários.</p>
+                </div>
+            `;
+        }
+
+        async function runInvestmentAiAgent() {
+            const btn = document.getElementById('inv-ai-run-btn');
+            const out = document.getElementById('inv-ai-output');
+            const aporte = Math.max(0, parseFloat(document.getElementById('inv-aporte-input')?.value) || 0);
+            const strategy = document.getElementById('inv-ai-strategy')?.value || 'equilibrado';
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Analisando...`;
+            }
+            if (out) {
+                out.innerHTML = `<div class="flex items-center gap-2 text-xs text-cyan-300 py-2"><i class="fa-solid fa-spinner fa-spin"></i> Analisando alocação, risco e proventos da sua carteira...</div>`;
+            }
+
+            try {
+                let plan;
+                if (appState.geminiApiKey && appState.investments.length > 0) {
+                    try {
+                        plan = await fetchGeminiInvestmentAiPlan(appState.geminiApiKey, aporte, strategy);
+                    } catch (err) {
+                        console.warn('Falha Gemini Investimentos, usando quantitativo local:', err);
+                        plan = buildLocalInvestmentAiPlan(aporte, strategy);
+                        showToast('Falha na Gemini API; usando Motor Quantitativo Local.', 'warning');
+                    }
+                } else {
+                    plan = buildLocalInvestmentAiPlan(aporte, strategy);
+                }
+                renderInvestmentAiOutput(plan);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Analisar & Sugerir Aporte`;
+                }
+            }
         }
 
         function renderInvestmentsTable() {
             const tbody = document.getElementById('inv-table-body');
-            if (appState.investments.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500">Sua carteira está vazia. Adicione seus ativos no formulário acima.</td></tr>`;
+            const clsFilter = document.getElementById('inv-class-filter')?.value || 'ALL';
+            const list = clsFilter === 'ALL'
+                ? appState.investments
+                : appState.investments.filter(a => a.cls === clsFilter);
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-500">${appState.investments.length === 0 ? 'Sua carteira está vazia. Adicione seus ativos no formulário acima.' : 'Nenhum ativo nesta classe.'}</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = appState.investments.map(a => {
+            tbody.innerHTML = list.map(a => {
                 const pos = a.qty * a.live;
+                const monthlyDiv = (pos * ((a.dy || 0) / 100)) / 12;
                 const diffPct = a.avg > 0 ? ((a.live - a.avg) / a.avg) * 100 : 0;
                 const isFixed = a.cls === 'Renda Fixa';
                 let signal = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">MANTER</span>';
                 if (isFixed) {
                     signal = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300">LIQUIDEZ</span>';
                 } else if (diffPct <= -3) {
-                    signal = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300">ABAIXO DO PM</span>';
+                    signal = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300">ABAIXO PM</span>';
                 } else if (diffPct >= 15) {
                     signal = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300">LUCRO ALTO</span>';
                 }
 
                 return `
-                    <tr class="hover:bg-slate-900/50 transition-colors">
-                        <td class="py-2.5 px-3 font-bold text-white flex items-center gap-1.5">
-                            ${!isFixed ? `<span class="w-1.5 h-1.5 rounded-full ${a.quoteOk ? 'bg-emerald-400' : 'bg-slate-600'}" title="${a.quoteOk ? 'Atualizado ao vivo' : 'Preço manual/anterior'}"></span>` : ''}
-                            ${escapeHtml(a.ticker)}
+                    <tr class="hover:bg-slate-900/60 transition-colors">
+                        <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5">
+                                ${!isFixed ? `<span class="w-1.5 h-1.5 rounded-full ${a.quoteOk ? 'bg-emerald-400' : 'bg-slate-600'}" title="${a.quoteOk ? 'Atualizado ao vivo' : 'Preço manual/anterior'}"></span>` : ''}
+                                ${escapeHtml(a.ticker)}
+                            </span>
                         </td>
-                        <td class="py-2.5 px-3 text-slate-300">${escapeHtml(a.cls)}</td>
+                        <td class="py-2.5 px-3 text-slate-300 whitespace-nowrap">${escapeHtml(a.cls)}</td>
                         <td class="py-2.5 px-3 text-right">
-                            <input type="number" step="0.0001" value="${a.qty}" onchange="updateAssetQtyManual('${a.id}', this.value)" class="w-20 text-right bg-slate-950 text-xs font-mono text-slate-200 px-2 py-1 rounded border border-slate-800 focus:outline-none focus:border-violet-500">
+                            <input type="number" step="0.0001" value="${a.qty}" onchange="updateAssetQtyManual('${a.id}', this.value)" class="w-20 text-right bg-slate-950 text-xs font-mono text-slate-200 px-2 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
                         </td>
                         <td class="py-2.5 px-3 text-right">
-                            <input type="number" step="0.01" value="${Number(a.avg).toFixed(2)}" onchange="updateAssetAvgManual('${a.id}', this.value)" class="w-24 text-right bg-slate-950 text-xs font-mono text-cyan-300 px-2 py-1 rounded border border-slate-800 focus:outline-none focus:border-cyan-500">
+                            <input type="number" step="0.01" value="${Number(a.avg).toFixed(2)}" onchange="updateAssetAvgManual('${a.id}', this.value)" class="w-22 text-right bg-slate-950 text-xs font-mono text-cyan-300 px-2 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
                         </td>
                         <td class="py-2.5 px-3 text-right">
-                            <input type="number" step="0.01" value="${Number(a.live).toFixed(2)}" onchange="updateAssetLiveManual('${a.id}', this.value)" class="w-24 text-right bg-slate-950 text-xs font-mono text-white px-2 py-1 rounded border border-slate-800 focus:outline-none focus:border-violet-500">
+                            <input type="number" step="0.01" value="${Number(a.live).toFixed(2)}" onchange="updateAssetLiveManual('${a.id}', this.value)" class="w-22 text-right bg-slate-950 text-xs font-mono text-white px-2 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
                         </td>
-                        <td class="py-2.5 px-3 text-right font-mono font-semibold ${isFixed ? 'text-slate-500' : (diffPct >= 0 ? 'text-emerald-400' : 'text-rose-400')}">
+                        <td class="py-2.5 px-3 text-right">
+                            <input type="number" step="0.1" value="${Number(a.dy || 0).toFixed(1)}" onchange="updateAssetDyManual('${a.id}', this.value)" class="w-16 text-right bg-slate-950 text-xs font-mono text-violet-300 px-1.5 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
+                        </td>
+                        <td class="py-2.5 px-3 text-right font-mono font-semibold whitespace-nowrap ${isFixed ? 'text-slate-500' : (diffPct >= 0 ? 'text-emerald-400' : 'text-rose-400')}">
                             ${isFixed ? '—' : `${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(2)}%`}
                         </td>
-                        <td class="py-2.5 px-3 text-right font-mono font-bold text-white">${formatBRL(pos)}</td>
-                        <td class="py-2.5 px-3 text-center">${signal}</td>
+                        <td class="py-2.5 px-3 text-right font-mono font-bold text-white whitespace-nowrap">${formatBRL(pos)}</td>
+                        <td class="py-2.5 px-3 text-right font-mono text-emerald-400 font-semibold whitespace-nowrap">${monthlyDiv > 0 ? formatBRL(monthlyDiv) : '—'}</td>
+                        <td class="py-2.5 px-3 text-center whitespace-nowrap">${signal}</td>
                         <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                            ${!isFixed ? `
-                                <button id="btn-quote-${a.id}" onclick="fetchSingleLiveQuote('${a.id}')" title="Atualizar cotação deste ativo" class="text-cyan-400 hover:text-cyan-300 p-1.5 mr-1">
-                                    <i class="fa-solid fa-rotate"></i>
+                            <div class="inline-flex items-center gap-1">
+                                <button onclick="openAssetAporteModal('${a.id}')" title="Registrar novo aporte (recalcula PM e proventos)" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[10.5px] font-semibold transition-colors">
+                                    + Aporte
                                 </button>
-                            ` : ''}
-                            <button onclick="deleteAsset('${a.id}')" title="Excluir" class="text-slate-500 hover:text-rose-400 p-1.5">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
+                                ${!isFixed ? `
+                                    <button id="btn-quote-${a.id}" onclick="fetchSingleLiveQuote('${a.id}')" title="Atualizar cotação" class="text-cyan-400 hover:text-cyan-300 p-1">
+                                        <i class="fa-solid fa-rotate"></i>
+                                    </button>
+                                ` : ''}
+                                <button onclick="deleteAsset('${a.id}')" title="Excluir" class="text-slate-500 hover:text-rose-400 p-1">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -5604,68 +6258,246 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         }
 
         function renderInvestmentCharts() {
+            ensureInvExtras();
             const allocCanvas = document.getElementById('inv-allocation-chart');
             const evoCanvas = document.getElementById('inv-evolution-chart');
             if (!allocCanvas || !evoCanvas) return;
 
             const classes = ['Ações', 'FIIs', 'ETFs', 'Renda Fixa'];
             const byClass = { 'Ações': 0, 'FIIs': 0, 'ETFs': 0, 'Renda Fixa': 0 };
-            let total = 0;
+            let total = 0, totalCost = 0, annualDiv = 0;
             appState.investments.forEach(a => {
                 const pos = a.qty * a.live;
                 total += pos;
+                totalCost += a.qty * a.avg;
+                annualDiv += pos * ((a.dy || 0) / 100);
                 if (byClass[a.cls] !== undefined) byClass[a.cls] += pos;
             });
 
-            const actualPcts = classes.map(c => total > 0 ? Number(((byClass[c] / total) * 100).toFixed(1)) : 0);
-            const targetPcts = classes.map(c => appState.invTargets[c] || 0);
+            const fmtBRLTick = (v) => 'R$ ' + Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+            const palette = ['#06b6d4', '#10b981', '#8b5cf6', '#f59e0b', '#f43f5e', '#3b82f6', '#14b8a6', '#ec4899'];
 
+            // --- GRÁFICO ESQUERDO (Meta | Ativos | Lucro/Prej.) ---
+            const lTitle = document.getElementById('inv-left-chart-title');
             if (invAllocChart) invAllocChart.destroy();
-            invAllocChart = new Chart(allocCanvas, {
-                type: 'bar',
-                data: {
-                    labels: classes,
-                    datasets: [
-                        { label: 'Atual (%)', data: actualPcts, backgroundColor: '#8b5cf6', borderRadius: 6 },
-                        { label: 'Meta (%)', data: targetPcts, backgroundColor: 'rgba(34, 211, 238, 0.35)', borderColor: '#22d3ee', borderWidth: 1, borderRadius: 6 }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
-                    scales: {
-                        x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
-                        y: { max: 100, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51,65,85,0.4)' } }
-                    }
-                }
-            });
 
-            const hist = appState.invHistory || [];
+            if (currentInvLeftChart === 'assets') {
+                if (lTitle) lTitle.textContent = 'Composição por Ativo (Concentração)';
+                const sortedA = [...appState.investments]
+                    .map(a => ({ ticker: a.ticker, pos: a.qty * a.live }))
+                    .sort((a, b) => b.pos - a.pos);
+                const sumA = sortedA.reduce((acc, x) => acc + x.pos, 0) || 1;
+                invAllocChart = new Chart(allocCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: sortedA.length ? sortedA.map(x => x.ticker) : ['Sem ativos'],
+                        datasets: [{
+                            data: sortedA.length ? sortedA.map(x => x.pos) : [1],
+                            backgroundColor: sortedA.length ? sortedA.map((_, i) => palette[i % palette.length]) : ['#1e293b'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '60%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 10.5 }, boxWidth: 10 } },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => sortedA.length ? `${ctx.label}: ${formatBRL(ctx.parsed)} (${((ctx.parsed / sumA) * 100).toFixed(1)}%)` : 'Sem ativos'
+                                }
+                            }
+                        }
+                    }
+                });
+            } else if (currentInvLeftChart === 'pnl') {
+                if (lTitle) lTitle.textContent = 'Lucro / Prejuízo por Ativo (R$)';
+                const pnlItems = [...appState.investments]
+                    .map(a => ({ ticker: a.ticker, pnl: (a.live - a.avg) * a.qty }))
+                    .sort((a, b) => b.pnl - a.pnl)
+                    .slice(0, 8);
+                invAllocChart = new Chart(allocCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: pnlItems.length ? pnlItems.map(x => x.ticker) : ['Sem dados'],
+                        datasets: [{
+                            label: 'Resultado',
+                            data: pnlItems.length ? pnlItems.map(x => Number(x.pnl.toFixed(2))) : [0],
+                            backgroundColor: pnlItems.length ? pnlItems.map(x => x.pnl >= 0 ? 'rgba(16, 185, 129, 0.78)' : 'rgba(244, 63, 94, 0.78)') : ['#334155'],
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.x >= 0 ? '+' : ''}${formatBRL(ctx.parsed.x)}` } }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: fmtBRLTick }, grid: { color: 'rgba(51,65,85,0.35)' } },
+                            y: { ticks: { color: '#cbd5e1', font: { size: 10.5 } }, grid: { display: false } }
+                        }
+                    }
+                });
+            } else {
+                if (lTitle) lTitle.textContent = 'Alocação Atual vs Meta (%)';
+                const actualPcts = classes.map(c => total > 0 ? Number(((byClass[c] / total) * 100).toFixed(1)) : 0);
+                const targetPcts = classes.map(c => appState.invTargets[c] || 0);
+                invAllocChart = new Chart(allocCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: classes,
+                        datasets: [
+                            { label: 'Atual (%)', data: actualPcts, backgroundColor: '#8b5cf6', borderRadius: 6 },
+                            { label: 'Meta (%)', data: targetPcts, backgroundColor: 'rgba(34, 211, 238, 0.35)', borderColor: '#22d3ee', borderWidth: 1, borderRadius: 6 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+                            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y}%` } }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                            y: { max: 100, ticks: { color: '#94a3b8', callback: (v) => v + '%' }, grid: { color: 'rgba(51,65,85,0.4)' } }
+                        }
+                    }
+                });
+            }
+
+            // --- GRÁFICO DIREITO (Evolução | Projeção 10 Anos | Aportes/Mês) ---
+            const rTitle = document.getElementById('inv-right-chart-title');
             if (invEvoChart) invEvoChart.destroy();
-            invEvoChart = new Chart(evoCanvas, {
-                type: 'line',
-                data: {
-                    labels: hist.length ? hist.map(h => h.month) : ['Hoje'],
-                    datasets: [{
-                        label: 'Patrimônio (R$)',
-                        data: hist.length ? hist.map(h => h.total) : [total],
-                        borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                        fill: true,
-                        tension: 0.35
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
-                        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51,65,85,0.4)' } }
+
+            if (currentInvRightChart === 'proj') {
+                const monthlyAporte = Math.max(0, parseFloat(document.getElementById('inv-aporte-input')?.value) || 0);
+                const annualRate = total > 0 && annualDiv > 0 ? Math.max(0.08, Math.min(0.16, (annualDiv / total) + 0.03)) : 0.105;
+                const monthlyRate = Math.pow(1 + annualRate, 1 / 12) - 1;
+                const years = [];
+                const projected = [];
+                const investedOnly = [];
+                let balance = total;
+                let contrib = total;
+
+                for (let y = 0; y <= 10; y++) {
+                    years.push(y === 0 ? 'Hoje' : `+${y}a`);
+                    projected.push(Math.round(balance));
+                    investedOnly.push(Math.round(contrib));
+                    for (let m = 0; m < 12; m++) {
+                        balance = (balance + monthlyAporte) * (1 + monthlyRate);
+                        contrib += monthlyAporte;
                     }
                 }
-            });
+                const finalPassiveMonth = (projected[10] * (total > 0 && annualDiv > 0 ? (annualDiv / total) : 0.09)) / 12;
+                if (rTitle) rTitle.textContent = `Projeção 10 anos (${(annualRate * 100).toFixed(1)}%/a • Renda em +10a: ~${formatBRL(finalPassiveMonth)}/mês)`;
+
+                invEvoChart = new Chart(evoCanvas, {
+                    type: 'line',
+                    data: {
+                        labels: years,
+                        datasets: [
+                            {
+                                label: 'Patrimônio Projetado',
+                                data: projected,
+                                borderColor: '#22d3ee',
+                                backgroundColor: 'rgba(34, 211, 238, 0.14)',
+                                fill: true,
+                                tension: 0.35
+                            },
+                            {
+                                label: 'Total Aportado',
+                                data: investedOnly,
+                                borderColor: '#94a3b8',
+                                borderDash: [5, 4],
+                                backgroundColor: 'transparent',
+                                tension: 0.2
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 } },
+                            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatBRL(ctx.parsed.y)}` } }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', callback: fmtBRLTick }, grid: { color: 'rgba(51,65,85,0.4)' } }
+                        }
+                    }
+                });
+            } else if (currentInvRightChart === 'aportes') {
+                if (rTitle) rTitle.textContent = 'Aportes Registrados por Mês (R$)';
+                const byM = {};
+                appState.invContributions.forEach(c => {
+                    const m = c.month || getCurrentMonthLabel();
+                    const sc = getMonthSortScore(m, c.date || getTodayISO(), 'general');
+                    if (!byM[m]) byM[m] = { total: 0, sortScore: sc };
+                    byM[m].total += Number(c.total || 0);
+                });
+                const mLabels = Object.keys(byM).sort((a, b) => byM[a].sortScore - byM[b].sortScore);
+                invEvoChart = new Chart(evoCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: mLabels.length ? mLabels : ['Sem aportes'],
+                        datasets: [{
+                            label: 'Aportado',
+                            data: mLabels.length ? mLabels.map(m => Number(byM[m].total.toFixed(2))) : [0],
+                            backgroundColor: 'rgba(139, 92, 246, 0.75)',
+                            borderColor: '#a78bfa',
+                            borderWidth: 1,
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: (ctx) => `Aportado: ${formatBRL(ctx.parsed.y)}` } }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', callback: fmtBRLTick }, grid: { color: 'rgba(51,65,85,0.4)' } }
+                        }
+                    }
+                });
+            } else {
+                if (rTitle) rTitle.textContent = 'Evolução Patrimonial';
+                const hist = appState.invHistory || [];
+                invEvoChart = new Chart(evoCanvas, {
+                    type: 'line',
+                    data: {
+                        labels: hist.length ? hist.map(h => h.month) : ['Hoje'],
+                        datasets: [{
+                            label: 'Patrimônio',
+                            data: hist.length ? hist.map(h => h.total) : [total],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                            fill: true,
+                            tension: 0.35
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: (ctx) => `Patrimônio: ${formatBRL(ctx.parsed.y)}` } }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', callback: fmtBRLTick }, grid: { color: 'rgba(51,65,85,0.4)' } }
+                        }
+                    }
+                });
+            }
         }
 
         function recordPatrimonySnapshot() {
@@ -5913,46 +6745,90 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const totalBadge = document.getElementById('inv-div-total-badge');
             const countEl = document.getElementById('inv-div-count');
             const chartCanvas = document.getElementById('inv-dividends-chart');
+            const chartTitle = document.getElementById('inv-div-chart-title');
             if (!listEl || !chartCanvas) return;
 
             const items = appState.invDividends || [];
+            const currMonth = getCurrentMonthLabel();
+            const currMonthSum = items.filter(d => d.month === currMonth).reduce((acc, d) => acc + Number(d.value || 0), 0);
             const totalSum = items.reduce((acc, d) => acc + Number(d.value || 0), 0);
-            totalBadge.textContent = `Total Recebido: ${formatBRL(totalSum)}`;
+            totalBadge.textContent = `${currMonth}: ${formatBRL(currMonthSum)} • Acum.: ${formatBRL(totalSum)}`;
             countEl.textContent = `${items.length} registro${items.length === 1 ? '' : 's'}`;
 
-            // Agrupa por mês em ordem cronológica
-            const byMonth = {};
-            items.forEach(d => {
-                const sc = getMonthSortScore(d.month, getTodayISO(), 'general');
-                if (!byMonth[d.month]) byMonth[d.month] = { total: 0, sortScore: sc };
-                byMonth[d.month].total += Number(d.value || 0);
-            });
-            const sortedMonths = Object.keys(byMonth).sort((a, b) => byMonth[a].sortScore - byMonth[b].sortScore);
-
+            const fmtBRLTick = (v) => 'R$ ' + Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
             if (invDivChart) invDivChart.destroy();
-            invDivChart = new Chart(chartCanvas, {
-                type: 'bar',
-                data: {
-                    labels: sortedMonths.length ? sortedMonths : ['Sem registros'],
-                    datasets: [{
-                        label: 'Proventos (R$)',
-                        data: sortedMonths.length ? sortedMonths.map(m => Number(byMonth[m].total.toFixed(2))) : [0],
-                        backgroundColor: 'rgba(16, 185, 129, 0.72)',
-                        borderColor: '#34d399',
-                        borderWidth: 1,
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
-                        y: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(51,65,85,0.4)' } }
+
+            if (currentInvDivChart === 'byasset') {
+                if (chartTitle) chartTitle.textContent = 'Proventos Mensais Estimados por Ativo (R$/mês)';
+                const perAsset = appState.investments
+                    .map(a => ({ ticker: a.ticker, monthly: ((a.qty * a.live) * ((a.dy || 0) / 100)) / 12 }))
+                    .filter(x => x.monthly > 0.01)
+                    .sort((a, b) => b.monthly - a.monthly)
+                    .slice(0, 8);
+                invDivChart = new Chart(chartCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: perAsset.length ? perAsset.map(x => x.ticker) : ['Sem DY% cadastrado'],
+                        datasets: [{
+                            label: 'Renda/mês',
+                            data: perAsset.length ? perAsset.map(x => Number(x.monthly.toFixed(2))) : [0],
+                            backgroundColor: 'rgba(139, 92, 246, 0.75)',
+                            borderColor: '#a78bfa',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: (ctx) => `${formatBRL(ctx.parsed.x)}/mês` } }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: fmtBRLTick }, grid: { color: 'rgba(51,65,85,0.35)' } },
+                            y: { ticks: { color: '#cbd5e1', font: { size: 10.5 } }, grid: { display: false } }
+                        }
                     }
-                }
-            });
+                });
+            } else {
+                if (chartTitle) chartTitle.textContent = 'Proventos Mensais (Histórico + Auto Atual)';
+                const byMonth = {};
+                items.forEach(d => {
+                    const sc = getMonthSortScore(d.month, getTodayISO(), 'general');
+                    if (!byMonth[d.month]) byMonth[d.month] = { total: 0, sortScore: sc };
+                    byMonth[d.month].total += Number(d.value || 0);
+                });
+                const sortedMonths = Object.keys(byMonth).sort((a, b) => byMonth[a].sortScore - byMonth[b].sortScore);
+
+                invDivChart = new Chart(chartCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: sortedMonths.length ? sortedMonths : ['Sem registros'],
+                        datasets: [{
+                            label: 'Proventos',
+                            data: sortedMonths.length ? sortedMonths.map(m => Number(byMonth[m].total.toFixed(2))) : [0],
+                            backgroundColor: 'rgba(16, 185, 129, 0.72)',
+                            borderColor: '#34d399',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: (ctx) => `Proventos: ${formatBRL(ctx.parsed.y)}` } }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 11 }, callback: fmtBRLTick }, grid: { color: 'rgba(51,65,85,0.4)' } }
+                        }
+                    }
+                });
+            }
 
             if (items.length === 0) {
                 listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Nenhum provento registrado ainda. Use o botão automático ou lance acima.</div>`;
@@ -6940,6 +7816,8 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 ...loaded,
                 activeTab: currentTab === 'focus' ? 'agenda' : currentTab,
                 invDividends: Array.isArray(loaded.invDividends) ? loaded.invDividends : [],
+                invContributions: Array.isArray(loaded.invContributions) ? loaded.invContributions : [],
+                invStrategy: loaded.invStrategy || 'equilibrado',
                 timer: { ...fresh.timer, ...(loaded.timer || {}) },
                 invTargets: { ...fresh.invTargets, ...(loaded.invTargets || {}) },
                 gym: {
