@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=13">
+    <link rel="manifest" href="./manifest.webmanifest?v=14">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -2736,6 +2736,57 @@
         function closeConfirmModal() {
             document.getElementById('confirm-modal').classList.add('hidden');
         }
+
+        function showToast(message, type = 'info', duration = 4200) {
+            try {
+                let container = document.getElementById('toast-container');
+                if (!container) {
+                    container = document.createElement('div');
+                    container.id = 'toast-container';
+                    container.className = 'fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none';
+                    document.body.appendChild(container);
+                }
+
+                const styles = {
+                    success: {
+                        wrap: 'bg-slate-900/95 border-emerald-500/45 text-emerald-100',
+                        icon: 'fa-circle-check text-emerald-400'
+                    },
+                    error: {
+                        wrap: 'bg-slate-900/95 border-rose-500/45 text-rose-100',
+                        icon: 'fa-circle-xmark text-rose-400'
+                    },
+                    warning: {
+                        wrap: 'bg-slate-900/95 border-amber-500/45 text-amber-100',
+                        icon: 'fa-triangle-exclamation text-amber-400'
+                    },
+                    info: {
+                        wrap: 'bg-slate-900/95 border-cyan-500/45 text-slate-100',
+                        icon: 'fa-circle-info text-cyan-400'
+                    }
+                };
+                const st = styles[type] || styles.info;
+
+                const el = document.createElement('div');
+                el.className = `pointer-events-auto max-w-sm px-3.5 py-2.5 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-medium flex items-start gap-2.5 transition-all duration-300 cursor-pointer ${st.wrap}`;
+                el.innerHTML = `<i class="fa-solid ${st.icon} mt-0.5 shrink-0"></i><span class="leading-snug">${escapeHtml(message)}</span>`;
+                el.onclick = () => el.remove();
+
+                while (container.children.length >= 4) {
+                    container.firstChild.remove();
+                }
+                container.appendChild(el);
+
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(6px)';
+                    setTimeout(() => el.remove(), 260);
+                }, duration);
+            } catch (e) {
+                console.log(`[LIFEPACS ${type}]`, message);
+            }
+        }
+        window.showToast = showToast;
 
         function playAlertBeep() {
             if (!soundEnabled) return;
