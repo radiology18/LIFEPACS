@@ -1,4 +1,5 @@
-const CACHE_NAME = 'lifepacs-cache-v2';
+const CACHE_PREFIX = 'lifepacs-cache-';
+const CACHE_NAME = 'lifepacs-cache-v3';
 
 const APP_SHELL = [
     './',
@@ -45,7 +46,7 @@ self.addEventListener('activate', (event) => {
         caches.keys()
             .then((keys) => Promise.all(
                 keys
-                    .filter((key) => key !== CACHE_NAME)
+                    .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
                     .map((key) => caches.delete(key))
             ))
             .then(() => self.clients.claim())
