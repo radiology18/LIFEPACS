@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=29">
+    <link rel="manifest" href="./manifest.webmanifest?v=30">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -1124,6 +1124,110 @@
                 </div>
             </div>
 
+            <!-- #7 Fluxo de Caixa Integrado (Plantões → Investimentos) & #8 Despesas Fixas / Saldo Líquido -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- #7 Ponte Plantões → Investimentos -->
+                <section class="lg:col-span-5 glass-card rounded-2xl p-5 border-violet-500/25 bg-gradient-to-br from-violet-500/[0.04] via-slate-900/60 to-emerald-500/[0.03] flex flex-col justify-between gap-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-money-bill-transfer text-violet-400"></i>
+                                Fluxo Plantões → Investimentos
+                            </h2>
+                            <span id="work-bridge-month-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-200 border border-violet-500/30">MÊS</span>
+                        </div>
+
+                        <!-- Regra configurável -->
+                        <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 flex flex-wrap items-center gap-2 text-xs">
+                            <span class="text-slate-400">Aportar</span>
+                            <div class="flex items-center gap-1">
+                                <input id="work-aporte-pct-input" type="number" min="1" max="100" step="5" value="30" onchange="updateWorkAporteRule()" class="w-14 text-right bg-slate-900 font-mono font-bold text-emerald-300 px-1.5 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-violet-500">
+                                <span class="font-mono text-slate-400">%</span>
+                            </div>
+                            <span class="text-slate-400">sobre</span>
+                            <select id="work-aporte-base-select" onchange="updateWorkAporteRule()" class="bg-slate-900 text-xs text-slate-200 px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-violet-500">
+                                <option value="paid">Recebido (Pago no mês)</option>
+                                <option value="net">Saldo Líquido (após despesas)</option>
+                                <option value="projected">Total Previsto do mês</option>
+                            </select>
+                        </div>
+
+                        <!-- Cálculo em tempo real -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                                <span class="text-[10px] uppercase text-slate-400 font-semibold">Aporte Calculado</span>
+                                <div id="work-bridge-suggested" class="text-lg font-mono font-bold text-emerald-400 mt-0.5">R$ 0,00</div>
+                                <p id="work-bridge-base-label" class="text-[10px] text-slate-500 mt-0.5">Base: R$ 0,00</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                                <span class="text-[10px] uppercase text-slate-400 font-semibold">Já Aportado no Mês</span>
+                                <div id="work-bridge-invested" class="text-lg font-mono font-bold text-cyan-300 mt-0.5">R$ 0,00</div>
+                                <p id="work-bridge-gap" class="text-[10px] text-slate-500 mt-0.5">Restante: R$ 0,00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="sendWorkAporteToInvestments()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-500 to-emerald-500 hover:from-violet-400 hover:to-emerald-400 text-slate-950 font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-paper-plane"></i> Enviar para Simulador de Aportes (Investimentos)
+                    </button>
+                </section>
+
+                <!-- #8 Despesas Fixas & Saldo Líquido Mensal -->
+                <section class="lg:col-span-7 glass-card rounded-2xl p-5 border-rose-500/20 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-receipt text-rose-400"></i>
+                                Despesas Fixas &amp; Saldo Líquido Mensal
+                            </h2>
+                            <p class="text-[11px] text-slate-400">Acompanhe seus custos recorrentes e sua taxa real de poupança no mês</p>
+                        </div>
+                        <span id="work-savings-badge" class="text-[10.5px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Poupança: 0%</span>
+                    </div>
+
+                    <!-- 3 mini KPIs -->
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div class="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800">
+                            <span class="text-[10px] uppercase text-rose-300 font-semibold">Despesas Fixas</span>
+                            <div id="work-exp-total" class="text-sm sm:text-base font-mono font-bold text-rose-400 mt-0.5">R$ 0,00</div>
+                            <p id="work-exp-count" class="text-[10px] text-slate-500">0 ativas</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800">
+                            <span class="text-[10px] uppercase text-emerald-300 font-semibold">Saldo Líquido (Pago)</span>
+                            <div id="work-net-paid" class="text-sm sm:text-base font-mono font-bold text-emerald-400 mt-0.5">R$ 0,00</div>
+                            <p id="work-net-projected" class="text-[10px] text-slate-500 truncate">Previsto: R$ 0,00</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800">
+                            <span class="text-[10px] uppercase text-cyan-300 font-semibold">Taxa Poupança</span>
+                            <div id="work-savings-rate" class="text-sm sm:text-base font-mono font-bold text-cyan-300 mt-0.5">0,0%</div>
+                            <p id="work-invest-rate" class="text-[10px] text-slate-500 truncate">Aportado: 0%</p>
+                        </div>
+                    </div>
+
+                    <!-- Formulário rápido de despesa fixa -->
+                    <form onsubmit="handleAddWorkExpense(event)" class="grid grid-cols-2 sm:grid-cols-12 gap-2 bg-slate-950/70 p-2.5 rounded-xl border border-slate-800">
+                        <input id="work-exp-title" type="text" placeholder="Ex: Aluguel, Internet, Plano..." required class="col-span-2 sm:col-span-5 bg-slate-900 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-rose-400">
+                        <select id="work-exp-cat" class="col-span-1 sm:col-span-3 bg-slate-900 text-xs text-slate-200 px-2 py-1.5 rounded-lg border border-slate-800">
+                            <option value="Moradia">Moradia</option>
+                            <option value="Alimentação">Alimentação</option>
+                            <option value="Transporte">Transporte</option>
+                            <option value="Saúde">Saúde</option>
+                            <option value="Assinaturas">Assinaturas</option>
+                            <option value="Educação">Educação</option>
+                            <option value="Impostos">Impostos</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                        <input id="work-exp-val" type="number" step="0.01" min="0.01" placeholder="R$ valor" required class="col-span-1 sm:col-span-2 bg-slate-900 text-xs font-mono text-white px-2 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-rose-400">
+                        <button type="submit" class="col-span-2 sm:col-span-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/35 font-bold text-xs rounded-lg py-1.5 transition-colors">
+                            + Fixa
+                        </button>
+                    </form>
+
+                    <!-- Lista compacta de despesas fixas -->
+                    <div id="work-expenses-list" class="max-h-40 overflow-y-auto space-y-1.5 pr-1"></div>
+                </section>
+            </div>
+
             <!-- Fluxo de Caixa por Mês de Recebimento -->
             <section class="glass-card rounded-2xl p-5 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1328,6 +1432,9 @@
                         <div class="flex items-center gap-2 bg-slate-950/80 px-3 py-1.5 rounded-xl border border-slate-800">
                             <label class="text-xs text-slate-300 font-medium whitespace-nowrap">Novo Aporte (R$):</label>
                             <input id="inv-aporte-input" type="number" step="100" value="2000" oninput="renderRebalancePanel(); renderInvestmentCharts();" class="w-24 bg-slate-900 text-xs font-mono text-emerald-400 font-bold px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-violet-500">
+                            <button id="btn-pull-work-aporte" type="button" onclick="pullAporteFromWorkCashflow()" title="Puxar valor calculado pela sua regra na aba Plantões & Finanças" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[10.5px] font-semibold whitespace-nowrap transition-colors">
+                                <i class="fa-solid fa-stethoscope mr-1"></i>Plantões
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -1943,11 +2050,207 @@
                     </section>
                 </div>
             </div>
+
+            <!-- #9 Histórico de Progressão de Cargas por Exercício -->
+            <section id="gym-progression-section" class="glass-card rounded-2xl p-5 space-y-4 border-emerald-500/20">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-emerald-400"></i>
+                            Progressão de Cargas &amp; Força por Exercício
+                        </h2>
+                        <p class="text-[11px] text-slate-400">Salva automaticamente suas cargas ao atualizar o peso ou clicar em "Concluir Treino" — estima 1RM (Epley) e sugere próxima progressão</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="gym-prog-exercise-select" onchange="renderGymLoadProgression()" class="bg-slate-950 text-xs text-emerald-300 font-semibold px-3 py-1.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-500 max-w-[240px]">
+                            <option value="">Selecione um exercício...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- KPIs do Exercício Selecionado -->
+                <div id="gym-prog-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                        <span class="text-[10px] uppercase text-slate-400 font-semibold">Recorde (PR)</span>
+                        <div id="gym-prog-pr" class="text-base font-mono font-bold text-amber-300 mt-0.5">—</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                        <span class="text-[10px] uppercase text-slate-400 font-semibold">Última Carga</span>
+                        <div id="gym-prog-latest" class="text-base font-mono font-bold text-white mt-0.5">—</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                        <span class="text-[10px] uppercase text-slate-400 font-semibold">1RM Estimado</span>
+                        <div id="gym-prog-1rm" class="text-base font-mono font-bold text-cyan-300 mt-0.5">—</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950/70 border border-emerald-500/25">
+                        <span class="text-[10px] uppercase text-emerald-300 font-semibold">Próxima Meta Sugerida</span>
+                        <div id="gym-prog-next" class="text-base font-mono font-bold text-emerald-400 mt-0.5">—</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                    <div class="lg:col-span-8 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                        <div class="h-52 relative">
+                            <canvas id="gym-load-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-4 space-y-3">
+                        <datalist id="gym-exercises-datalist"></datalist>
+                        <form onsubmit="handleAddLoadHistoryManual(event)" class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+                            <p class="text-[11px] font-semibold text-slate-300">Registrar Carga Manualmente</p>
+                            <input id="gym-load-ex-input" type="text" list="gym-exercises-datalist" placeholder="Exercício (ex: Supino Reto)" required class="w-full bg-slate-900 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500">
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <input id="gym-load-kg-input" type="number" step="0.5" min="0.5" placeholder="kg" required class="bg-slate-900 text-xs font-mono text-white px-2 py-1.5 rounded-lg border border-slate-800">
+                                <input id="gym-load-reps-input" type="number" min="1" max="50" value="10" placeholder="reps" class="bg-slate-900 text-xs font-mono text-white px-2 py-1.5 rounded-lg border border-slate-800">
+                                <input id="gym-load-date-input" type="date" class="bg-slate-900 text-[11px] font-mono text-white px-1.5 py-1.5 rounded-lg border border-slate-800">
+                            </div>
+                            <button type="submit" class="w-full py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35 text-xs font-bold transition-colors">
+                                + Salvar Marca
+                            </button>
+                        </form>
+                        <div id="gym-prog-history-list" class="max-h-36 overflow-y-auto space-y-1 pr-1"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- #10 Registro de Exames Laboratoriais (Integrado ao Coach IA) -->
+            <section id="health-labs-section" class="glass-card rounded-2xl p-5 space-y-4 border-sky-500/20">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-flask-vial text-sky-400"></i>
+                            Exames Laboratoriais &amp; Perfil Metabólico
+                        </h2>
+                        <p class="text-[11px] text-slate-400">Acompanhe glicemia, HbA1c, perfil lipídico, vitamina D, TSH, testosterona e marcadores inflamatórios — integrados ao Coach IA</p>
+                    </div>
+                    <button type="button" onclick="toggleLabFormPanel()" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5 self-start sm:self-auto">
+                        <i class="fa-solid fa-plus"></i> Novo Exame
+                    </button>
+                </div>
+
+                <!-- Formulário de Novo Exame (expansível) -->
+                <form id="health-lab-form" onsubmit="handleAddLabEntry(event)" class="hidden p-4 rounded-xl bg-slate-950/80 border border-sky-500/30 space-y-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-slate-400 uppercase">Data</label>
+                            <input id="lab-date" type="date" required class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1 sm:col-span-2">
+                            <label class="text-[10px] text-slate-400 uppercase">Descrição / Lab</label>
+                            <input id="lab-label" type="text" placeholder="Ex: Check-up Anual" class="bg-slate-900 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-slate-400 uppercase">Glicemia (mg/dL)</label>
+                            <input id="lab-glucose" type="number" step="0.1" placeholder="Ex: 88" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-slate-400 uppercase">HbA1c (%)</label>
+                            <input id="lab-hba1c" type="number" step="0.1" placeholder="Ex: 5.2" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-slate-400 uppercase">LDL (mg/dL)</label>
+                            <input id="lab-ldl" type="number" step="1" placeholder="Ex: 95" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-slate-400 uppercase">HDL (mg/dL)</label>
+                            <input id="lab-hdl" type="number" step="1" placeholder="Ex: 58" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-slate-400 uppercase">Triglic. (mg/dL)</label>
+                            <input id="lab-trig" type="number" step="1" placeholder="Ex: 90" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-slate-400 uppercase">Vit. D (ng/mL)</label>
+                            <input id="lab-vitd" type="number" step="0.1" placeholder="Ex: 42" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-slate-400 uppercase">TSH (mUI/L)</label>
+                            <input id="lab-tsh" type="number" step="0.01" placeholder="Ex: 1.85" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-slate-400 uppercase">Testo (ng/dL)</label>
+                            <input id="lab-testo" type="number" step="1" placeholder="Ex: 620" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-slate-400 uppercase">Ferritina (ng/mL)</label>
+                            <input id="lab-ferritin" type="number" step="1" placeholder="Ex: 110" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-slate-400 uppercase">PCR-us (mg/L)</label>
+                            <input id="lab-crp" type="number" step="0.01" placeholder="Ex: 0.5" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-slate-400 uppercase">Creatinina</label>
+                            <input id="lab-creatinine" type="number" step="0.01" placeholder="Ex: 0.95" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1 sm:col-span-2 lg:col-span-4">
+                            <label class="text-[10px] text-slate-400 uppercase">Observações</label>
+                            <input id="lab-notes" type="text" placeholder="Ex: Jejum 12h, suplementando Vit D 2000 UI..." class="bg-slate-900 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end gap-2">
+                        <button type="button" onclick="toggleLabFormPanel()" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white">Cancelar</button>
+                        <button type="submit" class="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition-colors">
+                            Salvar Exame
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Resumo dos Últimos Marcadores -->
+                <div id="health-labs-badges" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+
+                <!-- Gráfico Temporal + Histórico -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                    <div class="lg:col-span-8 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span id="health-lab-chart-title" class="text-xs font-semibold text-slate-300">Evolução Metabólica</span>
+                            <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 gap-0.5">
+                                <button id="lchart-gly" type="button" onclick="setLabChartMode('gly')" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500 text-slate-950">Glicemia/HbA1c</button>
+                                <button id="lchart-lipids" type="button" onclick="setLabChartMode('lipids')" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">Lipídios</button>
+                                <button id="lchart-horm" type="button" onclick="setLabChartMode('horm')" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">Vit D / TSH / Testo</button>
+                            </div>
+                        </div>
+                        <div class="h-48 relative">
+                            <canvas id="health-labs-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-semibold text-slate-300">Histórico de Exames</h3>
+                            <span id="health-labs-count" class="text-[10.5px] font-mono text-slate-500">0 registros</span>
+                        </div>
+                        <div id="health-labs-list" class="max-h-48 overflow-y-auto space-y-2 pr-1"></div>
+                    </div>
+                </div>
+            </section>
         </div>
         <!-- ============================================================ -->
         <!-- ABA 6: COFRE (DOCUMENTOS, LINKS, VENCIMENTOS E SNIPPETS)     -->
         <!-- ============================================================ -->
-        <div id="view-vault" class="hidden space-y-6">
+        <div id="view-vault" class="hidden space-y-6" onclick="touchVaultActivity()" onkeydown="touchVaultActivity()">
+            <!-- Tela de Bloqueio por PIN do Cofre (#11) -->
+            <div id="vault-lock-screen" class="hidden min-h-[52vh] flex items-center justify-center py-6">
+                <div class="glass-card w-full max-w-sm rounded-2xl p-6 border-amber-500/35 shadow-2xl text-center space-y-5">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-300">
+                        <i class="fa-solid fa-lock text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-white">Cofre Pessoal Protegido</h2>
+                        <p id="vault-lock-subtitle" class="text-xs text-slate-400 mt-1">Digite seu PIN de 4 dígitos para acessar documentos, links e dados sensíveis.</p>
+                    </div>
+                    <form onsubmit="handleVaultUnlockSubmit(event)" class="space-y-3">
+                        <input id="vault-unlock-pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required class="w-36 mx-auto block text-center tracking-[0.55em] text-xl font-mono font-bold bg-slate-950 text-white px-4 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">
+                        <p id="vault-unlock-error" class="hidden text-xs text-rose-400 font-medium">PIN incorreto. Tente novamente.</p>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-bold text-xs transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-unlock-keyhole"></i> Desbloquear Cofre
+                        </button>
+                    </form>
+                    <p class="text-[10.5px] text-slate-500"><i class="fa-solid fa-shield-halved text-cyan-400 mr-1"></i>Bloqueio automático ativo após inatividade.</p>
+                </div>
+            </div>
+
+            <!-- Conteúdo Desbloqueado do Cofre -->
+            <div id="vault-unlocked-content" class="space-y-6">
             <!-- Cabeçalho & KPIs do Cofre -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="glass-card rounded-2xl p-4">
@@ -2005,6 +2308,13 @@
                     <button id="vault-privacy-btn" onclick="toggleVaultPrivacy()" title="Ocultar ou mostrar dados sensíveis na tela" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
                         <i id="vault-privacy-icon" class="fa-solid fa-eye-slash text-cyan-400"></i>
                         <span id="vault-privacy-label">Ocultar dados</span>
+                    </button>
+                    <button id="vault-pin-config-btn" type="button" onclick="openVaultPinModal()" title="Configurar PIN de 4 dígitos e auto-bloqueio do Cofre" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
+                        <i id="vault-pin-icon" class="fa-solid fa-shield-halved text-amber-400"></i>
+                        <span id="vault-pin-btn-label">PIN</span>
+                    </button>
+                    <button id="vault-lock-now-btn" type="button" onclick="lockVaultNow()" title="Trancar Cofre imediatamente" class="hidden px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors">
+                        <i class="fa-solid fa-lock"></i> Trancar
                     </button>
                 </div>
             </section>
@@ -2158,6 +2468,7 @@
                 <i class="fa-solid fa-shield-halved text-cyan-500/70"></i>
                 <span>Registros, links, vencimentos e snippets sincronizam com sua conta na nuvem. Anexos PDF/imagem ficam salvos localmente neste dispositivo (IndexedDB) para manter a sincronização rápida. Evite guardar senhas bancárias em texto puro.</span>
             </p>
+            </div>
         </div>
     </main>
 
@@ -2909,6 +3220,63 @@
         </div>
     </div>
 
+    <!-- Modal: PIN & Auto-bloqueio Rápido do Cofre (#11) -->
+    <div id="vault-pin-modal" onclick="if (event.target === this) closeVaultPinModal()" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md rounded-2xl border-amber-500/35 shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between gap-2 px-5 py-4 border-b border-slate-800/90 bg-slate-950/75">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-amber-400"></i> Proteção por PIN do Cofre
+                </h3>
+                <button type="button" onclick="closeVaultPinModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveVaultPin(event)" class="p-5 space-y-4">
+                <p id="vault-pin-modal-status" class="text-xs text-slate-300 leading-relaxed"></p>
+
+                <div id="vault-pin-current-wrap" class="hidden space-y-1">
+                    <label class="text-[10.5px] uppercase text-slate-400 font-semibold">PIN Atual (4 dígitos)</label>
+                    <input id="vault-pin-current" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full bg-slate-900 text-sm font-mono tracking-[0.35em] text-white px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label id="vault-pin-new-label" class="text-[10.5px] uppercase text-slate-400 font-semibold">Novo PIN (4 dígitos)</label>
+                        <input id="vault-pin-new" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full bg-slate-900 text-sm font-mono tracking-[0.35em] text-white px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10.5px] uppercase text-slate-400 font-semibold">Confirmar PIN</label>
+                        <input id="vault-pin-confirm" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full bg-slate-900 text-sm font-mono tracking-[0.35em] text-white px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-[10.5px] uppercase text-slate-400 font-semibold">Auto-bloqueio por inatividade</label>
+                    <select id="vault-pin-autolock" class="w-full bg-slate-900 text-xs text-slate-200 px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">
+                        <option value="1">1 minuto</option>
+                        <option value="5" selected>5 minutos (recomendado)</option>
+                        <option value="15">15 minutos</option>
+                        <option value="0">Apenas manual (ou ao recarregar)</option>
+                    </select>
+                </div>
+
+                <p id="vault-pin-modal-error" class="hidden text-xs text-rose-400 font-medium"></p>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                    <button id="vault-pin-remove-btn" type="button" onclick="handleRemoveVaultPin()" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 text-xs font-semibold transition-colors">
+                        Remover PIN
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeVaultPinModal()" class="px-3 py-1.5 rounded-xl text-slate-400 hover:text-white text-xs">Cancelar</button>
+                        <button type="submit" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition-colors">
+                            Salvar Proteção
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Container de Toasts -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -2974,6 +3342,8 @@
                 tasks: [],
                 workServices: [],
                 workMonthlyGoal: 0,
+                workAporteRule: { percent: 30, base: 'paid' },
+                workExpenses: [],
                 investments: [],
                 invTargets: {
                     'Ações Brasil': 25,
@@ -2998,7 +3368,8 @@
                         B: 'Treino B • Costas & Bíceps',
                         C: 'Treino C • Pernas & Ombro'
                     },
-                    splits: JSON.parse(JSON.stringify(DEFAULT_GYM_SPLITS))
+                    splits: JSON.parse(JSON.stringify(DEFAULT_GYM_SPLITS)),
+                    loadHistory: []
                 },
                 wellness: {
                     waterMl: 0,
@@ -3016,13 +3387,15 @@
                     syncAuthHeader: '',
                     autoSyncOnOpen: false,
                     lastSyncAt: '',
-                    history: []
+                    history: [],
+                    labs: []
                 },
                 vault: {
                     documents: [],
                     links: [],
                     renewals: [],
-                    snippets: []
+                    snippets: [],
+                    pinLock: { enabled: false, hash: '', salt: '', autoLockMinutes: 5 }
                 },
                 study: {
                     dailyGoalMinutes: 60,
@@ -3069,12 +3442,17 @@
         let lastInvAiPlan = null;
         let currentHealthChartMode = 'body';
         let healthMetricsChart = null;
+        let gymLoadChart = null;
+        let healthLabsChart = null;
+        let currentLabChartMode = 'gly';
         let lastHealthAiPlan = null;
         let currentVaultSubtab = 'documents';
         let currentVaultDocCat = 'ALL';
         let currentVaultLinkCat = 'ALL';
         let currentVaultLinksFavOnly = false;
         let vaultPrivacyHidden = false;
+        let vaultUnlockedUntil = 0;
+        let vaultAutoLockTimer = null;
         let currentStudySubtab = 'topics';
         let currentStudyAiMode = 'plan';
         let lastFetchedStudyArticle = null;
@@ -3369,7 +3747,12 @@
             if (tabId === 'work') renderWorkAll();
             if (tabId === 'investments') renderInvestmentsAll();
             if (tabId === 'gym') renderGymAll();
-            if (tabId === 'vault') renderVaultAll();
+            if (tabId === 'vault') {
+                renderVaultAll();
+                if (isVaultCurrentlyLocked()) {
+                    setTimeout(() => document.getElementById('vault-unlock-pin-input')?.focus(), 40);
+                }
+            }
         }
 
         function formatMinutesHuman(mins) {
@@ -7196,9 +7579,261 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         function renderWorkAll() {
             populateWorkFilterDropdowns();
             renderWorkKPIsAndCards();
+            renderWorkCashflowAndExpenses();
             renderWorkTable();
             renderWorkCharts();
             renderOverview();
+        }
+
+        // --- #7 Fluxo de Caixa Integrado (Plantões → Investimentos) & #8 Despesas Fixas ---
+        function ensureWorkCashflowState() {
+            if (!appState.workAporteRule || typeof appState.workAporteRule !== 'object') {
+                appState.workAporteRule = { percent: 30, base: 'paid' };
+            }
+            const pct = Number(appState.workAporteRule.percent);
+            if (!isFinite(pct) || pct <= 0 || pct > 100) appState.workAporteRule.percent = 30;
+            if (!['paid', 'net', 'projected'].includes(appState.workAporteRule.base)) appState.workAporteRule.base = 'paid';
+            if (!Array.isArray(appState.workExpenses)) appState.workExpenses = [];
+            return { rule: appState.workAporteRule, expenses: appState.workExpenses };
+        }
+
+        function computeMonthlyCashflowMetrics(state = appState, nowDate = new Date()) {
+            const currMonthScore = (nowDate.getFullYear() * 100) + (nowDate.getMonth() + 1);
+            const monthsPT = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+            const currMonthLabel = `${monthsPT[nowDate.getMonth()]}/${String(nowDate.getFullYear()).slice(-2)}`;
+
+            let paidMonth = 0, pendingMonth = 0;
+            (state.workServices || []).forEach(s => {
+                if (s.value === null || isNaN(s.value)) return;
+                const sc = getMonthSortScore(s.pay, s.date, 'payment');
+                if (sc !== currMonthScore) return;
+                const v = Number(s.value);
+                if (s.paid) paidMonth += v;
+                else pendingMonth += v;
+            });
+            const projectedMonth = paidMonth + pendingMonth;
+
+            const expenses = Array.isArray(state.workExpenses) ? state.workExpenses : [];
+            const activeExpenses = expenses.filter(e => e.active !== false);
+            const expensesTotal = activeExpenses.reduce((acc, e) => acc + Math.max(0, Number(e.amount || 0)), 0);
+
+            const netPaid = paidMonth - expensesTotal;
+            const netProjected = projectedMonth - expensesTotal;
+
+            const investedMonth = (state.invContributions || [])
+                .filter(c => String(c.month || '').toUpperCase() === currMonthLabel)
+                .reduce((acc, c) => acc + Number(c.total || 0), 0);
+
+            const rule = state.workAporteRule || { percent: 30, base: 'paid' };
+            const pct = Math.max(1, Math.min(100, Number(rule.percent) || 30));
+            const baseMode = ['paid', 'net', 'projected'].includes(rule.base) ? rule.base : 'paid';
+            const baseVal = baseMode === 'net'
+                ? Math.max(0, netPaid)
+                : (baseMode === 'projected' ? projectedMonth : paidMonth);
+
+            const suggestedAporte = Number(((baseVal * pct) / 100).toFixed(2));
+            const remainingAporte = Math.max(0, Number((suggestedAporte - investedMonth).toFixed(2)));
+
+            const revRef = paidMonth > 0 ? paidMonth : projectedMonth;
+            const savingsRatePct = revRef > 0 ? ((revRef - expensesTotal) / revRef) * 100 : 0;
+            const investRatePct = revRef > 0 ? (investedMonth / revRef) * 100 : 0;
+
+            return {
+                currMonthLabel,
+                paidMonth: Number(paidMonth.toFixed(2)),
+                pendingMonth: Number(pendingMonth.toFixed(2)),
+                projectedMonth: Number(projectedMonth.toFixed(2)),
+                expensesTotal: Number(expensesTotal.toFixed(2)),
+                activeExpensesCount: activeExpenses.length,
+                totalExpensesCount: expenses.length,
+                netPaid: Number(netPaid.toFixed(2)),
+                netProjected: Number(netProjected.toFixed(2)),
+                investedMonth: Number(investedMonth.toFixed(2)),
+                rulePercent: pct,
+                ruleBase: baseMode,
+                baseVal: Number(baseVal.toFixed(2)),
+                suggestedAporte,
+                remainingAporte,
+                savingsRatePct: Number(savingsRatePct.toFixed(1)),
+                investRatePct: Number(investRatePct.toFixed(1))
+            };
+        }
+
+        function renderWorkCashflowAndExpenses() {
+            ensureWorkCashflowState();
+            const m = computeMonthlyCashflowMetrics(appState, new Date());
+
+            // #7 Bridge UI
+            const badge = document.getElementById('work-bridge-month-badge');
+            if (badge) badge.textContent = m.currMonthLabel;
+
+            const pctInp = document.getElementById('work-aporte-pct-input');
+            const baseSel = document.getElementById('work-aporte-base-select');
+            if (pctInp && document.activeElement !== pctInp) pctInp.value = m.rulePercent;
+            if (baseSel) baseSel.value = m.ruleBase;
+
+            const sugEl = document.getElementById('work-bridge-suggested');
+            const baseLbl = document.getElementById('work-bridge-base-label');
+            const invEl = document.getElementById('work-bridge-invested');
+            const gapEl = document.getElementById('work-bridge-gap');
+            if (sugEl) sugEl.textContent = formatBRL(m.suggestedAporte);
+            if (baseLbl) {
+                const modeLabel = m.ruleBase === 'net' ? 'Saldo líq.' : (m.ruleBase === 'projected' ? 'Previsto' : 'Recebido');
+                baseLbl.textContent = `${modeLabel}: ${formatBRL(m.baseVal)}`;
+            }
+            if (invEl) invEl.textContent = formatBRL(m.investedMonth);
+            if (gapEl) {
+                gapEl.textContent = m.remainingAporte > 0
+                    ? `Faltam ${formatBRL(m.remainingAporte)} da meta`
+                    : (m.suggestedAporte > 0 ? 'Meta de aporte batida!' : 'Lance/quite plantões no mês');
+            }
+
+            // #8 Expenses & Net Balance UI
+            const expTot = document.getElementById('work-exp-total');
+            const expCnt = document.getElementById('work-exp-count');
+            const netPaidEl = document.getElementById('work-net-paid');
+            const netProjEl = document.getElementById('work-net-projected');
+            const savRateEl = document.getElementById('work-savings-rate');
+            const invRateEl = document.getElementById('work-invest-rate');
+            const savBadge = document.getElementById('work-savings-badge');
+
+            if (expTot) expTot.textContent = formatBRL(m.expensesTotal);
+            if (expCnt) expCnt.textContent = `${m.activeExpensesCount} ativa${m.activeExpensesCount === 1 ? '' : 's'} de ${m.totalExpensesCount}`;
+            if (netPaidEl) {
+                netPaidEl.textContent = formatBRL(m.netPaid);
+                netPaidEl.className = `text-sm sm:text-base font-mono font-bold mt-0.5 ${m.netPaid >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            }
+            if (netProjEl) netProjEl.textContent = `Previsto: ${formatBRL(m.netProjected)}`;
+            if (savRateEl) {
+                savRateEl.textContent = `${m.savingsRatePct.toFixed(1)}%`;
+                savRateEl.className = `text-sm sm:text-base font-mono font-bold mt-0.5 ${m.savingsRatePct >= 25 ? 'text-emerald-400' : (m.savingsRatePct >= 0 ? 'text-cyan-300' : 'text-rose-400')}`;
+            }
+            if (invRateEl) invRateEl.textContent = `Aportado: ${m.investRatePct.toFixed(1)}%`;
+            if (savBadge) {
+                savBadge.textContent = `Poupança: ${m.savingsRatePct.toFixed(0)}%`;
+                savBadge.className = m.savingsRatePct >= 25
+                    ? 'text-[10.5px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                    : (m.savingsRatePct >= 0
+                        ? 'text-[10.5px] font-mono font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                        : 'text-[10.5px] font-mono font-bold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30');
+            }
+
+            const listEl = document.getElementById('work-expenses-list');
+            if (!listEl) return;
+            const expenses = appState.workExpenses || [];
+            if (expenses.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-3 text-[11.5px] text-slate-500">Nenhuma despesa fixa cadastrada. Adicione aluguel, internet, contas fixas acima para ver seu Saldo Líquido real.</div>`;
+                return;
+            }
+            listEl.innerHTML = expenses.map(exp => {
+                const active = exp.active !== false;
+                return `
+                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/75 border ${active ? 'border-slate-800' : 'border-slate-800/40 opacity-55'} text-xs">
+                        <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
+                            <input type="checkbox" ${active ? 'checked' : ''} onchange="toggleWorkExpenseActive('${exp.id}')" class="accent-rose-400 w-3.5 h-3.5 rounded shrink-0">
+                            <span class="font-medium text-slate-200 truncate ${active ? '' : 'line-through'}">${escapeHtml(exp.title)}</span>
+                            <span class="text-[9.5px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 shrink-0">${escapeHtml(exp.category || 'Outros')}</span>
+                        </label>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <input type="number" step="0.01" min="0" value="${Number(exp.amount || 0).toFixed(2)}" onchange="updateWorkExpenseAmount('${exp.id}', this.value)" class="w-20 text-right bg-slate-900 text-[11px] font-mono text-rose-300 px-1.5 py-0.5 rounded border border-slate-800 focus:outline-none focus:border-rose-400">
+                            <button type="button" onclick="deleteWorkExpense('${exp.id}')" title="Remover despesa" class="text-slate-600 hover:text-rose-400 p-0.5">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateWorkAporteRule() {
+            const { rule } = ensureWorkCashflowState();
+            const pct = parseFloat(document.getElementById('work-aporte-pct-input')?.value);
+            const base = document.getElementById('work-aporte-base-select')?.value;
+            if (!isNaN(pct) && pct >= 1 && pct <= 100) rule.percent = Math.round(pct);
+            if (['paid', 'net', 'projected'].includes(base)) rule.base = base;
+            renderWorkCashflowAndExpenses();
+            scheduleSaveState();
+        }
+
+        function sendWorkAporteToInvestments() {
+            const m = computeMonthlyCashflowMetrics(appState, new Date());
+            const valToSend = m.remainingAporte > 0 ? m.remainingAporte : m.suggestedAporte;
+            if (valToSend <= 0) {
+                showToast('Nenhum valor calculado ainda para o mês atual. Marque plantões como pagos ou troque a base para "Total Previsto".', 'warning');
+                return;
+            }
+            const inp = document.getElementById('inv-aporte-input');
+            if (inp) inp.value = Math.round(valToSend);
+            switchMainTab('investments');
+            renderRebalancePanel();
+            renderInvestmentCharts();
+            showToast(`Aporte de ${formatBRL(valToSend)} (${m.rulePercent}% dos plantões de ${m.currMonthLabel}) carregado no Simulador!`, 'success');
+        }
+
+        function pullAporteFromWorkCashflow() {
+            const m = computeMonthlyCashflowMetrics(appState, new Date());
+            const valToUse = m.remainingAporte > 0 ? m.remainingAporte : m.suggestedAporte;
+            if (valToUse <= 0) {
+                showToast('Sem saldo calculado em Plantões para este mês. Ajuste a regra na aba Plantões.', 'info');
+                return;
+            }
+            const inp = document.getElementById('inv-aporte-input');
+            if (inp) inp.value = Math.round(valToUse);
+            renderRebalancePanel();
+            renderInvestmentCharts();
+            showToast(`Valor de ${formatBRL(valToUse)} puxado da regra de Plantões (${m.rulePercent}% · ${m.currMonthLabel})!`, 'success');
+        }
+
+        function handleAddWorkExpense(e) {
+            e.preventDefault();
+            ensureWorkCashflowState();
+            const titleEl = document.getElementById('work-exp-title');
+            const catEl = document.getElementById('work-exp-cat');
+            const valEl = document.getElementById('work-exp-val');
+            const title = (titleEl?.value || '').trim();
+            const category = catEl?.value || 'Outros';
+            const amount = parseFloat(valEl?.value);
+            if (!title || isNaN(amount) || amount <= 0) return;
+
+            appState.workExpenses.unshift({
+                id: 'exp_' + Date.now(),
+                title,
+                category,
+                amount: Number(amount.toFixed(2)),
+                active: true
+            });
+            if (titleEl) titleEl.value = '';
+            if (valEl) valEl.value = '';
+            renderWorkCashflowAndExpenses();
+            scheduleSaveState();
+            showToast(`Despesa fixa "${title}" (${formatBRL(amount)}) adicionada!`, 'success');
+        }
+
+        function toggleWorkExpenseActive(id) {
+            ensureWorkCashflowState();
+            const exp = appState.workExpenses.find(x => x.id === id);
+            if (!exp) return;
+            exp.active = exp.active === false ? true : false;
+            renderWorkCashflowAndExpenses();
+            scheduleSaveState();
+        }
+
+        function updateWorkExpenseAmount(id, val) {
+            ensureWorkCashflowState();
+            const exp = appState.workExpenses.find(x => x.id === id);
+            const num = parseFloat(val);
+            if (!exp || isNaN(num) || num < 0) return;
+            exp.amount = Number(num.toFixed(2));
+            renderWorkCashflowAndExpenses();
+            scheduleSaveState();
+        }
+
+        function deleteWorkExpense(id) {
+            ensureWorkCashflowState();
+            appState.workExpenses = appState.workExpenses.filter(x => x.id !== id);
+            renderWorkCashflowAndExpenses();
+            scheduleSaveState();
+            showToast('Despesa fixa removida.', 'info');
         }
 
         function populateWorkFilterDropdowns() {
@@ -8589,6 +9224,7 @@ Regras obrigatórias: use EXATAMENTE essas 7 chaves em targets, números inteiro
             renderInvestmentsTable();
             renderInvestmentCharts();
             renderDividendsSection();
+            renderWorkCashflowAndExpenses();
             renderOverview();
         }
 
@@ -10475,11 +11111,13 @@ ${JSON.stringify(payload)}`;
             if (!appState.gym.splits[appState.gym.currentSplit]) {
                 appState.gym.currentSplit = Object.keys(appState.gym.splits)[0];
             }
+            if (!Array.isArray(appState.gym.loadHistory)) appState.gym.loadHistory = [];
 
             if (!appState.health || typeof appState.health !== 'object') {
-                appState.health = { heightCm: null, goal: 'hipertrofia', equip: 'academia', lastImportLabel: '', history: [] };
+                appState.health = { heightCm: null, goal: 'hipertrofia', equip: 'academia', lastImportLabel: '', history: [], labs: [] };
             }
             if (!Array.isArray(appState.health.history)) appState.health.history = [];
+            if (!Array.isArray(appState.health.labs)) appState.health.labs = [];
             if (!appState.health.goal) appState.health.goal = 'hipertrofia';
             if (!appState.health.equip) appState.health.equip = 'academia';
         }
@@ -11822,6 +12460,16 @@ function jsonOut(obj) {
                 `Energia ${energy}/5`
             ].filter(Boolean).join(' • ');
 
+            const labAlerts = getLatestLabAlerts(appState.health?.labs || []);
+            labAlerts.slice(0, 2).forEach(msg => alerts.push(msg));
+
+            const progTips = [];
+            const topProg = getTopExerciseProgressionSummaries(appState.gym?.loadHistory || [], 2);
+            if (topProg.length > 0) {
+                const p0 = topProg[0];
+                progTips.push(`Progressão sugerida em ${p0.exercise}: última carga ${p0.latestKg} kg (PR ${p0.prKg} kg) → tente ${p0.suggestedNextKg} kg se completou todas as séries com boa técnica.`);
+            }
+
             return {
                 engine: 'local',
                 analysis: `Leitura atual (${bioSummary}): treino calibrado para objetivo "${goal}" (${equip}).`,
@@ -11829,6 +12477,7 @@ function jsonOut(obj) {
                 workoutName,
                 exercises,
                 tips: [
+                    ...progTips,
                     `Meta de água hoje: ${getDynamicWaterGoalMl().toLocaleString('pt-BR')} ml (consumido: ${appState.wellness?.waterMl || 0} ml).`,
                     snap.steps ? `Última marca de passos: ${snap.steps.toLocaleString('pt-BR')} — mantenha regularidade acima de 7.500–8.000/dia.` : 'Importe seus dados do Samsung Health / Health Connect para a IA cruzar passos, FC e sono automaticamente.'
                 ]
@@ -11837,12 +12486,16 @@ function jsonOut(obj) {
 
         async function fetchGeminiHealthAiPlan(apiKey, goal, equip, customReq) {
             const snap = getLatestHealthSnapshot();
+            const latestLabs = getLatestLabsSnapshot(appState.health?.labs || []);
+            const loadSummaries = getTopExerciseProgressionSummaries(appState.gym?.loadHistory || [], 6);
             const ctx = {
                 objetivo: goal,
                 equipamento: equip,
-                pedidoEspecifico: customReq || 'Montar melhor treino para hoje considerando os sinais vitais.',
+                pedidoEspecifico: customReq || 'Montar melhor treino para hoje considerando os sinais vitais, exames laboratoriais e histórico de cargas.',
                 perfilUsuario: appState.aiProfile || '',
                 biometria: snap,
+                ultimosExamesLaboratoriais: latestLabs,
+                historicoCargasRecentes: loadSummaries,
                 sonoHoras: appState.wellness?.sleepHours || 7,
                 energia1a5: appState.wellness?.energy || 4,
                 aguaMlHoje: appState.wellness?.waterMl || 0,
@@ -12137,6 +12790,9 @@ ${JSON.stringify(ctx)}`;
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <input type="text" value="${escapeHtml(ex.weight)}" placeholder="kg" onchange="updateGymWeight('${ex.id}', this.value)" class="w-16 text-center bg-slate-900 text-xs font-mono text-white px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-emerald-500">
+                            <button type="button" onclick="focusExerciseProgression('${escapeHtml(ex.name).replace(/'/g, "\\'")}')" title="Ver progressão de carga deste exercício" class="text-slate-500 hover:text-emerald-400 p-1 text-xs">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </button>
                             <button onclick="deleteGymExercise('${ex.id}')" class="text-slate-600 hover:text-rose-400 p-1 text-xs">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
@@ -12164,6 +12820,8 @@ ${JSON.stringify(ctx)}`;
             `).join('');
 
             renderHealthBiometrics();
+            renderGymLoadProgression();
+            renderHealthLabs();
             renderOverview();
         }
 
@@ -12182,6 +12840,13 @@ ${JSON.stringify(ctx)}`;
             const ex = list.find(e => e.id === id);
             if (ex) {
                 ex.weight = val.trim();
+                const kg = parseWeightKg(ex.weight);
+                if (kg > 0) {
+                    const reps = parseRepsFromSets(ex.sets);
+                    const splitName = appState.gym.workoutLabels[appState.gym.currentSplit] || appState.gym.currentSplit;
+                    recordExerciseLoadEntry(ex.name, kg, reps, getTodayISO(), ex.sets, splitName);
+                    renderGymLoadProgression();
+                }
                 scheduleSaveState();
             }
         }
@@ -12212,7 +12877,16 @@ ${JSON.stringify(ctx)}`;
             const keys = Object.keys(appState.gym.splits);
             const current = appState.gym.currentSplit;
             const currentName = appState.gym.workoutLabels[current] || current;
-            (appState.gym.splits[current] || []).forEach(e => e.done = false);
+            const today = getTodayISO();
+            let loggedCount = 0;
+            (appState.gym.splits[current] || []).forEach(e => {
+                const kg = parseWeightKg(e.weight);
+                if (kg > 0) {
+                    recordExerciseLoadEntry(e.name, kg, parseRepsFromSets(e.sets), today, e.sets, currentName);
+                    loggedCount++;
+                }
+                e.done = false;
+            });
             appState.gym.weeklyCompleted = (appState.gym.weeklyCompleted || 0) + 1;
             const idx = keys.indexOf(current);
             appState.gym.currentSplit = keys[(idx + 1) % keys.length];
@@ -12223,7 +12897,533 @@ ${JSON.stringify(ctx)}`;
             renderGymAll();
             renderHabits();
             scheduleSaveState();
-            showToast(`"${currentName}" concluído! Próximo: ${appState.gym.workoutLabels[appState.gym.currentSplit]}.`, 'success');
+            const loadNote = loggedCount > 0 ? ` (${loggedCount} carga(s) salva(s) no histórico)` : '';
+            showToast(`"${currentName}" concluído${loadNote}! Próximo: ${appState.gym.workoutLabels[appState.gym.currentSplit]}.`, 'success');
+        }
+
+        // ============================================================
+        // 7B. PROGRESSÃO DE CARGAS (#9) & EXAMES LABORATORIAIS (#10)
+        // ============================================================
+        function parseWeightKg(raw) {
+            if (raw === null || raw === undefined) return 0;
+            const m = String(raw).replace(',', '.').match(/(\d+(\.\d+)?)/);
+            if (!m) return 0;
+            const v = parseFloat(m[1]);
+            return isFinite(v) && v > 0 ? Number(v.toFixed(1)) : 0;
+        }
+
+        function parseRepsFromSets(setsStr) {
+            const s = String(setsStr || '');
+            const range = s.match(/x\s*(\d+)\s*[-–]\s*(\d+)/i);
+            if (range) return Math.round((Number(range[1]) + Number(range[2])) / 2);
+            const single = s.match(/x\s*(\d+)/i);
+            if (single) return Math.max(1, Number(single[1]));
+            return 10;
+        }
+
+        function estimateEpley1RM(weightKg, reps) {
+            const w = Number(weightKg) || 0;
+            const r = Math.max(1, Math.min(30, Number(reps) || 1));
+            if (w <= 0) return 0;
+            if (r === 1) return Number(w.toFixed(1));
+            return Number((w * (1 + r / 30)).toFixed(1));
+        }
+
+        function recordExerciseLoadEntry(exerciseName, weightKg, reps = 10, dateISO = getTodayISO(), sets = '', splitName = '') {
+            ensureGymAndHealthState();
+            const ex = String(exerciseName || '').trim();
+            const kg = Number(weightKg);
+            if (!ex || !isFinite(kg) || kg <= 0) return null;
+            const r = Math.max(1, Math.min(50, Math.round(Number(reps) || 10)));
+            const est1rm = estimateEpley1RM(kg, r);
+            const keyEx = ex.toLowerCase();
+
+            // Upsert no mesmo dia + mesmo exercício
+            const existing = appState.gym.loadHistory.find(h => h.date === dateISO && String(h.exercise || '').toLowerCase() === keyEx);
+            if (existing) {
+                existing.weightKg = kg;
+                existing.reps = r;
+                existing.est1rm = est1rm;
+                if (sets) existing.sets = sets;
+                if (splitName) existing.splitName = splitName;
+                return existing;
+            }
+
+            const entry = {
+                id: 'ld_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                date: dateISO,
+                exercise: ex,
+                weightKg: kg,
+                reps: r,
+                sets: sets || '',
+                est1rm,
+                splitName: splitName || ''
+            };
+            appState.gym.loadHistory.push(entry);
+            appState.gym.loadHistory.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            if (appState.gym.loadHistory.length > 400) {
+                appState.gym.loadHistory = appState.gym.loadHistory.slice(-400);
+            }
+            return entry;
+        }
+
+        function getExerciseProgressionSummary(exerciseName, history = []) {
+            const key = String(exerciseName || '').trim().toLowerCase();
+            const rows = (history || [])
+                .filter(h => String(h.exercise || '').trim().toLowerCase() === key && Number(h.weightKg) > 0)
+                .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            if (rows.length === 0) return null;
+
+            const first = rows[0];
+            const latest = rows[rows.length - 1];
+            const prKg = Math.max(...rows.map(r => Number(r.weightKg)));
+            const deltaKg = Number((latest.weightKg - first.weightKg).toFixed(1));
+            const deltaPct = first.weightKg > 0 ? Number(((deltaKg / first.weightKg) * 100).toFixed(1)) : 0;
+            const latest1RM = latest.est1rm || estimateEpley1RM(latest.weightKg, latest.reps || 10);
+            // Sugestão segura de sobrecarga progressiva (+2,5% a +5%, arredondado em 0,5 ou 1 kg)
+            const inc = latest.weightKg >= 40 ? Math.max(2, Math.round((latest.weightKg * 0.03) / 1) * 1) : Math.max(1, Math.round((latest.weightKg * 0.05) * 2) / 2);
+            const suggestedNextKg = Number((latest.weightKg + inc).toFixed(1));
+
+            return {
+                exercise: latest.exercise,
+                count: rows.length,
+                prKg,
+                latestKg: latest.weightKg,
+                latestReps: latest.reps || 10,
+                latestDate: latest.date,
+                firstKg: first.weightKg,
+                deltaKg,
+                deltaPct,
+                latest1RM,
+                suggestedNextKg,
+                rows
+            };
+        }
+
+        function getTopExerciseProgressionSummaries(history = [], limit = 5) {
+            const names = Array.from(new Set((history || []).map(h => h.exercise).filter(Boolean)));
+            return names
+                .map(n => getExerciseProgressionSummary(n, history))
+                .filter(Boolean)
+                .sort((a, b) => (b.latestDate || '').localeCompare(a.latestDate || ''))
+                .slice(0, limit);
+        }
+
+        function focusExerciseProgression(exerciseName) {
+            const sel = document.getElementById('gym-prog-exercise-select');
+            const exInput = document.getElementById('gym-load-ex-input');
+            if (exInput) exInput.value = exerciseName;
+            if (sel) {
+                const matchOpt = Array.from(sel.options).find(o => o.value.toLowerCase() === String(exerciseName).toLowerCase());
+                if (matchOpt) sel.value = matchOpt.value;
+            }
+            renderGymLoadProgression();
+            document.getElementById('gym-progression-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function handleAddLoadHistoryManual(e) {
+            e.preventDefault();
+            const ex = (document.getElementById('gym-load-ex-input')?.value || '').trim();
+            const kg = parseFloat(document.getElementById('gym-load-kg-input')?.value);
+            const reps = parseInt(document.getElementById('gym-load-reps-input')?.value, 10) || 10;
+            const dateVal = document.getElementById('gym-load-date-input')?.value || getTodayISO();
+            if (!ex || isNaN(kg) || kg <= 0) return;
+
+            recordExerciseLoadEntry(ex, kg, reps, dateVal);
+            document.getElementById('gym-load-kg-input').value = '';
+            renderGymLoadProgression(ex);
+            scheduleSaveState();
+            showToast(`Carga salva: ${ex} — ${kg} kg × ${reps} reps!`, 'success');
+        }
+
+        function deleteLoadHistoryEntry(id) {
+            ensureGymAndHealthState();
+            appState.gym.loadHistory = appState.gym.loadHistory.filter(h => h.id !== id);
+            renderGymLoadProgression();
+            scheduleSaveState();
+        }
+
+        function renderGymLoadProgression(forceExercise = '') {
+            ensureGymAndHealthState();
+            const hist = appState.gym.loadHistory || [];
+            const sel = document.getElementById('gym-prog-exercise-select');
+            const dl = document.getElementById('gym-exercises-datalist');
+            const dateInp = document.getElementById('gym-load-date-input');
+            if (dateInp && !dateInp.value) dateInp.value = getTodayISO();
+
+            // Popula datalist com exercícios das fichas + histórico
+            const allNamesSet = new Set();
+            Object.values(appState.gym.splits || {}).forEach(arr => (arr || []).forEach(ex => { if (ex?.name) allNamesSet.add(ex.name.trim()); }));
+            hist.forEach(h => { if (h?.exercise) allNamesSet.add(h.exercise.trim()); });
+            const allNames = Array.from(allNamesSet).sort();
+            if (dl) dl.innerHTML = allNames.map(n => `<option value="${escapeHtml(n)}">`).join('');
+
+            const histNames = Array.from(new Set(hist.map(h => h.exercise).filter(Boolean))).sort();
+            const prevSel = forceExercise || sel?.value || '';
+            if (sel) {
+                sel.innerHTML = histNames.length
+                    ? histNames.map(n => `<option value="${escapeHtml(n)}" class="bg-slate-900">${escapeHtml(n)}</option>`).join('')
+                    : `<option value="" class="bg-slate-900">Nenhuma carga registrada ainda</option>`;
+                if (prevSel && histNames.includes(prevSel)) sel.value = prevSel;
+                else if (histNames.length) sel.value = histNames[0];
+            }
+
+            const chosen = sel?.value || '';
+            const summary = chosen ? getExerciseProgressionSummary(chosen, hist) : null;
+
+            const elPr = document.getElementById('gym-prog-pr');
+            const elLat = document.getElementById('gym-prog-latest');
+            const el1rm = document.getElementById('gym-prog-1rm');
+            const elNext = document.getElementById('gym-prog-next');
+            if (summary) {
+                if (elPr) elPr.textContent = `${summary.prKg} kg`;
+                if (elLat) elLat.textContent = `${summary.latestKg} kg (${summary.deltaKg >= 0 ? '+' : ''}${summary.deltaKg} kg)`;
+                if (el1rm) el1rm.textContent = `${summary.latest1RM} kg`;
+                if (elNext) elNext.textContent = `${summary.suggestedNextKg} kg`;
+            } else {
+                if (elPr) elPr.textContent = '—';
+                if (elLat) elLat.textContent = '—';
+                if (el1rm) el1rm.textContent = '—';
+                if (elNext) elNext.textContent = '—';
+            }
+
+            // Lista de registros do exercício selecionado
+            const listEl = document.getElementById('gym-prog-history-list');
+            if (listEl) {
+                if (!summary || summary.rows.length === 0) {
+                    listEl.innerHTML = `<div class="text-center py-4 text-[11px] text-slate-500">Preencha os pesos (kg) na sua ficha acima ou lance manualmente para ver o gráfico de força.</div>`;
+                } else {
+                    listEl.innerHTML = [...summary.rows].reverse().slice(0, 12).map(r => `
+                        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/75 border border-slate-800 text-[11px]">
+                            <span class="font-mono text-slate-400">${formatDateBR(r.date)}</span>
+                            <span class="font-mono font-bold text-white">${r.weightKg} kg × ${r.reps} <span class="text-cyan-400 font-normal">(1RM ${r.est1rm})</span></span>
+                            <button type="button" onclick="deleteLoadHistoryEntry('${r.id}')" class="text-slate-600 hover:text-rose-400 p-0.5"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // Gráfico Chart.js
+            const canvas = document.getElementById('gym-load-chart');
+            if (!canvas) return;
+            if (gymLoadChart) gymLoadChart.destroy();
+            const rows = summary ? summary.rows : [];
+            gymLoadChart = new Chart(canvas, {
+                type: 'line',
+                data: {
+                    labels: rows.length ? rows.map(r => formatDateBR(r.date).slice(0, 5)) : ['Sem dados'],
+                    datasets: [
+                        {
+                            label: 'Carga (kg)',
+                            data: rows.length ? rows.map(r => r.weightKg) : [0],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: 4
+                        },
+                        {
+                            label: '1RM Estimado (kg)',
+                            data: rows.length ? rows.map(r => r.est1rm) : [0],
+                            borderColor: '#22d3ee',
+                            borderDash: [4, 4],
+                            fill: false,
+                            tension: 0.3,
+                            pointRadius: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10.5 }, boxWidth: 10 } } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+                        y: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: v => `${v} kg` }, grid: { color: 'rgba(51,65,85,0.35)' } }
+                    }
+                }
+            });
+        }
+
+        // --- #10 Exames Laboratoriais ---
+        const LAB_MARKERS_META = [
+            { key: 'glucose', label: 'Glicemia', unit: 'mg/dL' },
+            { key: 'hba1c', label: 'HbA1c', unit: '%' },
+            { key: 'ldl', label: 'LDL-c', unit: 'mg/dL' },
+            { key: 'hdl', label: 'HDL-c', unit: 'mg/dL' },
+            { key: 'trig', label: 'Triglic.', unit: 'mg/dL' },
+            { key: 'vitD', label: 'Vit. D', unit: 'ng/mL' },
+            { key: 'tsh', label: 'TSH', unit: 'mUI/L' },
+            { key: 'testo', label: 'Testo Total', unit: 'ng/dL' },
+            { key: 'ferritin', label: 'Ferritina', unit: 'ng/mL' },
+            { key: 'crp', label: 'PCR-us', unit: 'mg/L' },
+            { key: 'creatinine', label: 'Creatinina', unit: 'mg/dL' }
+        ];
+
+        function classifyLabMarker(key, rawVal) {
+            const v = Number(rawVal);
+            if (!isFinite(v) || v <= 0) return null;
+            if (key === 'glucose') {
+                if (v < 100) return { status: 'ok', label: 'Ótimo', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' };
+                if (v < 126) return { status: 'warn', label: 'Atenção (Pré-DM)', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10' };
+                return { status: 'high', label: 'Elevado', cls: 'text-rose-300 border-rose-500/35 bg-rose-500/10' };
+            }
+            if (key === 'hba1c') {
+                if (v < 5.7) return { status: 'ok', label: 'Ótimo', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' };
+                if (v < 6.5) return { status: 'warn', label: 'Atenção', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10' };
+                return { status: 'high', label: 'Elevado', cls: 'text-rose-300 border-rose-500/35 bg-rose-500/10' };
+            }
+            if (key === 'ldl') {
+                if (v < 100) return { status: 'ok', label: 'Ótimo', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' };
+                if (v < 130) return { status: 'warn', label: 'Limítrofe', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10' };
+                return { status: 'high', label: 'Elevado', cls: 'text-rose-300 border-rose-500/35 bg-rose-500/10' };
+            }
+            if (key === 'hdl') {
+                if (v >= 60) return { status: 'ok', label: 'Ótimo', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' };
+                if (v >= 40) return { status: 'ok', label: 'Normal', cls: 'text-cyan-300 border-cyan-500/30 bg-cyan-500/10' };
+                return { status: 'warn', label: 'Baixo', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10' };
+            }
+            if (key === 'trig') {
+                if (v < 150) return { status: 'ok', label: 'Ótimo', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' };
+                if (v < 200) return { status: 'warn', label: 'Limítrofe', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10' };
+                return { status: 'high', label: 'Elevado', cls: 'text-rose-300 border-rose-500/35 bg-rose-500/10' };
+            }
+            if (key === 'vitD') {
+                if (v >= 30 && v <= 80) return { status: 'ok', label: 'Ótimo', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' };
+                if (v >= 20 && v < 30) return { status: 'warn', label: 'Insuficiente', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10' };
+                return { status: 'high', label: v < 20 ? 'Deficiente' : 'Elevado', cls: 'text-rose-300 border-rose-500/35 bg-rose-500/10' };
+            }
+            if (key === 'tsh') {
+                if (v >= 0.4 && v <= 4.5) return { status: 'ok', label: 'Normal', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' };
+                return { status: 'warn', label: 'Fora da faixa', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10' };
+            }
+            if (key === 'testo') {
+                if (v >= 300 && v <= 900) return { status: 'ok', label: 'Normal', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' };
+                return { status: 'warn', label: v < 300 ? 'Baixa' : 'Alta', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10' };
+            }
+            if (key === 'ferritin') {
+                if (v >= 30 && v <= 300) return { status: 'ok', label: 'Normal', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' };
+                return { status: 'warn', label: v < 30 ? 'Baixa' : 'Elevada', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10' };
+            }
+            if (key === 'crp') {
+                if (v < 1) return { status: 'ok', label: 'Baixo risco', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' };
+                if (v <= 3) return { status: 'warn', label: 'Moderado', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10' };
+                return { status: 'high', label: 'Elevado', cls: 'text-rose-300 border-rose-500/35 bg-rose-500/10' };
+            }
+            if (key === 'creatinine') {
+                if (v >= 0.5 && v <= 1.3) return { status: 'ok', label: 'Normal', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' };
+                return { status: 'warn', label: 'Atenção', cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10' };
+            }
+            return { status: 'ok', label: 'Registrado', cls: 'text-slate-300 border-slate-700 bg-slate-900' };
+        }
+
+        function getLatestLabsSnapshot(labs = []) {
+            const sorted = [...(labs || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            const latest = { lastDate: sorted[0]?.date || null };
+            LAB_MARKERS_META.forEach(m => {
+                for (const row of sorted) {
+                    const v = Number(row[m.key]);
+                    if (isFinite(v) && v > 0) {
+                        latest[m.key] = v;
+                        break;
+                    }
+                }
+            });
+            return latest;
+        }
+
+        function getLatestLabAlerts(labs = []) {
+            const snap = getLatestLabsSnapshot(labs);
+            const alerts = [];
+            LAB_MARKERS_META.forEach(m => {
+                if (snap[m.key] === undefined) return;
+                const c = classifyLabMarker(m.key, snap[m.key]);
+                if (c && c.status !== 'ok') {
+                    alerts.push(`Exame ${m.label} (${snap[m.key]} ${m.unit}): ${c.label} — considere acompanhamento médico e ajuste de cardio/alimentação.`);
+                }
+            });
+            return alerts;
+        }
+
+        function toggleLabFormPanel() {
+            const form = document.getElementById('health-lab-form');
+            const dateInp = document.getElementById('lab-date');
+            if (!form) return;
+            form.classList.toggle('hidden');
+            if (!form.classList.contains('hidden') && dateInp && !dateInp.value) {
+                dateInp.value = getTodayISO();
+            }
+        }
+
+        function setLabChartMode(mode) {
+            currentLabChartMode = mode;
+            ['gly', 'lipids', 'horm'].forEach(m => {
+                const btn = document.getElementById(`lchart-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500 text-slate-950'
+                    : 'px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white';
+            });
+            renderHealthLabs();
+        }
+
+        function handleAddLabEntry(e) {
+            e.preventDefault();
+            ensureGymAndHealthState();
+            const numOrNull = (id) => {
+                const raw = (document.getElementById(id)?.value || '').trim();
+                if (!raw) return null;
+                const n = parseFloat(raw);
+                return isFinite(n) && n > 0 ? n : null;
+            };
+            const date = document.getElementById('lab-date')?.value || getTodayISO();
+            const label = (document.getElementById('lab-label')?.value || '').trim() || 'Painel Laboratorial';
+            const notes = (document.getElementById('lab-notes')?.value || '').trim();
+
+            const entry = {
+                id: 'lab_' + Date.now(),
+                date,
+                label,
+                glucose: numOrNull('lab-glucose'),
+                hba1c: numOrNull('lab-hba1c'),
+                ldl: numOrNull('lab-ldl'),
+                hdl: numOrNull('lab-hdl'),
+                trig: numOrNull('lab-trig'),
+                vitD: numOrNull('lab-vitd'),
+                tsh: numOrNull('lab-tsh'),
+                testo: numOrNull('lab-testo'),
+                ferritin: numOrNull('lab-ferritin'),
+                crp: numOrNull('lab-crp'),
+                creatinine: numOrNull('lab-creatinine'),
+                notes
+            };
+
+            const hasAnyMarker = LAB_MARKERS_META.some(m => entry[m.key] !== null);
+            if (!hasAnyMarker) {
+                showToast('Preencha pelo menos um marcador laboratorial para salvar.', 'warning');
+                return;
+            }
+
+            appState.health.labs.unshift(entry);
+            appState.health.labs.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            document.getElementById('health-lab-form')?.reset();
+            document.getElementById('health-lab-form')?.classList.add('hidden');
+            renderHealthLabs();
+            scheduleSaveState();
+            showToast(`Exame "${label}" (${formatDateBR(date)}) salvo e integrado ao Coach IA!`, 'success');
+        }
+
+        function deleteLabEntry(id) {
+            ensureGymAndHealthState();
+            appState.health.labs = appState.health.labs.filter(x => x.id !== id);
+            renderHealthLabs();
+            scheduleSaveState();
+            showToast('Exame removido.', 'info');
+        }
+
+        function renderHealthLabs() {
+            ensureGymAndHealthState();
+            const labs = appState.health.labs || [];
+            const snap = getLatestLabsSnapshot(labs);
+
+            // Badges dos marcadores mais recentes
+            const badgesEl = document.getElementById('health-labs-badges');
+            if (badgesEl) {
+                const featured = ['glucose', 'hba1c', 'ldl', 'hdl', 'vitD', 'tsh', 'testo', 'trig', 'ferritin', 'crp', 'creatinine']
+                    .map(k => LAB_MARKERS_META.find(m => m.key === k))
+                    .filter(m => m && snap[m.key] !== undefined);
+                const toShow = featured.length ? featured.slice(0, 6) : LAB_MARKERS_META.slice(0, 6);
+                badgesEl.innerHTML = toShow.map(m => {
+                    const val = snap[m.key];
+                    const clsInfo = val !== undefined ? classifyLabMarker(m.key, val) : null;
+                    return `
+                        <div class="p-2.5 rounded-xl bg-slate-950/75 border ${clsInfo ? clsInfo.cls.split(' ').find(c => c.startsWith('border-')) || 'border-slate-800' : 'border-slate-800'}">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[10px] uppercase text-slate-400 font-semibold">${m.label}</span>
+                                ${clsInfo ? `<span class="text-[9px] px-1.5 py-0.5 rounded border ${clsInfo.cls}">${clsInfo.label}</span>` : ''}
+                            </div>
+                            <div class="text-sm font-mono font-bold text-white mt-1">${val !== undefined ? `${val} <span class="text-[10px] font-normal text-slate-400">${m.unit}</span>` : '—'}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Lista histórica
+            const cntEl = document.getElementById('health-labs-count');
+            if (cntEl) cntEl.textContent = `${labs.length} registro${labs.length === 1 ? '' : 's'}`;
+            const listEl = document.getElementById('health-labs-list');
+            if (listEl) {
+                if (labs.length === 0) {
+                    listEl.innerHTML = `<div class="text-center py-6 text-[11.5px] text-slate-500">Nenhum exame cadastrado. Clique em "+ Novo Exame" para acompanhar sua evolução metabólica.</div>`;
+                } else {
+                    listEl.innerHTML = labs.map(row => {
+                        const chips = LAB_MARKERS_META
+                            .filter(m => row[m.key] !== null && row[m.key] !== undefined)
+                            .slice(0, 5)
+                            .map(m => `${m.label}: ${row[m.key]}`)
+                            .join(' • ');
+                        return `
+                            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px] space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-semibold text-white truncate">${escapeHtml(row.label || 'Exame')}</span>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <span class="font-mono text-[10px] text-sky-400">${formatDateBR(row.date)}</span>
+                                        <button type="button" onclick="deleteLabEntry('${row.id}')" class="text-slate-600 hover:text-rose-400"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                </div>
+                                <p class="text-[10.5px] font-mono text-slate-400 truncate">${escapeHtml(chips)}</p>
+                                ${row.notes ? `<p class="text-[10px] text-slate-500 italic truncate">${escapeHtml(row.notes)}</p>` : ''}
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // Gráfico Temporal
+            const canvas = document.getElementById('health-labs-chart');
+            const titleEl = document.getElementById('health-lab-chart-title');
+            if (!canvas) return;
+            if (healthLabsChart) healthLabsChart.destroy();
+
+            const chrono = [...labs].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            const labels = chrono.length ? chrono.map(r => formatDateBR(r.date).slice(0, 5) + '/' + String(r.date || '').slice(2, 4)) : ['Sem dados'];
+            let datasets = [];
+
+            if (currentLabChartMode === 'lipids') {
+                if (titleEl) titleEl.textContent = 'Perfil Lipídico (LDL, HDL e Triglicerídeos)';
+                datasets = [
+                    { label: 'LDL', data: chrono.length ? chrono.map(r => r.ldl ?? null) : [0], borderColor: '#f59e0b', tension: 0.3, spanGaps: true },
+                    { label: 'HDL', data: chrono.length ? chrono.map(r => r.hdl ?? null) : [0], borderColor: '#10b981', tension: 0.3, spanGaps: true },
+                    { label: 'Triglic.', data: chrono.length ? chrono.map(r => r.trig ?? null) : [0], borderColor: '#f43f5e', tension: 0.3, spanGaps: true }
+                ];
+            } else if (currentLabChartMode === 'horm') {
+                if (titleEl) titleEl.textContent = 'Vitamina D, TSH & Testosterona';
+                datasets = [
+                    { label: 'Vit D (ng/mL)', data: chrono.length ? chrono.map(r => r.vitD ?? null) : [0], borderColor: '#38bdf8', tension: 0.3, spanGaps: true },
+                    { label: 'TSH (×10)', data: chrono.length ? chrono.map(r => r.tsh ? Number((r.tsh * 10).toFixed(1)) : null) : [0], borderColor: '#a78bfa', tension: 0.3, spanGaps: true },
+                    { label: 'Testo (÷10)', data: chrono.length ? chrono.map(r => r.testo ? Number((r.testo / 10).toFixed(1)) : null) : [0], borderColor: '#10b981', tension: 0.3, spanGaps: true }
+                ];
+            } else {
+                if (titleEl) titleEl.textContent = 'Glicemia (mg/dL) & HbA1c (×10)';
+                datasets = [
+                    { label: 'Glicemia', data: chrono.length ? chrono.map(r => r.glucose ?? null) : [0], borderColor: '#38bdf8', backgroundColor: 'rgba(56, 189, 248, 0.12)', fill: true, tension: 0.3, spanGaps: true },
+                    { label: 'HbA1c (×10)', data: chrono.length ? chrono.map(r => r.hba1c ? Number((r.hba1c * 10).toFixed(1)) : null) : [0], borderColor: '#f59e0b', borderDash: [4, 4], tension: 0.3, spanGaps: true }
+                ];
+            }
+
+            healthLabsChart = new Chart(canvas, {
+                type: 'line',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10.5 }, boxWidth: 10 } } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+                        y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.35)' } }
+                    }
+                }
+            });
         }
 
         function addWater(ml) {
@@ -12376,12 +13576,15 @@ ${JSON.stringify(ctx)}`;
 
         function ensureVaultState() {
             if (!appState.vault || typeof appState.vault !== 'object') {
-                appState.vault = { documents: [], links: [], renewals: [], snippets: [] };
+                appState.vault = { documents: [], links: [], renewals: [], snippets: [], pinLock: { enabled: false, hash: '', salt: '', autoLockMinutes: 5 } };
             }
             if (!Array.isArray(appState.vault.documents)) appState.vault.documents = [];
             if (!Array.isArray(appState.vault.links)) appState.vault.links = [];
             if (!Array.isArray(appState.vault.renewals)) appState.vault.renewals = [];
             if (!Array.isArray(appState.vault.snippets)) appState.vault.snippets = [];
+            if (!appState.vault.pinLock || typeof appState.vault.pinLock !== 'object') {
+                appState.vault.pinLock = { enabled: false, hash: '', salt: '', autoLockMinutes: 5 };
+            }
             return appState.vault;
         }
 
@@ -13019,6 +14222,209 @@ ${JSON.stringify(ctx)}`;
             renderVaultLinks();
             renderVaultRenewals();
             renderVaultSnippets();
+            renderVaultLockState();
+        }
+
+        // --- #11 PIN & Bloqueio Rápido do Cofre (SHA-256 + Auto-bloqueio 5 min) ---
+        async function hashVaultPin(pin, salt) {
+            const raw = `lifepacs-vault-v1:${salt}:${String(pin)}`;
+            if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            // Fallback determinístico caso crypto.subtle não esteja disponível (ex: contexto não-HTTPS)
+            let h1 = 0xdeadbeef ^ raw.length, h2 = 0x41c6ce57 ^ raw.length;
+            for (let i = 0; i < raw.length; i++) {
+                const ch = raw.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+        }
+
+        function generateVaultPinSalt() {
+            if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+                const bytes = new Uint8Array(12);
+                crypto.getRandomValues(bytes);
+                return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            return Math.random().toString(36).slice(2) + Date.now().toString(36);
+        }
+
+        function isVaultPinEnabled() {
+            const v = ensureVaultState();
+            return Boolean(v.pinLock && v.pinLock.enabled && v.pinLock.hash);
+        }
+
+        function isVaultCurrentlyLocked(nowMs = Date.now()) {
+            if (!isVaultPinEnabled()) return false;
+            const mins = Number(appState.vault.pinLock.autoLockMinutes ?? 5);
+            if (mins === 0) return vaultUnlockedUntil === 0;
+            return nowMs >= vaultUnlockedUntil;
+        }
+
+        function touchVaultActivity() {
+            if (!isVaultPinEnabled() || isVaultCurrentlyLocked()) return;
+            const mins = Number(appState.vault.pinLock.autoLockMinutes ?? 5);
+            vaultUnlockedUntil = mins === 0 ? Number.MAX_SAFE_INTEGER : (Date.now() + mins * 60000);
+        }
+
+        function lockVaultNow(silent = false) {
+            vaultUnlockedUntil = 0;
+            renderVaultLockState();
+            if (!silent) showToast('Cofre trancado com sucesso!', 'info');
+        }
+
+        function renderVaultLockState() {
+            const enabled = isVaultPinEnabled();
+            const locked = isVaultCurrentlyLocked();
+            const lockScreen = document.getElementById('vault-lock-screen');
+            const unlockedWrap = document.getElementById('vault-unlocked-content');
+            const lockNowBtn = document.getElementById('vault-lock-now-btn');
+            const pinLbl = document.getElementById('vault-pin-btn-label');
+            const pinIc = document.getElementById('vault-pin-icon');
+
+            if (lockScreen) lockScreen.classList.toggle('hidden', !locked);
+            if (unlockedWrap) unlockedWrap.classList.toggle('hidden', locked);
+            if (lockNowBtn) lockNowBtn.classList.toggle('hidden', !enabled || locked);
+            if (pinLbl) pinLbl.textContent = enabled ? 'PIN Ativo' : 'Criar PIN';
+            if (pinIc) pinIc.className = enabled ? 'fa-solid fa-shield-halved text-emerald-400' : 'fa-solid fa-shield-halved text-amber-400';
+
+            if (locked) {
+                const err = document.getElementById('vault-unlock-error');
+                if (err) err.classList.add('hidden');
+                const sub = document.getElementById('vault-lock-subtitle');
+                const mins = Number(appState.vault?.pinLock?.autoLockMinutes ?? 5);
+                if (sub) {
+                    sub.textContent = mins > 0
+                        ? `Digite seu PIN de 4 dígitos para desbloquear (auto-bloqueio após ${mins} min sem uso).`
+                        : 'Digite seu PIN de 4 dígitos para acessar documentos, links e dados sensíveis.';
+                }
+            }
+        }
+
+        async function handleVaultUnlockSubmit(e) {
+            e.preventDefault();
+            const inp = document.getElementById('vault-unlock-pin-input');
+            const err = document.getElementById('vault-unlock-error');
+            const pin = (inp?.value || '').trim();
+            if (!/^\d{4}$/.test(pin)) {
+                if (err) { err.textContent = 'Digite exatamente 4 números.'; err.classList.remove('hidden'); }
+                return;
+            }
+            const lockCfg = ensureVaultState().pinLock;
+            const computed = await hashVaultPin(pin, lockCfg.salt || '');
+            if (computed === lockCfg.hash) {
+                const mins = Number(lockCfg.autoLockMinutes ?? 5);
+                vaultUnlockedUntil = mins === 0 ? Number.MAX_SAFE_INTEGER : (Date.now() + mins * 60000);
+                if (inp) inp.value = '';
+                if (err) err.classList.add('hidden');
+                renderVaultLockState();
+                showToast('Cofre desbloqueado!', 'success');
+            } else {
+                if (err) { err.textContent = 'PIN incorreto. Tente novamente.'; err.classList.remove('hidden'); }
+                if (inp) { inp.value = ''; inp.focus(); }
+            }
+        }
+
+        function openVaultPinModal() {
+            const enabled = isVaultPinEnabled();
+            const cfg = ensureVaultState().pinLock;
+            const modal = document.getElementById('vault-pin-modal');
+            const st = document.getElementById('vault-pin-modal-status');
+            const curWrap = document.getElementById('vault-pin-current-wrap');
+            const newLbl = document.getElementById('vault-pin-new-label');
+            const remBtn = document.getElementById('vault-pin-remove-btn');
+            const autoSel = document.getElementById('vault-pin-autolock');
+            const err = document.getElementById('vault-pin-modal-error');
+
+            if (err) err.classList.add('hidden');
+            ['vault-pin-current', 'vault-pin-new', 'vault-pin-confirm'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            if (autoSel) autoSel.value = String(cfg.autoLockMinutes ?? 5);
+            if (curWrap) curWrap.classList.toggle('hidden', !enabled);
+            if (remBtn) remBtn.classList.toggle('hidden', !enabled);
+            if (newLbl) newLbl.textContent = enabled ? 'Novo PIN (opc. se só alterar tempo)' : 'Criar PIN (4 dígitos)';
+            if (st) {
+                st.textContent = enabled
+                    ? 'O PIN do Cofre está ativo (armazenado como hash SHA-256). Informe o PIN atual para alterar o código, mudar o tempo ou remover a proteção.'
+                    : 'Crie um PIN local de 4 dígitos para proteger toda a aba Cofre contra olhares curiosos e ocultar resultados na busca global quando trancado.';
+            }
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeVaultPinModal() {
+            const modal = document.getElementById('vault-pin-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function handleSaveVaultPin(e) {
+            e.preventDefault();
+            const cfg = ensureVaultState().pinLock;
+            const enabled = isVaultPinEnabled();
+            const curPin = (document.getElementById('vault-pin-current')?.value || '').trim();
+            const newPin = (document.getElementById('vault-pin-new')?.value || '').trim();
+            const confPin = (document.getElementById('vault-pin-confirm')?.value || '').trim();
+            const autoMins = Number(document.getElementById('vault-pin-autolock')?.value ?? 5);
+            const err = document.getElementById('vault-pin-modal-error');
+            const showErr = (msg) => { if (err) { err.textContent = msg; err.classList.remove('hidden'); } };
+
+            if (enabled) {
+                const curHash = await hashVaultPin(curPin, cfg.salt || '');
+                if (curHash !== cfg.hash) return showErr('PIN atual incorreto.');
+            }
+
+            if (!enabled || newPin !== '' || confPin !== '') {
+                if (!/^\d{4}$/.test(newPin)) return showErr('O PIN deve conter exatamente 4 dígitos numéricos.');
+                if (newPin !== confPin) return showErr('A confirmação do PIN não confere.');
+                const salt = generateVaultPinSalt();
+                cfg.salt = salt;
+                cfg.hash = await hashVaultPin(newPin, salt);
+                cfg.enabled = true;
+            }
+
+            cfg.autoLockMinutes = isFinite(autoMins) && autoMins >= 0 ? autoMins : 5;
+            vaultUnlockedUntil = cfg.autoLockMinutes === 0 ? Number.MAX_SAFE_INTEGER : (Date.now() + cfg.autoLockMinutes * 60000);
+
+            closeVaultPinModal();
+            renderVaultLockState();
+            scheduleSaveState();
+            showToast(enabled ? 'Proteção por PIN atualizada!' : 'PIN de 4 dígitos ativado no Cofre!', 'success');
+        }
+
+        async function handleRemoveVaultPin() {
+            const cfg = ensureVaultState().pinLock;
+            const curPin = (document.getElementById('vault-pin-current')?.value || '').trim();
+            const err = document.getElementById('vault-pin-modal-error');
+            const curHash = await hashVaultPin(curPin, cfg.salt || '');
+            if (curHash !== cfg.hash) {
+                if (err) { err.textContent = 'Digite o PIN atual para remover a proteção.'; err.classList.remove('hidden'); }
+                return;
+            }
+            cfg.enabled = false;
+            cfg.hash = '';
+            cfg.salt = '';
+            vaultUnlockedUntil = 0;
+            closeVaultPinModal();
+            renderVaultLockState();
+            scheduleSaveState();
+            showToast('Proteção por PIN removida do Cofre.', 'info');
+        }
+
+        function initVaultAutoLockWatcher() {
+            if (vaultAutoLockTimer) clearInterval(vaultAutoLockTimer);
+            vaultAutoLockTimer = setInterval(() => {
+                if (isVaultPinEnabled() && isVaultCurrentlyLocked()) {
+                    const unlockedWrap = document.getElementById('vault-unlocked-content');
+                    if (unlockedWrap && !unlockedWrap.classList.contains('hidden')) {
+                        renderVaultLockState();
+                    }
+                }
+            }, 15000);
         }
 
         // ============================================================
@@ -13070,6 +14476,8 @@ ${JSON.stringify(ctx)}`;
                 calendarIncludeAll: loaded.calendarIncludeAll !== undefined ? Boolean(loaded.calendarIncludeAll) : true,
                 invDividends: Array.isArray(loaded.invDividends) ? loaded.invDividends : [],
                 invContributions: Array.isArray(loaded.invContributions) ? loaded.invContributions : [],
+                workAporteRule: { ...fresh.workAporteRule, ...(loaded.workAporteRule || {}) },
+                workExpenses: Array.isArray(loaded.workExpenses) ? loaded.workExpenses : [],
                 invStrategy: loaded.invStrategy || 'equilibrado',
                 invFx: { ...fresh.invFx, ...(loaded.invFx || {}) },
                 timer: { ...fresh.timer, ...(loaded.timer || {}) },
@@ -13078,19 +14486,22 @@ ${JSON.stringify(ctx)}`;
                     ...fresh.gym,
                     ...(loaded.gym || {}),
                     workoutLabels: { ...fresh.gym.workoutLabels, ...(loaded.gym?.workoutLabels || {}) },
-                    splits: { ...(loaded.gym?.splits && Object.keys(loaded.gym.splits).length ? loaded.gym.splits : fresh.gym.splits) }
+                    splits: { ...(loaded.gym?.splits && Object.keys(loaded.gym.splits).length ? loaded.gym.splits : fresh.gym.splits) },
+                    loadHistory: Array.isArray(loaded.gym?.loadHistory) ? loaded.gym.loadHistory : []
                 },
                 wellness: { ...fresh.wellness, ...(loaded.wellness || {}) },
                 health: {
                     ...fresh.health,
                     ...(loaded.health || {}),
-                    history: Array.isArray(loaded.health?.history) ? loaded.health.history : []
+                    history: Array.isArray(loaded.health?.history) ? loaded.health.history : [],
+                    labs: Array.isArray(loaded.health?.labs) ? loaded.health.labs : []
                 },
                 vault: {
                     documents: Array.isArray(loaded.vault?.documents) ? loaded.vault.documents : [],
                     links: Array.isArray(loaded.vault?.links) ? loaded.vault.links : [],
                     renewals: Array.isArray(loaded.vault?.renewals) ? loaded.vault.renewals : [],
-                    snippets: Array.isArray(loaded.vault?.snippets) ? loaded.vault.snippets : []
+                    snippets: Array.isArray(loaded.vault?.snippets) ? loaded.vault.snippets : [],
+                    pinLock: { ...fresh.vault.pinLock, ...(loaded.vault?.pinLock || {}) }
                 },
                 study: {
                     ...fresh.study,
@@ -13389,7 +14800,20 @@ ${JSON.stringify(ctx)}`;
                 }
             });
 
-            // 7. Cofre (Documentos, Links, Vencimentos e Snippets — respeitando Modo Privacidade!)
+            // 7. Cofre (Documentos, Links, Vencimentos e Snippets — respeitando PIN & Modo Privacidade!)
+            if (isVaultCurrentlyLocked()) {
+                if (matches('cofre pin trancado documento link snippet senha')) {
+                    push({
+                        title: 'Cofre Pessoal trancado por PIN',
+                        sub: 'Desbloqueie com seu PIN de 4 dígitos para visualizar ou buscar itens do Cofre',
+                        badge: 'Protegido',
+                        icon: 'fa-lock',
+                        color: 'text-amber-400',
+                        action: () => switchMainTab('vault')
+                    });
+                }
+                return results;
+            }
             const v = appState.vault || {};
             (v.documents || []).forEach(doc => {
                 if (matches(doc.title, doc.category, doc.notes, 'cofre documento')) {
@@ -13600,6 +15024,11 @@ ${JSON.stringify(ctx)}`;
                         closeInvIrpfModal();
                         return;
                     }
+                    const pinModal = document.getElementById('vault-pin-modal');
+                    if (pinModal && !pinModal.classList.contains('hidden')) {
+                        closeVaultPinModal();
+                        return;
+                    }
                 }
                 if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
                     if (appState.activeTab === 'study') {
@@ -13645,6 +15074,7 @@ ${JSON.stringify(ctx)}`;
 
             initPwaSupport();
             initLocalNotificationsScheduler();
+            initVaultAutoLockWatcher();
         });
 
         // ============================================================
