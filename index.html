@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>LIFEPACS • Estação Pessoal</title>
-    <meta name="description" content="LIFEPACS — Estação Pessoal: agenda, estudos, trabalho, finanças, investimentos e saúde com sincronização em nuvem.">
+    <meta name="description" content="LIFEPACS — Estação Pessoal: agenda, estudos, finanças, investimentos e saúde com sincronização em nuvem.">
     <meta name="theme-color" content="#090d16">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=33">
+    <link rel="manifest" href="./manifest.webmanifest?v=34">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -193,7 +193,7 @@
                     <i class="fa-solid fa-book-open text-[11px]"></i> Estudo
                 </button>
                 <button id="nav-tab-work" onclick="switchMainTab('work')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
-                    <i class="fa-solid fa-briefcase text-[11px]"></i> Trabalho
+                    <i class="fa-solid fa-coins text-[11px]"></i> Finanças
                 </button>
                 <button id="nav-tab-investments" onclick="switchMainTab('investments')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
                     <i class="fa-solid fa-chart-line text-[11px]"></i> Investimentos
@@ -234,39 +234,18 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
 
         <!-- ============================================================ -->
-        <!-- ABA 0: INÍCIO (VISÃO GERAL / COCKPIT)                        -->
+        <!-- ABA 0: INÍCIO (BRIEFING, CLIMA, NOTÍCIAS & CULTURA LOCAL)    -->
         <!-- ============================================================ -->
         <div id="view-overview" class="space-y-6">
-            <!-- Hero / Resumo Rápido do Dia -->
-            <section class="glass-card rounded-2xl p-5 sm:p-6 border-cyan-500/20 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                <div class="space-y-1.5">
-                    <div class="flex items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 text-[10px] font-display font-semibold uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Visão Geral
-                        </span>
-                        <span id="ov-full-date" class="text-xs text-slate-400 capitalize">Carregando data...</span>
-                    </div>
-                    <h2 id="ov-greeting" class="text-xl sm:text-2xl font-display font-bold text-white tracking-tight">Bom dia</h2>
-                    <p id="ov-day-summary" class="text-xs sm:text-sm text-slate-400">Carregando resumo da sua estação pessoal...</p>
+            <!-- Saudação Compacta do Dia -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h2 id="ov-greeting" class="text-lg sm:text-xl font-display font-bold text-white tracking-tight">Bom dia</h2>
+                    <span class="text-slate-700" aria-hidden="true">·</span>
+                    <span id="ov-full-date" class="text-xs text-slate-400 capitalize">Carregando data...</span>
                 </div>
-
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 lg:min-w-[340px]">
-                    <div class="flex-1 bg-slate-950/75 border border-slate-800/90 rounded-xl px-4 py-3 space-y-2">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="text-slate-300 font-medium flex items-center gap-1.5">
-                                <i class="fa-solid fa-bolt text-amber-400"></i> Progresso Hoje
-                            </span>
-                            <span id="ov-progress-text" class="font-mono font-bold text-cyan-400">0%</span>
-                        </div>
-                        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
-                            <div id="ov-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
-                        </div>
-                    </div>
-                    <button onclick="switchMainTab('study')" class="px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-400 hover:from-cyan-300 hover:to-sky-300 text-slate-950 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shadow-sm shadow-cyan-500/25 whitespace-nowrap">
-                        <i class="fa-solid fa-play text-xs"></i> Iniciar Foco
-                    </button>
-                </div>
-            </section>
+                <p id="ov-day-summary" class="text-xs text-slate-400"></p>
+            </div>
 
             <!-- Alerta Dinâmico de Vencimentos do Cofre (exibido apenas se houver item vencido ou <= 30d) -->
             <div id="ov-vault-alert" class="hidden glass-card rounded-2xl px-4 py-3 border-amber-500/35 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -279,7 +258,7 @@
                 </button>
             </div>
 
-            <!-- Briefing Integrado do Dia (Clima + Agenda + Plantões + Saúde + Estudo + Cofre) -->
+            <!-- 1. Briefing Integrado do Dia -->
             <section id="ov-briefing-card" class="glass-card rounded-2xl p-4 sm:p-5 border-violet-500/25 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
@@ -295,58 +274,7 @@
                 <div id="ov-briefing-body" class="space-y-2 text-xs text-slate-300"></div>
             </section>
 
-            <!-- 4 KPIs Principais -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- Card Agenda -->
-                <button type="button" onclick="switchMainTab('agenda')" class="glass-card rounded-2xl p-4 text-left hover:border-cyan-500/45 transition-all group">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
-                            <i class="fa-solid fa-calendar-day"></i> Próximo Bloco
-                        </span>
-                        <i class="fa-solid fa-arrow-right text-[10px] text-slate-600 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all"></i>
-                    </div>
-                    <div id="ov-kpi-next-block" class="text-base font-display font-bold text-white mt-2 truncate">Sem blocos pendentes</div>
-                    <p id="ov-kpi-next-meta" class="text-[11px] text-slate-400 mt-1 truncate">0 de 0 concluídos hoje</p>
-                </button>
-
-                <!-- Card Estudo -->
-                <button type="button" onclick="switchMainTab('study')" class="glass-card rounded-2xl p-4 text-left hover:border-sky-500/45 transition-all group">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
-                            <i class="fa-solid fa-book-open"></i> Estudo Hoje
-                        </span>
-                        <i class="fa-solid fa-arrow-right text-[10px] text-slate-600 group-hover:text-sky-400 group-hover:translate-x-0.5 transition-all"></i>
-                    </div>
-                    <div id="ov-kpi-study-time" class="text-2xl font-mono font-bold text-white mt-1.5">0m</div>
-                    <p id="ov-kpi-study-meta" class="text-[11px] text-slate-400 mt-1">0 blocos • 0 no contador</p>
-                </button>
-
-                <!-- Card Plantões -->
-                <button type="button" onclick="switchMainTab('work')" class="glass-card rounded-2xl p-4 text-left hover:border-emerald-500/45 transition-all group">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                            <i class="fa-solid fa-briefcase"></i> Trabalho & Caixa
-                        </span>
-                        <i class="fa-solid fa-arrow-right text-[10px] text-slate-600 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all"></i>
-                    </div>
-                    <div id="ov-kpi-work-pending" class="text-2xl font-mono font-bold text-amber-400 mt-1.5">R$ 0,00</div>
-                    <p id="ov-kpi-work-meta" class="text-[11px] text-slate-400 mt-1 truncate">A receber • Pago: R$ 0,00</p>
-                </button>
-
-                <!-- Card Investimentos -->
-                <button type="button" onclick="switchMainTab('investments')" class="glass-card rounded-2xl p-4 text-left hover:border-violet-500/45 transition-all group">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-violet-400 flex items-center gap-1.5">
-                            <i class="fa-solid fa-chart-line"></i> Patrimônio
-                        </span>
-                        <i class="fa-solid fa-arrow-right text-[10px] text-slate-600 group-hover:text-violet-400 group-hover:translate-x-0.5 transition-all"></i>
-                    </div>
-                    <div id="ov-kpi-inv-total" class="text-2xl font-mono font-bold text-white mt-1.5">R$ 0,00</div>
-                    <p id="ov-kpi-inv-meta" class="text-[11px] text-slate-400 mt-1 truncate">0,00% • R$ 0,00/mês</p>
-                </button>
-            </div>
-
-            <!-- Clima Local & Notícias Relevantes do Dia -->
+            <!-- 2 & 3. Clima Local & Notícias Relevantes do Dia -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 <!-- Clima Local (5 cols) -->
                 <section class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 border-sky-500/20">
@@ -438,67 +366,47 @@
                 </section>
             </div>
 
-            <!-- Painel Inferior do Cockpit: Linha do Dia + Saúde & Prioridades -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- Esquerda (7 cols): Cronograma Rápido de Hoje -->
-                <section class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h3 class="text-base font-semibold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-clock text-cyan-400"></i> Linha do Dia
-                            </h3>
-                            <p class="text-[11px] text-slate-400">Marque blocos concluídos direto da visão geral</p>
+            <!-- 4. Programação Cultural & Agenda da Semana (Localização Atual) -->
+            <section id="ov-culture-section" class="glass-card rounded-2xl p-5 space-y-4 border-amber-500/20">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h3 class="text-base font-semibold text-white flex items-center gap-2 flex-wrap">
+                            <i class="fa-solid fa-masks-theater text-amber-400"></i>
+                            Programação Cultural da Semana
+                            <span id="ov-culture-city-badge" class="text-[10.5px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Detectando cidade...</span>
+                        </h3>
+                        <p id="ov-culture-subtitle" class="text-[11px] text-slate-400 mt-0.5">Shows, cinema, teatro, exposições, feiras e o que fazer esta semana na sua região</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <div class="inline-flex flex-wrap rounded-lg bg-slate-950/80 p-0.5 border border-slate-800 gap-0.5">
+                            <button id="ovcult-destaques" type="button" onclick="setOverviewCultureCategory('destaques')" class="px-2.5 py-1 rounded text-[10.5px] font-semibold bg-amber-400 text-slate-950">Destaques</button>
+                            <button id="ovcult-shows" type="button" onclick="setOverviewCultureCategory('shows')" class="px-2.5 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Shows &amp; Música</button>
+                            <button id="ovcult-cinema" type="button" onclick="setOverviewCultureCategory('cinema')" class="px-2.5 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Cinema &amp; Teatro</button>
+                            <button id="ovcult-arte" type="button" onclick="setOverviewCultureCategory('arte')" class="px-2.5 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Exposições</button>
+                            <button id="ovcult-gastro" type="button" onclick="setOverviewCultureCategory('gastro')" class="px-2.5 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Gastronomia</button>
                         </div>
-                        <button onclick="switchMainTab('agenda')" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
-                            Abrir Agenda <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        <button id="ov-culture-ai-btn" type="button" onclick="curateLocalCultureWithAi()" title="Pedir à IA os 3 melhores programas desta semana cruzando com a previsão do tempo" class="px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/35 text-[11px] font-semibold flex items-center gap-1 transition-colors">
+                            <i class="fa-solid fa-wand-magic-sparkles text-violet-400 text-[10px]"></i> Curadoria IA
+                        </button>
+                        <button id="ov-culture-refresh-btn" type="button" onclick="loadOverviewCulture(true)" title="Atualizar programação cultural" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[11px] transition-colors">
+                            <i class="fa-solid fa-rotate text-[10px]"></i>
                         </button>
                     </div>
-                    <div id="ov-schedule-preview" class="space-y-2"></div>
-                </section>
-
-                <!-- Direita (5 cols): Saúde & Prioridades -->
-                <div class="lg:col-span-5 space-y-6">
-                    <!-- Resumo de Saúde & Hábitos -->
-                    <section class="glass-card rounded-2xl p-5 space-y-3.5 border-emerald-500/20">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-base font-semibold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-heart-pulse text-emerald-400"></i> Saúde & Hábitos
-                            </h3>
-                            <button onclick="switchMainTab('gym')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1">
-                                Abrir Saúde <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                            </button>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-                                <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Treino do Dia</span>
-                                <span id="ov-gym-split" class="text-sm font-display font-bold text-white mt-0.5 block">Treino A</span>
-                                <span id="ov-gym-progress" class="text-[11px] font-mono text-emerald-400">0/0 exercícios</span>
-                            </div>
-                            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-                                <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Hidratação</span>
-                                <span id="ov-water-text" class="text-sm font-mono font-bold text-sky-400 mt-0.5 block">0 ml</span>
-                                <span id="ov-water-goal" class="text-[11px] text-slate-500">Meta: 3.000 ml</span>
-                            </div>
-                        </div>
-
-                        <div id="ov-habits-preview" class="space-y-1.5"></div>
-                    </section>
-
-                    <!-- Prioridades Pendentes -->
-                    <section class="glass-card rounded-2xl p-5 space-y-3.5">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-base font-semibold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-list-check text-cyan-400"></i> Prioridades Pendentes
-                            </h3>
-                            <button onclick="switchMainTab('agenda')" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
-                                Ver todas <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                            </button>
-                        </div>
-                        <div id="ov-tasks-preview" class="space-y-2"></div>
-                    </section>
                 </div>
-            </div>
+
+                <!-- Curadoria IA (oculta até clicar) -->
+                <div id="ov-culture-ai-box" class="hidden p-3.5 rounded-xl bg-violet-500/10 border border-violet-500/30 space-y-2 text-xs text-slate-200"></div>
+
+                <!-- Grade Semanal de Eventos & Guias Culturais Locais -->
+                <div id="ov-culture-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    <div class="md:col-span-2 p-4 rounded-xl bg-slate-950/60 border border-slate-800/70 text-xs text-slate-400 flex items-center gap-2">
+                        <i class="fa-solid fa-spinner fa-spin text-amber-400"></i> Buscando agenda cultural da semana na sua cidade...
+                    </div>
+                </div>
+
+                <!-- Portais Locais Rápidos (dinâmicos para a cidade do usuário) -->
+                <div id="ov-culture-portals" class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-2 text-[11px]"></div>
+            </section>
         </div>
 
         <!-- ============================================================ -->
@@ -1113,7 +1021,7 @@
                         <div class="flex items-center justify-between gap-2">
                             <h2 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-money-bill-transfer text-violet-400"></i>
-                                Fluxo Trabalho → Investimentos
+                                Fluxo Finanças → Investimentos
                             </h2>
                             <span id="work-bridge-month-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-200 border border-violet-500/30">MÊS</span>
                         </div>
@@ -1270,7 +1178,7 @@
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-clipboard-list text-cyan-400"></i> Relação de Serviços &amp; Trabalho
+                            <i class="fa-solid fa-clipboard-list text-cyan-400"></i> Relação de Serviços &amp; Receitas
                         </h2>
                         <p id="work-filtered-summary" class="text-[11px] text-slate-400 mt-0.5">Exibindo 0 lançamentos</p>
                     </div>
@@ -1416,8 +1324,8 @@
                         <div class="flex items-center gap-2 bg-slate-950/80 px-3 py-1.5 rounded-xl border border-slate-800">
                             <label class="text-xs text-slate-300 font-medium whitespace-nowrap">Novo Aporte (R$):</label>
                             <input id="inv-aporte-input" type="number" step="100" value="2000" oninput="renderRebalancePanel(); renderInvestmentCharts();" class="w-24 bg-slate-900 text-xs font-mono text-emerald-400 font-bold px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-violet-500">
-                            <button id="btn-pull-work-aporte" type="button" onclick="pullAporteFromWorkCashflow()" title="Puxar valor calculado pela sua regra na aba Trabalho & Finanças" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[10.5px] font-semibold whitespace-nowrap transition-colors">
-                                <i class="fa-solid fa-briefcase mr-1"></i>Trabalho
+                            <button id="btn-pull-work-aporte" type="button" onclick="pullAporteFromWorkCashflow()" title="Puxar valor calculado pela sua regra na aba Finanças" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[10.5px] font-semibold whitespace-nowrap transition-colors">
+                                <i class="fa-solid fa-coins mr-1"></i>Finanças
                             </button>
                         </div>
                     </div>
@@ -3037,7 +2945,7 @@
         <div class="glass-card w-full max-w-2xl rounded-2xl border-cyan-500/35 shadow-2xl overflow-hidden flex flex-col max-h-[76vh]">
             <div class="flex items-center gap-3 px-4 py-3.5 border-b border-slate-800/90 bg-slate-950/70">
                 <i class="fa-solid fa-magnifying-glass text-cyan-400 text-sm shrink-0"></i>
-                <input id="cmd-palette-input" type="text" autocomplete="off" placeholder="Buscar tarefas, eventos, ativos, trabalho, treinos, flashcards, Cofre ou ações..." oninput="renderCommandPaletteResults()" onkeydown="handleCommandPaletteKeydown(event)" class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none">
+                <input id="cmd-palette-input" type="text" autocomplete="off" placeholder="Buscar tarefas, eventos, ativos, finanças, treinos, flashcards, Cofre ou ações..." oninput="renderCommandPaletteResults()" onkeydown="handleCommandPaletteKeydown(event)" class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none">
                 <span id="cmd-palette-count" class="text-[10.5px] font-mono text-slate-500 shrink-0">0</span>
                 <button type="button" onclick="closeCommandPalette()" class="text-slate-400 hover:text-white px-1.5 py-0.5 rounded-lg hover:bg-slate-800 text-xs">
                     <kbd class="font-mono text-[10px]">Esc</kbd>
@@ -3459,6 +3367,7 @@
                     weatherLat: null,
                     weatherLon: null,
                     newsCategory: 'top',
+                    cultureCategory: 'destaques',
                     lastBriefing: null
                 },
                 notifications: {
@@ -3862,171 +3771,15 @@
                 });
             }
 
-            // 1. Progresso do Dia + Agenda
-            const totalHabits = appState.habits.length;
-            const doneHabits = appState.habits.filter(h => h.done).length;
-            const totalSched = appState.schedule.length;
-            const doneSched = appState.schedule.filter(s => s.done).length;
-            const denom = totalHabits + totalSched;
-            const pct = denom > 0 ? Math.round(((doneHabits + doneSched) / denom) * 100) : 0;
-
-            const ovProgText = document.getElementById('ov-progress-text');
-            const ovProgBar = document.getElementById('ov-progress-bar');
-            if (ovProgText) ovProgText.textContent = `${pct}%`;
-            if (ovProgBar) ovProgBar.style.width = `${pct}%`;
-
-            const today = getTodayISO();
-            const todayShifts = (appState.workServices || []).filter(s => s.date === today).map(s => ({
-                id: `shift-${s.id}`,
-                time: 'Plantão',
-                title: `${s.service} (${s.type})`,
-                tag: 'Plantão',
-                done: false,
-                isAutoShift: true
-            }));
-            const sortedSched = sortScheduleItems(appState.schedule);
-            const combinedSched = [...todayShifts, ...sortedSched];
-            const nextPending = combinedSched.find(item => !item.done);
-            const pendingSchedCount = sortedSched.filter(s => !s.done).length;
-            const pendingTasks = (appState.tasks || []).filter(t => !t.done);
-
+            // Resumo discreto na linha de saudação
+            const pendingSchedCount = (appState.schedule || []).filter(s => !s.done).length;
+            const pendingTasksCount = (appState.tasks || []).filter(t => !t.done).length;
             const summaryEl = document.getElementById('ov-day-summary');
             if (summaryEl) {
-                const shiftMsg = todayShifts.length > 0 ? `${todayShifts.length} plantão hoje • ` : '';
-                summaryEl.textContent = `${shiftMsg}${pendingSchedCount} bloco(s) restante(s) na agenda • ${pendingTasks.length} tarefa(s) pendente(s)`;
+                summaryEl.textContent = `${pendingSchedCount} bloco(s) na agenda • ${pendingTasksCount} tarefa(s) pendente(s)`;
             }
 
-            const nextBlockEl = document.getElementById('ov-kpi-next-block');
-            const nextMetaEl = document.getElementById('ov-kpi-next-meta');
-            if (nextBlockEl && nextMetaEl) {
-                if (nextPending) {
-                    nextBlockEl.textContent = `${formatScheduleTimeRange(nextPending)} · ${nextPending.title}`;
-                    nextMetaEl.textContent = `${doneSched} de ${totalSched} blocos concluídos hoje`;
-                } else {
-                    nextBlockEl.textContent = totalSched > 0 ? 'Cronograma concluído!' : 'Agenda livre hoje';
-                    nextMetaEl.textContent = `${doneSched} de ${totalSched} blocos concluídos`;
-                }
-            }
-
-            // 2. Estudo Hoje
-            const studyTimeEl = document.getElementById('ov-kpi-study-time');
-            const studyMetaEl = document.getElementById('ov-kpi-study-meta');
-            if (studyTimeEl && studyMetaEl) {
-                studyTimeEl.textContent = formatMinutesHuman(appState.timer?.minutes || 0);
-                studyMetaEl.textContent = `${appState.timer?.blocks || 0} blocos • ${appState.quickCounter || 0} no contador`;
-            }
-
-            // 3. Plantões & Caixa (A receber focado no mês atual)
-            const currMonthScore = (now.getFullYear() * 100) + (now.getMonth() + 1);
-            const currMonthLbl = getCurrentMonthLabel();
-            let workPaid = 0, workPendingMonth = 0, workPendingOther = 0, workTbd = 0;
-            (appState.workServices || []).forEach(s => {
-                if (s.value === null || isNaN(s.value)) {
-                    workTbd++;
-                } else if (s.paid) {
-                    workPaid += Number(s.value);
-                } else {
-                    const pScore = getMonthSortScore(s.pay, s.date, 'payment');
-                    if (pScore === currMonthScore) workPendingMonth += Number(s.value);
-                    else workPendingOther += Number(s.value);
-                }
-            });
-            const workPendEl = document.getElementById('ov-kpi-work-pending');
-            const workMetaEl = document.getElementById('ov-kpi-work-meta');
-            if (workPendEl && workMetaEl) {
-                workPendEl.textContent = formatBRL(workPendingMonth);
-                const otherTxt = workPendingOther > 0 ? ` • Outros: ${formatBRL(workPendingOther)}` : '';
-                workMetaEl.textContent = `A receber (${currMonthLbl})${otherTxt}${workTbd > 0 ? ` • ${workTbd} a definir` : ''}`;
-            }
-
-            // 4. Investimentos (converte ativos em USD usando taxa USD/BRL)
-            let invLive = 0, invCost = 0, invAnnualDiv = 0;
-            (appState.investments || []).forEach(a => {
-                const pos = getAssetPositionBRL(a);
-                invLive += pos;
-                invCost += getAssetCostBRL(a);
-                invAnnualDiv += pos * ((a.dy || 0) / 100);
-            });
-            const invPnlPct = invCost > 0 ? ((invLive - invCost) / invCost) * 100 : 0;
-            const invTotalEl = document.getElementById('ov-kpi-inv-total');
-            const invMetaEl = document.getElementById('ov-kpi-inv-meta');
-            if (invTotalEl && invMetaEl) {
-                invTotalEl.textContent = formatBRL(invLive);
-                invMetaEl.textContent = `${invPnlPct >= 0 ? '+' : ''}${invPnlPct.toFixed(2)}% • ${formatBRL(invAnnualDiv / 12)}/mês`;
-            }
-
-            // 5. Preview Linha do Dia (Agenda)
-            const schedPrev = document.getElementById('ov-schedule-preview');
-            if (schedPrev) {
-                if (combinedSched.length === 0) {
-                    schedPrev.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Nenhum bloco na agenda de hoje.</div>`;
-                } else {
-                    schedPrev.innerHTML = combinedSched.slice(0, 6).map(item => `
-                        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border ${item.isAutoShift ? 'bg-emerald-500/10 border-emerald-500/30' : (item.done ? 'bg-slate-950/40 border-slate-800/60 opacity-60' : 'bg-slate-950/75 border-slate-800')}">
-                            <div class="flex items-center gap-3 min-w-0">
-                                ${item.isAutoShift
-                                    ? `<i class="fa-solid fa-stethoscope text-emerald-400 text-xs shrink-0"></i>`
-                                    : `<input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleScheduleItem('${item.id}')" class="accent-cyan-500 w-4 h-4 cursor-pointer shrink-0">`}
-                                <span class="text-xs font-mono font-bold ${item.isAutoShift ? 'text-emerald-300' : 'text-cyan-400'} shrink-0 whitespace-nowrap">${escapeHtml(formatScheduleTimeRange(item))}</span>
-                                <span class="text-xs sm:text-sm font-medium ${item.done ? 'line-through text-slate-500' : 'text-slate-100'} truncate">${escapeHtml(item.title)}</span>
-                            </div>
-                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-slate-400 shrink-0">${escapeHtml(item.tag)}</span>
-                        </div>
-                    `).join('');
-                }
-            }
-
-            // 6. Preview Saúde & Hábitos
-            const split = appState.gym?.currentSplit || Object.keys(appState.gym?.splits || {})[0] || 'A';
-            const exercises = (appState.gym?.splits && appState.gym.splits[split]) || [];
-            const doneEx = exercises.filter(e => e.done).length;
-            const splitLabel = (appState.gym?.workoutLabels && appState.gym.workoutLabels[split]) || `Treino ${split}`;
-            const splitEl = document.getElementById('ov-gym-split');
-            const gymProgEl = document.getElementById('ov-gym-progress');
-            const waterEl = document.getElementById('ov-water-text');
-            const waterGoalEl = document.getElementById('ov-water-goal');
-            if (splitEl) splitEl.textContent = splitLabel;
-            if (gymProgEl) gymProgEl.textContent = `${doneEx}/${exercises.length} exercícios`;
-            if (waterEl) waterEl.textContent = `${appState.wellness?.waterMl || 0} ml`;
-            if (waterGoalEl && typeof getDynamicWaterGoalMl === 'function') {
-                waterGoalEl.textContent = `Meta: ${getDynamicWaterGoalMl().toLocaleString('pt-BR')} ml`;
-            }
-
-            const habitsPrev = document.getElementById('ov-habits-preview');
-            if (habitsPrev) {
-                habitsPrev.innerHTML = appState.habits.map(h => `
-                    <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl border ${h.done ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-slate-950/60 border-slate-800 text-slate-200'} cursor-pointer transition-colors">
-                        <input type="checkbox" ${h.done ? 'checked' : ''} onchange="toggleHabit('${h.id}')" class="accent-emerald-500 w-3.5 h-3.5 cursor-pointer">
-                        <span class="text-xs font-medium ${h.done ? 'line-through opacity-75' : ''}">${escapeHtml(h.label)}</span>
-                    </label>
-                `).join('');
-            }
-
-            // 7. Preview Prioridades Pendentes
-            const tasksPrev = document.getElementById('ov-tasks-preview');
-            if (tasksPrev) {
-                const prioOrder = { Alta: 0, Média: 1, Baixa: 2 };
-                const sortedPending = [...pendingTasks].sort((a, b) => (prioOrder[a.priority] ?? 1) - (prioOrder[b.priority] ?? 1));
-                const prioBadge = {
-                    Alta: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-                    Média: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-                    Baixa: 'bg-slate-800 text-slate-400 border-slate-700'
-                };
-                if (sortedPending.length === 0) {
-                    tasksPrev.innerHTML = `<div class="text-center py-4 text-xs text-slate-500">Nenhuma tarefa pendente no momento.</div>`;
-                } else {
-                    tasksPrev.innerHTML = sortedPending.slice(0, 4).map(t => `
-                        <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-950/75 border border-slate-800">
-                            <label class="flex items-center gap-2.5 min-w-0 cursor-pointer flex-1">
-                                <input type="checkbox" onchange="toggleTask('${t.id}')" class="accent-cyan-500 w-3.5 h-3.5 cursor-pointer shrink-0">
-                                <span class="text-xs text-slate-200 truncate">${escapeHtml(t.title)}</span>
-                            </label>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${prioBadge[t.priority] || prioBadge.Média}">${escapeHtml(t.priority)}</span>
-                        </div>
-                    `).join('');
-                }
-            }
-            // 8. Alerta de Vencimentos do Cofre (<= 30 dias)
+            // Alerta de Vencimentos do Cofre (<= 30 dias)
             const alertBox = document.getElementById('ov-vault-alert');
             const alertText = document.getElementById('ov-vault-alert-text');
             if (alertBox && alertText && typeof getVaultUrgentItems === 'function') {
@@ -4051,6 +3804,8 @@
         // ============================================================
         let ovWeatherCache = { key: '', ts: 0, data: null };
         let ovNewsCache = {};
+        let ovCultureCache = {};
+        let ovResolvedCityLabel = '';
 
         const WMO_WEATHER_MAP = {
             0:  { label: 'Céu limpo', icon: 'fa-sun', color: 'text-amber-300' },
@@ -4080,9 +3835,10 @@
 
         function ensureOverviewState() {
             if (!appState.overview || typeof appState.overview !== 'object') {
-                appState.overview = { weatherCity: '', weatherLat: null, weatherLon: null, newsCategory: 'top' };
+                appState.overview = { weatherCity: '', weatherLat: null, weatherLon: null, newsCategory: 'top', cultureCategory: 'destaques' };
             }
             if (!appState.overview.newsCategory) appState.overview.newsCategory = 'top';
+            if (!appState.overview.cultureCategory) appState.overview.cultureCategory = 'destaques';
             return appState.overview;
         }
 
@@ -4094,6 +3850,13 @@
                 btn.className = cat === ov.newsCategory
                     ? 'px-2 py-1 rounded text-[10.5px] font-semibold bg-cyan-500 text-slate-950'
                     : 'px-2 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white';
+            });
+            ['destaques', 'shows', 'cinema', 'arte', 'gastro'].forEach(cat => {
+                const btn = document.getElementById(`ovcult-${cat}`);
+                if (!btn) return;
+                btn.className = cat === ov.cultureCategory
+                    ? 'px-2.5 py-1 rounded text-[10.5px] font-semibold bg-amber-400 text-slate-950'
+                    : 'px-2.5 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white';
             });
             renderOverviewBriefingCard();
         }
@@ -4483,8 +4246,10 @@ ${JSON.stringify(payload)}`;
             }
 
             const cacheKey = `${Number(lat).toFixed(2)},${Number(lon).toFixed(2)}`;
+            ovResolvedCityLabel = cityLabel || ov.weatherCity || 'São Paulo';
             if (!force && ovWeatherCache.key === cacheKey && ovWeatherCache.data && (Date.now() - ovWeatherCache.ts < 15 * 60 * 1000)) {
                 renderOverviewWeatherUI(cityLabel, ovWeatherCache.data);
+                loadOverviewCulture(false);
                 return;
             }
 
@@ -4500,9 +4265,11 @@ ${JSON.stringify(payload)}`;
                 ovWeatherCache = { key: cacheKey, ts: Date.now(), data };
                 renderOverviewWeatherUI(cityLabel, data);
                 renderOverviewBriefingCard();
+                loadOverviewCulture(false);
             } catch {
                 const descEl = document.getElementById('ov-weather-desc');
                 if (descEl) descEl.textContent = 'Clima indisponível offline.';
+                loadOverviewCulture(false);
             } finally {
                 if (btn) btn.innerHTML = `<i class="fa-solid fa-rotate text-[10px]"></i>`;
             }
@@ -4656,6 +4423,287 @@ ${JSON.stringify(payload)}`;
                 }
             } finally {
                 if (btn) btn.innerHTML = `<i class="fa-solid fa-rotate text-[10px]"></i>`;
+            }
+        }
+
+        // ============================================================
+        // 3C. INÍCIO: PROGRAMAÇÃO CULTURAL SEMANAL POR LOCALIZAÇÃO
+        // ============================================================
+        const OVERVIEW_CULTURE_CATEGORIES = {
+            destaques: {
+                label: 'Destaques culturais e agenda do fim de semana',
+                terms: '("agenda cultural" OR "programação cultural" OR "o que fazer" OR "fim de semana" OR "eventos")'
+            },
+            shows: {
+                label: 'Shows, festivais e música ao vivo',
+                terms: '(shows OR festival OR "música ao vivo" OR concerto OR orquestra)'
+            },
+            cinema: {
+                label: 'Cinema, estreias e teatro',
+                terms: '(teatro OR espetáculo OR cinema OR estreia OR musical OR "stand up")'
+            },
+            arte: {
+                label: 'Exposições, museus e mostras culturais',
+                terms: '(exposição OR museu OR mostra OR galeria OR "centro cultural")'
+            },
+            gastro: {
+                label: 'Festivais gastronômicos, feiras e passeios',
+                terms: '(gastronomia OR "festival gastronômico" OR feira OR "evento gratuito" OR parque)'
+            }
+        };
+
+        function cleanCityNameForCulture(rawCity) {
+            const s = String(rawCity || '').replace(/\(.*?\)/g, '').trim();
+            if (!s || /^detectando|^sua regi/i.test(s)) return 'São Paulo';
+            return s.split(',')[0].trim() || 'São Paulo';
+        }
+
+        function buildCultureRssUrl(cityName, categoryKey) {
+            const cfg = OVERVIEW_CULTURE_CATEGORIES[categoryKey] || OVERVIEW_CULTURE_CATEGORIES.destaques;
+            const city = cleanCityNameForCulture(cityName);
+            const q = `"${city}" ${cfg.terms} when:10d`;
+            return `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
+        }
+
+        function parseRssXmlItems(xmlText) {
+            try {
+                const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+                const nodes = Array.from(doc.querySelectorAll('item'));
+                return nodes.slice(0, 10).map(n => ({
+                    title: n.querySelector('title')?.textContent?.trim() || '',
+                    link: n.querySelector('link')?.textContent?.trim() || '#',
+                    pubDate: n.querySelector('pubDate')?.textContent?.trim() || '',
+                    author: n.querySelector('source')?.textContent?.trim() || ''
+                })).filter(x => x.title);
+            } catch {
+                return [];
+            }
+        }
+
+        function setOverviewCultureCategory(cat) {
+            const ov = ensureOverviewState();
+            ov.cultureCategory = OVERVIEW_CULTURE_CATEGORIES[cat] ? cat : 'destaques';
+            renderOverviewWidgetsState();
+            scheduleSaveState();
+            loadOverviewCulture(false);
+        }
+
+        function renderOverviewCulturePortals(cityName) {
+            const portalsEl = document.getElementById('ov-culture-portals');
+            if (!portalsEl) return;
+            const city = cleanCityNameForCulture(cityName);
+            const enc = encodeURIComponent(city);
+            const links = [
+                { label: `Sympla (${city})`, icon: 'fa-ticket text-amber-400', url: `https://www.sympla.com.br/eventos?s=${enc}` },
+                { label: 'Cinema em Cartaz', icon: 'fa-film text-cyan-400', url: `https://www.google.com/search?q=cinema+em+cartaz+${enc}` },
+                { label: 'Agenda Fim de Semana', icon: 'fa-calendar-week text-emerald-400', url: `https://www.google.com/search?q=agenda+cultural+fim+de+semana+${enc}` },
+                { label: 'Museus & Centros Culturais', icon: 'fa-landmark text-violet-400', url: `https://www.google.com/maps/search/museus+e+centros+culturais+em+${enc}` }
+            ];
+            portalsEl.innerHTML = `<span class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Guias rápidos:</span>` + links.map(l => `
+                <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/35 text-slate-300 hover:text-white transition-colors inline-flex items-center gap-1.5">
+                    <i class="fa-solid ${l.icon} text-[10px]"></i> ${escapeHtml(l.label)}
+                </a>
+            `).join('');
+        }
+
+        function renderOverviewCultureList(cityName, cat, items) {
+            const listEl = document.getElementById('ov-culture-list');
+            const badgeEl = document.getElementById('ov-culture-city-badge');
+            const subEl = document.getElementById('ov-culture-subtitle');
+            const cfg = OVERVIEW_CULTURE_CATEGORIES[cat] || OVERVIEW_CULTURE_CATEGORIES.destaques;
+            const city = cleanCityNameForCulture(cityName);
+
+            if (badgeEl) badgeEl.textContent = city;
+            if (subEl) subEl.textContent = `${cfg.label} em ${city}`;
+            renderOverviewCulturePortals(city);
+            if (!listEl) return;
+
+            if (!Array.isArray(items) || items.length === 0) {
+                listEl.innerHTML = `
+                    <div class="md:col-span-2 p-4 rounded-xl bg-slate-950/60 border border-slate-800/70 text-xs text-slate-400">
+                        Nenhum destaque cultural encontrado agora para <strong class="text-white">${escapeHtml(city)}</strong> nesta categoria. Use os guias rápidos abaixo (Sympla / Cinema / Agenda) ou troque de categoria.
+                    </div>
+                `;
+                return;
+            }
+
+            const seen = new Set();
+            const unique = [];
+            for (const it of items) {
+                const { title, source } = splitNewsHeadline(it.title, it.author || 'Agenda Cultural');
+                const key = title.toLowerCase().slice(0, 50);
+                if (!title || seen.has(key)) continue;
+                seen.add(key);
+                unique.push({ title, source, pubDate: it.pubDate, link: it.link || '#' });
+                if (unique.length >= 6) break;
+            }
+
+            listEl.innerHTML = unique.map(item => {
+                const when = formatRelativeNewsTime(item.pubDate);
+                return `
+                    <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-slate-950/65 hover:bg-slate-900/95 border border-slate-800/85 hover:border-amber-500/40 transition-all group">
+                        <div class="flex items-start justify-between gap-2.5">
+                            <p class="text-xs font-medium text-slate-100 group-hover:text-amber-300 leading-snug line-clamp-2 transition-colors">${escapeHtml(item.title)}</p>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-600 group-hover:text-amber-400 mt-0.5 shrink-0"></i>
+                        </div>
+                        <div class="flex items-center gap-2 mt-2 text-[10px] text-slate-500">
+                            <span class="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-200 font-medium truncate max-w-[170px]">${escapeHtml(item.source)}</span>
+                            ${when ? `<span class="font-mono">${escapeHtml(when)}</span>` : ''}
+                        </div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        async function loadOverviewCulture(force = false) {
+            const ov = ensureOverviewState();
+            const cat = ov.cultureCategory || 'destaques';
+            const city = cleanCityNameForCulture(ov.weatherCity || ovResolvedCityLabel);
+            const cacheKey = `${city.toLowerCase()}::${cat}`;
+            renderOverviewWidgetsState();
+
+            const cached = ovCultureCache[cacheKey];
+            if (!force && cached && (Date.now() - cached.ts < 30 * 60 * 1000)) {
+                renderOverviewCultureList(city, cat, cached.items);
+                return;
+            }
+
+            const btn = document.getElementById('ov-culture-refresh-btn');
+            const listEl = document.getElementById('ov-culture-list');
+            const badgeEl = document.getElementById('ov-culture-city-badge');
+            if (badgeEl) badgeEl.textContent = city;
+            renderOverviewCulturePortals(city);
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[10px]"></i>`;
+            if (listEl && !cached) {
+                listEl.innerHTML = `<div class="md:col-span-2 p-4 rounded-xl bg-slate-950/60 border border-slate-800/70 text-xs text-slate-400 flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-amber-400"></i> Buscando programação cultural da semana em ${escapeHtml(city)}...</div>`;
+            }
+
+            const rssUrl = buildCultureRssUrl(city, cat);
+            let loadedItems = null;
+            try {
+                try {
+                    const ctl = new AbortController();
+                    const tid = setTimeout(() => ctl.abort(), 10000);
+                    const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`, { signal: ctl.signal });
+                    clearTimeout(tid);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+                            loadedItems = data.items;
+                        }
+                    }
+                } catch {}
+
+                if (!loadedItems) {
+                    try {
+                        const ctl = new AbortController();
+                        const tid = setTimeout(() => ctl.abort(), 10000);
+                        const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`, { signal: ctl.signal });
+                        clearTimeout(tid);
+                        if (res.ok) {
+                            const wrap = await res.json();
+                            const parsedXml = parseRssXmlItems(wrap.contents || '');
+                            if (parsedXml.length > 0) loadedItems = parsedXml;
+                        }
+                    } catch {}
+                }
+
+                if (loadedItems && loadedItems.length > 0) {
+                    ovCultureCache[cacheKey] = { ts: Date.now(), items: loadedItems };
+                    renderOverviewCultureList(city, cat, loadedItems);
+                } else if (cached) {
+                    renderOverviewCultureList(city, cat, cached.items);
+                } else {
+                    renderOverviewCultureList(city, cat, []);
+                }
+            } finally {
+                if (btn) btn.innerHTML = `<i class="fa-solid fa-rotate text-[10px]"></i>`;
+            }
+        }
+
+        async function curateLocalCultureWithAi() {
+            const ov = ensureOverviewState();
+            const city = cleanCityNameForCulture(ov.weatherCity || ovResolvedCityLabel);
+            const cat = ov.cultureCategory || 'destaques';
+            const cached = ovCultureCache[`${city.toLowerCase()}::${cat}`];
+            const box = document.getElementById('ov-culture-ai-box');
+            const btn = document.getElementById('ov-culture-ai-btn');
+            if (!box) return;
+
+            if (!appState.geminiApiKey) {
+                box.classList.remove('hidden');
+                const weatherRain = ovWeatherCache?.data?.daily?.precipitation_probability_max?.[1];
+                const weatherHint = (weatherRain !== undefined && weatherRain >= 60)
+                    ? `Previsão de chuva (${weatherRain}%) nos próximos dias em ${city} — priorize cinema, teatro ou museus cobertos.`
+                    : `Clima favorável em ${city} — excelente semana para combinar passeios ao ar livre, feiras ou shows.`;
+                box.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="font-semibold text-violet-200"><i class="fa-solid fa-wand-magic-sparkles text-violet-400 mr-1.5"></i>Dica rápida para ${escapeHtml(city)}</p>
+                            <p class="text-slate-300 mt-1">${escapeHtml(weatherHint)} Configure sua chave Gemini em "Perfil &amp; IA" para receber uma curadoria personalizada com base na agenda desta semana.</p>
+                        </div>
+                        <button type="button" onclick="document.getElementById('ov-culture-ai-box').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                `;
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[10px]"></i> Curando...`;
+            }
+            box.classList.remove('hidden');
+            box.innerHTML = `<div class="flex items-center gap-2 text-violet-300"><i class="fa-solid fa-spinner fa-spin"></i> Analisando programação cultural da semana em ${escapeHtml(city)} e cruzando com o clima...</div>`;
+
+            try {
+                const headlines = (cached?.items || []).slice(0, 8).map(it => splitNewsHeadline(it.title, it.author).title);
+                const d = ovWeatherCache?.data?.daily || {};
+                const forecast = Array.isArray(d.time) ? d.time.slice(0, 4).map((dt, i) => ({
+                    data: dt,
+                    min: d.temperature_2m_min?.[i],
+                    max: d.temperature_2m_max?.[i],
+                    chuvaPct: d.precipitation_probability_max?.[i]
+                })) : [];
+
+                const prompt = `Você é um curador cultural local do app LIFEPACS.
+Com base na cidade "${city}", na previsão do tempo dos próximos dias e nas manchetes culturais reais desta semana abaixo, sugira 3 programas culturais / lazer interessantes e práticos para esta semana (adaptando indoor/outdoor ao clima).
+Responda APENAS em JSON válido (pt-BR), sem markdown:
+{
+  "summary": "1 frase curta com o clima cultural da semana em ${city}.",
+  "picks": [
+    { "title": "Nome do programa / ideia", "when": "Ex: Noite / Fim de semana", "why": "Motivo curto (cruzando com o clima ou destaque da semana)" }
+  ]
+}
+Previsão: ${JSON.stringify(forecast)}
+Manchetes locais desta semana: ${JSON.stringify(headlines)}`;
+
+                const { parsed, model } = await callGeminiJsonApi(appState.geminiApiKey, prompt, { temperature: 0.6 });
+                const picks = Array.isArray(parsed.picks) ? parsed.picks.slice(0, 3) : [];
+                box.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="font-semibold text-violet-200"><i class="fa-solid fa-wand-magic-sparkles text-violet-400 mr-1.5"></i>Curadoria da Semana em ${escapeHtml(city)} <span class="text-[10px] font-mono text-violet-300/80 ml-1">(${escapeHtml(getGeminiModelDisplayName(model))})</span></p>
+                        <button type="button" onclick="document.getElementById('ov-culture-ai-box').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    ${parsed.summary ? `<p class="text-slate-300">${escapeHtml(parsed.summary)}</p>` : ''}
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                        ${picks.map(p => `
+                            <div class="p-2.5 rounded-lg bg-slate-950/75 border border-violet-500/25 space-y-1">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <span class="font-bold text-white truncate">${escapeHtml(p.title)}</span>
+                                    ${p.when ? `<span class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 shrink-0">${escapeHtml(p.when)}</span>` : ''}
+                                </div>
+                                <p class="text-[11px] text-slate-400 leading-snug">${escapeHtml(p.why || '')}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } catch (err) {
+                box.innerHTML = `<div class="text-rose-300">Não foi possível gerar a curadoria IA agora (${escapeHtml(err.message || 'erro')}).</div>`;
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-violet-400 text-[10px]"></i> Curadoria IA`;
+                }
             }
         }
 
@@ -6293,7 +6341,7 @@ function doGet(e) {
                     title: 'Dia de plantão: proteja sua energia',
                     detail: `Você tem plantão hoje (${todayShifts[0].service}). Reduza metas extras e foque apenas nas 1–2 prioridades críticas e hidratação.`,
                     actionType: 'tab',
-                    actionLabel: 'Ver Trabalho',
+                    actionLabel: 'Ver Finanças',
                     actionPayload: 'work'
                 });
             }
@@ -8001,21 +8049,21 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             switchMainTab('investments');
             renderRebalancePanel();
             renderInvestmentCharts();
-            showToast(`Aporte de ${formatBRL(valToSend)} (${m.rulePercent}% de Trabalho em ${m.currMonthLabel}) carregado no Simulador!`, 'success');
+            showToast(`Aporte de ${formatBRL(valToSend)} (${m.rulePercent}% de Finanças em ${m.currMonthLabel}) carregado no Simulador!`, 'success');
         }
 
         function pullAporteFromWorkCashflow() {
             const m = computeMonthlyCashflowMetrics(appState, new Date(), getActiveWorkExpenseMonth());
             const valToUse = m.remainingAporte > 0 ? m.remainingAporte : m.suggestedAporte;
             if (valToUse <= 0) {
-                showToast('Sem saldo calculado na aba Trabalho para este mês. Ajuste a regra na aba Trabalho.', 'info');
+                showToast('Sem saldo calculado na aba Finanças para este mês. Ajuste a regra na aba Finanças.', 'info');
                 return;
             }
             const inp = document.getElementById('inv-aporte-input');
             if (inp) inp.value = Math.round(valToUse);
             renderRebalancePanel();
             renderInvestmentCharts();
-            showToast(`Valor de ${formatBRL(valToUse)} puxado da regra de Trabalho (${m.rulePercent}% · ${m.currMonthLabel})!`, 'success');
+            showToast(`Valor de ${formatBRL(valToUse)} puxado da regra de Finanças (${m.rulePercent}% · ${m.currMonthLabel})!`, 'success');
         }
 
         function handleAddWorkExpense(e) {
@@ -15564,7 +15612,7 @@ ${JSON.stringify(ctx)}`;
                 { title: 'Ir para Início (Cockpit)', sub: 'Clima, notícias, linha do dia e resumo', badge: 'Navegação', icon: 'fa-table-cells-large', color: 'text-cyan-400', action: () => switchMainTab('overview') },
                 { title: 'Ir para Agenda & Rotina', sub: 'Cronograma, Google Agenda, tarefas e IA', badge: 'Navegação', icon: 'fa-calendar-day', color: 'text-cyan-400', action: () => switchMainTab('agenda') },
                 { title: 'Ir para Estudo & Aprendizado', sub: 'Timer, artigos, Tutor IA, SRS e flashcards', badge: 'Navegação', icon: 'fa-book-open', color: 'text-sky-400', action: () => switchMainTab('study') },
-                { title: 'Ir para Trabalho & Finanças', sub: 'Serviços, despesas fixas, caixa do mês e gráficos', badge: 'Navegação', icon: 'fa-briefcase', color: 'text-emerald-400', action: () => switchMainTab('work') },
+                { title: 'Ir para Finanças', sub: 'Receitas, serviços, despesas fixas, caixa do mês e gráficos', badge: 'Navegação', icon: 'fa-coins', color: 'text-emerald-400', action: () => switchMainTab('work') },
                 { title: 'Ir para Investimentos', sub: 'Carteira por natureza, IA de aportes e proventos', badge: 'Navegação', icon: 'fa-chart-line', color: 'text-violet-400', action: () => switchMainTab('investments') },
                 { title: 'Ir para Saúde & Treinos', sub: 'Biometria, Health Sync, treinos livres e Coach IA', badge: 'Navegação', icon: 'fa-heart-pulse', color: 'text-emerald-400', action: () => switchMainTab('gym') },
                 { title: 'Ir para Cofre Pessoal', sub: 'Documentos, links rápidos, vencimentos e snippets', badge: 'Navegação', icon: 'fa-vault', color: 'text-amber-400', action: () => switchMainTab('vault') },
@@ -15655,7 +15703,7 @@ ${JSON.stringify(ctx)}`;
                     push({
                         title: `${s.service} (${s.type})`,
                         sub: `${formatDateBR(s.date)} • ${formatBRL(s.value)} • ${s.paid ? 'Pago' : 'A receber'} (${s.pay})`,
-                        badge: 'Trabalho',
+                        badge: 'Finanças',
                         icon: 'fa-stethoscope',
                         color: s.paid ? 'text-emerald-400' : 'text-amber-400',
                         action: () => switchMainTab('work')

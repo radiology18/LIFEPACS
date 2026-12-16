@@ -2,7 +2,7 @@
   "id": "/LIFEPACS/",
   "name": "LIFEPACS — Estação Pessoal",
   "short_name": "LIFEPACS",
-  "description": "Estação Pessoal: agenda, estudos, trabalho, finanças, investimentos e saúde com sincronização em nuvem.",
+  "description": "Estação Pessoal: agenda, estudos, finanças, investimentos e saúde com sincronização em nuvem.",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "/LIFEPACS/",
@@ -55,9 +55,9 @@
       "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Trabalho",
-      "short_name": "Trabalho",
-      "description": "Registrar e acompanhar trabalho, serviços e finanças",
+      "name": "Finanças",
+      "short_name": "Finanças",
+      "description": "Registrar e acompanhar receitas, serviços e despesas fixas",
       "url": "./index.html?tab=work",
       "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
     },
