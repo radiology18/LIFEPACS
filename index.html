@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=24">
+    <link rel="manifest" href="./manifest.webmanifest?v=25">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -289,6 +289,22 @@
                     Ver no Cofre <i class="fa-solid fa-arrow-right text-[10px] ml-1"></i>
                 </button>
             </div>
+
+            <!-- Briefing Integrado do Dia (Clima + Agenda + Plantões + Saúde + Estudo + Cofre) -->
+            <section id="ov-briefing-card" class="glass-card rounded-2xl p-4 sm:p-5 border-violet-500/25 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <h3 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-violet-400"></i> Briefing do Dia
+                        </h3>
+                        <span id="ov-briefing-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">Resumo Instantâneo</span>
+                    </div>
+                    <button id="ov-briefing-btn" type="button" onclick="runOverviewAiBriefing()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 text-slate-950 font-bold text-[11.5px] transition-all flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar com IA
+                    </button>
+                </div>
+                <div id="ov-briefing-body" class="space-y-2 text-xs text-slate-300"></div>
+            </section>
 
             <!-- 4 KPIs Principais -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2781,7 +2797,8 @@
                     weatherCity: '',
                     weatherLat: null,
                     weatherLon: null,
-                    newsCategory: 'top'
+                    newsCategory: 'top',
+                    lastBriefing: null
                 },
                 aiProfile: '',
                 geminiApiKey: '',
@@ -3360,6 +3377,237 @@
                     ? 'px-2 py-1 rounded text-[10.5px] font-semibold bg-cyan-500 text-slate-950'
                     : 'px-2 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white';
             });
+            renderOverviewBriefingCard();
+        }
+
+        function collectOverviewBriefingContext() {
+            const today = getTodayISO();
+            const now = new Date();
+            const hour = now.getHours();
+            const shiftsToday = (appState.workServices || []).filter(s => s.date === today);
+            const sortedSched = sortScheduleItems(appState.schedule || []);
+            const pendingBlocks = sortedSched.filter(s => !s.done);
+            const highTasks = (appState.tasks || []).filter(t => !t.done && (t.priority === 'Alta' || (t.dueDate && t.dueDate <= today)));
+            const urgentVault = typeof getVaultUrgentItems === 'function' ? getVaultUrgentItems().slice(0, 3) : [];
+            const dueStudy = (appState.study?.topics || []).filter(t => !t.nextReviewISO || t.nextReviewISO <= today);
+            const healthSnap = typeof getLatestHealthSnapshot === 'function' ? getLatestHealthSnapshot() : {};
+            const waterMl = appState.wellness?.waterMl || 0;
+            const waterGoal = typeof getDynamicWaterGoalMl === 'function' ? getDynamicWaterGoalMl() : 3000;
+            const sleepH = appState.wellness?.sleepHours ?? null;
+            const energy = appState.wellness?.energy ?? 4;
+
+            let weather = null;
+            if (ovWeatherCache?.data?.current) {
+                const cur = ovWeatherCache.data.current;
+                const d = ovWeatherCache.data.daily || {};
+                const wInfo = getWmoWeatherInfo(cur.weather_code);
+                weather = {
+                    city: appState.overview?.weatherCity || document.getElementById('ov-weather-city-label')?.textContent || 'Local',
+                    temp: Math.round(cur.temperature_2m),
+                    min: Array.isArray(d.temperature_2m_min) ? Math.round(d.temperature_2m_min[0]) : null,
+                    max: Array.isArray(d.temperature_2m_max) ? Math.round(d.temperature_2m_max[0]) : null,
+                    rainPct: Array.isArray(d.precipitation_probability_max) ? d.precipitation_probability_max[0] : null,
+                    desc: wInfo.label
+                };
+            }
+
+            return {
+                today, hour, shiftsToday, pendingBlocks, highTasks, urgentVault, dueStudy,
+                healthSnap, waterMl, waterGoal, sleepH, energy, weather,
+                studyMinutesToday: appState.timer?.minutes || 0,
+                studyGoalMinutes: appState.study?.dailyGoalMinutes || 60
+            };
+        }
+
+        function buildLocalOverviewBriefing() {
+            const ctx = collectOverviewBriefingContext();
+            const bullets = [];
+
+            // 1. Clima + Treino/Rotina
+            if (ctx.weather) {
+                const rainNote = (ctx.weather.rainPct !== null && ctx.weather.rainPct >= 60)
+                    ? `chance alta de chuva (${ctx.weather.rainPct}%) — leve guarda-chuva e prefira treino indoor.`
+                    : `tempo estável (${ctx.weather.min ?? '--'}°/${ctx.weather.max ?? '--'}°, chuva ${ctx.weather.rainPct ?? 0}%) — favorável para deslocamentos ou treino ao ar livre.`;
+                bullets.push(`Clima em ${ctx.weather.city}: ${ctx.weather.temp}°C (${ctx.weather.desc}), ${rainNote}`);
+            }
+
+            // 2. Agenda + Plantões + Tarefas urgentes
+            if (ctx.shiftsToday.length > 0) {
+                const names = ctx.shiftsToday.map(s => `${s.service} (${s.type})`).join(', ');
+                bullets.push(`Plantão hoje: ${names}. Encaixe estudo e refeições nos intervalos livres (${ctx.pendingBlocks.length} bloco(s) na agenda).`);
+            } else if (ctx.pendingBlocks.length > 0) {
+                const next = ctx.pendingBlocks[0];
+                bullets.push(`Próximo na agenda: ${formatScheduleTimeRange(next)} — ${next.title} (+${Math.max(0, ctx.pendingBlocks.length - 1)} bloco(s) restante(s)).`);
+            } else if (ctx.highTasks.length > 0) {
+                bullets.push(`Agenda livre, mas há ${ctx.highTasks.length} tarefa(s) prioritária(s)/vencendo hoje: "${ctx.highTasks[0].title}".`);
+            } else {
+                bullets.push('Dia leve na agenda: ótimo momento para avançar em estudo profundo ou revisar investimentos.');
+            }
+
+            // 3. Saúde, Sono, Hidratação & Alertas
+            const healthNotes = [];
+            if (ctx.sleepH !== null && ctx.sleepH < 6) {
+                healthNotes.push(`sono curto (${ctx.sleepH}h) → reduza carga no treino hoje`);
+            } else if (ctx.energy <= 2) {
+                healthNotes.push(`energia baixa (${ctx.energy}/5) → prefira treino técnico ou mobilidade`);
+            }
+            if (ctx.healthSnap?.sys >= 140 || ctx.healthSnap?.dia >= 90) {
+                healthNotes.push(`PA recente elevada (${ctx.healthSnap.sys}/${ctx.healthSnap.dia}) → evite sobrecarga máxima`);
+            }
+            const waterPct = ctx.waterGoal > 0 ? Math.round((ctx.waterMl / ctx.waterGoal) * 100) : 0;
+            if (ctx.hour >= 11 && waterPct < 45) {
+                healthNotes.push(`hidratação em ${waterPct}% (${ctx.waterMl}/${ctx.waterGoal} ml)`);
+            }
+            if (healthNotes.length > 0) {
+                bullets.push(`Saúde & energia: ${healthNotes.join(' • ')}.`);
+            } else if (ctx.dueStudy.length > 0) {
+                bullets.push(`Estudo: ${ctx.dueStudy.length} tópico(s) SRS vencendo hoje (comece por "${ctx.dueStudy[0].title}").`);
+            } else if (ctx.urgentVault.length > 0) {
+                bullets.push(`Cofre: "${ctx.urgentVault[0].title}" precisa de atenção (${ctx.urgentVault[0].days <= 0 ? 'vence hoje/vencido' : `em ${ctx.urgentVault[0].days}d`}).`);
+            } else {
+                bullets.push(`Saúde equilibrada (${ctx.sleepH || 7}h de sono, energia ${ctx.energy}/5) • meta de água: ${ctx.waterGoal.toLocaleString('pt-BR')} ml.`);
+            }
+
+            let focusTip = 'Mantenha ritmo constante: complete o próximo bloco e avance 1 sessão de foco.';
+            if (ctx.highTasks.length > 0) focusTip = `Prioridade nº 1 agora: resolver "${ctx.highTasks[0].title}".`;
+            else if (ctx.dueStudy.length > 0 && ctx.studyMinutesToday < ctx.studyGoalMinutes) focusTip = `Foco recomendado: 1 bloco de estudo em "${ctx.dueStudy[0].title}" (faltam ${ctx.studyGoalMinutes - ctx.studyMinutesToday} min para sua meta).`;
+            else if (ctx.urgentVault.length > 0) focusTip = `Resolva o vencimento "${ctx.urgentVault[0].title}" no Cofre para ficar tranquilo.`;
+
+            const headline = ctx.shiftsToday.length > 0
+                ? `Dia de plantão com foco em ritmo sustentável, hidratação e blocos essenciais.`
+                : (ctx.pendingBlocks.length >= 4
+                    ? `Dia cheio (${ctx.pendingBlocks.length} blocos): proteja suas janelas de descanso e prioridades.`
+                    : `Dia equilibrado para avançar nas prioridades com boa margem de foco.`);
+
+            return {
+                date: ctx.today,
+                engine: 'local',
+                generatedAt: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+                headline,
+                bullets: bullets.slice(0, 3),
+                focusTip
+            };
+        }
+
+        function renderOverviewBriefingCard() {
+            const body = document.getElementById('ov-briefing-body');
+            const badge = document.getElementById('ov-briefing-badge');
+            if (!body) return;
+
+            const ov = ensureOverviewState();
+            const saved = ov.lastBriefing;
+            const useSaved = saved && saved.date === getTodayISO() && saved.engine === 'gemini';
+            const b = useSaved ? saved : buildLocalOverviewBriefing();
+
+            if (badge) {
+                badge.textContent = b.engine === 'gemini'
+                    ? `${getGeminiModelDisplayName(b.engineModel)} · ${b.generatedAt || ''}`
+                    : `Resumo Instantâneo · ${b.generatedAt || ''}`;
+            }
+
+            body.innerHTML = `
+                <p class="text-xs sm:text-[13px] font-medium text-slate-100 leading-relaxed">${escapeHtml(b.headline)}</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                    ${(b.bullets || []).slice(0, 3).map((txt, i) => {
+                        const icons = ['fa-cloud-sun text-sky-400', 'fa-calendar-check text-cyan-400', 'fa-heart-pulse text-emerald-400'];
+                        return `
+                            <div class="p-2.5 rounded-xl bg-slate-950/65 border border-slate-800/85 flex items-start gap-2">
+                                <i class="fa-solid ${icons[i % icons.length]} mt-0.5 text-[11px] shrink-0"></i>
+                                <span class="text-[11.5px] text-slate-300 leading-snug">${escapeHtml(txt)}</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+                ${b.focusTip ? `
+                    <div class="px-3 py-2 rounded-xl bg-violet-500/10 border border-violet-500/25 text-[11.5px] text-violet-200 flex items-center gap-2">
+                        <i class="fa-solid fa-bullseye text-violet-400 shrink-0"></i>
+                        <span>${escapeHtml(b.focusTip)}</span>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        async function runOverviewAiBriefing() {
+            const btn = document.getElementById('ov-briefing-btn');
+            const body = document.getElementById('ov-briefing-body');
+            const ov = ensureOverviewState();
+
+            if (!appState.geminiApiKey) {
+                ov.lastBriefing = null;
+                renderOverviewBriefingCard();
+                showToast('Briefing local atualizado! Configure uma chave Gemini em "Perfil & IA" para síntese avançada por IA.', 'info');
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Analisando...`;
+            }
+            if (body) {
+                body.innerHTML = `<div class="flex items-center gap-2 text-xs text-violet-300 py-2"><i class="fa-solid fa-spinner fa-spin"></i> Cruzando clima, agenda, plantões, saúde, estudo e cofre...</div>`;
+            }
+
+            try {
+                const ctx = collectOverviewBriefingContext();
+                const payload = {
+                    data: formatDateBR(ctx.today),
+                    horaAtual: `${String(ctx.hour).padStart(2, '0')}h`,
+                    perfilUsuario: appState.aiProfile || '',
+                    clima: ctx.weather,
+                    plantoesHoje: ctx.shiftsToday.map(s => `${s.service} (${s.type})`),
+                    blocosAgendaRestantes: ctx.pendingBlocks.slice(0, 6).map(s => `${formatScheduleTimeRange(s)} ${s.title}`),
+                    tarefasPrioritarias: ctx.highTasks.slice(0, 5).map(t => t.title),
+                    saude: {
+                        sonoHoras: ctx.sleepH,
+                        energia1a5: ctx.energy,
+                        aguaMl: ctx.waterMl,
+                        metaAguaMl: ctx.waterGoal,
+                        pa: (ctx.healthSnap?.sys && ctx.healthSnap?.dia) ? `${ctx.healthSnap.sys}/${ctx.healthSnap.dia}` : null,
+                        fcRepouso: ctx.healthSnap?.hr || null,
+                        passosRecentes: ctx.healthSnap?.steps || null
+                    },
+                    estudo: { feitosMin: ctx.studyMinutesToday, metaMin: ctx.studyGoalMinutes, revisoesPendentes: ctx.dueStudy.slice(0, 3).map(t => t.title) },
+                    alertasCofre: ctx.urgentVault.map(u => `${u.title} (${u.days}d)`)
+                };
+
+                const prompt = `Você é o copiloto pessoal do app LIFEPACS. Crie um Briefing Matinal / do Dia ultraconciso cruzando clima, agenda, plantões, saúde, estudo e alertas do cofre.
+Responda APENAS em JSON válido (português do Brasil), sem markdown:
+{
+  "headline": "1 frase curta e inteligente resumindo o tom estratégico do dia.",
+  "bullets": [
+    "Insight prático 1 (cruzando clima + rotina/treino)",
+    "Insight prático 2 (cruzando agenda/plantões + prioridades)",
+    "Insight prático 3 (cruzando sono/saúde/estudo/cofre)"
+  ],
+  "focusTip": "1 ação concreta principal para fazer nas próximas 2 horas."
+}
+Contexto:
+${JSON.stringify(payload)}`;
+
+                const { parsed, model } = await callGeminiJsonApi(appState.geminiApiKey, prompt, { temperature: 0.5 });
+                ov.lastBriefing = {
+                    date: ctx.today,
+                    engine: 'gemini',
+                    engineModel: model,
+                    generatedAt: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+                    headline: parsed.headline || 'Briefing do dia pronto.',
+                    bullets: Array.isArray(parsed.bullets) ? parsed.bullets.slice(0, 3) : [],
+                    focusTip: parsed.focusTip || ''
+                };
+                renderOverviewBriefingCard();
+                scheduleSaveState();
+                showToast(`Briefing do dia gerado via ${getGeminiModelDisplayName(model)}!`, 'success');
+            } catch (err) {
+                console.warn('Falha Gemini Briefing:', err);
+                ov.lastBriefing = null;
+                renderOverviewBriefingCard();
+                showToast(`Gemini indisponível (${err.message || 'erro'}). Exibindo Resumo Instantâneo.`, 'warning');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Gerar com IA`;
+                }
+            }
         }
 
         function toggleWeatherCityEditor() {
@@ -3533,6 +3781,7 @@
                 const data = await res.json();
                 ovWeatherCache = { key: cacheKey, ts: Date.now(), data };
                 renderOverviewWeatherUI(cityLabel, data);
+                renderOverviewBriefingCard();
             } catch {
                 const descEl = document.getElementById('ov-weather-desc');
                 if (descEl) descEl.textContent = 'Clima indisponível offline.';
