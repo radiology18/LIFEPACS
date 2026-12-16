@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=21">
+    <link rel="manifest" href="./manifest.webmanifest?v=22">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -1287,15 +1287,21 @@
                         <p id="inv-aporte-impact-label" class="text-xs text-slate-400">Defina suas metas por classe e simule seu aporte para ver a distribuição e o ganho de renda passiva</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <span id="inv-target-sum-badge" class="px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] font-mono text-emerald-400">
+                        <button id="btn-ai-suggest-targets" type="button" onclick="suggestIdealTargetsWithAi()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Sugerir Metas (IA)
+                        </button>
+                        <span id="inv-target-sum-badge" class="px-2.5 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] font-mono text-emerald-400">
                             Soma das metas: 100%
                         </span>
-                        <div class="flex items-center gap-2 bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800">
+                        <div class="flex items-center gap-2 bg-slate-950/80 px-3 py-1.5 rounded-xl border border-slate-800">
                             <label class="text-xs text-slate-300 font-medium whitespace-nowrap">Novo Aporte (R$):</label>
-                            <input id="inv-aporte-input" type="number" step="100" value="2000" oninput="renderRebalancePanel(); renderInvestmentCharts();" class="w-28 bg-slate-900 text-xs font-mono text-emerald-400 font-bold px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:border-violet-500">
+                            <input id="inv-aporte-input" type="number" step="100" value="2000" oninput="renderRebalancePanel(); renderInvestmentCharts();" class="w-24 bg-slate-900 text-xs font-mono text-emerald-400 font-bold px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-violet-500">
                         </div>
                     </div>
                 </div>
+
+                <!-- Explicação da IA quando sugere metas (oculto até usar) -->
+                <div id="inv-targets-ai-note" class="hidden p-3 rounded-xl bg-violet-500/10 border border-violet-500/30 text-xs text-violet-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"></div>
 
                 <!-- Metas Editáveis por Natureza Econômica do Ativo (7 classes) -->
                 <div id="inv-targets-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5"></div>
@@ -7489,6 +7495,226 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             renderInvestmentsAll();
             scheduleSaveState();
             showToast(`Aporte em ${a.ticker} (${formatBRL(aporteTotal)}) registrado! PM e proventos atualizados.`, 'success');
+        }
+
+        let prevInvTargetsBackup = null;
+
+        function normalizeTargetsTo100(rawMap) {
+            const out = {};
+            let sum = 0;
+            INV_CLASS_KEYS.forEach(k => {
+                const v = Math.max(0, Math.min(100, Math.round(Number(rawMap?.[k]) || 0)));
+                out[k] = v;
+                sum += v;
+            });
+            if (sum === 0) {
+                return { 'Ações Brasil': 25, 'Exterior / EUA': 20, 'FIIs / Imóveis': 20, 'Renda Fixa': 20, 'Ouro & Metais': 10, 'Cripto': 5, 'Reserva / Caixa': 0 };
+            }
+            if (sum !== 100) {
+                // Ajusta proporcionalmente para fechar em 100% exato
+                let newSum = 0;
+                INV_CLASS_KEYS.forEach(k => {
+                    out[k] = Math.round((out[k] / sum) * 100);
+                    newSum += out[k];
+                });
+                const diff = 100 - newSum;
+                if (diff !== 0) {
+                    const topKey = INV_CLASS_KEYS.reduce((a, b) => (out[b] > out[a] ? b : a), INV_CLASS_KEYS[0]);
+                    out[topKey] = Math.max(0, out[topKey] + diff);
+                }
+            }
+            return out;
+        }
+
+        function buildLocalIdealTargets(strategy) {
+            ensureInvExtras();
+            const assets = appState.investments || [];
+            const byClass = {};
+            INV_CLASS_KEYS.forEach(k => { byClass[k] = 0; });
+            let total = 0;
+            assets.forEach(a => {
+                const pos = a.qty * a.live;
+                total += pos;
+                const k = INV_CLASS_KEYS.includes(a.cls) ? a.cls : 'Ações Brasil';
+                byClass[k] += pos;
+            });
+
+            // Perfis-base realistas por estratégia
+            const presets = {
+                equilibrado: { 'Ações Brasil': 25, 'Exterior / EUA': 20, 'FIIs / Imóveis': 20, 'Renda Fixa': 25, 'Ouro & Metais': 10, 'Cripto': 0, 'Reserva / Caixa': 0 },
+                renda:       { 'Ações Brasil': 25, 'Exterior / EUA': 10, 'FIIs / Imóveis': 35, 'Renda Fixa': 25, 'Ouro & Metais': 5,  'Cripto': 0, 'Reserva / Caixa': 0 },
+                crescimento: { 'Ações Brasil': 30, 'Exterior / EUA': 30, 'FIIs / Imóveis': 15, 'Renda Fixa': 15, 'Ouro & Metais': 5,  'Cripto': 5, 'Reserva / Caixa': 0 },
+                defensivo:   { 'Ações Brasil': 15, 'Exterior / EUA': 15, 'FIIs / Imóveis': 15, 'Renda Fixa': 35, 'Ouro & Metais': 10, 'Cripto': 0, 'Reserva / Caixa': 10 }
+            };
+            const base = { ...(presets[strategy] || presets.equilibrado) };
+
+            if (total > 0) {
+                const currPct = {};
+                INV_CLASS_KEYS.forEach(k => { currPct[k] = (byClass[k] / total) * 100; });
+
+                // Respeita as classes que o usuário já utiliza (ex: se já investe em Cripto ou Caixa, inclui meta compatível; se não tem, só sugere classes essenciais)
+                const blended = {};
+                INV_CLASS_KEYS.forEach(k => {
+                    if (k === 'Cripto') {
+                        blended[k] = currPct[k] > 0 ? Math.min(10, Math.max(5, Math.round(currPct[k] / 5) * 5)) : base[k];
+                    } else if (k === 'Reserva / Caixa') {
+                        blended[k] = currPct[k] > 0 ? Math.min(20, Math.max(5, Math.round(currPct[k] / 5) * 5)) : base[k];
+                    } else if (k === 'Ouro & Metais') {
+                        blended[k] = currPct[k] > 0 ? Math.min(15, Math.max(5, Math.round((currPct[k] * 0.4 + base[k] * 0.6) / 5) * 5)) : base[k];
+                    } else {
+                        // Mistura 35% da exposição atual + 65% da referência saudável, com teto de 40% para evitar hiperconcentração
+                        const mix = (currPct[k] * 0.35) + (base[k] * 0.65);
+                        blended[k] = Math.min(40, Math.max(0, Math.round(mix / 5) * 5));
+                    }
+                });
+
+                const normalized = normalizeTargetsTo100(blended);
+                const topOwned = INV_CLASS_KEYS.filter(k => currPct[k] >= 1).sort((a, b) => currPct[b] - currPct[a]);
+                const topStr = topOwned.slice(0, 3).map(k => `${k} (${currPct[k].toFixed(0)}%)`).join(', ');
+                const missingRF = currPct['Renda Fixa'] < 10 ? ' Incluí espaço para Renda Fixa como colchão de proteção.' : '';
+                const missingExt = currPct['Exterior / EUA'] < 10 ? ' Sugeri exposição em Exterior/EUA para proteção cambial.' : '';
+                return {
+                    engine: 'local',
+                    targets: normalized,
+                    rationale: `Calibrado para estratégia "${strategy}" partindo da sua carteira atual (${topStr}).${missingRF}${missingExt} Você pode ajustar qualquer % livremente abaixo.`
+                };
+            }
+
+            return {
+                engine: 'local',
+                targets: normalizeTargetsTo100(base),
+                rationale: `Divisão sugerida para o perfil "${strategy}" com diversificação entre Brasil, Exterior, Imóveis, Renda Fixa e proteção em Ouro. Edite qualquer % se quiser.`
+            };
+        }
+
+        async function fetchGeminiIdealTargets(apiKey, strategy) {
+            ensureInvExtras();
+            const assets = appState.investments || [];
+            const total = assets.reduce((acc, a) => acc + a.qty * a.live, 0);
+            const byClass = {};
+            INV_CLASS_KEYS.forEach(k => { byClass[k] = { valorBRL: 0, pctAtual: 0, ativos: [] }; });
+            assets.forEach(a => {
+                const pos = a.qty * a.live;
+                const k = INV_CLASS_KEYS.includes(a.cls) ? a.cls : 'Ações Brasil';
+                byClass[k].valorBRL = Number((byClass[k].valorBRL + pos).toFixed(2));
+                byClass[k].ativos.push(a.ticker);
+            });
+            INV_CLASS_KEYS.forEach(k => {
+                byClass[k].pctAtual = total > 0 ? Number(((byClass[k].valorBRL / total) * 100).toFixed(1)) : 0;
+            });
+
+            const prompt = `Você é um planejador quantitativo de alocação patrimonial integrado ao LIFEPACS.
+Analise a carteira atual do usuário por natureza econômica e sugira uma divisão de METAS (%) realista, saudável e coerente com o que ele já possui (evitando mudanças bruscas desnecessárias, mas corrigindo concentrações exageradas ou falta de proteção).
+Estratégia escolhida: ${strategy}
+Perfil do usuário: ${appState.aiProfile || 'Investidor pessoa física de longo prazo.'}
+Patrimônio total (BRL): ${total.toFixed(2)}
+Posição atual por natureza:
+${JSON.stringify(byClass)}
+
+Responda APENAS em JSON válido (português do Brasil), sem markdown:
+{
+  "targets": {
+    "Ações Brasil": 25,
+    "Exterior / EUA": 20,
+    "FIIs / Imóveis": 20,
+    "Renda Fixa": 20,
+    "Ouro & Metais": 10,
+    "Cripto": 5,
+    "Reserva / Caixa": 0
+  },
+  "rationale": "Explicação objetiva em 1-2 frases de por que esta divisão faz sentido para o que o usuário já tem."
+}
+Regras obrigatórias: use EXATAMENTE essas 7 chaves em targets, números inteiros (de preferência múltiplos de 5), e a SOMA das 7 chaves DEVE ser exatamente 100.`;
+
+            const { parsed, model } = await callGeminiJsonApi(apiKey, prompt, { temperature: 0.35 });
+            return {
+                engine: 'gemini',
+                engineModel: model,
+                targets: normalizeTargetsTo100(parsed.targets || {}),
+                rationale: parsed.rationale || 'Metas sugeridas com base na composição atual da sua carteira.'
+            };
+        }
+
+        function undoAiSuggestedTargets() {
+            if (!prevInvTargetsBackup) return;
+            appState.invTargets = { ...prevInvTargetsBackup };
+            prevInvTargetsBackup = null;
+            const note = document.getElementById('inv-targets-ai-note');
+            if (note) note.classList.add('hidden');
+            renderRebalancePanel();
+            renderInvestmentCharts();
+            scheduleSaveState();
+            showToast('Metas anteriores restauradas!', 'info');
+        }
+
+        async function suggestIdealTargetsWithAi() {
+            ensureInvExtras();
+            const btn = document.getElementById('btn-ai-suggest-targets');
+            const note = document.getElementById('inv-targets-ai-note');
+            const strategy = document.getElementById('inv-ai-strategy')?.value || appState.invStrategy || 'equilibrado';
+
+            prevInvTargetsBackup = { ...(appState.invTargets || {}) };
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Calculando...`;
+            }
+
+            try {
+                let res;
+                if (appState.geminiApiKey) {
+                    try {
+                        res = await fetchGeminiIdealTargets(appState.geminiApiKey, strategy);
+                    } catch (err) {
+                        console.warn('Falha Gemini metas, usando motor local:', err);
+                        res = buildLocalIdealTargets(strategy);
+                        showToast(`Gemini indisponível (${err.message || 'erro'}). Metas sugeridas pelo Motor Quantitativo.`, 'warning');
+                    }
+                } else {
+                    res = buildLocalIdealTargets(strategy);
+                }
+
+                appState.invTargets = { ...res.targets };
+                renderRebalancePanel();
+                renderInvestmentCharts();
+                scheduleSaveState();
+
+                if (note) {
+                    const tag = res.engine === 'gemini'
+                        ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/25 text-violet-200 border border-violet-400/35 shrink-0">${escapeHtml(getGeminiModelDisplayName(res.engineModel))}</span>`
+                        : `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-400/30 shrink-0">Motor Quantitativo</span>`;
+                    note.innerHTML = `
+                        <div class="flex items-start gap-2 min-w-0">
+                            <i class="fa-solid fa-wand-magic-sparkles text-violet-400 mt-0.5 shrink-0"></i>
+                            <div class="space-y-0.5">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <strong class="text-white">Divisão sugerida pela IA</strong>
+                                    ${tag}
+                                </div>
+                                <p class="text-[11.5px] text-slate-300 leading-relaxed">${escapeHtml(res.rationale)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="undoAiSuggestedTargets()" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-[11px] font-medium">
+                                <i class="fa-solid fa-rotate-left mr-1"></i>Desfazer
+                            </button>
+                            <button type="button" onclick="document.getElementById('inv-targets-ai-note').classList.add('hidden')" class="text-slate-400 hover:text-white px-1.5 py-1 text-xs" title="Fechar aviso">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    `;
+                    note.classList.remove('hidden');
+                }
+                showToast('Metas de balanceamento sugeridas! Edite livremente qualquer % abaixo se desejar.', 'success');
+            } catch (fatalErr) {
+                console.error('Erro ao sugerir metas:', fatalErr);
+                showToast('Não foi possível sugerir metas agora.', 'error');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Sugerir Metas (IA)`;
+                }
+            }
         }
 
         function updateTargetAllocation(clsKey, val) {
