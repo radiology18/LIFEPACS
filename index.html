@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=18">
+    <link rel="manifest" href="./manifest.webmanifest?v=19">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -532,12 +532,18 @@
                         <p id="agenda-ics-status" class="text-[11px] text-slate-400">Blocos horários do dia sincronizados automaticamente com seus plantões e calendário .ics</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <label title="Importe o arquivo .ics exportado do Google Agenda, Apple Calendar ou Outlook — eventos futuros ficam salvos e atualizam automaticamente todo dia" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5">
-                            <i class="fa-solid fa-calendar-plus"></i> Importar .ics
+                        <button id="agenda-gcal-sync-btn" onclick="syncGoogleCalendarNow(false)" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-rotate"></i> Sincronizar Google Agenda
+                        </button>
+                        <button onclick="openGcalSyncModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                            <i class="fa-brands fa-google text-[11px]"></i> Conectar
+                        </button>
+                        <label title="Opcional: importar arquivo .ics manualmente" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium cursor-pointer transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-calendar-plus text-slate-400"></i> .ics
                             <input type="file" accept=".ics,.ical,.ifb,.icalendar,text/calendar" onchange="importGoogleCalendarICS(event)" class="hidden">
                         </label>
-                        <button onclick="resetSmartSchedule()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium transition-colors">
-                            <i class="fa-solid fa-wand-magic-sparkles mr-1 text-amber-400"></i> Rotina Padrão
+                        <button onclick="resetSmartSchedule()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium transition-colors" title="Restaurar blocos padrão">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
                         </button>
                     </div>
                 </div>
@@ -1281,6 +1287,9 @@
                         <p id="inv-aporte-impact-label" class="text-xs text-slate-400">Defina suas metas por classe e simule seu aporte para ver a distribuição e o ganho de renda passiva</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <span id="inv-target-sum-badge" class="px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] font-mono text-emerald-400">
+                            Soma das metas: 100%
+                        </span>
                         <div class="flex items-center gap-2 bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800">
                             <label class="text-xs text-slate-300 font-medium whitespace-nowrap">Novo Aporte (R$):</label>
                             <input id="inv-aporte-input" type="number" step="100" value="2000" oninput="renderRebalancePanel(); renderInvestmentCharts();" class="w-28 bg-slate-900 text-xs font-mono text-emerald-400 font-bold px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:border-violet-500">
@@ -1288,53 +1297,8 @@
                     </div>
                 </div>
 
-                <!-- Metas Editáveis -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800 space-y-1">
-                        <div class="flex justify-between items-center text-xs">
-                            <span class="text-cyan-400 font-semibold">Ações</span>
-                            <span id="rebal-curr-Ações" class="font-mono text-slate-400">Atual: 0%</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[11px] text-slate-500">Meta:</span>
-                            <input id="target-Ações" type="number" min="0" max="100" value="35" oninput="updateTargetAllocation()" class="w-16 bg-slate-900 text-xs font-mono text-white px-2 py-1 rounded border border-slate-700">
-                            <span class="text-xs text-slate-400">%</span>
-                        </div>
-                    </div>
-                    <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800 space-y-1">
-                        <div class="flex justify-between items-center text-xs">
-                            <span class="text-emerald-400 font-semibold">FIIs</span>
-                            <span id="rebal-curr-FIIs" class="font-mono text-slate-400">Atual: 0%</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[11px] text-slate-500">Meta:</span>
-                            <input id="target-FIIs" type="number" min="0" max="100" value="25" oninput="updateTargetAllocation()" class="w-16 bg-slate-900 text-xs font-mono text-white px-2 py-1 rounded border border-slate-700">
-                            <span class="text-xs text-slate-400">%</span>
-                        </div>
-                    </div>
-                    <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800 space-y-1">
-                        <div class="flex justify-between items-center text-xs">
-                            <span class="text-violet-400 font-semibold">ETFs</span>
-                            <span id="rebal-curr-ETFs" class="font-mono text-slate-400">Atual: 0%</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[11px] text-slate-500">Meta:</span>
-                            <input id="target-ETFs" type="number" min="0" max="100" value="15" oninput="updateTargetAllocation()" class="w-16 bg-slate-900 text-xs font-mono text-white px-2 py-1 rounded border border-slate-700">
-                            <span class="text-xs text-slate-400">%</span>
-                        </div>
-                    </div>
-                    <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800 space-y-1">
-                        <div class="flex justify-between items-center text-xs">
-                            <span class="text-amber-400 font-semibold">Renda Fixa</span>
-                            <span id="rebal-curr-Renda Fixa" class="font-mono text-slate-400">Atual: 0%</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[11px] text-slate-500">Meta:</span>
-                            <input id="target-Renda Fixa" type="number" min="0" max="100" value="25" oninput="updateTargetAllocation()" class="w-16 bg-slate-900 text-xs font-mono text-white px-2 py-1 rounded border border-slate-700">
-                            <span class="text-xs text-slate-400">%</span>
-                        </div>
-                    </div>
-                </div>
+                <!-- Metas Editáveis por Natureza Econômica do Ativo (7 classes) -->
+                <div id="inv-targets-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5"></div>
 
                 <!-- Sugestões por Classe -->
                 <div id="rebalance-recommendations" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"></div>
@@ -1419,11 +1383,14 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <select id="inv-class-filter" onchange="renderInvestmentsTable()" class="bg-slate-950 text-xs text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-800">
-                            <option value="ALL">Todas Classes</option>
-                            <option value="Ações">Ações</option>
-                            <option value="FIIs">FIIs</option>
-                            <option value="ETFs">ETFs</option>
+                            <option value="ALL">Todas Naturezas</option>
+                            <option value="Ações Brasil">Ações Brasil</option>
+                            <option value="Exterior / EUA">Exterior / EUA</option>
+                            <option value="FIIs / Imóveis">FIIs / Imóveis</option>
                             <option value="Renda Fixa">Renda Fixa</option>
+                            <option value="Ouro & Metais">Ouro &amp; Metais</option>
+                            <option value="Cripto">Cripto</option>
+                            <option value="Reserva / Caixa">Reserva / Caixa</option>
                         </select>
                         <button onclick="openBrapiTokenModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium">
                             <i class="fa-solid fa-key mr-1 text-amber-400"></i> Token Brapi
@@ -1438,15 +1405,18 @@
                 <form onsubmit="handleAddAsset(event)" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Ativo / Ticker</label>
-                        <input id="inv-ticker" type="text" placeholder="Ex: PETR4, MXRF11" required class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 uppercase">
+                        <input id="inv-ticker" type="text" placeholder="Ex: GOLB11, IVVB11, PETR4" oninput="autoDetectAssetNatureFromInput()" required class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 uppercase">
                     </div>
                     <div class="flex flex-col gap-1">
-                        <label class="text-[10px] text-slate-400 uppercase">Classe</label>
+                        <label class="text-[10px] text-slate-400 uppercase">Natureza</label>
                         <select id="inv-class" class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800">
-                            <option value="Ações">Ações</option>
-                            <option value="FIIs">FIIs</option>
-                            <option value="ETFs">ETFs</option>
+                            <option value="Ações Brasil">Ações Brasil</option>
+                            <option value="Exterior / EUA">Exterior / EUA</option>
+                            <option value="FIIs / Imóveis">FIIs / Imóveis</option>
                             <option value="Renda Fixa">Renda Fixa</option>
+                            <option value="Ouro & Metais">Ouro &amp; Metais</option>
+                            <option value="Cripto">Cripto</option>
+                            <option value="Reserva / Caixa">Reserva / Caixa</option>
                         </select>
                     </div>
                     <div class="flex flex-col gap-1">
@@ -1478,7 +1448,7 @@
                         <thead>
                             <tr class="bg-slate-950/80 border-b border-slate-800 text-[10.5px] uppercase tracking-wider text-slate-400">
                                 <th class="py-2.5 px-3">Ativo</th>
-                                <th class="py-2.5 px-3">Classe</th>
+                                <th class="py-2.5 px-3">Natureza</th>
                                 <th class="py-2.5 px-3 text-right">Qtd</th>
                                 <th class="py-2.5 px-3 text-right">PM</th>
                                 <th class="py-2.5 px-3 text-right">Atual</th>
@@ -2293,6 +2263,68 @@
         </div>
     </div>
 
+    <!-- Modal: Conectar Google Agenda Direto (Sincronização Automática ao Vivo) -->
+    <div id="gcal-sync-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-card w-full max-w-xl rounded-2xl p-5 sm:p-6 space-y-4 border-cyan-500/35 shadow-2xl my-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-brands fa-google text-cyan-400"></i> Conectar Google Agenda (Automático)
+                </h3>
+                <button onclick="closeGcalSyncModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-[11px] text-cyan-100 leading-relaxed">
+                Conecte o app <strong>Google Agenda</strong> direto ao LIFEPACS sem precisar exportar arquivos <code>.ics</code>. Tudo que você criar ou alterar no celular aparece aqui com <strong>horário de início e término</strong> automaticamente (PC e celular).
+            </div>
+
+            <div class="space-y-3 p-4 rounded-xl bg-slate-900/95 border border-slate-800">
+                <div class="space-y-1.5">
+                    <label class="text-[10.5px] font-semibold text-slate-300 block">Passo 1 — Copie o conector pronto do Google Agenda:</label>
+                    <label class="flex items-center gap-2 cursor-pointer text-[11px] text-slate-300 pb-1">
+                        <input id="gcal-all-cals-input" type="checkbox" checked class="accent-cyan-500 w-3.5 h-3.5">
+                        <span>Incluir todas as minhas agendas do Google (além da principal, ignorando feriados automáticos)</span>
+                    </label>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="copyGoogleCalendarAppsScript()" class="px-3.5 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 text-xs font-bold transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Copiar Script Google Agenda
+                        </button>
+                        <a href="https://script.google.com/home/start" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Abrir Google Apps Script
+                        </a>
+                    </div>
+                    <p class="text-[10.5px] text-slate-400 leading-relaxed">
+                        No Apps Script: <strong class="text-slate-200">Novo projeto</strong> → apague o conteúdo e <strong class="text-slate-200">cole o script</strong> → <strong class="text-slate-200">Implantar → Nova implantação → App da Web</strong> → <em>Quem pode acessar</em>: <strong class="text-cyan-300">Qualquer pessoa</strong> → <strong class="text-slate-200">Implantar</strong> (autorize sua conta Google) e copie a URL <code>/exec</code>.
+                    </p>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-slate-800">
+                    <div>
+                        <label class="text-[10.5px] font-semibold text-slate-300 block mb-1">Passo 2 — Cole aqui a URL gerada pelo Apps Script (<code>/exec</code>):</label>
+                        <input id="gcal-sync-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-950 text-xs font-mono text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                    </div>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input id="gcal-auto-sync-input" type="checkbox" checked class="accent-cyan-500 w-4 h-4">
+                        <span class="text-xs text-slate-200">Sincronizar automaticamente com o Google Agenda sempre que abrir o LIFEPACS</span>
+                    </label>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button type="button" onclick="saveAndSyncGoogleCalendar()" class="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 font-bold text-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate"></i> Salvar &amp; Sincronizar Agora
+                        </button>
+                        <button type="button" onclick="saveGcalSyncSettingsOnly()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">
+                            Apenas Salvar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="closeGcalSyncModal()" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs">Fechar</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal: Sincronização Automática Google Drive / Health Sync -->
     <div id="health-export-help-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="glass-card w-full max-w-2xl rounded-2xl p-5 sm:p-6 space-y-4 border-cyan-500/35 shadow-2xl my-auto">
@@ -2622,11 +2654,22 @@
                 scheduleDate: '',
                 calendarEvents: [],
                 calendarLastImport: '',
+                calendarSyncUrl: '',
+                calendarAutoSync: true,
+                calendarIncludeAll: true,
                 tasks: [],
                 workServices: [],
                 workMonthlyGoal: 0,
                 investments: [],
-                invTargets: { 'Ações': 35, 'FIIs': 25, 'ETFs': 15, 'Renda Fixa': 25 },
+                invTargets: {
+                    'Ações Brasil': 25,
+                    'Exterior / EUA': 20,
+                    'FIIs / Imóveis': 20,
+                    'Renda Fixa': 20,
+                    'Ouro & Metais': 10,
+                    'Cripto': 5,
+                    'Reserva / Caixa': 0
+                },
                 invHistory: [],
                 invDividends: [],
                 invContributions: [],
@@ -3624,13 +3667,15 @@
 
             if (statusEl) {
                 const calCount = Array.isArray(appState.calendarEvents) ? appState.calendarEvents.length : 0;
-                if (calCount > 0) {
+                if (appState.calendarSyncUrl) {
+                    statusEl.textContent = `Google Agenda conectado (${formatDateBR(today)}) • ${calCount} evento(s) sincronizados com atualização automática`;
+                } else if (calCount > 0) {
                     statusEl.textContent = `Agenda de hoje (${formatDateBR(today)}) • ${calCount} evento(s) do .ics salvos com virada automática diária`;
                 } else {
                     const hasLegacyIcs = (appState.schedule || []).some(s => String(s.id || '').startsWith('ics_'));
                     statusEl.textContent = hasLegacyIcs
-                        ? `Exibindo eventos importados anteriormente — reimporte seu .ics 1 vez para ativar a troca automática todo dia e horário de término`
-                        : `Blocos horários de hoje (${formatDateBR(today)}) sincronizados automaticamente com seus plantões e .ics`;
+                        ? `Clique em "Conectar" para sincronizar direto do Google Agenda (ou reimporte seu .ics)`
+                        : `Blocos horários de hoje (${formatDateBR(today)}) — conecte seu Google Agenda para sincronizar automaticamente`;
                 }
             }
 
@@ -4102,6 +4147,183 @@
             };
             reader.readAsText(file, 'UTF-8');
             e.target.value = '';
+        }
+
+        // --- Sincronização Direta com Google Agenda (Google Apps Script Web App -> JSON ao vivo) ---
+        function openGcalSyncModal() {
+            const urlEl = document.getElementById('gcal-sync-url-input');
+            const autoEl = document.getElementById('gcal-auto-sync-input');
+            const allEl = document.getElementById('gcal-all-cals-input');
+            if (urlEl) urlEl.value = appState.calendarSyncUrl || '';
+            if (autoEl) autoEl.checked = appState.calendarAutoSync !== false;
+            if (allEl) allEl.checked = appState.calendarIncludeAll !== false;
+            document.getElementById('gcal-sync-modal')?.classList.remove('hidden');
+        }
+
+        function closeGcalSyncModal() {
+            document.getElementById('gcal-sync-modal')?.classList.add('hidden');
+        }
+
+        function buildGoogleCalendarAppsScript(includeAll = true) {
+            return `// LIFEPACS — Sincronização Automática do Google Agenda (próximos 60 dias)
+// Implantar como: App da Web | Executar como: Eu | Quem pode acessar: Qualquer pessoa
+const INCLUDE_ALL_CALENDARS = ${includeAll ? 'true' : 'false'};
+const DAYS_AHEAD = 60;
+
+function doGet() {
+  try {
+    const tz = Session.getScriptTimeZone();
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+    const end = new Date(start.getTime() + DAYS_AHEAD * 86400000);
+
+    const cals = INCLUDE_ALL_CALENDARS
+      ? CalendarApp.getAllCalendars().filter(c => {
+          const id = String(c.getId() || '').toLowerCase();
+          if (id.includes('#holiday@group.v.calendar.google.com')) return false;
+          if (id.includes('#contacts@group.v.calendar.google.com')) return false;
+          return true;
+        })
+      : [CalendarApp.getDefaultCalendar()];
+
+    const events = [];
+    const seen = {};
+
+    cals.forEach(cal => {
+      try {
+        const list = cal.getEvents(start, end);
+        list.forEach(ev => {
+          const title = String(ev.getTitle() || '').trim();
+          if (!title) return;
+          const isAllDay = ev.isAllDayEvent();
+          const st = ev.getStartTime();
+          const en = ev.getEndTime();
+          const startISO = Utilities.formatDate(st, tz, 'yyyy-MM-dd');
+          const endISO = Utilities.formatDate(en, tz, 'yyyy-MM-dd');
+          const startTime = isAllDay ? 'Dia todo' : Utilities.formatDate(st, tz, 'HH:mm');
+          const endTime = isAllDay ? '' : Utilities.formatDate(en, tz, 'HH:mm');
+          const dedupKey = startISO + '|' + startTime + '|' + title.toLowerCase();
+          if (seen[dedupKey]) return;
+          seen[dedupKey] = true;
+          events.push({
+            title,
+            startISO,
+            endISO,
+            startTime,
+            endTime: (endTime && endTime !== startTime) ? endTime : '',
+            isAllDay,
+            calendar: cal.getName()
+          });
+        });
+      } catch (e) {}
+    });
+
+    events.sort((a, b) => a.startISO.localeCompare(b.startISO) || a.startTime.localeCompare(b.startTime));
+    return ContentService
+      .createTextOutput(JSON.stringify({ source: 'Google Agenda', updatedAt: new Date().toISOString(), events }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ error: String(err), events: [] }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+        }
+
+        function copyGoogleCalendarAppsScript() {
+            const includeAll = document.getElementById('gcal-all-cals-input')?.checked !== false;
+            appState.calendarIncludeAll = includeAll;
+            scheduleSaveState();
+            const code = buildGoogleCalendarAppsScript(includeAll);
+            copyTextSafe(code, 'Script do Google Agenda copiado! Cole em script.google.com, implante como App da Web e cole a URL /exec no Passo 2.');
+        }
+
+        function saveGcalSyncSettingsOnly() {
+            const url = (document.getElementById('gcal-sync-url-input')?.value || '').trim();
+            appState.calendarSyncUrl = url;
+            appState.calendarAutoSync = Boolean(document.getElementById('gcal-auto-sync-input')?.checked);
+            appState.calendarIncludeAll = Boolean(document.getElementById('gcal-all-cals-input')?.checked);
+            scheduleSaveState();
+            renderSchedule();
+            showToast('Configurações do Google Agenda salvas!', 'success');
+        }
+
+        async function saveAndSyncGoogleCalendar() {
+            saveGcalSyncSettingsOnly();
+            closeGcalSyncModal();
+            await syncGoogleCalendarNow(false);
+        }
+
+        async function syncGoogleCalendarNow(silent = false) {
+            const rawUrl = (appState.calendarSyncUrl || '').trim();
+            if (!rawUrl) {
+                if (!silent) {
+                    openGcalSyncModal();
+                    showToast('Conecte seu Google Agenda em 1 minuto para sincronizar automaticamente.', 'info');
+                }
+                return;
+            }
+
+            const btn = document.getElementById('agenda-gcal-sync-btn');
+            if (btn && !silent) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sincronizando...`;
+            }
+
+            const controller = new AbortController();
+            const timerId = setTimeout(() => controller.abort(), 18000);
+            try {
+                const sep = rawUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${rawUrl}${sep}_t=${Date.now()}`, {
+                    method: 'GET',
+                    signal: controller.signal,
+                    redirect: 'follow'
+                });
+                clearTimeout(timerId);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data.error) throw new Error(data.error);
+
+                const rawEvents = Array.isArray(data.events) ? data.events : (Array.isArray(data) ? data : []);
+                const stored = rawEvents.slice(0, 600).map(ev => ({
+                    title: String(ev.title || '').trim(),
+                    startISO: String(ev.startISO || '').slice(0, 10),
+                    endISO: String(ev.endISO || '').slice(0, 10),
+                    startTime: ev.isAllDay ? 'Dia todo' : String(ev.startTime || '08:00'),
+                    endTime: ev.isAllDay ? '' : String(ev.endTime || ''),
+                    isAllDay: Boolean(ev.isAllDay),
+                    rrule: '',
+                    exdates: [],
+                    tag: inferScheduleTagFromTitle(`${ev.title || ''} ${ev.calendar || ''}`)
+                })).filter(ev => ev.title && /^\d{4}-\d{2}-\d{2}$/.test(ev.startISO));
+
+                appState.calendarEvents = stored;
+                appState.calendarLastImport = getTodayISO();
+                const { added } = syncScheduleForToday(true);
+                renderSchedule();
+                renderOverview();
+                scheduleSaveState();
+
+                if (!silent) {
+                    showToast(
+                        added > 0
+                            ? `Google Agenda sincronizado! ${added} evento(s) hoje (${stored.length} nos próximos 60 dias).`
+                            : `Google Agenda sincronizado! Hoje está livre (${stored.length} evento(s) nos próximos 60 dias).`,
+                        'success'
+                    );
+                }
+            } catch (err) {
+                clearTimeout(timerId);
+                if (!silent) {
+                    const msg = err?.name === 'AbortError' ? 'Tempo esgotado (18s)' : (err?.message || 'Erro de conexão');
+                    showToast(`Falha ao sincronizar Google Agenda (${msg}). Confira se a implantação está como "Qualquer pessoa".`, 'error', 6000);
+                }
+            } finally {
+                if (btn && !silent) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-rotate"></i> Sincronizar Google Agenda`;
+                }
+            }
         }
 
         // --- Timer de Foco ---
@@ -6878,22 +7100,121 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         // ============================================================
         // 6. ABA 3: INVESTIMENTOS, IA DE APORTES, PROVENTOS AUTO & COTAÇÕES
         // ============================================================
+        const INV_ASSET_CLASSES = [
+            { key: 'Ações Brasil', short: 'Ações BR', textCls: 'text-cyan-400', hex: '#06b6d4' },
+            { key: 'Exterior / EUA', short: 'Exterior', textCls: 'text-violet-400', hex: '#8b5cf6' },
+            { key: 'FIIs / Imóveis', short: 'FIIs', textCls: 'text-emerald-400', hex: '#10b981' },
+            { key: 'Renda Fixa', short: 'Renda Fixa', textCls: 'text-amber-400', hex: '#f59e0b' },
+            { key: 'Ouro & Metais', short: 'Ouro', textCls: 'text-yellow-400', hex: '#eab308' },
+            { key: 'Cripto', short: 'Cripto', textCls: 'text-orange-400', hex: '#f97316' },
+            { key: 'Reserva / Caixa', short: 'Caixa', textCls: 'text-sky-400', hex: '#38bdf8' }
+        ];
+        const INV_CLASS_KEYS = INV_ASSET_CLASSES.map(c => c.key);
+
+        const INV_TICKER_RULES = {
+            gold: /^(GOLD11|GOLB11|BIAU39|IAU|GLD|GLDM|SLV|OZ1D|OZ2D|OZ3D|OURO|PRATA)/,
+            crypto: /^(HASH11|BITH11|ETHE11|QBTC11|QETH11|SOLH11|DEFI11|NFTS11|META11|WEB311|QDFI11|CRPT11|IBIT|FBTC|BTC|ETH|SOL|USDT|USDC|CRIPTO|BITCOIN)/,
+            fixedEtf: /^(IMAB11|B5P211|IRFM11|LFTS11|LFTB11|NTNS11|FIXA11|DEBB11|IB5M11|PACB11|B5MB11|IDKA11)/,
+            fixedManual: /^(TESOURO|CDB|LCI|LCA|CRI|CRA|DEBENTURE|SELIC|IPCA|PREFIXADO|RENDA\s*FIXA)/,
+            cash: /^(CAIXA|RESERVA|CONTA|NUCONTA|POUPANCA|DOLAR|DÓLAR|USD|EUR|USDB11|DOLA11)/,
+            intlEtf: /^(IVVB11|SPXI11|WRLD11|NASD11|ACWI11|USAL11|USTK11|EURP11|XINA11|TECK11|MILL11|UTEC11|SVAL11|VOO|VTI|VT|IVV|QQQ|SCHD|VNQ|BND|TLT|SGOV)/,
+            brEtf: /^(BOVA11|BOVV11|BOVB11|DIVO11|NDIV11|SMAL11|SMAC11|BRAX11|PIBB11|FIND11|MATB11|ECOO11|ISUS11|TRIG11|GOVE11|SMALL11|BOVX11)/,
+            brUnits: /^(TAEE11|SANB11|KLBN11|BPAC11|ENGI11|ALUP11|SAPR11|IGTI11|RNEW11|SULA11|BIDI11)/,
+            fiiEtf: /^(XFIX11|IFIX11|KISU11|ITIT11)/
+        };
+
+        function inferAssetNatureFromTicker(ticker, currentCls = '') {
+            const t = String(ticker || '').trim().toUpperCase();
+            if (!t) return currentCls || 'Ações Brasil';
+            if (INV_TICKER_RULES.gold.test(t)) return 'Ouro & Metais';
+            if (INV_TICKER_RULES.crypto.test(t)) return 'Cripto';
+            if (INV_TICKER_RULES.cash.test(t)) return 'Reserva / Caixa';
+            if (INV_TICKER_RULES.fixedEtf.test(t) || INV_TICKER_RULES.fixedManual.test(t)) return 'Renda Fixa';
+            if (INV_TICKER_RULES.intlEtf.test(t)) return 'Exterior / EUA';
+            if (/^[A-Z]{4}(34|35|39)$/.test(t)) return 'Exterior / EUA';
+            if (INV_TICKER_RULES.brEtf.test(t) || INV_TICKER_RULES.brUnits.test(t)) return 'Ações Brasil';
+            if (INV_TICKER_RULES.fiiEtf.test(t)) return 'FIIs / Imóveis';
+            if (/^[A-Z]{4}11$/.test(t)) return currentCls === 'ETFs' ? 'Exterior / EUA' : 'FIIs / Imóveis';
+            if (/^[A-Z]{4}[3456]$/.test(t)) return 'Ações Brasil';
+            return currentCls && INV_CLASS_KEYS.includes(currentCls) ? currentCls : '';
+        }
+
+        function autoDetectAssetNatureFromInput() {
+            const ticker = (document.getElementById('inv-ticker')?.value || '').trim().toUpperCase();
+            const sel = document.getElementById('inv-class');
+            if (!ticker || !sel) return;
+            const inferred = inferAssetNatureFromTicker(ticker, '');
+            if (inferred && INV_CLASS_KEYS.includes(inferred)) {
+                sel.value = inferred;
+            }
+        }
+
+        function isManualFixedAsset(asset) {
+            if (!asset) return false;
+            const t = String(asset.ticker || '').trim().toUpperCase();
+            if (asset.cls === 'Reserva / Caixa' || asset.cls === 'Renda Fixa') {
+                return !/^[A-Z]{4}\d{1,2}$/.test(t);
+            }
+            return false;
+        }
+
+        function isBroadOrDefensiveClass(cls) {
+            return ['Renda Fixa', 'Reserva / Caixa', 'Ouro & Metais', 'Exterior / EUA'].includes(cls);
+        }
+
+        function migrateLegacyInvestmentClasses() {
+            (appState.investments || []).forEach(a => {
+                if (!a) return;
+                if (INV_CLASS_KEYS.includes(a.cls)) return;
+                if (a.cls === 'Ações') {
+                    a.cls = inferAssetNatureFromTicker(a.ticker, 'Ações Brasil') || 'Ações Brasil';
+                } else if (a.cls === 'FIIs') {
+                    a.cls = 'FIIs / Imóveis';
+                } else if (a.cls === 'ETFs') {
+                    a.cls = inferAssetNatureFromTicker(a.ticker, 'ETFs') || 'Exterior / EUA';
+                } else {
+                    a.cls = inferAssetNatureFromTicker(a.ticker, '') || 'Ações Brasil';
+                }
+            });
+
+            if (!appState.invTargets || typeof appState.invTargets !== 'object') {
+                appState.invTargets = {};
+            }
+            const t = appState.invTargets;
+            const hasNewKeys = INV_CLASS_KEYS.some(k => k !== 'Renda Fixa' && t[k] !== undefined);
+            if (!hasNewKeys && (t['Ações'] !== undefined || t['FIIs'] !== undefined || t['ETFs'] !== undefined)) {
+                t['Ações Brasil'] = Number(t['Ações'] ?? 25);
+                t['FIIs / Imóveis'] = Number(t['FIIs'] ?? 20);
+                t['Exterior / EUA'] = Number(t['ETFs'] ?? 20);
+                t['Renda Fixa'] = Number(t['Renda Fixa'] ?? 20);
+                t['Ouro & Metais'] = 10;
+                t['Cripto'] = 5;
+                t['Reserva / Caixa'] = 0;
+            }
+            delete t['Ações'];
+            delete t['FIIs'];
+            delete t['ETFs'];
+            const defaults = { 'Ações Brasil': 25, 'Exterior / EUA': 20, 'FIIs / Imóveis': 20, 'Renda Fixa': 20, 'Ouro & Metais': 10, 'Cripto': 5, 'Reserva / Caixa': 0 };
+            INV_CLASS_KEYS.forEach(k => {
+                if (t[k] === undefined || isNaN(Number(t[k]))) t[k] = defaults[k];
+            });
+        }
+
         function ensureInvExtras() {
             if (!Array.isArray(appState.invDividends)) appState.invDividends = [];
             if (!Array.isArray(appState.invContributions)) appState.invContributions = [];
             if (!Array.isArray(appState.invHistory)) appState.invHistory = [];
             if (!appState.invStrategy) appState.invStrategy = 'equilibrado';
+            migrateLegacyInvestmentClasses();
         }
 
         function syncAutoCurrentMonthDividends() {
             ensureInvExtras();
             const monthLabel = getCurrentMonthLabel();
-            // Remove somente projeções automáticas ("auto aporte/DY") do mês atual; preserva lançamentos manuais e reais B3
             appState.invDividends = appState.invDividends.filter(d => !(d.month === monthLabel && d.source === 'auto carteira'));
 
             appState.investments.forEach(asset => {
                 if (!asset.dy || asset.dy <= 0 || !asset.qty || asset.qty <= 0) return;
-                // Se já existe lançamento manual ou real B3 para este ativo neste mês, não duplica
                 const hasManualOrReal = appState.invDividends.some(d =>
                     d.month === monthLabel && d.ticker === asset.ticker && d.source !== 'auto carteira'
                 );
@@ -6905,12 +7226,22 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                         id: 'div_auto_' + asset.id + '_' + monthLabel,
                         month: monthLabel,
                         ticker: asset.ticker,
-                        type: asset.cls === 'FIIs' ? 'Rendimento FII' : (asset.cls === 'Renda Fixa' ? 'Renda Fixa' : 'Dividendo'),
+                        type: asset.cls === 'FIIs / Imóveis' ? 'Rendimento FII' : ((asset.cls === 'Renda Fixa' || asset.cls === 'Reserva / Caixa') ? 'Renda Fixa' : 'Dividendo'),
                         value: Number(monthlyVal.toFixed(2)),
                         source: 'auto carteira'
                     });
                 }
             });
+        }
+
+        function updateAssetClassManual(id, newCls) {
+            const a = appState.investments.find(x => x.id === id);
+            if (!a || !INV_CLASS_KEYS.includes(newCls)) return;
+            a.cls = newCls;
+            syncAutoCurrentMonthDividends();
+            renderInvestmentsAll();
+            scheduleSaveState();
+            showToast(`${a.ticker} reclassificado como "${newCls}". Balanceamento e gráficos atualizados!`, 'success');
         }
 
         function handleAddAsset(e) {
@@ -7091,12 +7422,16 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             showToast(`Aporte em ${a.ticker} (${formatBRL(aporteTotal)}) registrado! PM e proventos atualizados.`, 'success');
         }
 
-        function updateTargetAllocation() {
-            const classes = ['Ações', 'FIIs', 'ETFs', 'Renda Fixa'];
-            classes.forEach(c => {
-                const el = document.getElementById(`target-${c}`);
-                if (el) appState.invTargets[c] = parseFloat(el.value) || 0;
-            });
+        function updateTargetAllocation(clsKey, val) {
+            ensureInvExtras();
+            if (clsKey) {
+                appState.invTargets[clsKey] = Math.max(0, Math.min(100, parseFloat(val) || 0));
+            } else {
+                INV_CLASS_KEYS.forEach((c, idx) => {
+                    const el = document.getElementById(`target-cls-${idx}`);
+                    if (el) appState.invTargets[c] = Math.max(0, Math.min(100, parseFloat(el.value) || 0));
+                });
+            }
             renderRebalancePanel();
             renderInvestmentCharts();
             scheduleSaveState();
@@ -7151,13 +7486,6 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
         function renderInvestmentsAll() {
             ensureInvExtras();
-            const classes = ['Ações', 'FIIs', 'ETFs', 'Renda Fixa'];
-            classes.forEach(c => {
-                const el = document.getElementById(`target-${c}`);
-                if (el && appState.invTargets && appState.invTargets[c] !== undefined) {
-                    el.value = appState.invTargets[c];
-                }
-            });
             const stratSel = document.getElementById('inv-ai-strategy');
             if (stratSel && appState.invStrategy) stratSel.value = appState.invStrategy;
 
@@ -7209,9 +7537,11 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         }
 
         function renderRebalancePanel() {
-            const classes = ['Ações', 'FIIs', 'ETFs', 'Renda Fixa'];
-            const byClass = { 'Ações': 0, 'FIIs': 0, 'ETFs': 0, 'Renda Fixa': 0 };
-            const dyByClass = { 'Ações': 0, 'FIIs': 0, 'ETFs': 0, 'Renda Fixa': 0 };
+            ensureInvExtras();
+            const classes = INV_CLASS_KEYS;
+            const byClass = {};
+            const dyByClass = {};
+            classes.forEach(c => { byClass[c] = 0; dyByClass[c] = 0; });
             let totalLive = 0, totalAnnualDiv = 0;
 
             appState.investments.forEach(a => {
@@ -7219,25 +7549,58 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 totalLive += pos;
                 const d = pos * ((a.dy || 0) / 100);
                 totalAnnualDiv += d;
-                if (byClass[a.cls] !== undefined) {
-                    byClass[a.cls] += pos;
-                    dyByClass[a.cls] += d;
-                }
+                const k = INV_CLASS_KEYS.includes(a.cls) ? a.cls : 'Ações Brasil';
+                byClass[k] += pos;
+                dyByClass[k] += d;
             });
 
-            const aporte = Math.max(0, parseFloat(document.getElementById('inv-aporte-input').value) || 0);
+            const aporte = Math.max(0, parseFloat(document.getElementById('inv-aporte-input')?.value) || 0);
             const futureTotal = totalLive + aporte;
-            const targetSum = classes.reduce((acc, c) => acc + (appState.invTargets[c] || 0), 0) || 100;
+            const rawTargetSum = classes.reduce((acc, c) => acc + (Number(appState.invTargets[c]) || 0), 0);
+            const targetSum = rawTargetSum > 0 ? rawTargetSum : 100;
+
+            const sumBadge = document.getElementById('inv-target-sum-badge');
+            if (sumBadge) {
+                const ok = Math.abs(rawTargetSum - 100) < 0.01;
+                sumBadge.textContent = `Soma das metas: ${rawTargetSum.toFixed(0)}%`;
+                sumBadge.className = ok
+                    ? 'px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-300'
+                    : 'px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-[11px] font-mono text-amber-300';
+            }
+
+            const gridEl = document.getElementById('inv-targets-grid');
+            if (gridEl) {
+                if (gridEl.children.length !== INV_ASSET_CLASSES.length) {
+                    gridEl.innerHTML = INV_ASSET_CLASSES.map((meta, idx) => `
+                        <div class="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800 space-y-1.5">
+                            <div class="flex justify-between items-center gap-1 text-[11px]">
+                                <span class="${meta.textCls} font-semibold truncate" title="${escapeHtml(meta.key)}">${escapeHtml(meta.short)}</span>
+                                <span id="rebal-curr-${idx}" class="font-mono text-[10px] text-slate-400 shrink-0">0%</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <span class="text-[10px] text-slate-500">Meta</span>
+                                <input id="target-cls-${idx}" type="number" min="0" max="100" value="${Number(appState.invTargets[meta.key] || 0)}" oninput="updateTargetAllocation('${meta.key}', this.value)" class="w-14 bg-slate-900 text-xs font-mono text-white px-1.5 py-1 rounded border border-slate-700 focus:outline-none focus:border-violet-500">
+                                <span class="text-[11px] text-slate-400">%</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                INV_ASSET_CLASSES.forEach((meta, idx) => {
+                    const currPct = totalLive > 0 ? (byClass[meta.key] / totalLive) * 100 : 0;
+                    const elCurr = document.getElementById(`rebal-curr-${idx}`);
+                    if (elCurr) elCurr.textContent = `${currPct.toFixed(1)}%`;
+                    const elInp = document.getElementById(`target-cls-${idx}`);
+                    if (elInp && document.activeElement !== elInp) {
+                        elInp.value = Number(appState.invTargets[meta.key] || 0);
+                    }
+                });
+            }
 
             const deficits = {};
             let totalPositiveDeficit = 0;
 
             classes.forEach(c => {
-                const currPct = totalLive > 0 ? (byClass[c] / totalLive) * 100 : 0;
-                const elCurr = document.getElementById(`rebal-curr-${c}`);
-                if (elCurr) elCurr.textContent = `Atual: ${currPct.toFixed(1)}%`;
-
-                const normTarget = (appState.invTargets[c] || 0) / targetSum;
+                const normTarget = (Number(appState.invTargets[c]) || 0) / targetSum;
                 const idealVal = futureTotal * normTarget;
                 const diff = idealVal - byClass[c];
                 deficits[c] = diff;
@@ -7247,8 +7610,10 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const portfolioDyAvg = totalLive > 0 ? (totalAnnualDiv / totalLive) : 0.09;
             let projectedAddedMonthlyDiv = 0;
 
+            const activeClasses = INV_ASSET_CLASSES.filter(m => (Number(appState.invTargets[m.key]) || 0) > 0 || byClass[m.key] > 0);
             const container = document.getElementById('rebalance-recommendations');
-            container.innerHTML = classes.map(c => {
+            container.innerHTML = activeClasses.map(meta => {
+                const c = meta.key;
                 const diff = deficits[c];
                 const suggestedAporte = (diff > 0 && totalPositiveDeficit > 0) ? (diff / totalPositiveDeficit) * aporte : 0;
                 const clsDy = byClass[c] > 0 ? (dyByClass[c] / byClass[c]) : portfolioDyAvg;
@@ -7263,8 +7628,8 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
                 return `
                     <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-white">${c}</span>
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-xs font-bold ${meta.textCls} truncate">${escapeHtml(c)}</span>
                             ${statusBadge}
                         </div>
                         <p class="text-[11px] text-slate-400">Posição: <span class="font-mono text-slate-200">${formatBRL(byClass[c])}</span></p>
@@ -7282,80 +7647,81 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                     const newMonthly = (totalAnnualDiv / 12) + projectedAddedMonthlyDiv;
                     impactLbl.innerHTML = `Simulando aporte de <strong class="font-mono text-emerald-400">${formatBRL(aporte)}</strong>: ganho estimado de <strong class="font-mono text-violet-300">+${formatBRL(projectedAddedMonthlyDiv)}/mês</strong> → projeção de <strong class="font-mono text-white">${formatBRL(newMonthly)}/mês</strong>.`;
                 } else {
-                    impactLbl.textContent = 'Defina suas metas por classe e simule seu aporte para ver a distribuição e o ganho de renda passiva.';
+                    impactLbl.textContent = 'Defina suas metas por natureza econômica (Ações BR, Exterior, FIIs, Renda Fixa, Ouro, Cripto, Caixa) e simule seu aporte.';
                 }
             }
         }
 
         // --- Agente IA de Investimentos & Sugestão Inteligente de Aportes ---
         function buildLocalInvestmentAiPlan(aporte, strategy) {
-            const classes = ['Ações', 'FIIs', 'ETFs', 'Renda Fixa'];
+            ensureInvExtras();
+            const classes = INV_CLASS_KEYS;
             const assets = appState.investments || [];
             if (assets.length === 0) {
                 return {
                     engine: 'local',
-                    diagnosis: 'Sua carteira ainda está vazia. Cadastre seus ativos abaixo ou defina suas metas para começar.',
-                    alerts: ['Comece construindo uma reserva em Renda Fixa de liquidez diária antes de concentrar em renda variável.'],
+                    diagnosis: 'Sua carteira ainda está vazia. Cadastre seus ativos abaixo ou defina suas metas por natureza econômica para começar.',
+                    alerts: ['Comece construindo uma reserva em Renda Fixa / Caixa antes de concentrar em renda variável.'],
                     allocations: [],
-                    tips: ['Preencha o DY% anual de cada ativo para ativar o cálculo automático de proventos mensais.']
+                    tips: ['Ao digitar tickers como GOLB11, IVVB11, HASH11 ou IMAB11, o LIFEPACS classifica automaticamente a natureza real do ativo.']
                 };
             }
 
             const totalLive = assets.reduce((acc, a) => acc + (a.qty * a.live), 0);
             const totalCost = assets.reduce((acc, a) => acc + (a.qty * a.avg), 0);
-            const byClass = { 'Ações': 0, 'FIIs': 0, 'ETFs': 0, 'Renda Fixa': 0 };
-            assets.forEach(a => { if (byClass[a.cls] !== undefined) byClass[a.cls] += (a.qty * a.live); });
+            const byClass = {};
+            classes.forEach(c => { byClass[c] = 0; });
+            assets.forEach(a => {
+                const k = INV_CLASS_KEYS.includes(a.cls) ? a.cls : 'Ações Brasil';
+                byClass[k] += (a.qty * a.live);
+            });
 
-            const targetSum = classes.reduce((acc, c) => acc + (appState.invTargets[c] || 0), 0) || 100;
+            const targetSum = classes.reduce((acc, c) => acc + (Number(appState.invTargets[c]) || 0), 0) || 100;
             const futureTotal = totalLive + aporte;
             const classDeficits = {};
             let totalPosDef = 0;
             classes.forEach(c => {
-                const ideal = futureTotal * ((appState.invTargets[c] || 0) / targetSum);
+                const ideal = futureTotal * ((Number(appState.invTargets[c]) || 0) / targetSum);
                 const def = ideal - byClass[c];
                 classDeficits[c] = def;
                 if (def > 0) totalPosDef += def;
             });
 
-            // Alertas de concentração e carteira
             const alerts = [];
             assets.forEach(a => {
                 const pos = a.qty * a.live;
                 const weight = totalLive > 0 ? (pos / totalLive) * 100 : 0;
-                if (weight >= 25 && a.cls !== 'Renda Fixa' && a.cls !== 'ETFs') {
-                    alerts.push(`${a.ticker} representa ${weight.toFixed(1)}% da carteira (concentração elevada).`);
+                if (weight >= 25 && !isBroadOrDefensiveClass(a.cls)) {
+                    alerts.push(`${a.ticker} (${a.cls}) representa ${weight.toFixed(1)}% da carteira (concentração elevada).`);
                 }
             });
-            const missingDy = assets.filter(a => !a.dy || a.dy <= 0).length;
+            const missingDy = assets.filter(a => (!a.dy || a.dy <= 0) && !['Ouro & Metais', 'Cripto'].includes(a.cls)).length;
             if (missingDy > 0) {
-                alerts.push(`${missingDy} ativo(s) sem DY% preenchido — preencha na tabela para refinar o cálculo de proventos.`);
+                alerts.push(`${missingDy} ativo(s) geradores de renda sem DY% preenchido — ajuste na tabela para refinar os proventos.`);
             }
 
-            // Pontuação quantitativa ativo por ativo
             const scored = assets.map(a => {
                 const pos = a.qty * a.live;
                 const weight = totalLive > 0 ? (pos / totalLive) * 100 : 0;
                 const diffPct = a.avg > 0 ? ((a.live - a.avg) / a.avg) * 100 : 0;
                 const clsNeed = classDeficits[a.cls] > 0 ? (classDeficits[a.cls] / (totalPosDef || 1)) : 0;
 
-                let score = 10 + (clsNeed * 60);
-                // Penaliza alta concentração individual
-                if (weight > 22 && a.cls !== 'Renda Fixa') score -= (weight - 22) * 1.4;
-                // Recompensa desconto frente ao PM
+                let score = 10 + (clsNeed * 65);
+                if (weight > 22 && !isBroadOrDefensiveClass(a.cls)) score -= (weight - 22) * 1.4;
                 if (diffPct < 0) score += Math.min(20, Math.abs(diffPct) * 1.3);
 
                 if (strategy === 'renda') {
                     score += (a.dy || 0) * 2.4;
-                    if (a.cls === 'FIIs') score += 10;
+                    if (a.cls === 'FIIs / Imóveis') score += 12;
+                    if (a.cls === 'Ouro & Metais' || a.cls === 'Cripto') score -= 8;
                 } else if (strategy === 'crescimento') {
-                    if (a.cls === 'Ações' || a.cls === 'ETFs') score += 14;
+                    if (['Ações Brasil', 'Exterior / EUA', 'Cripto'].includes(a.cls)) score += 14;
                     if (diffPct < -2) score += 10;
                 } else if (strategy === 'defensivo') {
-                    if (a.cls === 'Renda Fixa') score += 28;
-                    if (a.cls === 'ETFs') score += 8;
+                    if (a.cls === 'Renda Fixa' || a.cls === 'Reserva / Caixa') score += 26;
+                    if (a.cls === 'Ouro & Metais') score += 16;
                 } else {
-                    // Equilibrado
-                    score += (a.dy || 0) * 0.9;
+                    score += (a.dy || 0) * 0.85;
                 }
 
                 return { asset: a, score: Math.max(1, score), weight, diffPct, clsNeed };
@@ -7366,14 +7732,15 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const allocations = picks.map(p => {
                 const amount = Number(((p.score / scoreSum) * aporte).toFixed(2));
                 const price = p.asset.live || p.asset.avg || 1;
-                const estQty = (p.asset.cls === 'Renda Fixa') ? Number((amount / price).toFixed(2)) : Math.max(0, Math.floor(amount / price));
+                const estQty = isManualFixedAsset(p.asset) ? Number((amount / price).toFixed(2)) : Math.max(0, Math.floor(amount / price));
                 const monthlyGain = (amount * ((p.asset.dy || 0) / 100)) / 12;
 
                 const reasons = [];
-                if (p.clsNeed > 0.15) reasons.push(`classe ${p.asset.cls} abaixo da meta`);
-                if (p.diffPct <= -2) reasons.push(`${Math.abs(p.diffPct).toFixed(1)}% abaixo do seu PM`);
+                if (p.clsNeed > 0.12) reasons.push(`${p.asset.cls} abaixo da meta`);
+                if (p.diffPct <= -2) reasons.push(`${Math.abs(p.diffPct).toFixed(1)}% abaixo do PM`);
                 if ((p.asset.dy || 0) >= 8) reasons.push(`DY atrativo (${p.asset.dy}%)`);
-                if (p.weight < 12) reasons.push(`ajuda a diversificar (peso atual ${p.weight.toFixed(1)}%)`);
+                if (p.asset.cls === 'Ouro & Metais' && strategy === 'defensivo') reasons.push('proteção / reserva de valor');
+                if (p.weight < 12) reasons.push(`ajuda a diversificar (peso ${p.weight.toFixed(1)}%)`);
 
                 return {
                     id: p.asset.id,
@@ -7382,7 +7749,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                     amount,
                     estQty,
                     monthlyGain,
-                    reason: reasons.length ? reasons.join(' • ') : `melhor equilíbrio para estratégia ${strategy}`
+                    reason: reasons.length ? reasons.join(' • ') : `Equilibra a natureza ${p.asset.cls}`
                 };
             });
 
@@ -7391,14 +7758,14 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
             return {
                 engine: 'local',
-                diagnosis: `Carteira de ${formatBRL(totalLive)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}% vs custo) em ${assets.length} ativos. Alocação otimizada para estratégia "${strategy}" priorizando rebalanceamento sem vender ativos.`,
+                diagnosis: `Carteira de ${formatBRL(totalLive)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}% vs custo) em ${assets.length} ativos classificados por natureza econômica. Alocação otimizada para "${strategy}".`,
                 alerts,
                 allocations,
                 tips: [
                     totalMonthlyGain > 0
                         ? `Seguindo esta distribuição de ${formatBRL(aporte)}, sua renda passiva sobe cerca de +${formatBRL(totalMonthlyGain)}/mês.`
-                        : 'Adicione o DY% nos ativos para ver exatamente quanto cada aporte adiciona em proventos mensais.',
-                    'Conecte sua chave gratuita do Gemini em "IA" para análises qualitativas mais profundas de setores e riscos.'
+                        : 'Ouro (GOLB11/GOLD11), Exterior (IVVB11), Cripto e Renda Fixa são balanceados separadamente pela sua natureza econômica.',
+                    'Use o seletor na tabela abaixo para ajustar a natureza de qualquer ativo em 1 clique.'
                 ]
             };
         }
@@ -7414,7 +7781,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 patrimonioTotalBRL: Number(totalLive.toFixed(2)),
                 ativos: assets.map(a => ({
                     ticker: a.ticker,
-                    classe: a.cls,
+                    naturezaEconomica: a.cls,
                     qtd: a.qty,
                     precoMedio: a.avg,
                     cotacaoAtual: a.live,
@@ -7445,7 +7812,7 @@ ${JSON.stringify(payload)}`;
                 const match = assets.find(a => a.ticker.toUpperCase() === String(item.ticker || '').toUpperCase());
                 const amount = Number(item.amount) || 0;
                 const price = match ? (match.live || match.avg || 1) : 1;
-                const estQty = match ? (match.cls === 'Renda Fixa' ? Number((amount / price).toFixed(2)) : Math.max(0, Math.floor(amount / price))) : 0;
+                const estQty = match ? (isManualFixedAsset(match) ? Number((amount / price).toFixed(2)) : Math.max(0, Math.floor(amount / price))) : 0;
                 const monthlyGain = match ? ((amount * ((match.dy || 0) / 100)) / 12) : 0;
                 return {
                     id: match ? match.id : null,
@@ -7591,10 +7958,13 @@ ${JSON.stringify(payload)}`;
                 const pos = a.qty * a.live;
                 const monthlyDiv = (pos * ((a.dy || 0) / 100)) / 12;
                 const diffPct = a.avg > 0 ? ((a.live - a.avg) / a.avg) * 100 : 0;
-                const isFixed = a.cls === 'Renda Fixa';
+                const isFixed = isManualFixedAsset(a);
+                const clsMeta = INV_ASSET_CLASSES.find(c => c.key === a.cls) || INV_ASSET_CLASSES[0];
                 let signal = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">MANTER</span>';
-                if (isFixed) {
+                if (isFixed || a.cls === 'Reserva / Caixa') {
                     signal = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300">LIQUIDEZ</span>';
+                } else if (a.cls === 'Ouro & Metais') {
+                    signal = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-yellow-500/15 text-yellow-300">PROTEÇÃO</span>';
                 } else if (diffPct <= -3) {
                     signal = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300">ABAIXO PM</span>';
                 } else if (diffPct >= 15) {
@@ -7609,7 +7979,11 @@ ${JSON.stringify(payload)}`;
                                 ${escapeHtml(a.ticker)}
                             </span>
                         </td>
-                        <td class="py-2.5 px-3 text-slate-300 whitespace-nowrap">${escapeHtml(a.cls)}</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">
+                            <select onchange="updateAssetClassManual('${a.id}', this.value)" title="Alterar natureza econômica do ativo" class="bg-slate-950 ${clsMeta.textCls} text-[11px] font-semibold px-2 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
+                                ${INV_ASSET_CLASSES.map(c => `<option value="${escapeHtml(c.key)}" ${a.cls === c.key ? 'selected' : ''} class="bg-slate-900 text-slate-200">${escapeHtml(c.key)}</option>`).join('')}
+                            </select>
+                        </td>
                         <td class="py-2.5 px-3 text-right">
                             <input type="number" step="0.0001" value="${a.qty}" onchange="updateAssetQtyManual('${a.id}', this.value)" class="w-20 text-right bg-slate-950 text-xs font-mono text-slate-200 px-2 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
                         </td>
@@ -7654,15 +8028,17 @@ ${JSON.stringify(payload)}`;
             const evoCanvas = document.getElementById('inv-evolution-chart');
             if (!allocCanvas || !evoCanvas) return;
 
-            const classes = ['Ações', 'FIIs', 'ETFs', 'Renda Fixa'];
-            const byClass = { 'Ações': 0, 'FIIs': 0, 'ETFs': 0, 'Renda Fixa': 0 };
+            const classes = INV_CLASS_KEYS;
+            const byClass = {};
+            classes.forEach(c => { byClass[c] = 0; });
             let total = 0, totalCost = 0, annualDiv = 0;
             appState.investments.forEach(a => {
                 const pos = a.qty * a.live;
                 total += pos;
                 totalCost += a.qty * a.avg;
                 annualDiv += pos * ((a.dy || 0) / 100);
-                if (byClass[a.cls] !== undefined) byClass[a.cls] += pos;
+                const k = INV_CLASS_KEYS.includes(a.cls) ? a.cls : 'Ações Brasil';
+                byClass[k] += pos;
             });
 
             const fmtBRLTick = (v) => 'R$ ' + Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
@@ -7734,16 +8110,18 @@ ${JSON.stringify(payload)}`;
                     }
                 });
             } else {
-                if (lTitle) lTitle.textContent = 'Alocação Atual vs Meta (%)';
-                const actualPcts = classes.map(c => total > 0 ? Number(((byClass[c] / total) * 100).toFixed(1)) : 0);
-                const targetPcts = classes.map(c => appState.invTargets[c] || 0);
+                if (lTitle) lTitle.textContent = 'Alocação por Natureza vs Meta (%)';
+                const activeMeta = INV_ASSET_CLASSES.filter(m => byClass[m.key] > 0 || (Number(appState.invTargets[m.key]) || 0) > 0);
+                const chartClasses = activeMeta.length ? activeMeta : INV_ASSET_CLASSES.slice(0, 5);
+                const actualPcts = chartClasses.map(m => total > 0 ? Number(((byClass[m.key] / total) * 100).toFixed(1)) : 0);
+                const targetPcts = chartClasses.map(m => Number(appState.invTargets[m.key]) || 0);
                 invAllocChart = new Chart(allocCanvas, {
                     type: 'bar',
                     data: {
-                        labels: classes,
+                        labels: chartClasses.map(m => m.short),
                         datasets: [
-                            { label: 'Atual (%)', data: actualPcts, backgroundColor: '#8b5cf6', borderRadius: 6 },
-                            { label: 'Meta (%)', data: targetPcts, backgroundColor: 'rgba(34, 211, 238, 0.35)', borderColor: '#22d3ee', borderWidth: 1, borderRadius: 6 }
+                            { label: 'Atual (%)', data: actualPcts, backgroundColor: chartClasses.map(m => m.hex), borderRadius: 6 },
+                            { label: 'Meta (%)', data: targetPcts, backgroundColor: 'rgba(148, 163, 184, 0.28)', borderColor: '#cbd5e1', borderWidth: 1, borderRadius: 6 }
                         ]
                     },
                     options: {
@@ -7754,7 +8132,7 @@ ${JSON.stringify(payload)}`;
                             tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y}%` } }
                         },
                         scales: {
-                            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
                             y: { max: 100, ticks: { color: '#94a3b8', callback: (v) => v + '%' }, grid: { color: 'rgba(51,65,85,0.4)' } }
                         }
                     }
@@ -7968,7 +8346,7 @@ ${JSON.stringify(payload)}`;
         }
 
         async function fetchAllLiveQuotes() {
-            const targets = appState.investments.filter(a => a.cls !== 'Renda Fixa');
+            const targets = appState.investments.filter(a => !isManualFixedAsset(a));
             if (targets.length === 0) {
                 showToast('Adicione ações, FIIs ou ETFs primeiro.', 'info');
                 return;
@@ -8086,7 +8464,7 @@ ${JSON.stringify(payload)}`;
                 let sourceTag = 'estimado';
 
                 // 1. Para ativos de bolsa, tenta buscar dividendo real pago no mês
-                if (asset.cls !== 'Renda Fixa') {
+                if (!isManualFixedAsset(asset)) {
                     const realRes = await queryMonthlyDividendPerShare(asset.ticker, targetYear, targetMonth);
                     if (realRes && realRes.amount > 0) {
                         paidVal = realRes.amount * asset.qty;
@@ -8110,7 +8488,7 @@ ${JSON.stringify(payload)}`;
                         id: 'div_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                         month: monthLabel,
                         ticker: asset.ticker,
-                        type: asset.cls === 'FIIs' ? 'Rendimento FII' : (asset.cls === 'Renda Fixa' ? 'Renda Fixa' : 'Dividendo'),
+                        type: asset.cls === 'FIIs / Imóveis' ? 'Rendimento FII' : ((asset.cls === 'Renda Fixa' || asset.cls === 'Reserva / Caixa') ? 'Renda Fixa' : 'Dividendo'),
                         value: Number(paidVal.toFixed(2)),
                         source: sourceTag
                     });
@@ -10804,6 +11182,9 @@ ${JSON.stringify(ctx)}`;
                 scheduleDate: loaded.scheduleDate || '',
                 calendarEvents: Array.isArray(loaded.calendarEvents) ? loaded.calendarEvents : [],
                 calendarLastImport: loaded.calendarLastImport || '',
+                calendarSyncUrl: loaded.calendarSyncUrl || '',
+                calendarAutoSync: loaded.calendarAutoSync !== undefined ? Boolean(loaded.calendarAutoSync) : true,
+                calendarIncludeAll: loaded.calendarIncludeAll !== undefined ? Boolean(loaded.calendarIncludeAll) : true,
                 invDividends: Array.isArray(loaded.invDividends) ? loaded.invDividends : [],
                 invContributions: Array.isArray(loaded.invContributions) ? loaded.invContributions : [],
                 invStrategy: loaded.invStrategy || 'equilibrado',
@@ -10847,6 +11228,10 @@ ${JSON.stringify(ctx)}`;
             if (appState.health?.autoSyncOnOpen && appState.health?.syncUrl && !window._healthAutoSyncedOnce) {
                 window._healthAutoSyncedOnce = true;
                 setTimeout(() => syncHealthNow(true), 1200);
+            }
+            if (appState.calendarAutoSync && appState.calendarSyncUrl && !window._gcalAutoSyncedOnce) {
+                window._gcalAutoSyncedOnce = true;
+                setTimeout(() => syncGoogleCalendarNow(true), 1000);
             }
         }
 
