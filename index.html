@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=17">
+    <link rel="manifest" href="./manifest.webmanifest?v=18">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -529,10 +529,10 @@
                         <h2 class="text-base font-semibold text-white flex items-center gap-2">
                             <i class="fa-solid fa-calendar-day text-cyan-400"></i> Cronograma Diário <span class="text-xs font-normal text-cyan-400">• Time-Blocking</span>
                         </h2>
-                        <p class="text-[11px] text-slate-400">Blocos horários do dia sincronizados automaticamente com seus plantões de hoje</p>
+                        <p id="agenda-ics-status" class="text-[11px] text-slate-400">Blocos horários do dia sincronizados automaticamente com seus plantões e calendário .ics</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <label title="Importe o arquivo .ics exportado do Google Agenda, Apple Calendar ou Outlook" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5">
+                        <label title="Importe o arquivo .ics exportado do Google Agenda, Apple Calendar ou Outlook — eventos futuros ficam salvos e atualizam automaticamente todo dia" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-calendar-plus"></i> Importar .ics
                             <input type="file" accept=".ics,.ical,.ifb,.icalendar,text/calendar" onchange="importGoogleCalendarICS(event)" class="hidden">
                         </label>
@@ -543,18 +543,33 @@
                 </div>
 
                 <form onsubmit="addScheduleItem(event)" class="grid grid-cols-12 gap-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
-                    <input id="sched-time" type="time" value="14:00" required class="col-span-4 sm:col-span-2 bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
-                    <input id="sched-title" type="text" placeholder="Compromisso, tarefa ou bloco de foco..." required class="col-span-8 sm:col-span-5 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
-                    <select id="sched-tag" class="col-span-7 sm:col-span-3 bg-slate-900 text-xs text-slate-200 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
-                        <option value="Trabalho">Trabalho</option>
-                        <option value="Plantão">Plantão</option>
-                        <option value="Estudo">Estudo</option>
-                        <option value="Saúde">Saúde / Treino</option>
-                        <option value="Pessoal">Pessoal</option>
-                    </select>
-                    <button type="submit" class="col-span-5 sm:col-span-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
-                        + Bloco
-                    </button>
+                    <div class="col-span-6 sm:col-span-2 flex flex-col gap-0.5">
+                        <label class="text-[9.5px] uppercase text-slate-500 pl-1">Início</label>
+                        <input id="sched-time" type="time" value="14:00" required class="w-full bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div class="col-span-6 sm:col-span-2 flex flex-col gap-0.5">
+                        <label class="text-[9.5px] uppercase text-slate-500 pl-1">Fim (opc.)</label>
+                        <input id="sched-end-time" type="time" value="15:00" class="w-full bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div class="col-span-12 sm:col-span-4 flex flex-col gap-0.5">
+                        <label class="text-[9.5px] uppercase text-slate-500 pl-1">Evento / Bloco</label>
+                        <input id="sched-title" type="text" placeholder="Compromisso, tarefa ou bloco de foco..." required class="w-full bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                    </div>
+                    <div class="col-span-7 sm:col-span-2 flex flex-col gap-0.5">
+                        <label class="text-[9.5px] uppercase text-slate-500 pl-1">Categoria</label>
+                        <select id="sched-tag" class="w-full bg-slate-900 text-xs text-slate-200 px-2 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
+                            <option value="Trabalho">Trabalho</option>
+                            <option value="Plantão">Plantão</option>
+                            <option value="Estudo">Estudo</option>
+                            <option value="Saúde">Saúde / Treino</option>
+                            <option value="Pessoal">Pessoal</option>
+                        </select>
+                    </div>
+                    <div class="col-span-5 sm:col-span-2 flex flex-col justify-end">
+                        <button type="submit" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
+                            + Bloco
+                        </button>
+                    </div>
                 </form>
 
                 <div id="daily-schedule-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
@@ -2604,6 +2619,9 @@
                     { id: 'h4', label: 'Sono de qualidade (7h+)', done: false }
                 ],
                 schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
+                scheduleDate: '',
+                calendarEvents: [],
+                calendarLastImport: '',
                 tasks: [],
                 workServices: [],
                 workMonthlyGoal: 0,
@@ -3025,7 +3043,7 @@
                 done: false,
                 isAutoShift: true
             }));
-            const sortedSched = [...appState.schedule].sort((a, b) => a.time.localeCompare(b.time));
+            const sortedSched = sortScheduleItems(appState.schedule);
             const combinedSched = [...todayShifts, ...sortedSched];
             const nextPending = combinedSched.find(item => !item.done);
             const pendingSchedCount = sortedSched.filter(s => !s.done).length;
@@ -3041,7 +3059,7 @@
             const nextMetaEl = document.getElementById('ov-kpi-next-meta');
             if (nextBlockEl && nextMetaEl) {
                 if (nextPending) {
-                    nextBlockEl.textContent = `${nextPending.time} · ${nextPending.title}`;
+                    nextBlockEl.textContent = `${formatScheduleTimeRange(nextPending)} · ${nextPending.title}`;
                     nextMetaEl.textContent = `${doneSched} de ${totalSched} blocos concluídos hoje`;
                 } else {
                     nextBlockEl.textContent = totalSched > 0 ? 'Cronograma concluído!' : 'Agenda livre hoje';
@@ -3108,7 +3126,7 @@
                                 ${item.isAutoShift
                                     ? `<i class="fa-solid fa-stethoscope text-emerald-400 text-xs shrink-0"></i>`
                                     : `<input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleScheduleItem('${item.id}')" class="accent-cyan-500 w-4 h-4 cursor-pointer shrink-0">`}
-                                <span class="text-xs font-mono font-bold ${item.isAutoShift ? 'text-emerald-300' : 'text-cyan-400'} shrink-0">${escapeHtml(item.time)}</span>
+                                <span class="text-xs font-mono font-bold ${item.isAutoShift ? 'text-emerald-300' : 'text-cyan-400'} shrink-0 whitespace-nowrap">${escapeHtml(formatScheduleTimeRange(item))}</span>
                                 <span class="text-xs sm:text-sm font-medium ${item.done ? 'line-through text-slate-500' : 'text-slate-100'} truncate">${escapeHtml(item.title)}</span>
                             </div>
                             <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-slate-400 shrink-0">${escapeHtml(item.tag)}</span>
@@ -3581,21 +3599,53 @@
         }
 
         // --- Cronograma Diário ---
+        function formatScheduleTimeRange(item) {
+            if (!item) return '';
+            if (item.isAllDay || item.time === 'Dia todo') return 'Dia todo';
+            const start = String(item.time || '').trim();
+            const end = String(item.endTime || '').trim();
+            if (start && end && end !== start) return `${start} – ${end}`;
+            return start;
+        }
+
+        function sortScheduleItems(items) {
+            const rank = (it) => {
+                if (it.isAutoShift) return '00:00_0';
+                if (it.isAllDay || it.time === 'Dia todo') return '00:00_1';
+                return `01_${String(it.time || '99:99')}`;
+            };
+            return [...(items || [])].sort((a, b) => rank(a).localeCompare(rank(b)));
+        }
+
         function renderSchedule() {
             const container = document.getElementById('daily-schedule-list');
+            const statusEl = document.getElementById('agenda-ics-status');
             const today = getTodayISO();
+
+            if (statusEl) {
+                const calCount = Array.isArray(appState.calendarEvents) ? appState.calendarEvents.length : 0;
+                if (calCount > 0) {
+                    statusEl.textContent = `Agenda de hoje (${formatDateBR(today)}) • ${calCount} evento(s) do .ics salvos com virada automática diária`;
+                } else {
+                    const hasLegacyIcs = (appState.schedule || []).some(s => String(s.id || '').startsWith('ics_'));
+                    statusEl.textContent = hasLegacyIcs
+                        ? `Exibindo eventos importados anteriormente — reimporte seu .ics 1 vez para ativar a troca automática todo dia e horário de término`
+                        : `Blocos horários de hoje (${formatDateBR(today)}) sincronizados automaticamente com seus plantões e .ics`;
+                }
+            }
 
             // Sincroniza plantões de hoje cadastrados na aba Serviços
             const todayShifts = appState.workServices.filter(s => s.date === today).map(s => ({
                 id: `shift-${s.id}`,
                 time: 'Plantão',
+                endTime: '',
                 title: `${s.service} (${s.type})`,
                 tag: 'Plantão',
                 done: false,
                 isAutoShift: true
             }));
 
-            const sorted = [...appState.schedule].sort((a, b) => a.time.localeCompare(b.time));
+            const sorted = sortScheduleItems(appState.schedule);
             const combined = [...todayShifts, ...sorted];
 
             if (combined.length === 0) {
@@ -3623,7 +3673,7 @@
                         }
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="font-mono text-[11px] font-bold text-cyan-400">${escapeHtml(item.time)}</span>
+                                <span class="font-mono text-[11px] font-bold text-cyan-400 whitespace-nowrap">${escapeHtml(formatScheduleTimeRange(item))}</span>
                                 <span class="text-[10px] px-1.5 py-0.5 rounded border ${tagColors[item.tag] || tagColors['Pessoal']}">${escapeHtml(item.tag)}</span>
                             </div>
                             <p class="text-xs font-medium mt-1 ${item.done ? 'line-through text-slate-500' : 'text-slate-200'} break-words">${escapeHtml(item.title)}</p>
@@ -3642,10 +3692,20 @@
         function addScheduleItem(e) {
             e.preventDefault();
             const time = document.getElementById('sched-time').value;
+            const endTime = (document.getElementById('sched-end-time')?.value || '').trim();
             const title = document.getElementById('sched-title').value.trim();
             const tag = document.getElementById('sched-tag').value;
             if (!title) return;
-            appState.schedule.push({ id: 'sc_' + Date.now(), time, title, tag, done: false });
+            appState.scheduleDate = getTodayISO();
+            appState.schedule.push({
+                id: 'sc_' + Date.now(),
+                time,
+                endTime: (endTime && endTime !== time) ? endTime : '',
+                title,
+                tag,
+                source: 'manual',
+                done: false
+            });
             document.getElementById('sched-title').value = '';
             renderSchedule();
             scheduleSaveState();
@@ -3667,6 +3727,7 @@
         }
 
         function resetSmartSchedule() {
+            appState.scheduleDate = getTodayISO();
             appState.schedule = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
             renderSchedule();
             scheduleSaveState();
@@ -3680,6 +3741,24 @@
                 .replace(/\\;/g, ';')
                 .replace(/\\\\/g, '\\')
                 .trim();
+        }
+
+        function parseIcsDurationMs(durationLine) {
+            if (!durationLine) return 0;
+            const val = durationLine.slice(durationLine.indexOf(':') + 1).trim().toUpperCase();
+            const m = val.match(/^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
+            if (!m) return 0;
+            const weeks = parseInt(m[2] || '0', 10);
+            const days = parseInt(m[3] || '0', 10);
+            const hours = parseInt(m[4] || '0', 10);
+            const mins = parseInt(m[5] || '0', 10);
+            const secs = parseInt(m[6] || '0', 10);
+            const totalMs = (((weeks * 7 + days) * 24 + hours) * 60 + mins) * 60000 + secs * 1000;
+            return m[1] === '-' ? -totalMs : totalMs;
+        }
+
+        function formatHHMM(dt) {
+            return `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
         }
 
         function parseIcsDateValue(rawPropLine) {
@@ -3736,7 +3815,7 @@
 
             // 3. Eventos recorrentes (RRULE: DAILY / WEEKLY / MONTHLY / YEARLY)
             if (!rruleLine || startDay > targetStart) return false;
-            const ruleStr = rruleLine.slice(rruleLine.indexOf(':') + 1).trim();
+            const ruleStr = rruleLine.includes(':') ? rruleLine.slice(rruleLine.indexOf(':') + 1).trim() : rruleLine.trim();
             const parts = {};
             ruleStr.split(';').forEach(pair => {
                 const [k, v] = pair.split('=');
@@ -3805,8 +3884,7 @@
             return 'Pessoal';
         }
 
-        function parseIcsEventsForDate(rawText, targetDate) {
-            // RFC 5545 line unfolding (CRLF/LF seguido de espaço ou tab)
+        function parseIcsAllEvents(rawText, refDate = new Date()) {
             const unfolded = String(rawText || '')
                 .replace(/\r\n[ \t]/g, '')
                 .replace(/\n[ \t]/g, '')
@@ -3814,7 +3892,9 @@
                 .replace(/\r/g, '\n');
 
             const blocks = unfolded.split('BEGIN:VEVENT').slice(1);
-            const matched = [];
+            const todayStart = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate(), 0, 0, 0);
+            const horizonEnd = new Date(todayStart.getTime() + 180 * 86400000);
+            const stored = [];
 
             blocks.forEach((rawBlock) => {
                 const block = rawBlock.split('END:VEVENT')[0];
@@ -3824,40 +3904,165 @@
                 const summaryLine = lines.find(l => /^SUMMARY(?:;[^:]*)?:/i.test(l));
                 const dtStartLine = lines.find(l => /^DTSTART(?:;[^:]*)?:/i.test(l));
                 const dtEndLine = lines.find(l => /^DTEND(?:;[^:]*)?:/i.test(l));
+                const durationLine = lines.find(l => /^DURATION(?:;[^:]*)?:/i.test(l));
                 const rruleLine = lines.find(l => /^RRULE:/i.test(l));
 
                 if (!summaryLine || !dtStartLine) return;
 
                 const startInfo = parseIcsDateValue(dtStartLine);
                 if (!startInfo) return;
-                const endInfo = dtEndLine ? parseIcsDateValue(dtEndLine) : null;
 
-                // Datas excluídas (EXDATE)
-                const exdateSet = new Set();
+                let endInfo = dtEndLine ? parseIcsDateValue(dtEndLine) : null;
+                if (!endInfo && durationLine) {
+                    const durMs = parseIcsDurationMs(durationLine);
+                    if (durMs > 0) {
+                        endInfo = {
+                            date: new Date(startInfo.date.getTime() + durMs),
+                            isAllDay: startInfo.isAllDay
+                        };
+                    }
+                }
+
+                const title = unescapeIcsText(summaryLine.slice(summaryLine.indexOf(':') + 1));
+                if (!title) return;
+
+                const exdates = [];
                 lines.filter(l => /^EXDATE(?:;[^:]*)?:/i.test(l)).forEach(exLine => {
                     const colon = exLine.indexOf(':');
                     const prefix = exLine.slice(0, colon);
                     const vals = exLine.slice(colon + 1).split(',');
                     vals.forEach(v => {
                         const parsedEx = parseIcsDateValue(`${prefix}:${v.trim()}`);
-                        if (parsedEx) exdateSet.add(localDateToISO(parsedEx.date));
+                        if (parsedEx) exdates.push(localDateToISO(parsedEx.date));
                     });
                 });
 
-                if (icsEventOccursOnDate(startInfo, endInfo, rruleLine, exdateSet, targetDate)) {
-                    const title = unescapeIcsText(summaryLine.slice(summaryLine.indexOf(':') + 1));
-                    if (!title) return;
-                    const hh = startInfo.isAllDay ? '08' : String(startInfo.date.getHours()).padStart(2, '0');
-                    const mm = startInfo.isAllDay ? '00' : String(startInfo.date.getMinutes()).padStart(2, '0');
+                // Descarta eventos únicos já passados ou muito distantes (>180 dias) para manter o banco leve
+                const rruleClean = rruleLine ? rruleLine.slice(rruleLine.indexOf(':') + 1).trim() : '';
+                if (!rruleClean) {
+                    const effEnd = endInfo ? endInfo.date : new Date(startInfo.date.getFullYear(), startInfo.date.getMonth(), startInfo.date.getDate(), 23, 59, 59);
+                    if (endInfo?.isAllDay) {
+                        if (effEnd <= todayStart) return;
+                    } else if (effEnd < todayStart) {
+                        return;
+                    }
+                    if (startInfo.date > horizonEnd) return;
+                } else {
+                    const untilM = rruleClean.match(/UNTIL=([^;]+)/i);
+                    if (untilM) {
+                        const u = parseIcsDateValue('UNTIL:' + untilM[1]);
+                        if (u && u.date < todayStart) return;
+                    }
+                }
+
+                const startTime = startInfo.isAllDay ? 'Dia todo' : formatHHMM(startInfo.date);
+                let endTime = '';
+                if (!startInfo.isAllDay && endInfo && !endInfo.isAllDay) {
+                    const endStr = formatHHMM(endInfo.date);
+                    if (endStr !== startTime) endTime = endStr;
+                }
+
+                stored.push({
+                    title,
+                    startISO: localDateToISO(startInfo.date),
+                    endISO: endInfo ? localDateToISO(endInfo.date) : '',
+                    startTime,
+                    endTime,
+                    isAllDay: startInfo.isAllDay,
+                    rrule: rruleClean,
+                    exdates: exdates.slice(0, 60),
+                    tag: inferScheduleTagFromTitle(title)
+                });
+            });
+
+            // Ordena por data inicial e limita a 600 eventos para leveza no Firestore
+            stored.sort((a, b) => (a.startISO || '').localeCompare(b.startISO || '') || (a.startTime || '').localeCompare(b.startTime || ''));
+            return { totalEvents: blocks.length, stored: stored.slice(0, 600) };
+        }
+
+        function storedCalendarEventOccursOnDate(ev, targetDate) {
+            if (!ev || !ev.startISO) return false;
+            const [sy, sm, sd] = ev.startISO.split('-').map(Number);
+            const [sh, smin] = (!ev.isAllDay && /^\d{2}:\d{2}$/.test(ev.startTime || '')) ? ev.startTime.split(':').map(Number) : [0, 0];
+            const startInfo = { date: new Date(sy, sm - 1, sd, sh, smin, 0), isAllDay: Boolean(ev.isAllDay) };
+
+            let endInfo = null;
+            if (ev.endISO) {
+                const [ey, em, ed] = ev.endISO.split('-').map(Number);
+                const [eh, emin] = (!ev.isAllDay && /^\d{2}:\d{2}$/.test(ev.endTime || '')) ? ev.endTime.split(':').map(Number) : [0, 0];
+                endInfo = { date: new Date(ey, em - 1, ed, eh, emin, 0), isAllDay: Boolean(ev.isAllDay) };
+            }
+
+            const exSet = new Set(Array.isArray(ev.exdates) ? ev.exdates : []);
+            const rruleLine = ev.rrule ? `RRULE:${ev.rrule}` : null;
+            return icsEventOccursOnDate(startInfo, endInfo, rruleLine, exSet, targetDate);
+        }
+
+        function getCalendarEventsForDate(calendarEvents, targetDate = new Date()) {
+            const matched = [];
+            (calendarEvents || []).forEach(ev => {
+                if (storedCalendarEventOccursOnDate(ev, targetDate)) {
                     matched.push({
-                        time: `${hh}:${mm}`,
-                        title: startInfo.isAllDay ? `${title} (Dia todo)` : title,
-                        tag: inferScheduleTagFromTitle(title)
+                        time: ev.isAllDay ? 'Dia todo' : (ev.startTime || '08:00'),
+                        endTime: ev.isAllDay ? '' : (ev.endTime || ''),
+                        isAllDay: Boolean(ev.isAllDay),
+                        title: ev.title,
+                        tag: ev.tag || inferScheduleTagFromTitle(ev.title)
                     });
                 }
             });
+            return matched;
+        }
 
-            return { totalEvents: blocks.length, matched };
+        function syncScheduleForToday(forceIcsRefresh = false) {
+            const today = getTodayISO();
+            const isNewDay = Boolean(appState.scheduleDate && appState.scheduleDate !== today);
+            const hasStoredCalendar = Array.isArray(appState.calendarEvents) && appState.calendarEvents.length > 0;
+
+            if (!isNewDay && !forceIcsRefresh) {
+                if (!appState.scheduleDate) {
+                    appState.scheduleDate = today;
+                    // Se já tem calendário salvo mas ainda não havia scheduleDate, popula hoje agora
+                    if (hasStoredCalendar) {
+                        return syncScheduleForToday(true);
+                    }
+                }
+                return { changed: false, added: 0 };
+            }
+
+            // Remove eventos antigos vindos de .ics (preservando blocos manuais do usuário)
+            appState.schedule = (appState.schedule || []).filter(s => s.source !== 'ics' && !String(s.id || '').startsWith('ics_'));
+
+            // Na virada do dia, desmarca checkboxes dos blocos manuais/rotina para o novo dia
+            if (isNewDay) {
+                appState.schedule.forEach(s => { s.done = false; });
+            }
+
+            let added = 0;
+            if (hasStoredCalendar) {
+                const todayMatches = getCalendarEventsForDate(appState.calendarEvents, new Date());
+                todayMatches.forEach((evItem, idx) => {
+                    const normTitle = evItem.title.toLowerCase().trim();
+                    const exists = appState.schedule.some(s =>
+                        s.time === evItem.time && s.title.toLowerCase().trim() === normTitle
+                    );
+                    if (exists) return;
+                    appState.schedule.push({
+                        id: 'ics_' + Date.now() + '_' + idx,
+                        time: evItem.time,
+                        endTime: evItem.endTime || '',
+                        isAllDay: Boolean(evItem.isAllDay),
+                        title: evItem.title,
+                        tag: evItem.tag,
+                        source: 'ics',
+                        done: false
+                    });
+                    added++;
+                });
+            }
+
+            appState.scheduleDate = today;
+            return { changed: true, added };
         }
 
         function importGoogleCalendarICS(e) {
@@ -3878,38 +4083,21 @@
                     return;
                 }
 
-                const { totalEvents, matched } = parseIcsEventsForDate(text, new Date());
-                let added = 0;
-                let skippedDup = 0;
+                const { totalEvents, stored } = parseIcsAllEvents(text, new Date());
+                appState.calendarEvents = stored;
+                appState.calendarLastImport = getTodayISO();
 
-                matched.forEach((evItem, idx) => {
-                    const normTitle = evItem.title.toLowerCase().trim();
-                    const exists = appState.schedule.some(s =>
-                        s.time === evItem.time && s.title.toLowerCase().trim() === normTitle
-                    );
-                    if (exists) {
-                        skippedDup++;
-                        return;
-                    }
-                    appState.schedule.push({
-                        id: 'ics_' + Date.now() + '_' + idx,
-                        time: evItem.time,
-                        title: evItem.title,
-                        tag: evItem.tag,
-                        done: false
-                    });
-                    added++;
-                });
-
+                const { added } = syncScheduleForToday(true);
                 renderSchedule();
+                renderOverview();
                 scheduleSaveState();
 
                 if (added > 0) {
-                    showToast(`${added} evento(s) de hoje importado(s) do .ics!${skippedDup > 0 ? ` (${skippedDup} já existiam)` : ''}`, 'success');
-                } else if (skippedDup > 0) {
-                    showToast(`Os ${skippedDup} evento(s) de hoje já estavam no seu cronograma.`, 'info');
+                    showToast(`${added} evento(s) de hoje carregados! ${stored.length} evento(s) futuros/recorrentes salvos para atualizar todo dia automaticamente.`, 'success', 5500);
+                } else if (stored.length > 0) {
+                    showToast(`Calendário salvo (${stored.length} evento(s) futuros/recorrentes)! Hoje (${formatDateBR(getTodayISO())}) está livre — os próximos dias atualizarão automaticamente.`, 'info', 5500);
                 } else {
-                    showToast(`Arquivo lido (${totalEvents} eventos no total), mas nenhum está agendado para hoje (${formatDateBR(getTodayISO())}).`, 'info');
+                    showToast(`Arquivo lido (${totalEvents} eventos), mas nenhum evento ativo ou futuro foi encontrado.`, 'info');
                 }
             };
             reader.readAsText(file, 'UTF-8');
@@ -4830,7 +5018,7 @@
             const contextObj = {
                 dataHoje: formatDateBR(today),
                 perfilUsuario: appState.aiProfile || 'Usuário focado em organização pessoal, produtividade, estudos, finanças e saúde.',
-                agendaHoje: appState.schedule.map(s => ({ hora: s.time, titulo: s.title, tag: s.tag, feito: s.done })),
+                agendaHoje: appState.schedule.map(s => ({ inicio: s.time, fim: s.endTime || '', titulo: s.title, tag: s.tag, feito: s.done })),
                 plantoesHoje: (appState.workServices || []).filter(s => s.date === today).map(s => ({ servico: s.service, tipo: s.type })),
                 checklistAtual: appState.habits.map(h => ({ item: h.label, feito: h.done })),
                 tarefasPendentes: (appState.tasks || []).filter(t => !t.done).slice(0, 10).map(t => ({
@@ -10613,6 +10801,9 @@ ${JSON.stringify(ctx)}`;
                 ...fresh,
                 ...loaded,
                 activeTab: currentTab === 'focus' ? 'agenda' : currentTab,
+                scheduleDate: loaded.scheduleDate || '',
+                calendarEvents: Array.isArray(loaded.calendarEvents) ? loaded.calendarEvents : [],
+                calendarLastImport: loaded.calendarLastImport || '',
                 invDividends: Array.isArray(loaded.invDividends) ? loaded.invDividends : [],
                 invContributions: Array.isArray(loaded.invContributions) ? loaded.invContributions : [],
                 invStrategy: loaded.invStrategy || 'equilibrado',
@@ -10648,6 +10839,8 @@ ${JSON.stringify(ctx)}`;
                     ...(loaded.overview || {})
                 }
             };
+            const roll = syncScheduleForToday(false);
+            if (roll.changed) scheduleSaveState();
             renderAllViews();
             loadOverviewWeather(false);
             loadOverviewNews(false);
@@ -10771,11 +10964,24 @@ ${JSON.stringify(ctx)}`;
                 }
             });
 
+            syncScheduleForToday(false);
             renderAllViews();
             switchMainTab(appState.activeTab || 'overview');
             fetchWeeklyRsnaArticle(false);
             loadOverviewWeather(false);
             loadOverviewNews(false);
+
+            // Verifica virada de dia automaticamente (caso o PWA fique aberto após meia-noite)
+            setInterval(() => {
+                if (appState.scheduleDate && appState.scheduleDate !== getTodayISO()) {
+                    const roll = syncScheduleForToday(false);
+                    if (roll.changed) {
+                        renderSchedule();
+                        renderOverview();
+                        scheduleSaveState();
+                    }
+                }
+            }, 60000);
 
             // Atalhos PWA (?tab=overview|agenda|study|work|investments|gym|vault)
             const tabParam = new URLSearchParams(window.location.search).get('tab');
