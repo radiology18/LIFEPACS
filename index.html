@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';">
     <title>LIFEPACS • Estação Pessoal</title>
     <meta name="description" content="LIFEPACS — Estação Pessoal: agenda, estudos, finanças, investimentos e saúde com sincronização em nuvem.">
     <meta name="theme-color" content="#090d16">
@@ -10,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=35">
+    <link rel="manifest" href="./manifest.webmanifest?v=36">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -2173,24 +2175,24 @@
         <!-- ABA 6: COFRE (DOCUMENTOS, LINKS, VENCIMENTOS E SNIPPETS)     -->
         <!-- ============================================================ -->
         <div id="view-vault" class="hidden space-y-6" onclick="touchVaultActivity()" onkeydown="touchVaultActivity()">
-            <!-- Tela de Bloqueio por PIN do Cofre (#11) -->
+            <!-- Tela de Bloqueio por PIN / Senha do Cofre (AES-256-GCM + PBKDF2) -->
             <div id="vault-lock-screen" class="hidden min-h-[52vh] flex items-center justify-center py-6">
                 <div class="glass-card w-full max-w-sm rounded-2xl p-6 border-amber-500/35 shadow-2xl text-center space-y-5">
                     <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-300">
                         <i class="fa-solid fa-lock text-2xl"></i>
                     </div>
                     <div>
-                        <h2 class="text-base font-bold text-white">Cofre Pessoal Protegido</h2>
-                        <p id="vault-lock-subtitle" class="text-xs text-slate-400 mt-1">Digite seu PIN de 4 dígitos para acessar documentos, links e dados sensíveis.</p>
+                        <h2 class="text-base font-bold text-white">Cofre Pessoal Criptografado</h2>
+                        <p id="vault-lock-subtitle" class="text-xs text-slate-400 mt-1">Digite seu PIN ou senha do Cofre (4 a 12 caracteres) para descriptografar e acessar seus dados sensíveis.</p>
                     </div>
                     <form onsubmit="handleVaultUnlockSubmit(event)" class="space-y-3">
-                        <input id="vault-unlock-pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required class="w-36 mx-auto block text-center tracking-[0.55em] text-xl font-mono font-bold bg-slate-950 text-white px-4 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">
-                        <p id="vault-unlock-error" class="hidden text-xs text-rose-400 font-medium">PIN incorreto. Tente novamente.</p>
+                        <input id="vault-unlock-pin-input" type="password" minlength="4" maxlength="12" autocomplete="off" spellcheck="false" placeholder="••••••" required class="w-52 mx-auto block text-center tracking-[0.28em] text-lg font-mono font-bold bg-slate-950 text-white px-4 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">
+                        <p id="vault-unlock-error" class="hidden text-xs text-rose-400 font-medium">PIN/senha incorreto. Tente novamente.</p>
                         <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-bold text-xs transition-all flex items-center justify-center gap-2">
                             <i class="fa-solid fa-unlock-keyhole"></i> Desbloquear Cofre
                         </button>
                     </form>
-                    <p class="text-[10.5px] text-slate-500"><i class="fa-solid fa-shield-halved text-cyan-400 mr-1"></i>Bloqueio automático ativo após inatividade.</p>
+                    <p class="text-[10.5px] text-slate-500"><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>AES-256-GCM (PBKDF2 210k) + proteção contra força bruta.</p>
                 </div>
             </div>
 
@@ -2421,12 +2423,12 @@
     <!-- MODAIS (CONTA NA NUVEM, RECIBO, TOKEN BRAPI, CONFIRMAÇÃO)    -->
     <!-- ============================================================ -->
 
-    <!-- Modal: Conta & Sincronização na Nuvem -->
-    <div id="account-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="glass-card w-full max-w-md rounded-2xl p-6 space-y-4 border-slate-700 shadow-2xl">
+    <!-- Modal: Conta, Nuvem & Central de Segurança -->
+    <div id="account-modal" onclick="if (event.target === this) closeAccountModal()" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl p-6 space-y-5 border-slate-700 shadow-2xl">
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-cloud text-cyan-400"></i> Conta & Nuvem
+                    <i class="fa-solid fa-cloud text-cyan-400"></i> Conta, Nuvem &amp; Segurança
                 </h3>
                 <button onclick="closeAccountModal()" class="text-slate-400 hover:text-white p-1">
                     <i class="fa-solid fa-xmark text-lg"></i>
@@ -2434,33 +2436,21 @@
             </div>
 
             <!-- Estado Conectado (Usuário com E-mail) -->
-            <div id="account-logged-view" class="hidden space-y-4">
+            <div id="account-logged-view" class="hidden space-y-3">
                 <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 text-xs space-y-1">
                     <p class="text-emerald-300 font-semibold flex items-center gap-1.5">
                         <i class="fa-solid fa-circle-check"></i> Salvamento Automático Ativo na Nuvem
                     </p>
                     <p class="text-slate-300">Conta: <span id="account-email-display" class="font-mono text-white"></span></p>
-                    <p class="text-[11px] text-slate-400">Todas as alterações são salvas automaticamente (local + nuvem) sem precisar clicar em nada.</p>
+                    <p class="text-[11px] text-slate-400">Todas as alterações são salvas automaticamente (local + nuvem). Ao sair, caches locais e chaves em RAM são apagados.</p>
                 </div>
                 <div class="flex gap-2">
                     <button onclick="forceCloudSyncNow()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-semibold text-xs transition-colors">
                         <i class="fa-solid fa-rotate mr-1"></i> Sincronizar Agora
                     </button>
                     <button onclick="handleCloudLogout()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold text-xs transition-colors">
-                        Sair
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Sair e Limpar
                     </button>
-                </div>
-                <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px]">
-                    <span class="text-slate-500">Cópia de segurança local (.json):</span>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="exportBackupJSON()" class="text-slate-400 hover:text-cyan-300 transition-colors">
-                            <i class="fa-solid fa-download mr-1"></i>Exportar
-                        </button>
-                        <label class="text-slate-400 hover:text-emerald-300 cursor-pointer transition-colors">
-                            <i class="fa-solid fa-upload mr-1"></i>Restaurar
-                            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
-                        </label>
-                    </div>
                 </div>
             </div>
 
@@ -2478,17 +2468,64 @@
                 <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
                     <div>
                         <label class="text-[11px] text-slate-400 block mb-1">E-mail</label>
-                        <input id="auth-email" type="email" required placeholder="seu@email.com" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500">
+                        <input id="auth-email" type="email" required autocomplete="email" placeholder="seu@email.com" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
                         <label class="text-[11px] text-slate-400 block mb-1">Senha (mín. 6 caracteres)</label>
-                        <input id="auth-password" type="password" required minlength="6" placeholder="••••••" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500">
+                        <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500">
                     </div>
                     <p id="auth-error-msg" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg p-2.5"></p>
                     <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition-colors">
                         Entrar na Conta
                     </button>
                 </form>
+            </div>
+
+            <!-- Central de Segurança, Backup Criptografado & Privacidade -->
+            <div class="pt-4 border-t border-slate-800/90 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-shield-halved"></i> Segurança &amp; Privacidade
+                    </h4>
+                    <span class="text-[10px] font-mono text-slate-500">AES-256-GCM • PBKDF2</span>
+                </div>
+
+                <div id="sec-checklist" class="space-y-1.5 text-[11px]"></div>
+
+                <!-- Backups: Criptografado (.enc) + JSON Sanitizado -->
+                <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold text-slate-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-shield text-emerald-400"></i> Backups Seguros
+                        </span>
+                        <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-[11px] font-semibold cursor-pointer transition-colors">
+                            <i class="fa-solid fa-upload mr-1"></i>Restaurar (.enc / .json)
+                            <input type="file" accept=".json,.enc,.lifepacs.enc" onchange="importBackupJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button type="button" onclick="openEncryptedBackupModal('export')" class="py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[11px] font-bold transition-colors flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-lock"></i> Backup Criptografado (.enc)
+                        </button>
+                        <button type="button" onclick="exportBackupJSON()" title="Remove chaves de API e tokens de sincronização antes de exportar" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-download"></i> JSON Sanitizado (sem chaves)
+                        </button>
+                    </div>
+                    <p class="text-[10px] text-slate-500 leading-relaxed">
+                        O <strong>.enc</strong> protege tudo com senha (AES-256-GCM + PBKDF2 250k). O <strong>.json</strong> omite automaticamente chaves de API (Gemini/Brapi) e tokens.
+                    </p>
+                </div>
+
+                <!-- Regras Recomendadas do Firestore (Isolamento por UID) -->
+                <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="text-[11px] text-slate-400 leading-snug">
+                        <strong class="text-slate-200 block"><i class="fa-solid fa-database text-cyan-400 mr-1"></i>Proteção do Firebase Firestore</strong>
+                        Garanta que apenas o próprio usuário autenticado leia/edite seus dados no banco.
+                    </div>
+                    <button type="button" onclick="copyRecommendedFirestoreRules()" class="shrink-0 px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-[11px] font-semibold transition-colors">
+                        <i class="fa-regular fa-copy mr-1"></i> Copiar Regras
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -3177,12 +3214,12 @@
         </div>
     </div>
 
-    <!-- Modal: PIN & Auto-bloqueio Rápido do Cofre (#11) -->
+    <!-- Modal: PIN / Senha & Criptografia AES-256-GCM do Cofre -->
     <div id="vault-pin-modal" onclick="if (event.target === this) closeVaultPinModal()" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="glass-card w-full max-w-md rounded-2xl border-amber-500/35 shadow-2xl overflow-hidden">
             <div class="flex items-center justify-between gap-2 px-5 py-4 border-b border-slate-800/90 bg-slate-950/75">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-lock text-amber-400"></i> Proteção por PIN do Cofre
+                    <i class="fa-solid fa-shield-halved text-emerald-400"></i> Proteção &amp; Criptografia do Cofre
                 </h3>
                 <button type="button" onclick="closeVaultPinModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 text-xs">
                     <i class="fa-solid fa-xmark"></i>
@@ -3191,19 +3228,24 @@
             <form onsubmit="handleSaveVaultPin(event)" class="p-5 space-y-4">
                 <p id="vault-pin-modal-status" class="text-xs text-slate-300 leading-relaxed"></p>
 
+                <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3 text-[11px] text-emerald-200 leading-relaxed">
+                    <i class="fa-solid fa-key text-emerald-400 mr-1"></i>
+                    <strong>Criptografia AES-256-GCM real:</strong> números/notas de documentos e dados sensíveis são criptografados no dispositivo antes de irem para o cache local ou nuvem. A chave existe apenas na memória RAM enquanto desbloqueado.
+                </div>
+
                 <div id="vault-pin-current-wrap" class="hidden space-y-1">
-                    <label class="text-[10.5px] uppercase text-slate-400 font-semibold">PIN Atual (4 dígitos)</label>
-                    <input id="vault-pin-current" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full bg-slate-900 text-sm font-mono tracking-[0.35em] text-white px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">
+                    <label class="text-[10.5px] uppercase text-slate-400 font-semibold">PIN / Senha Atual</label>
+                    <input id="vault-pin-current" type="password" maxlength="12" autocomplete="off" placeholder="PIN ou senha atual" class="w-full bg-slate-900 text-sm font-mono tracking-[0.2em] text-white px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div class="space-y-1">
-                        <label id="vault-pin-new-label" class="text-[10.5px] uppercase text-slate-400 font-semibold">Novo PIN (4 dígitos)</label>
-                        <input id="vault-pin-new" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full bg-slate-900 text-sm font-mono tracking-[0.35em] text-white px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">
+                        <label id="vault-pin-new-label" class="text-[10.5px] uppercase text-slate-400 font-semibold">Novo PIN / Senha (4–12)</label>
+                        <input id="vault-pin-new" type="password" maxlength="12" autocomplete="off" placeholder="4 a 12 car." class="w-full bg-slate-900 text-sm font-mono tracking-[0.2em] text-white px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">
                     </div>
                     <div class="space-y-1">
-                        <label class="text-[10.5px] uppercase text-slate-400 font-semibold">Confirmar PIN</label>
-                        <input id="vault-pin-confirm" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full bg-slate-900 text-sm font-mono tracking-[0.35em] text-white px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">
+                        <label class="text-[10.5px] uppercase text-slate-400 font-semibold">Confirmar</label>
+                        <input id="vault-pin-confirm" type="password" maxlength="12" autocomplete="off" placeholder="Repita" class="w-full bg-slate-900 text-sm font-mono tracking-[0.2em] text-white px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">
                     </div>
                 </div>
 
@@ -3221,7 +3263,7 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
                     <button id="vault-pin-remove-btn" type="button" onclick="handleRemoveVaultPin()" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 text-xs font-semibold transition-colors">
-                        Remover PIN
+                        Remover Proteção
                     </button>
                     <div class="flex items-center gap-2 ml-auto">
                         <button type="button" onclick="closeVaultPinModal()" class="px-3 py-1.5 rounded-xl text-slate-400 hover:text-white text-xs">Cancelar</button>
@@ -3229,6 +3271,38 @@
                             Salvar Proteção
                         </button>
                     </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Senha para Backup Criptografado (.lifepacs.enc) -->
+    <div id="enc-backup-modal" onclick="if (event.target === this) closeEncryptedBackupModal()" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md rounded-2xl border-emerald-500/35 shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between gap-2 px-5 py-4 border-b border-slate-800/90 bg-slate-950/75">
+                <h3 id="enc-backup-modal-title" class="text-sm font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-file-shield text-emerald-400"></i> Backup Criptografado (AES-256-GCM)
+                </h3>
+                <button type="button" onclick="closeEncryptedBackupModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleEncryptedBackupSubmit(event)" class="p-5 space-y-4">
+                <p id="enc-backup-modal-desc" class="text-xs text-slate-300 leading-relaxed"></p>
+                <div class="space-y-1">
+                    <label class="text-[10.5px] uppercase text-slate-400 font-semibold">Senha do Backup (mín. 6 caracteres)</label>
+                    <input id="enc-backup-pass" type="password" minlength="6" autocomplete="off" required placeholder="Digite uma senha forte" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-400">
+                </div>
+                <div id="enc-backup-confirm-wrap" class="space-y-1">
+                    <label class="text-[10.5px] uppercase text-slate-400 font-semibold">Confirmar Senha</label>
+                    <input id="enc-backup-confirm" type="password" minlength="6" autocomplete="off" placeholder="Repita a senha" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-400">
+                </div>
+                <p id="enc-backup-error" class="hidden text-xs text-rose-400 font-medium"></p>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800/80">
+                    <button type="button" onclick="closeEncryptedBackupModal()" class="px-3 py-1.5 rounded-xl text-slate-400 hover:text-white text-xs">Cancelar</button>
+                    <button id="enc-backup-submit-btn" type="submit" class="px-4 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs transition-colors">
+                        Criptografar &amp; Baixar
+                    </button>
                 </div>
             </form>
         </div>
@@ -3413,6 +3487,11 @@
         let vaultPrivacyHidden = false;
         let vaultUnlockedUntil = 0;
         let vaultAutoLockTimer = null;
+        let vaultAesKey = null; // Chave AES-256-GCM mantida apenas em RAM enquanto o Cofre estiver desbloqueado
+        const vaultDecryptedCache = new Map(); // `${itemId}:${field}` -> texto em claro (somente RAM)
+        const VAULT_RL_STORAGE_KEY = 'lifepacs_vault_rl_v1';
+        const VAULT_ENC_PREFIX = 'enc:v1:';
+        const VAULT_PBKDF2_ITERATIONS = 210000;
         let currentStudySubtab = 'topics';
         let currentStudyAiMode = 'plan';
         let lastFetchedStudyArticle = null;
@@ -3492,7 +3571,32 @@
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Bloqueia esquemas perigosos (javascript:, data:, vbscript:) em qualquer link dinâmico
+        function sanitizeSafeUrl(rawUrl) {
+            const trimmed = String(rawUrl || '').trim();
+            if (!trimmed) return '#';
+            try {
+                const parsed = new URL(trimmed, window.location.origin);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                    return parsed.href;
+                }
+            } catch {}
+            return '#';
+        }
+
+        // Escapa string para uso seguro dentro de argumentos onclick='...'
+        function escapeJsStringAttr(str) {
+            return String(str || '')
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;')
+                .replace(/\r?\n/g, ' ')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
         }
 
         // Converte rótulos de mês/ano (ex: "AGOSTO", "SET/26", "JANEIRO", "FEV/27") em chave cronológica YYYYMM
@@ -3582,16 +3686,44 @@
             return `${months[now.getMonth()]}/${String(now.getFullYear()).slice(-2)}`;
         }
 
-        function copyTextSafe(text, successMsg = 'Copiado para a área de transferência!') {
+        let clipboardAutoClearTimer = null;
+        function copyTextSafe(text, successMsg = 'Copiado para a área de transferência!', sensitiveAutoClear = false) {
+            const val = String(text || '');
+            const onCopied = () => {
+                if (sensitiveAutoClear) {
+                    showToast(`${successMsg} (área de transferência limpa em 45s)`, 'success');
+                    clearTimeout(clipboardAutoClearTimer);
+                    clipboardAutoClearTimer = setTimeout(() => {
+                        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                            navigator.clipboard.writeText('').catch(() => {});
+                        }
+                    }, 45000);
+                } else {
+                    showToast(successMsg, 'success');
+                }
+            };
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(val).then(onCopied).catch(() => {
+                    const ta = document.createElement('textarea');
+                    ta.value = val;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand('copy'); onCopied(); } catch { showToast('Não foi possível copiar automaticamente.', 'warning'); }
+                    document.body.removeChild(ta);
+                });
+                return;
+            }
             const ta = document.createElement('textarea');
-            ta.value = text;
+            ta.value = val;
             ta.style.position = 'fixed';
             ta.style.opacity = '0';
             document.body.appendChild(ta);
             ta.select();
             try {
                 document.execCommand('copy');
-                showToast(successMsg, 'success');
+                onCopied();
             } catch (e) {
                 showToast('Não foi possível copiar automaticamente.', 'warning');
             }
@@ -4379,7 +4511,7 @@ ${JSON.stringify(payload)}`;
             listEl.innerHTML = items.slice(0, 8).map(item => {
                 const { title, source } = splitNewsHeadline(item.title, item.author || feedTitle || 'G1');
                 const when = formatRelativeNewsTime(item.pubDate);
-                const href = item.link || '#';
+                const href = sanitizeSafeUrl(item.link);
                 return `
                     <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl bg-slate-950/65 hover:bg-slate-900/95 border border-slate-800/80 hover:border-cyan-500/35 transition-all group">
                         <div class="flex items-start justify-between gap-2.5">
@@ -4521,7 +4653,7 @@ ${JSON.stringify(payload)}`;
                 { label: 'Museus & Centros Culturais', icon: 'fa-landmark text-violet-400', url: `https://www.google.com/maps/search/museus+e+centros+culturais+em+${enc}` }
             ];
             portalsEl.innerHTML = `<span class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Guias rápidos:</span>` + links.map(l => `
-                <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/35 text-slate-300 hover:text-white transition-colors inline-flex items-center gap-1.5">
+                <a href="${escapeHtml(sanitizeSafeUrl(l.url))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/35 text-slate-300 hover:text-white transition-colors inline-flex items-center gap-1.5">
                     <i class="fa-solid ${l.icon} text-[10px]"></i> ${escapeHtml(l.label)}
                 </a>
             `).join('');
@@ -4562,7 +4694,7 @@ ${JSON.stringify(payload)}`;
             listEl.innerHTML = unique.map(item => {
                 const when = formatRelativeNewsTime(item.pubDate);
                 return `
-                    <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-slate-950/65 hover:bg-slate-900/95 border border-slate-800/85 hover:border-amber-500/40 transition-all group">
+                    <a href="${escapeHtml(sanitizeSafeUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-slate-950/65 hover:bg-slate-900/95 border border-slate-800/85 hover:border-amber-500/40 transition-all group">
                         <div class="flex items-start justify-between gap-2.5">
                             <p class="text-xs font-medium text-slate-100 group-hover:text-amber-300 leading-snug line-clamp-2 transition-colors">${escapeHtml(item.title)}</p>
                             <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-600 group-hover:text-amber-400 mt-0.5 shrink-0"></i>
@@ -7009,7 +7141,7 @@ ${JSON.stringify(contextObj)}`;
                 ${art.authors ? `<p class="text-[11px] text-slate-400">${escapeHtml(art.authors)}</p>` : ''}
                 ${art.extract ? `<p class="text-xs text-slate-300/90 leading-relaxed">${escapeHtml(art.extract)}</p>` : ''}
                 <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <a href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-colors inline-flex items-center gap-1.5">
+                    <a href="${escapeHtml(sanitizeSafeUrl(art.url))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-colors inline-flex items-center gap-1.5">
                         Ler Artigo <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                     </a>
                     <button onclick="saveCurrentArticleToLibrary()" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs font-semibold transition-colors">
@@ -7586,7 +7718,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                         <div class="min-w-0">
                             <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(item.source)}</span>
                             <p class="text-xs font-semibold mt-1 ${item.read ? 'line-through text-slate-500' : 'text-white'} break-words">${escapeHtml(item.title)}</p>
-                            ${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1 mt-1">Abrir leitura <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>` : ''}
+                            ${item.url ? `<a href="${escapeHtml(sanitizeSafeUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1 mt-1">Abrir leitura <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>` : ''}
                         </div>
                     </div>
                     <button onclick="deleteLibraryItem('${item.id}')" class="text-slate-600 hover:text-rose-400 text-xs p-1 shrink-0">
@@ -8345,7 +8477,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                     ? 'border-cyan-400 ring-1 ring-cyan-400/50 bg-cyan-500/10'
                     : (allPaid ? 'border-emerald-500/40 bg-slate-950/75 hover:bg-slate-900' : (isCurr ? 'border-amber-500/40 bg-amber-500/[0.04] hover:bg-slate-900' : 'border-slate-800 bg-slate-950/75 hover:bg-slate-900'));
                 return `
-                    <button onclick="filterByPaymentMonth('${escapeHtml(m)}')" class="text-left p-3 rounded-xl border ${borderCls} transition-all">
+                    <button onclick="filterByPaymentMonth('${escapeJsStringAttr(m)}')" class="text-left p-3 rounded-xl border ${borderCls} transition-all">
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-[10px] font-bold uppercase ${isSelected ? 'text-cyan-300' : (isCurr ? 'text-amber-300' : 'text-slate-400')}">${escapeHtml(m)}</span>
                             ${isCurr ? `<span class="text-[9px] font-mono px-1 rounded bg-amber-500/20 text-amber-300">ATUAL</span>` : ''}
@@ -11947,7 +12079,7 @@ ${JSON.stringify(payload)}`;
                                     <td class="py-2.5 px-3 text-right font-mono text-cyan-300 whitespace-nowrap">${formatAssetPrice(b.avg, b.currency)}</td>
                                     <td class="py-2.5 px-3 text-right font-mono font-bold text-white whitespace-nowrap">${formatBRL(b.costBRL)}</td>
                                     <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                                        <button type="button" onclick="copyIrpfDiscriminacao('${escapeHtml(b.ticker)}')" title="${escapeHtml(b.discriminacao)}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[10.5px] font-semibold transition-colors">
+                                        <button type="button" onclick="copyIrpfDiscriminacao('${escapeJsStringAttr(b.ticker)}')" title="${escapeHtml(b.discriminacao)}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[10.5px] font-semibold transition-colors">
                                             <i class="fa-solid fa-copy mr-1"></i>Copiar texto
                                         </button>
                                     </td>
@@ -13812,7 +13944,7 @@ ${JSON.stringify(ctx)}`;
             const tabsEl = document.getElementById('gym-workouts-tabs');
             if (tabsEl) {
                 tabsEl.innerHTML = keys.map(k => `
-                    <button onclick="selectGymSplit('${escapeHtml(k)}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${k === split ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'}">
+                    <button onclick="selectGymSplit('${escapeJsStringAttr(k)}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${k === split ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'}">
                         ${escapeHtml(appState.gym.workoutLabels[k] || k)}
                     </button>
                 `).join('');
@@ -13836,7 +13968,7 @@ ${JSON.stringify(ctx)}`;
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <input type="text" value="${escapeHtml(ex.weight)}" placeholder="kg" onchange="updateGymWeight('${ex.id}', this.value)" class="w-16 text-center bg-slate-900 text-xs font-mono text-white px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-emerald-500">
-                            <button type="button" onclick="focusExerciseProgression('${escapeHtml(ex.name).replace(/'/g, "\\'")}')" title="Ver progressão de carga deste exercício" class="text-slate-500 hover:text-emerald-400 p-1 text-xs">
+                            <button type="button" onclick="focusExerciseProgression('${escapeJsStringAttr(ex.name)}')" title="Ver progressão de carga deste exercício" class="text-slate-500 hover:text-emerald-400 p-1 text-xs">
                                 <i class="fa-solid fa-chart-line"></i>
                             </button>
                             <button onclick="deleteGymExercise('${ex.id}')" class="text-slate-600 hover:text-rose-400 p-1 text-xs">
@@ -14770,14 +14902,26 @@ ${JSON.stringify(ctx)}`;
             const file = fileInput?.files?.[0] || null;
 
             const id = 'vdoc-' + Date.now();
+            let storedNumber = number;
+            let storedNotes = notes;
+            if (isVaultPinEnabled() && vaultAesKey) {
+                if (number) {
+                    storedNumber = await encryptAesGcmText(number, vaultAesKey);
+                    vaultDecryptedCache.set(`${id}:number`, number);
+                }
+                if (notes) {
+                    storedNotes = await encryptAesGcmText(notes, vaultAesKey);
+                    vaultDecryptedCache.set(`${id}:notes`, notes);
+                }
+            }
             const docEntry = {
                 id,
                 title,
                 category: cat,
-                number,
+                number: storedNumber,
                 expiry,
                 url,
-                notes,
+                notes: storedNotes,
                 hasLocalFile: false,
                 fileName: '',
                 fileSize: 0,
@@ -14834,12 +14978,20 @@ ${JSON.stringify(ctx)}`;
 
         function copyVaultDocNumber(docId) {
             const doc = ensureVaultState().documents.find(d => d.id === docId);
-            if (doc && doc.number) copyTextSafe(doc.number, `Número de "${doc.title}" copiado!`);
+            if (!doc || !doc.number) return;
+            const plainNum = getVaultReadableField(doc.id, 'number', doc.number);
+            if (!plainNum) {
+                showToast('Desbloqueie o Cofre para copiar este dado criptografado.', 'warning');
+                return;
+            }
+            copyTextSafe(plainNum, `Número de "${doc.title}" copiado! (limpa em 45s)`, true);
         }
 
         function deleteVaultDocument(docId) {
             const v = ensureVaultState();
             v.documents = v.documents.filter(d => d.id !== docId);
+            vaultDecryptedCache.delete(`${docId}:number`);
+            vaultDecryptedCache.delete(`${docId}:notes`);
             VaultFileStore.remove(docId);
             renderVaultAll();
             renderOverview();
@@ -14868,7 +15020,9 @@ ${JSON.stringify(ctx)}`;
             const filtered = v.documents.filter(d => {
                 if (currentVaultDocCat !== 'ALL' && d.category !== currentVaultDocCat) return false;
                 if (!q) return true;
-                return `${d.title} ${d.category} ${d.number} ${d.notes} ${d.fileName}`.toLowerCase().includes(q);
+                const readableNum = getVaultReadableField(d.id, 'number', d.number);
+                const readableNotes = getVaultReadableField(d.id, 'notes', d.notes);
+                return `${d.title} ${d.category} ${readableNum} ${readableNotes} ${d.fileName}`.toLowerCase().includes(q);
             });
 
             const grid = document.getElementById('vault-documents-grid');
@@ -14879,13 +15033,19 @@ ${JSON.stringify(ctx)}`;
             }
 
             grid.innerHTML = filtered.map(d => {
-                const maskedNum = d.number ? (vaultPrivacyHidden ? '••••••••••' : escapeHtml(d.number)) : '';
+                const isEnc = isVaultFieldEncrypted(d.number) || isVaultFieldEncrypted(d.notes);
+                const plainNum = getVaultReadableField(d.id, 'number', d.number);
+                const plainNotes = getVaultReadableField(d.id, 'notes', d.notes);
+                const maskedNum = d.number ? (vaultPrivacyHidden ? '••••••••••' : (plainNum ? escapeHtml(plainNum) : '🔒 Criptografado')) : '';
                 return `
                     <div class="bg-slate-950/75 border border-slate-800/90 hover:border-cyan-500/35 rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors">
                         <div class="space-y-2">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
-                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${escapeHtml(d.category)}</span>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${escapeHtml(d.category)}</span>
+                                        ${isEnc ? `<span title="Criptografado com AES-256-GCM" class="text-[9.5px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"><i class="fa-solid fa-shield-halved mr-0.5"></i>AES-256</span>` : ''}
+                                    </div>
                                     <h3 class="text-sm font-bold text-white mt-1.5 break-words">${escapeHtml(d.title)}</h3>
                                 </div>
                                 <button onclick="deleteVaultDocument('${d.id}')" title="Remover" class="text-slate-600 hover:text-rose-400 p-1 text-xs shrink-0">
@@ -14909,7 +15069,7 @@ ${JSON.stringify(ctx)}`;
                                 </div>
                             ` : ''}
 
-                            ${d.notes ? `<p class="text-[11px] text-slate-400 leading-relaxed">${escapeHtml(d.notes)}</p>` : ''}
+                            ${d.notes ? `<p class="text-[11px] text-slate-400 leading-relaxed">${vaultPrivacyHidden && isVaultFieldEncrypted(d.notes) ? '••••••••' : (plainNotes ? escapeHtml(plainNotes) : '🔒 Nota criptografada')}</p>` : ''}
                         </div>
 
                         ${(d.url || d.hasLocalFile) ? `
@@ -14921,7 +15081,7 @@ ${JSON.stringify(ctx)}`;
                                     </button>
                                 ` : ''}
                                 ${d.url ? `
-                                    <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-[11px] font-medium flex items-center gap-1.5">
+                                    <a href="${escapeHtml(sanitizeSafeUrl(d.url))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-[11px] font-medium flex items-center gap-1.5">
                                         <i class="fa-solid fa-arrow-up-right-from-square text-sky-400 text-[10px]"></i> Abrir link
                                     </a>
                                 ` : ''}
@@ -15040,7 +15200,7 @@ ${JSON.stringify(ctx)}`;
                                 </button>
                             </div>
                         </div>
-                        <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="block group">
+                        <a href="${escapeHtml(sanitizeSafeUrl(l.url))}" target="_blank" rel="noopener noreferrer" class="block group">
                             <h3 class="text-sm font-bold text-white group-hover:text-sky-300 transition-colors flex items-center gap-1.5">
                                 <span class="truncate">${escapeHtml(l.title)}</span>
                                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-500 group-hover:text-sky-400 shrink-0"></i>
@@ -15174,7 +15334,7 @@ ${JSON.stringify(ctx)}`;
         }
 
         // --- Dados & Snippets ---
-        function addVaultSnippet(e) {
+        async function addVaultSnippet(e) {
             e.preventDefault();
             const v = ensureVaultState();
             const title = document.getElementById('vsnip-title').value.trim();
@@ -15183,11 +15343,18 @@ ${JSON.stringify(ctx)}`;
             const cat = document.getElementById('vsnip-cat').value;
             const sensitive = Boolean(document.getElementById('vsnip-sensitive').checked);
 
+            const id = 'vsnip-' + Date.now();
+            let storedContent = content;
+            if (sensitive && isVaultPinEnabled() && vaultAesKey) {
+                storedContent = await encryptAesGcmText(content, vaultAesKey);
+                vaultDecryptedCache.set(`${id}:content`, content);
+            }
+
             v.snippets.unshift({
-                id: 'vsnip-' + Date.now(),
+                id,
                 title,
                 category: cat,
-                content,
+                content: storedContent,
                 sensitive
             });
 
@@ -15196,17 +15363,25 @@ ${JSON.stringify(ctx)}`;
 
             renderVaultAll();
             scheduleSaveState();
-            showToast('Dado rápido salvo no Cofre!', 'success');
+            showToast(sensitive && isVaultPinEnabled() ? 'Dado rápido criptografado (AES-256) e salvo!' : 'Dado rápido salvo no Cofre!', 'success');
         }
 
         function copyVaultSnippet(id) {
             const item = ensureVaultState().snippets.find(s => s.id === id);
-            if (item) copyTextSafe(item.content, `"${item.title}" copiado!`);
+            if (!item) return;
+            const plain = getVaultReadableField(item.id, 'content', item.content);
+            if (!plain && isVaultFieldEncrypted(item.content)) {
+                showToast('Desbloqueie o Cofre para copiar este dado criptografado.', 'warning');
+                return;
+            }
+            const suffix = item.sensitive ? ' (limpa em 45s)' : '';
+            copyTextSafe(plain, `"${item.title}" copiado!${suffix}`, Boolean(item.sensitive));
         }
 
         function deleteVaultSnippet(id) {
             const v = ensureVaultState();
             v.snippets = v.snippets.filter(s => s.id !== id);
+            vaultDecryptedCache.delete(`${id}:content`);
             renderVaultAll();
             scheduleSaveState();
         }
@@ -15214,7 +15389,11 @@ ${JSON.stringify(ctx)}`;
         function renderVaultSnippets() {
             const v = ensureVaultState();
             const q = (document.getElementById('vault-search-input')?.value || '').trim().toLowerCase();
-            const filtered = v.snippets.filter(s => !q || `${s.title} ${s.category} ${s.content}`.toLowerCase().includes(q));
+            const filtered = v.snippets.filter(s => {
+                if (!q) return true;
+                const plain = getVaultReadableField(s.id, 'content', s.content);
+                return `${s.title} ${s.category} ${plain}`.toLowerCase().includes(q);
+            });
 
             const grid = document.getElementById('vault-snippets-grid');
             if (!grid) return;
@@ -15224,13 +15403,20 @@ ${JSON.stringify(ctx)}`;
             }
 
             grid.innerHTML = filtered.map(s => {
-                const displayVal = (vaultPrivacyHidden && s.sensitive) ? '••••••••••••••••••••' : escapeHtml(s.content);
+                const isEnc = isVaultFieldEncrypted(s.content);
+                const plain = getVaultReadableField(s.id, 'content', s.content);
+                const displayVal = (vaultPrivacyHidden && s.sensitive)
+                    ? '••••••••••••••••••••'
+                    : (plain ? escapeHtml(plain) : '🔒 Conteúdo criptografado (AES-256-GCM)');
                 return `
                     <div class="bg-slate-950/75 border border-slate-800/90 hover:border-violet-500/40 rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors">
                         <div class="space-y-2">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
-                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">${escapeHtml(s.category)}</span>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">${escapeHtml(s.category)}</span>
+                                        ${isEnc ? `<span title="Criptografado com AES-256-GCM" class="text-[9.5px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"><i class="fa-solid fa-shield-halved mr-0.5"></i>AES-256</span>` : ''}
+                                    </div>
                                     <h3 class="text-sm font-bold text-white mt-1.5">${escapeHtml(s.title)}</h3>
                                 </div>
                                 <button onclick="deleteVaultSnippet('${s.id}')" title="Remover" class="text-slate-600 hover:text-rose-400 p-1 text-xs shrink-0">
@@ -15271,14 +15457,56 @@ ${JSON.stringify(ctx)}`;
             renderVaultLockState();
         }
 
-        // --- #11 PIN & Bloqueio Rápido do Cofre (SHA-256 + Auto-bloqueio 5 min) ---
-        async function hashVaultPin(pin, salt) {
+        // --- #11 CRIPTOGRAFIA REAL AES-256-GCM + PBKDF2 (210k) + ANTI-FORÇA BRUTA DO COFRE ---
+        function isWebCryptoAvailable() {
+            return typeof crypto !== 'undefined' && Boolean(crypto.subtle) && typeof TextEncoder !== 'undefined';
+        }
+
+        function bytesToBase64(bytes) {
+            let bin = '';
+            const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+            const chunk = 0x8000;
+            for (let i = 0; i < arr.length; i += chunk) {
+                bin += String.fromCharCode.apply(null, arr.subarray(i, i + chunk));
+            }
+            return btoa(bin);
+        }
+
+        function base64ToBytes(b64) {
+            const bin = atob(String(b64 || ''));
+            const out = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+            return out;
+        }
+
+        function constantTimeEqual(a, b) {
+            const sa = String(a || '');
+            const sb = String(b || '');
+            let diff = sa.length ^ sb.length;
+            const len = Math.max(sa.length, sb.length);
+            for (let i = 0; i < len; i++) {
+                diff |= (sa.charCodeAt(i) || 0) ^ (sb.charCodeAt(i) || 0);
+            }
+            return diff === 0;
+        }
+
+        function isVaultFieldEncrypted(val) {
+            return typeof val === 'string' && val.startsWith(VAULT_ENC_PREFIX);
+        }
+
+        function getVaultReadableField(itemId, field, rawVal) {
+            if (rawVal === null || rawVal === undefined || rawVal === '') return '';
+            if (!isVaultFieldEncrypted(rawVal)) return String(rawVal);
+            return vaultDecryptedCache.get(`${itemId}:${field}`) ?? '';
+        }
+
+        // Hash legado (v30) mantido apenas para migração transparente de usuários com PIN anterior
+        async function hashVaultPinLegacy(pin, salt) {
             const raw = `lifepacs-vault-v1:${salt}:${String(pin)}`;
-            if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
+            if (isWebCryptoAvailable()) {
                 const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
                 return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
             }
-            // Fallback determinístico caso crypto.subtle não esteja disponível (ex: contexto não-HTTPS)
             let h1 = 0xdeadbeef ^ raw.length, h2 = 0x41c6ce57 ^ raw.length;
             for (let i = 0; i < raw.length; i++) {
                 const ch = raw.charCodeAt(i);
@@ -15290,9 +15518,170 @@ ${JSON.stringify(ctx)}`;
             return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
         }
 
+        async function deriveVaultPinHashPbkdf2(pin, salt, iterations = VAULT_PBKDF2_ITERATIONS) {
+            if (!isWebCryptoAvailable()) return hashVaultPinLegacy(pin, salt);
+            const enc = new TextEncoder();
+            const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(String(pin)), 'PBKDF2', false, ['deriveBits']);
+            const bits = await crypto.subtle.deriveBits(
+                { name: 'PBKDF2', salt: enc.encode(`lifepacs-vault-auth-v2:${salt}`), iterations, hash: 'SHA-256' },
+                keyMaterial,
+                256
+            );
+            return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function deriveVaultAesKey(pin, salt, iterations = VAULT_PBKDF2_ITERATIONS) {
+            if (!isWebCryptoAvailable()) return null;
+            const enc = new TextEncoder();
+            const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(String(pin)), 'PBKDF2', false, ['deriveKey']);
+            return crypto.subtle.deriveKey(
+                { name: 'PBKDF2', salt: enc.encode(`lifepacs-vault-enc-v2:${salt}`), iterations, hash: 'SHA-256' },
+                keyMaterial,
+                { name: 'AES-GCM', length: 256 },
+                false,
+                ['encrypt', 'decrypt']
+            );
+        }
+
+        async function encryptAesGcmText(plainText, aesKey) {
+            if (!plainText) return '';
+            if (!aesKey || !isWebCryptoAvailable()) return String(plainText);
+            if (isVaultFieldEncrypted(plainText)) return plainText;
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const ct = await crypto.subtle.encrypt(
+                { name: 'AES-GCM', iv },
+                aesKey,
+                new TextEncoder().encode(String(plainText))
+            );
+            return `${VAULT_ENC_PREFIX}${bytesToBase64(iv)}:${bytesToBase64(new Uint8Array(ct))}`;
+        }
+
+        async function decryptAesGcmText(cipherStr, aesKey) {
+            if (!cipherStr) return '';
+            if (!isVaultFieldEncrypted(cipherStr)) return String(cipherStr);
+            if (!aesKey || !isWebCryptoAvailable()) return '';
+            const payload = cipherStr.slice(VAULT_ENC_PREFIX.length);
+            const sep = payload.indexOf(':');
+            if (sep <= 0) return '';
+            const iv = base64ToBytes(payload.slice(0, sep));
+            const ct = base64ToBytes(payload.slice(sep + 1));
+            const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+            return new TextDecoder().decode(plainBuf);
+        }
+
+        async function verifyVaultPin(pin, lockCfg) {
+            if (!lockCfg || !lockCfg.hash) return false;
+            const salt = lockCfg.salt || '';
+            if (lockCfg.kdf === 'pbkdf2-sha256') {
+                const iters = Number(lockCfg.iterations) || VAULT_PBKDF2_ITERATIONS;
+                const h = await deriveVaultPinHashPbkdf2(pin, salt, iters);
+                return constantTimeEqual(h, lockCfg.hash);
+            }
+            const legacy = await hashVaultPinLegacy(pin, salt);
+            return constantTimeEqual(legacy, lockCfg.hash);
+        }
+
+        async function encryptAllVaultSensitiveFields(aesKey) {
+            if (!aesKey || !isWebCryptoAvailable()) return false;
+            const v = ensureVaultState();
+            for (const d of (v.documents || [])) {
+                if (d.number) {
+                    const plain = getVaultReadableField(d.id, 'number', d.number);
+                    if (plain) {
+                        d.number = await encryptAesGcmText(plain, aesKey);
+                        vaultDecryptedCache.set(`${d.id}:number`, plain);
+                    }
+                }
+                if (d.notes) {
+                    const plain = getVaultReadableField(d.id, 'notes', d.notes);
+                    if (plain) {
+                        d.notes = await encryptAesGcmText(plain, aesKey);
+                        vaultDecryptedCache.set(`${d.id}:notes`, plain);
+                    }
+                }
+            }
+            for (const s of (v.snippets || [])) {
+                if (s.sensitive !== false && s.content) {
+                    const plain = getVaultReadableField(s.id, 'content', s.content);
+                    if (plain) {
+                        s.content = await encryptAesGcmText(plain, aesKey);
+                        vaultDecryptedCache.set(`${s.id}:content`, plain);
+                    }
+                }
+            }
+            return true;
+        }
+
+        async function decryptAllVaultSensitiveFieldsToCache(aesKey) {
+            vaultDecryptedCache.clear();
+            if (!aesKey || !isWebCryptoAvailable()) return;
+            const v = ensureVaultState();
+            for (const d of (v.documents || [])) {
+                if (isVaultFieldEncrypted(d.number)) {
+                    try { vaultDecryptedCache.set(`${d.id}:number`, await decryptAesGcmText(d.number, aesKey)); } catch {}
+                }
+                if (isVaultFieldEncrypted(d.notes)) {
+                    try { vaultDecryptedCache.set(`${d.id}:notes`, await decryptAesGcmText(d.notes, aesKey)); } catch {}
+                }
+            }
+            for (const s of (v.snippets || [])) {
+                if (isVaultFieldEncrypted(s.content)) {
+                    try { vaultDecryptedCache.set(`${s.id}:content`, await decryptAesGcmText(s.content, aesKey)); } catch {}
+                }
+            }
+        }
+
+        async function decryptAllVaultSensitiveFieldsInPlace(aesKey) {
+            const v = ensureVaultState();
+            for (const d of (v.documents || [])) {
+                if (isVaultFieldEncrypted(d.number)) {
+                    const plain = getVaultReadableField(d.id, 'number', d.number) || (aesKey ? await decryptAesGcmText(d.number, aesKey).catch(() => '') : '');
+                    if (plain) d.number = plain;
+                }
+                if (isVaultFieldEncrypted(d.notes)) {
+                    const plain = getVaultReadableField(d.id, 'notes', d.notes) || (aesKey ? await decryptAesGcmText(d.notes, aesKey).catch(() => '') : '');
+                    if (plain) d.notes = plain;
+                }
+            }
+            for (const s of (v.snippets || [])) {
+                if (isVaultFieldEncrypted(s.content)) {
+                    const plain = getVaultReadableField(s.id, 'content', s.content) || (aesKey ? await decryptAesGcmText(s.content, aesKey).catch(() => '') : '');
+                    if (plain) s.content = plain;
+                }
+            }
+            vaultDecryptedCache.clear();
+        }
+
+        function getVaultLockoutState(nowMs = Date.now()) {
+            try {
+                const raw = localStorage.getItem(VAULT_RL_STORAGE_KEY);
+                const st = raw ? JSON.parse(raw) : { fails: 0, lockedUntil: 0 };
+                const remainingMs = Math.max(0, Number(st.lockedUntil || 0) - nowMs);
+                return { fails: Number(st.fails || 0), lockedUntil: Number(st.lockedUntil || 0), remainingSec: Math.ceil(remainingMs / 1000) };
+            } catch {
+                return { fails: 0, lockedUntil: 0, remainingSec: 0 };
+            }
+        }
+
+        function recordVaultPinFailure(nowMs = Date.now()) {
+            const cur = getVaultLockoutState(nowMs);
+            const fails = cur.fails + 1;
+            let penaltyMs = 0;
+            if (fails >= 10) penaltyMs = 5 * 60000;
+            else if (fails >= 8) penaltyMs = 2 * 60000;
+            else if (fails >= 5) penaltyMs = 30000;
+            const lockedUntil = penaltyMs > 0 ? nowMs + penaltyMs : 0;
+            try { localStorage.setItem(VAULT_RL_STORAGE_KEY, JSON.stringify({ fails, lockedUntil })); } catch {}
+            return { fails, lockedUntil, remainingSec: Math.ceil(penaltyMs / 1000) };
+        }
+
+        function resetVaultPinFailures() {
+            try { localStorage.removeItem(VAULT_RL_STORAGE_KEY); } catch {}
+        }
+
         function generateVaultPinSalt() {
             if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-                const bytes = new Uint8Array(12);
+                const bytes = new Uint8Array(16);
                 crypto.getRandomValues(bytes);
                 return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
             }
@@ -15319,9 +15708,33 @@ ${JSON.stringify(ctx)}`;
 
         function lockVaultNow(silent = false) {
             vaultUnlockedUntil = 0;
+            vaultAesKey = null;
+            vaultDecryptedCache.clear();
+            renderVaultDocuments();
+            renderVaultSnippets();
             renderVaultLockState();
-            if (!silent) showToast('Cofre trancado com sucesso!', 'info');
+            if (!silent) showToast('Cofre trancado e chave limpa da memória!', 'info');
         }
+
+        // Limpa caches sensíveis e memória RAM ao sair da conta (segurança em dispositivos compartilhados)
+        function wipeLocalSensitiveSession() {
+            vaultAesKey = null;
+            vaultDecryptedCache.clear();
+            vaultUnlockedUntil = 0;
+            if (typeof lastWorkingGeminiModel !== 'undefined') lastWorkingGeminiModel = '';
+            if (typeof discoveredGeminiModels !== 'undefined') discoveredGeminiModels = [];
+            [
+                LOCAL_BACKUP_KEY,
+                GEMINI_MODELS_CACHE_KEY,
+                INV_BENCH_STORAGE_KEY,
+                INV_BACKFILL_STORAGE_KEY,
+                NOTIF_SENT_STORAGE_KEY,
+                VAULT_RL_STORAGE_KEY
+            ].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+            appState = createFreshState();
+            renderAllViews();
+        }
+        window.wipeLocalSensitiveSession = wipeLocalSensitiveSession;
 
         function renderVaultLockState() {
             const enabled = isVaultPinEnabled();
@@ -15335,7 +15748,7 @@ ${JSON.stringify(ctx)}`;
             if (lockScreen) lockScreen.classList.toggle('hidden', !locked);
             if (unlockedWrap) unlockedWrap.classList.toggle('hidden', locked);
             if (lockNowBtn) lockNowBtn.classList.toggle('hidden', !enabled || locked);
-            if (pinLbl) pinLbl.textContent = enabled ? 'PIN Ativo' : 'Criar PIN';
+            if (pinLbl) pinLbl.textContent = enabled ? 'AES-256 Ativo' : 'Proteger Cofre';
             if (pinIc) pinIc.className = enabled ? 'fa-solid fa-shield-halved text-emerald-400' : 'fa-solid fa-shield-halved text-amber-400';
 
             if (locked) {
@@ -15345,8 +15758,8 @@ ${JSON.stringify(ctx)}`;
                 const mins = Number(appState.vault?.pinLock?.autoLockMinutes ?? 5);
                 if (sub) {
                     sub.textContent = mins > 0
-                        ? `Digite seu PIN de 4 dígitos para desbloquear (auto-bloqueio após ${mins} min sem uso).`
-                        : 'Digite seu PIN de 4 dígitos para acessar documentos, links e dados sensíveis.';
+                        ? `Digite seu PIN ou senha (4–12 car.) para descriptografar (auto-bloqueio após ${mins} min sem uso).`
+                        : 'Digite seu PIN ou senha (4–12 car.) para descriptografar e acessar o Cofre.';
                 }
             }
         }
@@ -15355,22 +15768,54 @@ ${JSON.stringify(ctx)}`;
             e.preventDefault();
             const inp = document.getElementById('vault-unlock-pin-input');
             const err = document.getElementById('vault-unlock-error');
+            const lockout = getVaultLockoutState();
+            if (lockout.remainingSec > 0) {
+                if (err) {
+                    err.textContent = `Muitas tentativas incorretas. Aguarde ${lockout.remainingSec}s para tentar novamente.`;
+                    err.classList.remove('hidden');
+                }
+                return;
+            }
             const pin = (inp?.value || '').trim();
-            if (!/^\d{4}$/.test(pin)) {
-                if (err) { err.textContent = 'Digite exatamente 4 números.'; err.classList.remove('hidden'); }
+            if (pin.length < 4 || pin.length > 12) {
+                if (err) { err.textContent = 'Digite entre 4 e 12 caracteres.'; err.classList.remove('hidden'); }
                 return;
             }
             const lockCfg = ensureVaultState().pinLock;
-            const computed = await hashVaultPin(pin, lockCfg.salt || '');
-            if (computed === lockCfg.hash) {
+            const ok = await verifyVaultPin(pin, lockCfg);
+            if (ok) {
+                resetVaultPinFailures();
+                let upgraded = false;
+                if (lockCfg.kdf !== 'pbkdf2-sha256' && isWebCryptoAvailable()) {
+                    const newSalt = generateVaultPinSalt();
+                    lockCfg.salt = newSalt;
+                    lockCfg.kdf = 'pbkdf2-sha256';
+                    lockCfg.iterations = VAULT_PBKDF2_ITERATIONS;
+                    lockCfg.hash = await deriveVaultPinHashPbkdf2(pin, newSalt, VAULT_PBKDF2_ITERATIONS);
+                    upgraded = true;
+                }
+                const iters = Number(lockCfg.iterations) || VAULT_PBKDF2_ITERATIONS;
+                vaultAesKey = await deriveVaultAesKey(pin, lockCfg.salt || '', iters);
+                if (upgraded && vaultAesKey) {
+                    await encryptAllVaultSensitiveFields(vaultAesKey);
+                    scheduleSaveState();
+                } else {
+                    await decryptAllVaultSensitiveFieldsToCache(vaultAesKey);
+                }
                 const mins = Number(lockCfg.autoLockMinutes ?? 5);
                 vaultUnlockedUntil = mins === 0 ? Number.MAX_SAFE_INTEGER : (Date.now() + mins * 60000);
                 if (inp) inp.value = '';
                 if (err) err.classList.add('hidden');
-                renderVaultLockState();
-                showToast('Cofre desbloqueado!', 'success');
+                renderVaultAll();
+                showToast(upgraded ? 'Cofre desbloqueado e migrado para AES-256-GCM!' : 'Cofre descriptografado com sucesso!', 'success');
             } else {
-                if (err) { err.textContent = 'PIN incorreto. Tente novamente.'; err.classList.remove('hidden'); }
+                const st = recordVaultPinFailure();
+                if (err) {
+                    err.textContent = st.remainingSec > 0
+                        ? `Muitas tentativas incorretas (${st.fails}). Bloqueado por ${st.remainingSec}s.`
+                        : `PIN/senha incorreto (${st.fails}/5 antes de bloqueio temporário).`;
+                    err.classList.remove('hidden');
+                }
                 if (inp) { inp.value = ''; inp.focus(); }
             }
         }
@@ -15394,11 +15839,11 @@ ${JSON.stringify(ctx)}`;
             if (autoSel) autoSel.value = String(cfg.autoLockMinutes ?? 5);
             if (curWrap) curWrap.classList.toggle('hidden', !enabled);
             if (remBtn) remBtn.classList.toggle('hidden', !enabled);
-            if (newLbl) newLbl.textContent = enabled ? 'Novo PIN (opc. se só alterar tempo)' : 'Criar PIN (4 dígitos)';
+            if (newLbl) newLbl.textContent = enabled ? 'Novo PIN/Senha (opcional)' : 'Criar PIN ou Senha (4–12)';
             if (st) {
                 st.textContent = enabled
-                    ? 'O PIN do Cofre está ativo (armazenado como hash SHA-256). Informe o PIN atual para alterar o código, mudar o tempo ou remover a proteção.'
-                    : 'Crie um PIN local de 4 dígitos para proteger toda a aba Cofre contra olhares curiosos e ocultar resultados na busca global quando trancado.';
+                    ? 'Proteção ativa com derivação PBKDF2-SHA256 (210k iterações) e criptografia AES-256-GCM nos dados sensíveis. Informe a credencial atual para alterar ou remover.'
+                    : 'Crie um PIN (4+ dígitos) ou senha (até 12 caracteres) para criptografar dados sensíveis com AES-256-GCM e bloquear a aba Cofre automaticamente.';
             }
             if (modal) modal.classList.remove('hidden');
         }
@@ -15419,46 +15864,82 @@ ${JSON.stringify(ctx)}`;
             const err = document.getElementById('vault-pin-modal-error');
             const showErr = (msg) => { if (err) { err.textContent = msg; err.classList.remove('hidden'); } };
 
+            const lockout = getVaultLockoutState();
+            if (enabled && lockout.remainingSec > 0) {
+                return showErr(`Aguarde ${lockout.remainingSec}s devido a tentativas incorretas anteriores.`);
+            }
+
+            let oldAesKey = vaultAesKey;
             if (enabled) {
-                const curHash = await hashVaultPin(curPin, cfg.salt || '');
-                if (curHash !== cfg.hash) return showErr('PIN atual incorreto.');
+                const okCur = await verifyVaultPin(curPin, cfg);
+                if (!okCur) {
+                    const st = recordVaultPinFailure();
+                    return showErr(st.remainingSec > 0 ? `PIN/senha atual incorreto. Bloqueado por ${st.remainingSec}s.` : 'PIN/senha atual incorreto.');
+                }
+                resetVaultPinFailures();
+                if (!oldAesKey && isWebCryptoAvailable()) {
+                    oldAesKey = await deriveVaultAesKey(curPin, cfg.salt || '', Number(cfg.iterations) || VAULT_PBKDF2_ITERATIONS);
+                }
+                if (oldAesKey) await decryptAllVaultSensitiveFieldsToCache(oldAesKey);
             }
 
             if (!enabled || newPin !== '' || confPin !== '') {
-                if (!/^\d{4}$/.test(newPin)) return showErr('O PIN deve conter exatamente 4 dígitos numéricos.');
-                if (newPin !== confPin) return showErr('A confirmação do PIN não confere.');
+                if (newPin.length < 4 || newPin.length > 12) return showErr('Use entre 4 e 12 caracteres (PIN numérico ou senha forte).');
+                if (newPin !== confPin) return showErr('A confirmação não confere.');
+                if (enabled && oldAesKey) {
+                    // Descriptografa em memória para re-criptografar sob a nova chave
+                    await decryptAllVaultSensitiveFieldsInPlace(oldAesKey);
+                }
                 const salt = generateVaultPinSalt();
                 cfg.salt = salt;
-                cfg.hash = await hashVaultPin(newPin, salt);
+                cfg.kdf = 'pbkdf2-sha256';
+                cfg.iterations = VAULT_PBKDF2_ITERATIONS;
+                cfg.hash = await deriveVaultPinHashPbkdf2(newPin, salt, VAULT_PBKDF2_ITERATIONS);
                 cfg.enabled = true;
+                vaultAesKey = await deriveVaultAesKey(newPin, salt, VAULT_PBKDF2_ITERATIONS);
+                if (vaultAesKey) await encryptAllVaultSensitiveFields(vaultAesKey);
+            } else if (enabled && oldAesKey) {
+                vaultAesKey = oldAesKey;
             }
 
             cfg.autoLockMinutes = isFinite(autoMins) && autoMins >= 0 ? autoMins : 5;
             vaultUnlockedUntil = cfg.autoLockMinutes === 0 ? Number.MAX_SAFE_INTEGER : (Date.now() + cfg.autoLockMinutes * 60000);
 
             closeVaultPinModal();
-            renderVaultLockState();
+            renderVaultAll();
             scheduleSaveState();
-            showToast(enabled ? 'Proteção por PIN atualizada!' : 'PIN de 4 dígitos ativado no Cofre!', 'success');
+            showToast(enabled ? 'Proteção e criptografia atualizadas!' : 'Cofre protegido com AES-256-GCM!', 'success');
         }
 
         async function handleRemoveVaultPin() {
             const cfg = ensureVaultState().pinLock;
             const curPin = (document.getElementById('vault-pin-current')?.value || '').trim();
             const err = document.getElementById('vault-pin-modal-error');
-            const curHash = await hashVaultPin(curPin, cfg.salt || '');
-            if (curHash !== cfg.hash) {
-                if (err) { err.textContent = 'Digite o PIN atual para remover a proteção.'; err.classList.remove('hidden'); }
+            const lockout = getVaultLockoutState();
+            if (lockout.remainingSec > 0) {
+                if (err) { err.textContent = `Aguarde ${lockout.remainingSec}s antes de tentar novamente.`; err.classList.remove('hidden'); }
                 return;
             }
+            const okCur = await verifyVaultPin(curPin, cfg);
+            if (!okCur) {
+                recordVaultPinFailure();
+                if (err) { err.textContent = 'Digite o PIN/senha atual para descriptografar e remover a proteção.'; err.classList.remove('hidden'); }
+                return;
+            }
+            resetVaultPinFailures();
+            const curKey = vaultAesKey || await deriveVaultAesKey(curPin, cfg.salt || '', Number(cfg.iterations) || VAULT_PBKDF2_ITERATIONS);
+            await decryptAllVaultSensitiveFieldsInPlace(curKey);
             cfg.enabled = false;
             cfg.hash = '';
             cfg.salt = '';
+            cfg.kdf = '';
+            cfg.iterations = 0;
+            vaultAesKey = null;
             vaultUnlockedUntil = 0;
             closeVaultPinModal();
-            renderVaultLockState();
+            renderVaultAll();
             scheduleSaveState();
-            showToast('Proteção por PIN removida do Cofre.', 'info');
+            showToast('Dados descriptografados e proteção removida do Cofre.', 'info');
         }
 
         function initVaultAutoLockWatcher() {
@@ -15466,8 +15947,8 @@ ${JSON.stringify(ctx)}`;
             const checkLock = () => {
                 if (isVaultPinEnabled() && isVaultCurrentlyLocked()) {
                     const unlockedWrap = document.getElementById('vault-unlocked-content');
-                    if (unlockedWrap && !unlockedWrap.classList.contains('hidden')) {
-                        renderVaultLockState();
+                    if (vaultAesKey || vaultDecryptedCache.size > 0 || (unlockedWrap && !unlockedWrap.classList.contains('hidden'))) {
+                        lockVaultNow(true);
                     }
                 }
             };
@@ -15480,17 +15961,182 @@ ${JSON.stringify(ctx)}`;
         }
 
         // ============================================================
-        // 8. BACKUP JSON & CONTROLES DE CONTA
+        // 8. BACKUP CRIPTOGRAFADO (.ENC), JSON SANITIZADO & SEGURANÇA
         // ============================================================
+        const BACKUP_PBKDF2_ITERATIONS = 250000;
+        let encBackupModalMode = 'export';
+        let pendingEncryptedEnvelope = null;
+
+        const RECOMMENDED_FIRESTORE_RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada usuário autenticado acessa exclusivamente sua própria pasta de dados no LIFEPACS
+    match /artifacts/{appId}/users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    // Bloqueia qualquer leitura ou gravação fora da pasta autenticada do usuário
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}`;
+
+        function buildSanitizedBackupState(stateObj) {
+            const copy = JSON.parse(JSON.stringify(stateObj || {}));
+            if ('geminiApiKey' in copy) copy.geminiApiKey = '';
+            if ('brapiToken' in copy) copy.brapiToken = '';
+            if ('calendarSyncToken' in copy) copy.calendarSyncToken = '';
+            if (copy.health && typeof copy.health === 'object') {
+                if ('syncToken' in copy.health) copy.health.syncToken = '';
+                if ('syncAuthHeader' in copy.health) copy.health.syncAuthHeader = '';
+            }
+            return copy;
+        }
+
+        async function encryptBackupEnvelope(stateObj, password) {
+            if (!isWebCryptoAvailable()) throw new Error('Web Crypto API indisponível neste navegador.');
+            if (!password || String(password).length < 6) throw new Error('Use uma senha com pelo menos 6 caracteres.');
+            const enc = new TextEncoder();
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(String(password)), 'PBKDF2', false, ['deriveKey']);
+            const aesKey = await crypto.subtle.deriveKey(
+                { name: 'PBKDF2', salt, iterations: BACKUP_PBKDF2_ITERATIONS, hash: 'SHA-256' },
+                keyMaterial,
+                { name: 'AES-GCM', length: 256 },
+                false,
+                ['encrypt']
+            );
+            const plainBytes = enc.encode(JSON.stringify(stateObj));
+            const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, plainBytes);
+            return {
+                format: 'lifepacs-encrypted-v1',
+                cipher: 'AES-256-GCM',
+                kdf: 'PBKDF2-SHA256',
+                iterations: BACKUP_PBKDF2_ITERATIONS,
+                createdAt: new Date().toISOString(),
+                salt: bytesToBase64(salt),
+                iv: bytesToBase64(iv),
+                data: bytesToBase64(new Uint8Array(cipherBuf))
+            };
+        }
+
+        async function decryptBackupEnvelope(envelope, password) {
+            if (!isWebCryptoAvailable()) throw new Error('Web Crypto API indisponível neste navegador.');
+            if (!envelope || envelope.format !== 'lifepacs-encrypted-v1' || !envelope.salt || !envelope.iv || !envelope.data) {
+                throw new Error('Formato de backup criptografado inválido.');
+            }
+            const enc = new TextEncoder();
+            const salt = base64ToBytes(envelope.salt);
+            const iv = base64ToBytes(envelope.iv);
+            const ct = base64ToBytes(envelope.data);
+            const iterations = Number(envelope.iterations) || BACKUP_PBKDF2_ITERATIONS;
+            const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(String(password)), 'PBKDF2', false, ['deriveKey']);
+            const aesKey = await crypto.subtle.deriveKey(
+                { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+                keyMaterial,
+                { name: 'AES-GCM', length: 256 },
+                false,
+                ['decrypt']
+            );
+            const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+            return JSON.parse(new TextDecoder().decode(plainBuf));
+        }
+
         function exportBackupJSON() {
-            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const sanitized = buildSanitizedBackupState(appState);
+            const blob = new Blob([JSON.stringify(sanitized, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
             a.download = `backup-lifepacs-${getTodayISO()}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('Backup (.json) exportado!', 'success');
+            showToast('Backup JSON sanitizado exportado (chaves/tokens omitidos por segurança).', 'success');
+        }
+
+        function openEncryptedBackupModal(mode = 'export', fileName = '') {
+            encBackupModalMode = mode;
+            const modal = document.getElementById('enc-backup-modal');
+            const title = document.getElementById('enc-backup-modal-title');
+            const desc = document.getElementById('enc-backup-modal-desc');
+            const confWrap = document.getElementById('enc-backup-confirm-wrap');
+            const submitBtn = document.getElementById('enc-backup-submit-btn');
+            const err = document.getElementById('enc-backup-error');
+            const passEl = document.getElementById('enc-backup-pass');
+            const confEl = document.getElementById('enc-backup-confirm');
+
+            if (passEl) passEl.value = '';
+            if (confEl) confEl.value = '';
+            if (err) err.classList.add('hidden');
+
+            if (mode === 'export') {
+                if (title) title.innerHTML = '<i class="fa-solid fa-file-shield text-emerald-400"></i> Exportar Backup Criptografado (.enc)';
+                if (desc) desc.textContent = 'Defina uma senha forte (mín. 6 caracteres) para criptografar TODO o seu LIFEPACS (incluindo chaves de API e Cofre) com AES-256-GCM + PBKDF2 (250k iterações).';
+                if (confWrap) confWrap.classList.remove('hidden');
+                if (submitBtn) submitBtn.textContent = 'Criptografar & Baixar';
+            } else {
+                if (title) title.innerHTML = '<i class="fa-solid fa-unlock-keyhole text-emerald-400"></i> Restaurar Backup Criptografado';
+                if (desc) desc.textContent = `Informe a senha definida ao exportar${fileName ? ` "${fileName}"` : ' este backup'} para descriptografar e restaurar seus dados.`;
+                if (confWrap) confWrap.classList.add('hidden');
+                if (submitBtn) submitBtn.textContent = 'Descriptografar & Restaurar';
+            }
+            if (modal) modal.classList.remove('hidden');
+            setTimeout(() => passEl?.focus(), 40);
+        }
+
+        function closeEncryptedBackupModal() {
+            const modal = document.getElementById('enc-backup-modal');
+            if (modal) modal.classList.add('hidden');
+            const passEl = document.getElementById('enc-backup-pass');
+            const confEl = document.getElementById('enc-backup-confirm');
+            if (passEl) passEl.value = '';
+            if (confEl) confEl.value = '';
+            if (encBackupModalMode === 'import') pendingEncryptedEnvelope = null;
+        }
+
+        async function handleEncryptedBackupSubmit(e) {
+            e.preventDefault();
+            const pass = document.getElementById('enc-backup-pass')?.value || '';
+            const conf = document.getElementById('enc-backup-confirm')?.value || '';
+            const err = document.getElementById('enc-backup-error');
+            const btn = document.getElementById('enc-backup-submit-btn');
+            const showErr = (msg) => { if (err) { err.textContent = msg; err.classList.remove('hidden'); } };
+
+            if (pass.length < 6) return showErr('A senha deve ter no mínimo 6 caracteres.');
+            if (encBackupModalMode === 'export' && pass !== conf) return showErr('As senhas não conferem.');
+
+            if (err) err.classList.add('hidden');
+            const origText = btn ? btn.textContent : '';
+            if (btn) { btn.disabled = true; btn.textContent = 'Processando...'; }
+
+            try {
+                if (encBackupModalMode === 'export') {
+                    const envelope = await encryptBackupEnvelope(appState, pass);
+                    const blob = new Blob([JSON.stringify(envelope, null, 2)], { type: 'application/octet-stream' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `backup-lifepacs-${getTodayISO()}.lifepacs.enc`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    closeEncryptedBackupModal();
+                    showToast('Backup criptografado (.lifepacs.enc) baixado!', 'success');
+                } else {
+                    if (!pendingEncryptedEnvelope) return showErr('Nenhum arquivo criptografado carregado.');
+                    const decrypted = await decryptBackupEnvelope(pendingEncryptedEnvelope, pass);
+                    pendingEncryptedEnvelope = null;
+                    applyLoadedState(decrypted);
+                    scheduleSaveState();
+                    closeEncryptedBackupModal();
+                    closeAccountModal();
+                    showToast('Backup criptografado restaurado com sucesso!', 'success');
+                }
+            } catch (ex) {
+                showErr(encBackupModalMode === 'import' ? 'Senha incorreta ou arquivo corrompido.' : (ex?.message || 'Erro ao criptografar backup.'));
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = origText; }
+            }
         }
 
         function importBackupJSON(e) {
@@ -15500,19 +16146,67 @@ ${JSON.stringify(ctx)}`;
             reader.onload = (ev) => {
                 try {
                     const parsed = JSON.parse(ev.target.result);
+                    if (parsed && parsed.format === 'lifepacs-encrypted-v1') {
+                        pendingEncryptedEnvelope = parsed;
+                        openEncryptedBackupModal('import', file.name);
+                        return;
+                    }
                     applyLoadedState(parsed);
                     scheduleSaveState();
                     showToast('Backup restaurado com sucesso!', 'success');
                 } catch (err) {
-                    showToast('Arquivo JSON inválido.', 'error');
+                    showToast('Arquivo de backup inválido.', 'error');
                 }
             };
             reader.readAsText(file);
             e.target.value = '';
         }
 
+        function renderSecurityChecklist() {
+            const el = document.getElementById('sec-checklist');
+            if (!el) return;
+            const isSecureOrigin = window.location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(window.location.hostname);
+            const pinActive = isVaultPinEnabled();
+            const cryptoOk = isWebCryptoAvailable();
+            const item = (ok, label, sub, actionHtml = '') => `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border ${ok ? 'border-emerald-500/25' : 'border-amber-500/30'}">
+                    <div class="min-w-0">
+                        <div class="font-semibold ${ok ? 'text-emerald-300' : 'text-amber-300'} flex items-center gap-1.5">
+                            <i class="fa-solid ${ok ? 'fa-circle-check' : 'fa-triangle-exclamation'} text-[10px]"></i>
+                            <span>${label}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-400">${sub}</div>
+                    </div>
+                    ${actionHtml}
+                </div>
+            `;
+            el.innerHTML = [
+                item(
+                    isSecureOrigin && cryptoOk,
+                    'Conexão Segura (HTTPS) & Web Crypto',
+                    isSecureOrigin ? 'Tráfego criptografado + política CSP e no-referrer ativos.' : 'Use via HTTPS para habilitar todas as proteções criptográficas.'
+                ),
+                item(
+                    pinActive,
+                    pinActive ? 'Cofre Criptografado (AES-256-GCM)' : 'Criptografia do Cofre não ativada',
+                    pinActive ? 'PBKDF2 210k + anti-força bruta + chave só em RAM.' : 'Ative um PIN ou senha no Cofre para criptografar documentos e dados.',
+                    !pinActive ? `<button type="button" onclick="closeAccountModal(); switchMainTab('vault'); openVaultPinModal();" class="shrink-0 px-2 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/35 text-[10px] font-bold">Ativar</button>` : ''
+                ),
+                item(
+                    true,
+                    'Proteção XSS, URLs & Clipboard (45s)',
+                    'Links maliciosos bloqueados e dados sensíveis copiados limpam em 45s.'
+                )
+            ].join('');
+        }
+
+        function copyRecommendedFirestoreRules() {
+            copyTextSafe(RECOMMENDED_FIRESTORE_RULES, 'Regras do Firestore copiadas! Cole em Firebase Console → Firestore → Regras.');
+        }
+
         function applyLoadedState(loaded) {
             if (!loaded || typeof loaded !== 'object') return;
+            const prevVaultHash = appState.vault?.pinLock?.hash || '';
             const currentTab = appState.activeTab || 'overview';
             const fresh = createFreshState();
             appState = {
@@ -15577,6 +16271,17 @@ ${JSON.stringify(ctx)}`;
             };
             const roll = syncScheduleForToday(false);
             if (roll.changed) scheduleSaveState();
+            const newVaultHash = appState.vault?.pinLock?.hash || '';
+            if (prevVaultHash && newVaultHash && prevVaultHash !== newVaultHash) {
+                vaultAesKey = null;
+                vaultDecryptedCache.clear();
+                vaultUnlockedUntil = 0;
+            } else if (vaultAesKey && !isVaultCurrentlyLocked()) {
+                decryptAllVaultSensitiveFieldsToCache(vaultAesKey).then(() => {
+                    renderVaultDocuments();
+                    renderVaultSnippets();
+                });
+            }
             renderAllViews();
             loadOverviewWeather(false);
             loadOverviewNews(false);
@@ -15596,6 +16301,7 @@ ${JSON.stringify(ctx)}`;
 
         function openAccountModal() {
             document.getElementById('auth-error-msg').classList.add('hidden');
+            renderSecurityChecklist();
             document.getElementById('account-modal').classList.remove('hidden');
         }
 
@@ -15701,7 +16407,8 @@ ${JSON.stringify(ctx)}`;
                 { title: 'Sugerir Metas de Alocação (IA)', sub: 'Pedir divisão ideal conforme sua carteira atual', badge: 'IA', icon: 'fa-wand-magic-sparkles', color: 'text-violet-400', action: () => { switchMainTab('investments'); suggestIdealTargetsWithAi(); } },
                 { title: 'Configurar Perfil & Chave Gemini IA', sub: 'Testar chave, escolher modelo Gemini 3.8 / 3.1 / 3 / 2.5', badge: 'IA', icon: 'fa-sliders', color: 'text-violet-400', action: () => openAiAgentModal() },
                 { title: 'Configurar Lembretes & Notificações', sub: 'Avisos da agenda (15 min), hidratação e vencimentos do Cofre', badge: 'Alertas', icon: 'fa-bell', color: 'text-amber-300', action: () => openNotificationsModal() },
-                { title: 'Exportar Backup Completo (.json)', sub: 'Baixar cópia local de todos os dados', badge: 'Backup', icon: 'fa-download', color: 'text-slate-300', action: () => exportBackupJSON() }
+                { title: 'Central de Segurança & Backup Criptografado (.enc)', sub: 'Checklist AES-256-GCM, backup com senha e regras Firestore', badge: 'Segurança', icon: 'fa-shield-halved', color: 'text-emerald-400', action: () => openAccountModal() },
+                { title: 'Exportar Backup Sanitizado (.json)', sub: 'Baixar cópia local sem chaves de API ou tokens', badge: 'Backup', icon: 'fa-download', color: 'text-slate-300', action: () => exportBackupJSON() }
             ];
 
             if (!q) {
@@ -15872,7 +16579,8 @@ ${JSON.stringify(ctx)}`;
             }
             const v = appState.vault || {};
             (v.documents || []).forEach(doc => {
-                if (matches(doc.title, doc.category, doc.notes, 'cofre documento')) {
+                const readableNotes = getVaultReadableField(doc.id, 'notes', doc.notes);
+                if (matches(doc.title, doc.category, readableNotes, 'cofre documento')) {
                     push({
                         title: doc.title,
                         sub: `Documento • ${doc.category}${doc.expiry ? ` • Val: ${formatDateBR(doc.expiry)}` : ''}`,
@@ -15909,10 +16617,11 @@ ${JSON.stringify(ctx)}`;
             });
             (v.snippets || []).forEach(sn => {
                 const canSearchContent = !(vaultPrivacyHidden && sn.sensitive);
-                if (matches(sn.title, sn.category, canSearchContent ? sn.content : '', 'cofre dado snippet pix')) {
+                const plainContent = getVaultReadableField(sn.id, 'content', sn.content);
+                if (matches(sn.title, sn.category, canSearchContent ? plainContent : '', 'cofre dado snippet pix')) {
                     push({
                         title: sn.title,
-                        sub: (vaultPrivacyHidden && sn.sensitive) ? `${sn.category} • [Oculto no Modo Privacidade]` : `${sn.category} • ${String(sn.content || '').slice(0, 60)}`,
+                        sub: (vaultPrivacyHidden && sn.sensitive) ? `${sn.category} • [Oculto no Modo Privacidade]` : `${sn.category} • ${String(plainContent || '🔒 Criptografado').slice(0, 60)}`,
                         badge: 'Dado Cofre',
                         icon: 'fa-key',
                         color: 'text-violet-400',
@@ -16099,6 +16808,11 @@ ${JSON.stringify(ctx)}`;
                     const pinModal = document.getElementById('vault-pin-modal');
                     if (pinModal && !pinModal.classList.contains('hidden')) {
                         closeVaultPinModal();
+                        return;
+                    }
+                    const encModal = document.getElementById('enc-backup-modal');
+                    if (encModal && !encModal.classList.contains('hidden')) {
+                        closeEncryptedBackupModal();
                         return;
                     }
                 }
@@ -16964,10 +17678,10 @@ ${JSON.stringify(ctx)}`;
                     if (!auth) return;
                     if (unsubscribeDoc) { unsubscribeDoc(); unsubscribeDoc = null; }
                     await signOut(auth);
-                    try { localStorage.removeItem('lifepacs_local_state_v1'); } catch (e) {}
+                    if (typeof window.wipeLocalSensitiveSession === 'function') window.wipeLocalSensitiveSession();
                     window.applyLoadedState(window.createFreshState());
                     window.closeAccountModal();
-                    window.showToast('Você saiu da conta.', 'info');
+                    window.showToast('Você saiu da conta e os dados locais foram limpos com segurança.', 'info');
                 }
             };
         } catch (err) {
