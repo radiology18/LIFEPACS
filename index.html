@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=28">
+    <link rel="manifest" href="./manifest.webmanifest?v=29">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -1442,6 +1442,9 @@
                         <button onclick="openBrapiTokenModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium">
                             <i class="fa-solid fa-key mr-1 text-amber-400"></i> Token Brapi
                         </button>
+                        <button type="button" onclick="openInvIrpfModal()" title="Resumo Anual para Imposto de Renda (Bens e Direitos, PM, Aportes e Proventos)" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 font-semibold text-xs transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-invoice-dollar"></i> Resumo IRPF
+                        </button>
                         <button id="btn-fetch-all-dy" type="button" onclick="fetchAllTrailingDy12m()" title="Calcula automaticamente o Dividend Yield real pago nos últimos 12 meses (Yahoo Finance / Brapi) para ações, FIIs e ETFs" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 font-semibold text-xs transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-percent"></i> Puxar DY% (12m)
                         </button>
@@ -2809,6 +2812,99 @@
                         Salvar Preferências
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Resumo Anual & Imposto de Renda (IRPF) de Investimentos -->
+    <div id="inv-irpf-modal" onclick="if (event.target === this) closeInvIrpfModal()" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="glass-card w-full max-w-5xl rounded-2xl border-amber-500/30 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Cabeçalho -->
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-800/90 bg-slate-950/75">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-300 shrink-0">
+                        <i class="fa-solid fa-file-invoice-dollar text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2 flex-wrap">
+                            Imposto de Renda — Resumo Anual de Investimentos
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Bens e Direitos · Proventos · Aportes</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400">Posição a custo de aquisição (PM × Qtd), proventos consolidados e histórico anual pronto para conferência</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1.5 bg-slate-900 px-2.5 py-1 rounded-xl border border-slate-700">
+                        <span class="text-[10.5px] text-slate-400 uppercase font-semibold">Ano-base:</span>
+                        <select id="irpf-year-select" onchange="renderInvIrpfModal()" class="bg-transparent text-xs font-mono font-bold text-amber-300 focus:outline-none"></select>
+                    </div>
+                    <button type="button" onclick="closeInvIrpfModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 text-xs">
+                        <i class="fa-solid fa-xmark text-base"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Corpo -->
+            <div class="overflow-y-auto p-5 space-y-4 flex-1">
+                <!-- 4 KPIs Anuais -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800">
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Custo de Aquisição (31/12)</span>
+                        <div id="irpf-kpi-cost" class="text-lg font-mono font-bold text-white mt-1">R$ 0,00</div>
+                        <p id="irpf-kpi-market" class="text-[10.5px] text-slate-500 mt-0.5">Mercado atual: R$ 0,00</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-950/75 border border-cyan-500/25">
+                        <span class="text-[10px] uppercase tracking-wider text-cyan-400 font-semibold">Aportes no Ano</span>
+                        <div id="irpf-kpi-aportes" class="text-lg font-mono font-bold text-cyan-300 mt-1">R$ 0,00</div>
+                        <p id="irpf-kpi-aportes-count" class="text-[10.5px] text-slate-500 mt-0.5">0 movimentações</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-950/75 border border-emerald-500/25">
+                        <span class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold">Proventos no Ano</span>
+                        <div id="irpf-kpi-divs" class="text-lg font-mono font-bold text-emerald-400 mt-1">R$ 0,00</div>
+                        <p id="irpf-kpi-divs-split" class="text-[10.5px] text-slate-500 mt-0.5">Isentos: R$ 0,00 • Exclusiva: R$ 0,00</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-950/75 border border-amber-500/25">
+                        <span class="text-[10px] uppercase tracking-wider text-amber-300 font-semibold">Ativos na Carteira</span>
+                        <div id="irpf-kpi-assets" class="text-lg font-mono font-bold text-amber-300 mt-1">0 ativos</div>
+                        <p id="irpf-kpi-groups" class="text-[10.5px] text-slate-500 mt-0.5">0 grupos IRPF</p>
+                    </div>
+                </div>
+
+                <!-- Sub-abas do Relatório -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 gap-1">
+                        <button id="irpf-tab-bens" type="button" onclick="switchIrpfSubtab('bens')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-slate-950 transition-colors">
+                            <i class="fa-solid fa-landmark mr-1"></i> Bens e Direitos
+                        </button>
+                        <button id="irpf-tab-proventos" type="button" onclick="switchIrpfSubtab('proventos')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-colors">
+                            <i class="fa-solid fa-coins mr-1"></i> Proventos por Ativo
+                        </button>
+                        <button id="irpf-tab-aportes" type="button" onclick="switchIrpfSubtab('aportes')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-colors">
+                            <i class="fa-solid fa-arrow-trend-up mr-1"></i> Aportes do Ano
+                        </button>
+                    </div>
+                    <span class="text-[10.5px] text-slate-500"><i class="fa-solid fa-circle-info text-cyan-400 mr-1"></i>Na Receita Federal, Bens e Direitos sempre usam o <strong class="text-slate-300">Custo de Aquisição (Qtd × PM)</strong>.</span>
+                </div>
+
+                <!-- Conteúdo Dinâmico da Sub-aba -->
+                <div id="irpf-content-area" class="overflow-x-auto rounded-xl border border-slate-800/90 bg-slate-950/60"></div>
+
+                <p class="text-[10.5px] text-slate-500 leading-relaxed">
+                    Resumo de apoio baseado nos registros inseridos no LIFEPACS. Sempre confira os valores finais com os informes oficiais da B3 (Área do Investidor), corretoras e escrituradores (Itaú, Bradesco, BTG etc.).
+                </p>
+            </div>
+
+            <!-- Rodapé com Exportações -->
+            <div class="px-5 py-3.5 border-t border-slate-800/90 bg-slate-950/85 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="copyIrpfFullSummary()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-copy text-cyan-400"></i> Copiar Resumo (.txt)
+                    </button>
+                    <button type="button" onclick="exportIrpfCsv()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-csv"></i> Exportar CSV (Excel)
+                    </button>
+                </div>
+                <button type="button" onclick="closeInvIrpfModal()" class="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium">Fechar</button>
             </div>
         </div>
     </div>
@@ -9779,6 +9875,477 @@ ${JSON.stringify(payload)}`;
         }
 
         // ============================================================
+        // 6B. IMPOSTO DE RENDA & RESUMO ANUAL DE INVESTIMENTOS (IRPF)
+        // ============================================================
+        let currentIrpfSubtab = 'bens';
+
+        function extractYearFromDateOrMonth(dateStr, monthStr) {
+            if (dateStr && /^\d{4}-\d{2}-\d{2}/.test(String(dateStr))) {
+                return Number(String(dateStr).slice(0, 4));
+            }
+            if (monthStr) {
+                const s = String(monthStr).trim().toUpperCase();
+                const m4 = s.match(/(20\d{2})/);
+                if (m4) return Number(m4[1]);
+                const m2 = s.match(/\/(\d{2})$/);
+                if (m2) return 2000 + Number(m2[1]);
+            }
+            return null;
+        }
+
+        function getIrpfAssetClassification(asset) {
+            const t = String(asset?.ticker || '').trim().toUpperCase();
+            const cls = asset?.cls || 'Ações Brasil';
+            const cur = getAssetCurrency(asset);
+            const isB3Etf = /^[A-Z]{4}11$/.test(t);
+            const isBdr = /^[A-Z]{4}(34|35|39)$/.test(t);
+
+            if (cls === 'FIIs / Imóveis') {
+                return { groupCode: 'Grupo 07 · Cód. 03', label: 'Fundos Imobiliários (FIIs)', unit: 'cotas' };
+            }
+            if (cls === 'Cripto') {
+                return isB3Etf
+                    ? { groupCode: 'Grupo 07 · Cód. 09', label: 'ETF de Cripto (B3)', unit: 'cotas' }
+                    : { groupCode: 'Grupo 08 · Cód. 01/02', label: 'Criptoativos', unit: 'un.' };
+            }
+            if (cls === 'Ouro & Metais') {
+                return isB3Etf
+                    ? { groupCode: 'Grupo 07 · Cód. 09', label: 'ETF de Ouro/Metais (B3)', unit: 'cotas' }
+                    : { groupCode: 'Grupo 04 / 07', label: 'Ouro / ETF Internacional', unit: 'cotas' };
+            }
+            if (cls === 'Exterior / EUA') {
+                if (isBdr) return { groupCode: 'Grupo 04 · Cód. 04', label: 'BDRs (Exterior na B3)', unit: 'BDRs' };
+                if (isB3Etf && cur === 'BRL') return { groupCode: 'Grupo 07 · Cód. 09', label: 'ETF Internacional (B3)', unit: 'cotas' };
+                return { groupCode: 'Grupo 03/07 · Exterior', label: 'Ativo no Exterior (USD)', unit: 'un.' };
+            }
+            if (cls === 'Renda Fixa') {
+                if (isB3Etf) return { groupCode: 'Grupo 07 · Cód. 09', label: 'ETF de Renda Fixa (B3)', unit: 'cotas' };
+                return { groupCode: 'Grupo 04 · Cód. 02', label: 'Títulos Públicos / CDB / RF', unit: 'un.' };
+            }
+            if (cls === 'Reserva / Caixa') {
+                return { groupCode: 'Grupo 06 · Cód. 01', label: 'Depósito / Reserva em Caixa', unit: 'un.' };
+            }
+            // Ações Brasil
+            if (isB3Etf && !INV_TICKER_RULES.brUnits.test(t)) {
+                return { groupCode: 'Grupo 07 · Cód. 09', label: 'ETF de Ações (B3)', unit: 'cotas' };
+            }
+            return { groupCode: 'Grupo 03 · Cód. 01', label: 'Ações Brasil', unit: 'ações' };
+        }
+
+        function buildAnnualIrpfReport(year, state = appState) {
+            const targetYear = Number(year) || new Date().getFullYear();
+            const fxRate = Number(state?.invFx?.usdBrl) > 0 ? Number(state.invFx.usdBrl) : 5.50;
+            const assets = Array.isArray(state?.investments) ? state.investments : [];
+            const dividends = Array.isArray(state?.invDividends) ? state.invDividends : [];
+            const contributions = Array.isArray(state?.invContributions) ? state.invContributions : [];
+
+            const bens = assets.map(a => {
+                const cur = getAssetCurrency(a);
+                const mult = cur === 'USD' ? fxRate : 1;
+                const qty = Number(a.qty) || 0;
+                const avg = Number(a.avg) || 0;
+                const live = Number(a.live) || 0;
+                const costBRL = Number((qty * avg * mult).toFixed(2));
+                const marketBRL = Number((qty * live * mult).toFixed(2));
+                const irpfMeta = getIrpfAssetClassification(a);
+                const pmStr = cur === 'USD'
+                    ? `${formatUSD(avg)} (câmbio ref. R$ ${fxRate.toFixed(2)})`
+                    : formatBRL(avg);
+                const discriminacao = `${qty} ${irpfMeta.unit} de ${a.ticker} (${a.cls}). Preço médio de aquisição: ${pmStr}. Custo total de aquisição: ${formatBRL(costBRL)}.`;
+                return {
+                    id: a.id,
+                    ticker: a.ticker,
+                    cls: a.cls,
+                    currency: cur,
+                    qty,
+                    avg,
+                    live,
+                    costBRL,
+                    marketBRL,
+                    groupCode: irpfMeta.groupCode,
+                    groupLabel: irpfMeta.label,
+                    discriminacao
+                };
+            }).sort((a, b) => a.groupCode.localeCompare(b.groupCode) || b.costBRL - a.costBRL);
+
+            // Proventos filtrados pelo ano-base e consolidados por ativo
+            const provByTickerMap = {};
+            let totalDivYear = 0;
+            let totalIsentos = 0;
+            let totalExclusiva = 0;
+
+            dividends.forEach(d => {
+                const y = extractYearFromDateOrMonth(d.date, d.month);
+                if (y !== targetYear) return;
+                const tk = String(d.ticker || 'OUTROS').trim().toUpperCase();
+                const val = Number(d.value || 0);
+                if (!isFinite(val) || val <= 0) return;
+
+                if (!provByTickerMap[tk]) {
+                    provByTickerMap[tk] = { ticker: tk, dividendos: 0, fii: 0, jcp: 0, rf: 0, total: 0, isento: 0, exclusiva: 0, count: 0 };
+                }
+                const row = provByTickerMap[tk];
+                const tp = String(d.type || '').toLowerCase();
+                if (tp.includes('jcp')) {
+                    row.jcp += val;
+                    row.exclusiva += val;
+                    totalExclusiva += val;
+                } else if (tp.includes('renda fixa') || tp.includes('rf')) {
+                    row.rf += val;
+                    row.exclusiva += val;
+                    totalExclusiva += val;
+                } else if (tp.includes('fii') || tp.includes('rendimento')) {
+                    row.fii += val;
+                    row.isento += val;
+                    totalIsentos += val;
+                } else {
+                    row.dividendos += val;
+                    row.isento += val;
+                    totalIsentos += val;
+                }
+                row.total += val;
+                row.count++;
+                totalDivYear += val;
+            });
+
+            const proventos = Object.values(provByTickerMap).sort((a, b) => b.total - a.total);
+
+            // Aportes filtrados pelo ano-base
+            const aportes = contributions
+                .filter(c => extractYearFromDateOrMonth(c.date, c.month) === targetYear)
+                .map(c => ({
+                    date: c.date || '',
+                    month: c.month || '',
+                    ticker: String(c.ticker || '').toUpperCase(),
+                    cls: c.cls || '',
+                    currency: c.currency === 'USD' ? 'USD' : 'BRL',
+                    qty: Number(c.qty || 0),
+                    price: Number(c.price || 0),
+                    totalBRL: Number(c.total || 0)
+                }))
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            const totalCostBRL = Number(bens.reduce((acc, x) => acc + x.costBRL, 0).toFixed(2));
+            const totalMarketBRL = Number(bens.reduce((acc, x) => acc + x.marketBRL, 0).toFixed(2));
+            const totalAportesBRL = Number(aportes.reduce((acc, x) => acc + x.totalBRL, 0).toFixed(2));
+            const distinctGroups = new Set(bens.map(x => x.groupCode)).size;
+
+            return {
+                year: targetYear,
+                fxRate,
+                bens,
+                proventos,
+                aportes,
+                totals: {
+                    costBRL: totalCostBRL,
+                    marketBRL: totalMarketBRL,
+                    aportesBRL: totalAportesBRL,
+                    aportesCount: aportes.length,
+                    dividendsBRL: Number(totalDivYear.toFixed(2)),
+                    isentosBRL: Number(totalIsentos.toFixed(2)),
+                    exclusivaBRL: Number(totalExclusiva.toFixed(2)),
+                    assetsCount: bens.length,
+                    distinctGroups
+                }
+            };
+        }
+
+        function sanitizeCsvCell(val) {
+            let s = String(val ?? '').replace(/\r?\n/g, ' ');
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/[;"]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+            return s;
+        }
+
+        function buildIrpfCsvContent(report) {
+            const lines = [];
+            const fmtNum = (n) => Number(n || 0).toFixed(2).replace('.', ',');
+
+            lines.push(`RESUMO ANUAL IRPF - LIFEPACS;ANO-BASE ${report.year};CAMBIO REF USD/BRL;${fmtNum(report.fxRate)}`);
+            lines.push('');
+            lines.push('=== BENS E DIREITOS (CUSTO DE AQUISICAO EM 31/12) ===');
+            lines.push(['Grupo/Codigo', 'Ticker', 'Natureza', 'Moeda', 'Quantidade', 'PM Nativo', 'Custo Total (BRL)', 'Valor Mercado (BRL)', 'Discriminacao Sugerida'].join(';'));
+            report.bens.forEach(b => {
+                lines.push([
+                    sanitizeCsvCell(b.groupCode),
+                    sanitizeCsvCell(b.ticker),
+                    sanitizeCsvCell(b.cls),
+                    sanitizeCsvCell(b.currency),
+                    String(b.qty).replace('.', ','),
+                    fmtNum(b.avg),
+                    fmtNum(b.costBRL),
+                    fmtNum(b.marketBRL),
+                    sanitizeCsvCell(b.discriminacao)
+                ].join(';'));
+            });
+            lines.push(['TOTAL BENS E DIREITOS', '', '', '', '', '', fmtNum(report.totals.costBRL), fmtNum(report.totals.marketBRL), ''].join(';'));
+
+            lines.push('');
+            lines.push(`=== PROVENTOS CONSOLIDADOS POR ATIVO (${report.year}) ===`);
+            lines.push(['Ticker', 'Dividendos (BRL)', 'Rendimentos FII (BRL)', 'JCP (BRL)', 'Renda Fixa (BRL)', 'Isentos (BRL)', 'Trib. Exclusiva (BRL)', 'Total (BRL)'].join(';'));
+            report.proventos.forEach(p => {
+                lines.push([
+                    sanitizeCsvCell(p.ticker),
+                    fmtNum(p.dividendos),
+                    fmtNum(p.fii),
+                    fmtNum(p.jcp),
+                    fmtNum(p.rf),
+                    fmtNum(p.isento),
+                    fmtNum(p.exclusiva),
+                    fmtNum(p.total)
+                ].join(';'));
+            });
+            lines.push(['TOTAL PROVENTOS', '', '', '', '', fmtNum(report.totals.isentosBRL), fmtNum(report.totals.exclusivaBRL), fmtNum(report.totals.dividendsBRL)].join(';'));
+
+            lines.push('');
+            lines.push(`=== APORTES REGISTRADOS (${report.year}) ===`);
+            lines.push(['Data', 'Mes', 'Ticker', 'Natureza', 'Moeda', 'Quantidade', 'Preco Nativo', 'Total (BRL)'].join(';'));
+            report.aportes.forEach(a => {
+                lines.push([
+                    sanitizeCsvCell(a.date),
+                    sanitizeCsvCell(a.month),
+                    sanitizeCsvCell(a.ticker),
+                    sanitizeCsvCell(a.cls),
+                    sanitizeCsvCell(a.currency),
+                    String(a.qty).replace('.', ','),
+                    fmtNum(a.price),
+                    fmtNum(a.totalBRL)
+                ].join(';'));
+            });
+            lines.push(['TOTAL APORTES', '', '', '', '', '', '', fmtNum(report.totals.aportesBRL)].join(';'));
+
+            return '\uFEFF' + lines.join('\r\n');
+        }
+
+        function getAvailableIrpfYears() {
+            const curYear = new Date().getFullYear();
+            const years = new Set([curYear, curYear - 1]);
+            (appState.invDividends || []).forEach(d => {
+                const y = extractYearFromDateOrMonth(d.date, d.month);
+                if (y && y >= 2015 && y <= curYear + 1) years.add(y);
+            });
+            (appState.invContributions || []).forEach(c => {
+                const y = extractYearFromDateOrMonth(c.date, c.month);
+                if (y && y >= 2015 && y <= curYear + 1) years.add(y);
+            });
+            return Array.from(years).sort((a, b) => b - a);
+        }
+
+        function openInvIrpfModal() {
+            ensureInvExtras();
+            const sel = document.getElementById('irpf-year-select');
+            if (sel) {
+                const years = getAvailableIrpfYears();
+                const prev = Number(sel.value);
+                sel.innerHTML = years.map(y => `<option value="${y}" class="bg-slate-900 text-slate-100">${y}</option>`).join('');
+                sel.value = years.includes(prev) ? String(prev) : String(years[0]);
+            }
+            currentIrpfSubtab = 'bens';
+            renderInvIrpfModal();
+            const modal = document.getElementById('inv-irpf-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeInvIrpfModal() {
+            const modal = document.getElementById('inv-irpf-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function switchIrpfSubtab(tab) {
+            currentIrpfSubtab = tab;
+            renderInvIrpfModal();
+        }
+
+        function copyIrpfDiscriminacao(ticker) {
+            const year = Number(document.getElementById('irpf-year-select')?.value) || new Date().getFullYear();
+            const report = buildAnnualIrpfReport(year);
+            const item = report.bens.find(b => b.ticker === ticker);
+            if (!item) return;
+            navigator.clipboard.writeText(item.discriminacao)
+                .then(() => showToast(`Discriminação IRPF de ${ticker} copiada!`, 'success'))
+                .catch(() => showToast('Não foi possível copiar automaticamente.', 'warning'));
+        }
+
+        function copyIrpfFullSummary() {
+            const year = Number(document.getElementById('irpf-year-select')?.value) || new Date().getFullYear();
+            const r = buildAnnualIrpfReport(year);
+            const parts = [
+                `LIFEPACS — RESUMO ANUAL DE INVESTIMENTOS (ANO-BASE ${r.year})`,
+                `Custo de Aquisição Total (Bens e Direitos): ${formatBRL(r.totals.costBRL)} (Mercado: ${formatBRL(r.totals.marketBRL)})`,
+                `Total Aportado em ${r.year}: ${formatBRL(r.totals.aportesBRL)} (${r.totals.aportesCount} aportes)`,
+                `Proventos em ${r.year}: ${formatBRL(r.totals.dividendsBRL)} (Isentos: ${formatBRL(r.totals.isentosBRL)} | Exclusiva: ${formatBRL(r.totals.exclusivaBRL)})`,
+                '',
+                '--- BENS E DIREITOS (CUSTO DE AQUISIÇÃO) ---',
+                ...(r.bens.length ? r.bens.map(b => `[${b.groupCode}] ${b.discriminacao}`) : ['(Nenhum ativo cadastrado)']),
+                '',
+                `--- PROVENTOS POR ATIVO (${r.year}) ---`,
+                ...(r.proventos.length ? r.proventos.map(p => `${p.ticker}: Total ${formatBRL(p.total)} (Isentos: ${formatBRL(p.isento)} | Exclusiva/JCP/RF: ${formatBRL(p.exclusiva)})`) : ['(Nenhum provento registrado neste ano)'])
+            ];
+            navigator.clipboard.writeText(parts.join('\n'))
+                .then(() => showToast(`Resumo anual IRPF ${r.year} copiado!`, 'success'))
+                .catch(() => showToast('Não foi possível copiar automaticamente.', 'warning'));
+        }
+
+        function exportIrpfCsv() {
+            const year = Number(document.getElementById('irpf-year-select')?.value) || new Date().getFullYear();
+            const report = buildAnnualIrpfReport(year);
+            const csv = buildIrpfCsvContent(report);
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `LIFEPACS_IRPF_${report.year}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Arquivo LIFEPACS_IRPF_${report.year}.csv exportado!`, 'success');
+        }
+
+        function renderInvIrpfModal() {
+            const year = Number(document.getElementById('irpf-year-select')?.value) || new Date().getFullYear();
+            const r = buildAnnualIrpfReport(year);
+
+            const elCost = document.getElementById('irpf-kpi-cost');
+            const elMkt = document.getElementById('irpf-kpi-market');
+            const elAp = document.getElementById('irpf-kpi-aportes');
+            const elApCnt = document.getElementById('irpf-kpi-aportes-count');
+            const elDiv = document.getElementById('irpf-kpi-divs');
+            const elDivSp = document.getElementById('irpf-kpi-divs-split');
+            const elAss = document.getElementById('irpf-kpi-assets');
+            const elGrp = document.getElementById('irpf-kpi-groups');
+
+            if (elCost) elCost.textContent = formatBRL(r.totals.costBRL);
+            if (elMkt) elMkt.textContent = `Mercado atual: ${formatBRL(r.totals.marketBRL)}`;
+            if (elAp) elAp.textContent = formatBRL(r.totals.aportesBRL);
+            if (elApCnt) elApCnt.textContent = `${r.totals.aportesCount} movimentaç${r.totals.aportesCount === 1 ? 'ão' : 'ões'} em ${r.year}`;
+            if (elDiv) elDiv.textContent = formatBRL(r.totals.dividendsBRL);
+            if (elDivSp) elDivSp.textContent = `Isentos: ${formatBRL(r.totals.isentosBRL)} • Exclusiva: ${formatBRL(r.totals.exclusivaBRL)}`;
+            if (elAss) elAss.textContent = `${r.totals.assetsCount} ativo${r.totals.assetsCount === 1 ? '' : 's'}`;
+            if (elGrp) elGrp.textContent = `${r.totals.distinctGroups} grupo${r.totals.distinctGroups === 1 ? '' : 's'} IRPF`;
+
+            ['bens', 'proventos', 'aportes'].forEach(t => {
+                const btn = document.getElementById(`irpf-tab-${t}`);
+                if (!btn) return;
+                btn.className = t === currentIrpfSubtab
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-slate-950 transition-colors'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-colors';
+            });
+
+            const area = document.getElementById('irpf-content-area');
+            if (!area) return;
+
+            if (currentIrpfSubtab === 'bens') {
+                if (r.bens.length === 0) {
+                    area.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Nenhum ativo cadastrado na carteira.</div>`;
+                    return;
+                }
+                area.innerHTML = `
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-950/90 border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400">
+                                <th class="py-2.5 px-3">Grupo / Código</th>
+                                <th class="py-2.5 px-3">Ativo</th>
+                                <th class="py-2.5 px-3 text-right">Qtd</th>
+                                <th class="py-2.5 px-3 text-right">PM</th>
+                                <th class="py-2.5 px-3 text-right">Custo Total (31/12)</th>
+                                <th class="py-2.5 px-3 text-right">Discriminação</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            ${r.bens.map(b => `
+                                <tr class="hover:bg-slate-900/60">
+                                    <td class="py-2.5 px-3 whitespace-nowrap">
+                                        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25">${escapeHtml(b.groupCode)}</span>
+                                    </td>
+                                    <td class="py-2.5 px-3 whitespace-nowrap">
+                                        <div class="font-bold text-white">${escapeHtml(b.ticker)} ${b.currency === 'USD' ? '<span class="text-[9.5px] font-mono text-sky-400">US$</span>' : ''}</div>
+                                        <div class="text-[10px] text-slate-500">${escapeHtml(b.cls)}</div>
+                                    </td>
+                                    <td class="py-2.5 px-3 text-right font-mono text-slate-200">${b.qty}</td>
+                                    <td class="py-2.5 px-3 text-right font-mono text-cyan-300 whitespace-nowrap">${formatAssetPrice(b.avg, b.currency)}</td>
+                                    <td class="py-2.5 px-3 text-right font-mono font-bold text-white whitespace-nowrap">${formatBRL(b.costBRL)}</td>
+                                    <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                                        <button type="button" onclick="copyIrpfDiscriminacao('${escapeHtml(b.ticker)}')" title="${escapeHtml(b.discriminacao)}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[10.5px] font-semibold transition-colors">
+                                            <i class="fa-solid fa-copy mr-1"></i>Copiar texto
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else if (currentIrpfSubtab === 'proventos') {
+                if (r.proventos.length === 0) {
+                    area.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Nenhum provento registrado para o ano-base ${r.year}.</div>`;
+                    return;
+                }
+                area.innerHTML = `
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-950/90 border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400">
+                                <th class="py-2.5 px-3">Ativo</th>
+                                <th class="py-2.5 px-3 text-right">Dividendos</th>
+                                <th class="py-2.5 px-3 text-right">Rend. FII</th>
+                                <th class="py-2.5 px-3 text-right">JCP / RF</th>
+                                <th class="py-2.5 px-3 text-right">Ficha IRPF</th>
+                                <th class="py-2.5 px-3 text-right">Total (${r.year})</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            ${r.proventos.map(p => {
+                                const ficha = p.exclusiva > 0 && p.isento > 0
+                                    ? 'Isentos + Exclusiva'
+                                    : (p.exclusiva > 0 ? 'Trib. Exclusiva (JCP/RF)' : 'Rendimentos Isentos');
+                                return `
+                                    <tr class="hover:bg-slate-900/60">
+                                        <td class="py-2.5 px-3 font-bold text-white font-mono">${escapeHtml(p.ticker)} <span class="text-[10px] font-normal text-slate-500">(${p.count}x)</span></td>
+                                        <td class="py-2.5 px-3 text-right font-mono text-slate-300">${p.dividendos > 0 ? formatBRL(p.dividendos) : '—'}</td>
+                                        <td class="py-2.5 px-3 text-right font-mono text-slate-300">${p.fii > 0 ? formatBRL(p.fii) : '—'}</td>
+                                        <td class="py-2.5 px-3 text-right font-mono text-amber-300">${(p.jcp + p.rf) > 0 ? formatBRL(p.jcp + p.rf) : '—'}</td>
+                                        <td class="py-2.5 px-3 text-right"><span class="text-[10px] px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">${ficha}</span></td>
+                                        <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-400">${formatBRL(p.total)}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else {
+                if (r.aportes.length === 0) {
+                    area.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Nenhum aporte registrado no ano-base ${r.year}. Use "+ Aporte" nos ativos para alimentar o histórico anual.</div>`;
+                    return;
+                }
+                area.innerHTML = `
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-950/90 border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400">
+                                <th class="py-2.5 px-3">Data</th>
+                                <th class="py-2.5 px-3">Ativo</th>
+                                <th class="py-2.5 px-3">Natureza</th>
+                                <th class="py-2.5 px-3 text-right">Qtd</th>
+                                <th class="py-2.5 px-3 text-right">Preço</th>
+                                <th class="py-2.5 px-3 text-right">Total (R$)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            ${r.aportes.map(a => `
+                                <tr class="hover:bg-slate-900/60">
+                                    <td class="py-2.5 px-3 font-mono text-slate-400 whitespace-nowrap">${a.date ? formatDateBR(a.date) : escapeHtml(a.month)}</td>
+                                    <td class="py-2.5 px-3 font-bold text-white font-mono">${escapeHtml(a.ticker)}</td>
+                                    <td class="py-2.5 px-3 text-slate-300">${escapeHtml(a.cls)}</td>
+                                    <td class="py-2.5 px-3 text-right font-mono text-slate-200">${a.qty}</td>
+                                    <td class="py-2.5 px-3 text-right font-mono text-cyan-300">${formatAssetPrice(a.price, a.currency)}</td>
+                                    <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-400">${formatBRL(a.totalBRL)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+        }
+
+        // ============================================================
         // 7. ABA 4: SAÚDE, BIOMETRIA, APPS DE SAÚDE, TREINOS LIVRES & IA
         // ============================================================
         const WORKOUT_TEMPLATES = {
@@ -12663,6 +13230,7 @@ ${JSON.stringify(ctx)}`;
                 { title: 'Sincronizar Saúde (Health Sync / Drive)', sub: 'Atualizar passos, FC, peso, PA, SpO2 e sono', badge: 'Ação', icon: 'fa-rotate', color: 'text-emerald-400', action: () => { switchMainTab('gym'); syncHealthNow(false); } },
                 { title: 'Atualizar Cotações da Carteira', sub: 'Buscar preços ao vivo na B3 e exterior', badge: 'Ação', icon: 'fa-arrows-rotate', color: 'text-violet-400', action: () => { switchMainTab('investments'); fetchAllLiveQuotes(); } },
                 { title: 'Puxar DY% (12m) Automático', sub: 'Calcular Dividend Yield real dos últimos 12 meses (Yahoo / Brapi)', badge: 'Ação', icon: 'fa-percent', color: 'text-emerald-400', action: () => { switchMainTab('investments'); fetchAllTrailingDy12m(); } },
+                { title: 'Resumo Anual / Imposto de Renda (IRPF)', sub: 'Bens e Direitos (PM × Qtd), proventos, aportes do ano e CSV', badge: 'IRPF', icon: 'fa-file-invoice-dollar', color: 'text-amber-300', action: () => { switchMainTab('investments'); openInvIrpfModal(); } },
                 { title: 'Sugerir Metas de Alocação (IA)', sub: 'Pedir divisão ideal conforme sua carteira atual', badge: 'IA', icon: 'fa-wand-magic-sparkles', color: 'text-violet-400', action: () => { switchMainTab('investments'); suggestIdealTargetsWithAi(); } },
                 { title: 'Configurar Perfil & Chave Gemini IA', sub: 'Testar chave, escolher modelo Gemini 4 / 3.8 / 2.5', badge: 'IA', icon: 'fa-sliders', color: 'text-violet-400', action: () => openAiAgentModal() },
                 { title: 'Configurar Lembretes & Notificações', sub: 'Avisos da agenda (15 min), hidratação e vencimentos do Cofre', badge: 'Alertas', icon: 'fa-bell', color: 'text-amber-300', action: () => openNotificationsModal() },
@@ -13025,6 +13593,11 @@ ${JSON.stringify(ctx)}`;
                     const notifModal = document.getElementById('notifications-modal');
                     if (notifModal && !notifModal.classList.contains('hidden')) {
                         closeNotificationsModal();
+                        return;
+                    }
+                    const irpfModal = document.getElementById('inv-irpf-modal');
+                    if (irpfModal && !irpfModal.classList.contains('hidden')) {
+                        closeInvIrpfModal();
                         return;
                     }
                 }
