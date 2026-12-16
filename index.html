@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=19">
+    <link rel="manifest" href="./manifest.webmanifest?v=20">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -2280,15 +2280,22 @@
             </div>
 
             <div class="space-y-3 p-4 rounded-xl bg-slate-900/95 border border-slate-800">
-                <div class="space-y-1.5">
-                    <label class="text-[10.5px] font-semibold text-slate-300 block">Passo 1 — Copie o conector pronto do Google Agenda:</label>
-                    <label class="flex items-center gap-2 cursor-pointer text-[11px] text-slate-300 pb-1">
+                <div class="space-y-2">
+                    <label class="text-[10.5px] font-semibold text-slate-300 block">Passo 1 — Chave secreta de proteção + Script do Google Agenda:</label>
+                    <div class="flex items-center gap-1.5">
+                        <input id="gcal-sync-token-input" type="password" placeholder="Chave secreta gerada automaticamente..." class="flex-1 bg-slate-950 text-xs font-mono text-emerald-300 px-3 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
+                        <button type="button" onclick="regenerateGcalSyncToken()" title="Gerar nova chave secreta aleatória" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-medium shrink-0">
+                            <i class="fa-solid fa-key text-amber-400 mr-1"></i> Nova chave
+                        </button>
+                    </div>
+                    <p class="text-[10px] text-emerald-300/80"><i class="fa-solid fa-shield-halved mr-1"></i>Protegido: mesmo que alguém descubra a URL <code>/exec</code>, sem esta chave o script bloqueia o acesso.</p>
+                    <label class="flex items-center gap-2 cursor-pointer text-[11px] text-slate-300 pb-0.5">
                         <input id="gcal-all-cals-input" type="checkbox" checked class="accent-cyan-500 w-3.5 h-3.5">
                         <span>Incluir todas as minhas agendas do Google (além da principal, ignorando feriados automáticos)</span>
                     </label>
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" onclick="copyGoogleCalendarAppsScript()" class="px-3.5 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 text-xs font-bold transition-colors flex items-center gap-1.5">
-                            <i class="fa-solid fa-copy"></i> Copiar Script Google Agenda
+                            <i class="fa-solid fa-copy"></i> Copiar Script Protegido (Google Agenda)
                         </button>
                         <a href="https://script.google.com/home/start" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Abrir Google Apps Script
@@ -2350,11 +2357,23 @@
                     Como o Google Drive bloqueia a leitura direta de pastas por sites, criamos um <strong class="text-slate-200">conector pronto de 1 minuto</strong> na sua própria conta Google (Google Apps Script) que lê automaticamente todos os CSVs e planilhas que o <strong class="text-cyan-300">Health Sync</strong> salva na sua pasta do Drive (inclusive subpastas).
                 </p>
 
-                <!-- Passo A: Pasta do Drive -->
-                <div class="space-y-1.5">
-                    <label class="text-[10.5px] font-semibold text-slate-300 block">Passo 1 — Cole o link da sua pasta do Health Sync no Drive (ou digite o nome dela):</label>
-                    <input id="health-drive-folder-input" type="text" placeholder="Ex: https://drive.google.com/drive/folders/1AbC... ou Health Sync" class="w-full bg-slate-950 text-xs font-mono text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500 placeholder-slate-500">
+                <!-- Passo A: Pasta do Drive + Chave Secreta -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <div class="sm:col-span-7 space-y-1">
+                        <label class="text-[10.5px] font-semibold text-slate-300 block">Passo 1 — Link ou nome da pasta do Health Sync no Drive:</label>
+                        <input id="health-drive-folder-input" type="text" placeholder="Ex: link https://drive.google.com/drive/folders/... ou Health Sync" class="w-full bg-slate-950 text-xs font-mono text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500 placeholder-slate-500">
+                    </div>
+                    <div class="sm:col-span-5 space-y-1">
+                        <label class="text-[10.5px] font-semibold text-slate-300 block">Chave Secreta <span class="text-emerald-400">(Proteção)</span>:</label>
+                        <div class="flex items-center gap-1">
+                            <input id="health-sync-token-input" type="password" placeholder="Gerada automaticamente..." class="flex-1 min-w-0 bg-slate-950 text-xs font-mono text-emerald-300 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500">
+                            <button type="button" onclick="regenerateHealthSyncToken()" title="Gerar nova chave secreta" class="px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 text-xs shrink-0">
+                                <i class="fa-solid fa-key"></i>
+                            </button>
+                        </div>
+                    </div>
                 </div>
+                <p class="text-[10px] text-emerald-300/80"><i class="fa-solid fa-shield-halved mr-1"></i>A chave secreta já vai embutida no script abaixo — quem abrir a URL sem ela recebe acesso negado.</p>
 
                 <!-- Passo B: Copiar Script + Abrir Apps Script -->
                 <div class="space-y-1.5">
@@ -2655,6 +2674,7 @@
                 calendarEvents: [],
                 calendarLastImport: '',
                 calendarSyncUrl: '',
+                calendarSyncToken: '',
                 calendarAutoSync: true,
                 calendarIncludeAll: true,
                 tasks: [],
@@ -2697,6 +2717,7 @@
                     lastImportLabel: '',
                     driveFolderRef: '',
                     syncUrl: '',
+                    syncToken: '',
                     syncAuthHeader: '',
                     autoSyncOnOpen: false,
                     lastSyncAt: '',
@@ -4149,11 +4170,46 @@
             e.target.value = '';
         }
 
+        function generateSecretToken(len = 28) {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+            let out = '';
+            try {
+                const arr = new Uint32Array(len);
+                crypto.getRandomValues(arr);
+                for (let i = 0; i < len; i++) out += chars[arr[i] % chars.length];
+            } catch {
+                for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return out;
+        }
+
+        function stripAccents(str) {
+            return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
         // --- Sincronização Direta com Google Agenda (Google Apps Script Web App -> JSON ao vivo) ---
+        function ensureGcalSyncToken() {
+            if (!appState.calendarSyncToken) {
+                appState.calendarSyncToken = generateSecretToken(28);
+            }
+            return appState.calendarSyncToken;
+        }
+
+        function regenerateGcalSyncToken() {
+            appState.calendarSyncToken = generateSecretToken(28);
+            const tokEl = document.getElementById('gcal-sync-token-input');
+            if (tokEl) tokEl.value = appState.calendarSyncToken;
+            scheduleSaveState();
+            showToast('Nova chave secreta gerada! Copie e atualize o script no Google Apps Script.', 'info');
+        }
+
         function openGcalSyncModal() {
+            const tok = ensureGcalSyncToken();
+            const tokEl = document.getElementById('gcal-sync-token-input');
             const urlEl = document.getElementById('gcal-sync-url-input');
             const autoEl = document.getElementById('gcal-auto-sync-input');
             const allEl = document.getElementById('gcal-all-cals-input');
+            if (tokEl) tokEl.value = tok;
             if (urlEl) urlEl.value = appState.calendarSyncUrl || '';
             if (autoEl) autoEl.checked = appState.calendarAutoSync !== false;
             if (allEl) allEl.checked = appState.calendarIncludeAll !== false;
@@ -4164,14 +4220,22 @@
             document.getElementById('gcal-sync-modal')?.classList.add('hidden');
         }
 
-        function buildGoogleCalendarAppsScript(includeAll = true) {
-            return `// LIFEPACS — Sincronização Automática do Google Agenda (próximos 60 dias)
+        function buildGoogleCalendarAppsScript(includeAll = true, secretToken = '') {
+            const tok = String(secretToken || '').trim();
+            return `// LIFEPACS — Sincronização Automática Protegida do Google Agenda (próximos 60 dias)
 // Implantar como: App da Web | Executar como: Eu | Quem pode acessar: Qualquer pessoa
+const SECRET_TOKEN = ${JSON.stringify(tok)};
 const INCLUDE_ALL_CALENDARS = ${includeAll ? 'true' : 'false'};
 const DAYS_AHEAD = 60;
 
-function doGet() {
+function doGet(e) {
   try {
+    if (SECRET_TOKEN && (!e || !e.parameter || e.parameter.token !== SECRET_TOKEN)) {
+      return ContentService
+        .createTextOutput(JSON.stringify({ error: 'Acesso não autorizado (chave secreta inválida).', events: [] }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     const tz = Session.getScriptTimeZone();
     const now = new Date();
     const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
@@ -4215,7 +4279,7 @@ function doGet() {
             calendar: cal.getName()
           });
         });
-      } catch (e) {}
+      } catch (errCal) {}
     });
 
     events.sort((a, b) => a.startISO.localeCompare(b.startISO) || a.startTime.localeCompare(b.startTime));
@@ -4232,15 +4296,19 @@ function doGet() {
 
         function copyGoogleCalendarAppsScript() {
             const includeAll = document.getElementById('gcal-all-cals-input')?.checked !== false;
+            const tok = (document.getElementById('gcal-sync-token-input')?.value || '').trim() || ensureGcalSyncToken();
             appState.calendarIncludeAll = includeAll;
+            appState.calendarSyncToken = tok;
             scheduleSaveState();
-            const code = buildGoogleCalendarAppsScript(includeAll);
-            copyTextSafe(code, 'Script do Google Agenda copiado! Cole em script.google.com, implante como App da Web e cole a URL /exec no Passo 2.');
+            const code = buildGoogleCalendarAppsScript(includeAll, tok);
+            copyTextSafe(code, 'Script protegido do Google Agenda copiado (com sua chave secreta)! Cole em script.google.com e implante como App da Web.');
         }
 
         function saveGcalSyncSettingsOnly() {
             const url = (document.getElementById('gcal-sync-url-input')?.value || '').trim();
+            const tok = (document.getElementById('gcal-sync-token-input')?.value || '').trim();
             appState.calendarSyncUrl = url;
+            appState.calendarSyncToken = tok || ensureGcalSyncToken();
             appState.calendarAutoSync = Boolean(document.getElementById('gcal-auto-sync-input')?.checked);
             appState.calendarIncludeAll = Boolean(document.getElementById('gcal-all-cals-input')?.checked);
             scheduleSaveState();
@@ -4274,7 +4342,8 @@ function doGet() {
             const timerId = setTimeout(() => controller.abort(), 18000);
             try {
                 const sep = rawUrl.includes('?') ? '&' : '?';
-                const res = await fetch(`${rawUrl}${sep}_t=${Date.now()}`, {
+                const tokParam = appState.calendarSyncToken ? `&token=${encodeURIComponent(appState.calendarSyncToken)}` : '';
+                const res = await fetch(`${rawUrl}${sep}_t=${Date.now()}${tokParam}`, {
                     method: 'GET',
                     signal: controller.signal,
                     redirect: 'follow'
@@ -8816,18 +8885,41 @@ ${JSON.stringify(payload)}`;
             return '';
         }
 
-        function buildHealthDriveAppsScript(folderRef) {
+        function ensureHealthSyncToken() {
+            ensureGymAndHealthState();
+            if (!appState.health.syncToken) {
+                appState.health.syncToken = generateSecretToken(28);
+            }
+            return appState.health.syncToken;
+        }
+
+        function regenerateHealthSyncToken() {
+            ensureGymAndHealthState();
+            appState.health.syncToken = generateSecretToken(28);
+            const tokEl = document.getElementById('health-sync-token-input');
+            if (tokEl) tokEl.value = appState.health.syncToken;
+            scheduleSaveState();
+            showToast('Nova chave secreta gerada! Copie e reimplante o script no Google Apps Script.', 'info');
+        }
+
+        function buildHealthDriveAppsScript(folderRef, secretToken = '') {
             const ref = String(folderRef || '').trim();
             const folderId = extractDriveFolderId(ref);
             const folderName = folderId ? '' : (ref || 'Health Sync');
-            return `// LIFEPACS — Conector Automático Health Sync (Google Drive -> JSON)
+            const tok = String(secretToken || '').trim();
+            return `// LIFEPACS — Conector Automático Protegido Health Sync (Todas as Subpastas do Google Drive -> JSON)
 // Implantar como: App da Web | Executar como: Eu | Quem pode acessar: Qualquer pessoa
+const SECRET_TOKEN = ${JSON.stringify(tok)};
 const FOLDER_ID = ${JSON.stringify(folderId)};
 const FOLDER_NAME = ${JSON.stringify(folderName)};
 const MAX_DAYS = 120;
 
-function doGet() {
+function doGet(e) {
   try {
+    if (SECRET_TOKEN && (!e || !e.parameter || e.parameter.token !== SECRET_TOKEN)) {
+      return jsonOut({ error: 'Acesso não autorizado (chave secreta inválida).', records: [] });
+    }
+
     let root = null;
     if (FOLDER_ID) {
       root = DriveApp.getFolderById(FOLDER_ID);
@@ -8838,39 +8930,62 @@ function doGet() {
     if (!root) {
       return jsonOut({ error: 'Pasta "' + (FOLDER_ID || FOLDER_NAME) + '" não encontrada no Google Drive.', records: [] });
     }
-    const cutoff = new Date(Date.now() - MAX_DAYS * 86400000);
+
+    const cutoff = new Date(Date.now() - (MAX_DAYS + 30) * 86400000);
     const byDate = {};
     const hrBuckets = {};
     const stepSums = {};
     const sleepSums = {};
     let heightCm = null;
+    const stats = { foldersScanned: 0, filesScanned: 0, metricsFound: {} };
 
-    function scanFolder(folder, depth) {
-      if (depth > 3) return;
+    function normStr(s) {
+      return String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim().toLowerCase();
+    }
+
+    function detectDelim(text) {
+      const firstLines = String(text || '').replace(/^\\uFEFF/, '').split(/\\r?\\n/).filter(l => l.trim()).slice(0, 4);
+      const sample = firstLines.join('\\n');
+      const semis = (sample.match(/;/g) || []).length;
+      const commas = (sample.match(/,/g) || []).length;
+      const tabs = (sample.match(/\\t/g) || []).length;
+      if (tabs > commas && tabs > semis) return '\\t';
+      if (semis > commas) return ';';
+      return ',';
+    }
+
+    function scanFolder(folder, pathPrefix, depth) {
+      if (depth > 6) return;
+      stats.foldersScanned++;
+      const curPath = pathPrefix ? (pathPrefix + ' / ' + folder.getName()) : folder.getName();
       const files = folder.getFiles();
       while (files.hasNext()) {
         const file = files.next();
         if (file.getLastUpdated() < cutoff) continue;
         const name = file.getName();
         const mime = file.getMimeType();
+        const fullCtx = curPath + ' / ' + name;
         if (mime === MimeType.GOOGLE_SHEETS) {
           try {
+            stats.filesScanned++;
             const ss = SpreadsheetApp.openById(file.getId());
             ss.getSheets().forEach(sh => {
               const vals = sh.getDataRange().getDisplayValues();
-              if (vals.length >= 2) processRows(name + ' ' + sh.getName(), vals);
+              if (vals.length >= 2) processRows(fullCtx + ' / ' + sh.getName(), vals);
             });
-          } catch (e) {}
-        } else if (/\\.csv$/i.test(name) || mime === MimeType.CSV || mime === 'text/plain') {
+          } catch (errSh) {}
+        } else if (/\\.(csv|tsv|txt)$/i.test(name) || mime === MimeType.CSV || mime === 'text/csv' || mime === 'text/plain' || mime === 'application/vnd.ms-excel') {
           try {
-            const text = file.getBlob().getDataAsString('UTF-8');
-            const rows = Utilities.parseCsv(text);
-            if (rows.length >= 2) processRows(name, rows);
-          } catch (e) {}
+            stats.filesScanned++;
+            const raw = file.getBlob().getDataAsString('UTF-8').replace(/^\\uFEFF/, '');
+            const delim = detectDelim(raw);
+            const rows = Utilities.parseCsv(raw, delim);
+            if (rows.length >= 2) processRows(fullCtx, rows);
+          } catch (errCsv) {}
         }
       }
       const subs = folder.getFolders();
-      while (subs.hasNext()) scanFolder(subs.next(), depth + 1);
+      while (subs.hasNext()) scanFolder(subs.next(), curPath, depth + 1);
     }
 
     function toISO(raw) {
@@ -8878,7 +8993,7 @@ function doGet() {
       const s = String(raw).trim();
       let m = s.match(/(\\d{4})[-./](\\d{2})[-./](\\d{2})/);
       if (m) return m[1] + '-' + m[2] + '-' + m[3];
-      m = s.match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})/);
+      m = s.match(/^(\\d{2})[-./](\\d{2})[-./](\\d{4})/);
       if (m) return m[3] + '-' + m[2] + '-' + m[1];
       const dt = new Date(s);
       if (!isNaN(dt.getTime())) return Utilities.formatDate(dt, Session.getScriptTimeZone(), 'yyyy-MM-dd');
@@ -8887,37 +9002,65 @@ function doGet() {
 
     function num(v) {
       if (v === undefined || v === null || v === '') return null;
-      const n = parseFloat(String(v).replace(/[^0-9.,-]/g, '').replace(',', '.'));
+      let s = String(v).trim();
+      if (/\\d+\\s*\\/\\s*\\d+/.test(s)) return null;
+      s = s.replace(/[^0-9.,-]/g, '');
+      if (!s) return null;
+      if (s.includes(',') && !s.includes('.')) s = s.replace(',', '.');
+      else if (s.includes(',') && s.includes('.')) s = s.replace(/\\./g, '').replace(',', '.');
+      const n = parseFloat(s);
       return isNaN(n) ? null : n;
     }
 
-    function processRows(fname, rows) {
-      const fn = String(fname || '').toLowerCase();
-      let hIdx = (/^com\\.samsung/i.test(String(rows[0][0] || ''))) ? 1 : 0;
+    function findHeaderRow(rows) {
+      const limit = Math.min(5, rows.length - 1);
+      for (let i = 0; i < limit; i++) {
+        const normCells = rows[i].map(normStr).filter(Boolean);
+        if (normCells.length < 2) continue;
+        if (/^com\\.samsung/i.test(normCells[0])) continue;
+        if (normCells.some(c => /date|data|time|tempo|inicio|start|day|dia|step|passo|weight|peso|heart|cardiac|bpm|systolic|sistol|diastol|oxygen|oxigen|spo2|sleep|sono|fat|gordura|value|valor|duration|duracao/.test(c))) {
+          return i;
+        }
+      }
+      return (/^com\\.samsung/i.test(String(rows[0][0] || ''))) ? 1 : 0;
+    }
+
+    function processRows(fullPath, rows) {
+      const ctx = normStr(fullPath);
+      const hIdx = findHeaderRow(rows);
       if (rows.length <= hIdx + 1) return;
-      const hdr = rows[hIdx].map(h => String(h || '').trim().toLowerCase());
-      const find = (re) => hdr.findIndex(h => re.test(h));
-      const cDate = find(/start.?time|day.?time|create.?time|timestamp|\\bdate\\b|\\bdata\\b/);
-      let cW = hdr.findIndex(h => /weight|peso|body.?mass/.test(h) && !/index|bmi|imc/.test(h));
+      const hdr = rows[hIdx].map(normStr);
+      const find = (re, excl) => hdr.findIndex(h => re.test(h) && (!excl || !excl.test(h)));
+
+      const cDate = find(/start.?time|start.?date|day.?time|create.?time|timestamp|\\bdate\\b|\\bdata\\b|inicio|\\btime\\b/);
+      let cW = find(/weight|peso|body.?mass|\\bkg\\b/, /index|bmi|imc|lean|magra|muscle|muscul|bone|ossea/);
       let cH = find(/height|altura|estatura/);
-      let cBf = find(/body.?fat|fat.?percent|gordura|\\bbf\\b/);
+      let cBf = find(/body.?fat|fat.?percent|fat.?ratio|gordura|\\bbf\\b/);
       let cWaist = find(/waist|cintura|abdom/);
       let cRestHr = find(/resting.?heart|resting.?hr|fc.?repouso|repouso/);
-      let cHr = find(/heart.?rate|pulse|pulso|\\bbpm\\b|\\bfc\\b/);
-      let cSys = find(/systolic|pa.?sis|sistolica|sistólica/);
-      let cDia = find(/diastolic|pa.?dia|diastolica|diastólica/);
-      let cSteps = find(/step.?count|\\bsteps\\b|passos|\\bcount\\b/);
-      let cSpo2 = find(/spo2|oxygen.?saturation|saturacao|saturação/);
-      let cSleep = find(/sleep|sono|duration|dura/);
-      const cVal = find(/^value$|^valor$|^total$|^amount$|^reading$|^average$/);
+      let cHr = find(/heart.?rate|frequencia.?cardiaca|cardiac|pulse|pulso|\\bbpm\\b|\\bfc\\b/);
+      let cSys = find(/systolic|sistol|pa.?sis|\\bsys\\b/);
+      let cDia = find(/diastolic|diastol|pa.?dia|\\bdia\\b/);
+      let cBpPair = find(/blood.?pressure|pressao.?arterial|\\bbp\\b|\\bpa\\b/);
+      let cSteps = find(/step.?count|\\bsteps\\b|passos|total.?steps|\\bcount\\b/);
+      let cSpo2 = find(/spo2|oxygen|oxigen|saturacao|saturation/);
+      let cSleep = find(/duration|duracao|sleep.?time|sleep.?min|sleep.?hour|tempo.?sono/, /stage|fase|estagio|type|tipo|state|estado/);
+      if (cSleep < 0) cSleep = find(/sleep|sono/, /stage|fase|estagio|type|tipo|state|estado/);
+      const cSleepStage = find(/stage|fase|estagio|type|tipo|state|estado/);
+
+      const cVal = find(/^value|^valor|^total|^amount|^reading|^average|^media|^min|^medida|^measure|^result/);
       if (cVal >= 0) {
-        if (cSteps < 0 && /step|passo/.test(fn)) cSteps = cVal;
-        else if (cW < 0 && /weight|peso/.test(fn)) cW = cVal;
-        else if (cBf < 0 && /fat|gordura/.test(fn)) cBf = cVal;
-        else if (cHr < 0 && /heart|bpm|pulse|fc/.test(fn)) cHr = cVal;
-        else if (cSpo2 < 0 && /oxygen|spo2|satur/.test(fn)) cSpo2 = cVal;
-        else if (cSleep < 0 && /sleep|sono/.test(fn)) cSleep = cVal;
+        if (cSteps < 0 && /step|passo/.test(ctx)) cSteps = cVal;
+        else if (cW < 0 && /weight|peso|body.?comp|composicao/.test(ctx)) cW = cVal;
+        else if (cBf < 0 && /fat|gordura/.test(ctx)) cBf = cVal;
+        else if (cHr < 0 && /heart|cardiac|bpm|pulse|pulso|\\bfc\\b/.test(ctx)) cHr = cVal;
+        else if (cSpo2 < 0 && /oxygen|oxigen|spo2|satur/.test(ctx)) cSpo2 = cVal;
+        else if (cSleep < 0 && /sleep|sono/.test(ctx)) cSleep = cVal;
+        else if (cWaist < 0 && /waist|cintura/.test(ctx)) cWaist = cVal;
+        else if (cH < 0 && /height|altura/.test(ctx)) cH = cVal;
       }
+
+      const isSleepCtx = /sleep|sono/.test(ctx) || (cSleep >= 0 && /sleep|sono/.test(hdr[cSleep] || ''));
 
       for (let i = hIdx + 1; i < rows.length; i++) {
         const r = rows[i];
@@ -8925,40 +9068,62 @@ function doGet() {
         if (!d) continue;
         if (!byDate[d]) byDate[d] = { date: d };
         const day = byDate[d];
+
         const h = cH >= 0 ? num(r[cH]) : null;
         if (h && h > 0) heightCm = h < 3 ? Number((h * 100).toFixed(1)) : h;
         const w = cW >= 0 ? num(r[cW]) : null;
-        if (w && w > 20 && w < 350) day.weight = w;
+        if (w && w > 20 && w < 350) { day.weight = w; stats.metricsFound.weight = true; }
         const bf = cBf >= 0 ? num(r[cBf]) : null;
-        if (bf && bf > 0) day.bodyFat = bf <= 1 ? Number((bf * 100).toFixed(1)) : bf;
+        if (bf && bf > 0 && bf < 80) { day.bodyFat = bf <= 1 ? Number((bf * 100).toFixed(1)) : bf; stats.metricsFound.bodyFat = true; }
         const ws = cWaist >= 0 ? num(r[cWaist]) : null;
-        if (ws && ws > 40) day.waist = ws;
+        if (ws && ws > 40 && ws < 200) { day.waist = ws; stats.metricsFound.waist = true; }
+
         const rhr = cRestHr >= 0 ? num(r[cRestHr]) : null;
-        if (rhr && rhr >= 30 && rhr <= 220) day.restingHeartRate = Math.round(rhr);
+        if (rhr && rhr >= 30 && rhr <= 220) { day.restingHeartRate = Math.round(rhr); stats.metricsFound.hr = true; }
         const hr = cHr >= 0 ? num(r[cHr]) : null;
         if (hr && hr >= 35 && hr <= 220) {
           if (!hrBuckets[d]) hrBuckets[d] = [];
           hrBuckets[d].push(hr);
+          stats.metricsFound.hr = true;
         }
-        const sy = cSys >= 0 ? num(r[cSys]) : null;
-        const di = cDia >= 0 ? num(r[cDia]) : null;
-        if (sy && sy >= 60 && sy <= 260) day.systolic = Math.round(sy);
-        if (di && di >= 30 && di <= 180) day.diastolic = Math.round(di);
+
+        let sy = cSys >= 0 ? num(r[cSys]) : null;
+        let di = cDia >= 0 ? num(r[cDia]) : null;
+        if ((!sy || !di) && cBpPair >= 0 && r[cBpPair]) {
+          const bpM = String(r[cBpPair]).match(/(\\d{2,3})\\s*\\/\\s*(\\d{2,3})/);
+          if (bpM) { sy = parseInt(bpM[1], 10); di = parseInt(bpM[2], 10); }
+        }
+        if (sy && sy >= 60 && sy <= 260) { day.systolic = Math.round(sy); stats.metricsFound.bp = true; }
+        if (di && di >= 30 && di <= 180) { day.diastolic = Math.round(di); stats.metricsFound.bp = true; }
+
         const st = cSteps >= 0 ? num(r[cSteps]) : null;
-        if (st && st > 0) stepSums[d] = (stepSums[d] || 0) + st;
+        if (st && st > 0) { stepSums[d] = (stepSums[d] || 0) + st; stats.metricsFound.steps = true; }
         const sp = cSpo2 >= 0 ? num(r[cSpo2]) : null;
-        if (sp && sp > 0) day.spo2 = sp <= 1 ? Number((sp * 100).toFixed(1)) : sp;
-        if (cSleep >= 0 && (/sleep|sono/.test(fn) || /sleep|sono/.test(hdr[cSleep] || ''))) {
-          const sl = num(r[cSleep]);
-          if (sl && sl > 0) {
-            const hrs = sl > 1000 ? sl / 3600 : (sl > 24 ? sl / 60 : sl);
-            if (hrs > 0.2 && hrs <= 18) sleepSums[d] = (sleepSums[d] || 0) + hrs;
+        if (sp && sp > 0) {
+          const spNorm = sp <= 1 ? Number((sp * 100).toFixed(1)) : sp;
+          if (spNorm >= 70 && spNorm <= 100) { day.spo2 = spNorm; stats.metricsFound.spo2 = true; }
+        }
+
+        if (isSleepCtx && cSleep >= 0) {
+          const stageTxt = cSleepStage >= 0 ? normStr(r[cSleepStage]) : '';
+          if (!/awake|acordado|out_of_bed/.test(stageTxt)) {
+            const sl = num(r[cSleep]);
+            if (sl && sl > 0) {
+              const hdrSl = hdr[cSleep] || '';
+              let hrs = sl;
+              if (/sec|seg/.test(hdrSl) || sl > 1000) hrs = sl / 3600;
+              else if (/min/.test(hdrSl) || sl > 24) hrs = sl / 60;
+              if (hrs > 0.1 && hrs <= 18) {
+                sleepSums[d] = (sleepSums[d] || 0) + hrs;
+                stats.metricsFound.sleep = true;
+              }
+            }
           }
         }
       }
     }
 
-    scanFolder(root, 0);
+    scanFolder(root, '', 0);
     Object.keys(stepSums).forEach(d => { byDate[d].steps = Math.round(stepSums[d]); });
     Object.keys(sleepSums).forEach(d => { byDate[d].sleepHours = Number(Math.min(16, sleepSums[d]).toFixed(1)); });
     Object.keys(hrBuckets).forEach(d => {
@@ -8972,7 +9137,16 @@ function doGet() {
       if (heightCm) rec.heightCm = heightCm;
       return rec;
     });
-    return jsonOut({ source: 'Health Sync (Google Drive)', updatedAt: new Date().toISOString(), records });
+    return jsonOut({
+      source: 'Health Sync (Google Drive)',
+      updatedAt: new Date().toISOString(),
+      stats: {
+        foldersScanned: stats.foldersScanned,
+        filesScanned: stats.filesScanned,
+        metricsFound: Object.keys(stats.metricsFound)
+      },
+      records
+    });
   } catch (err) {
     return jsonOut({ error: String(err), records: [] });
   }
@@ -8986,21 +9160,26 @@ function jsonOut(obj) {
         function copyHealthDriveAppsScript() {
             ensureGymAndHealthState();
             const ref = (document.getElementById('health-drive-folder-input')?.value || '').trim();
+            const tok = (document.getElementById('health-sync-token-input')?.value || '').trim() || ensureHealthSyncToken();
             appState.health.driveFolderRef = ref;
+            appState.health.syncToken = tok;
             scheduleSaveState();
-            const script = buildHealthDriveAppsScript(ref);
-            const targetDesc = extractDriveFolderId(ref) ? 'com o ID da sua pasta já preenchido' : `para a pasta "${ref || 'Health Sync'}"`;
-            copyTextSafe(script, `Script do Google Drive copiado (${targetDesc})! Cole em script.google.com e implante como App da Web.`);
+            const script = buildHealthDriveAppsScript(ref, tok);
+            const targetDesc = extractDriveFolderId(ref) ? 'com o ID da pasta + chave secreta' : `para "${ref || 'Health Sync'}" + chave secreta`;
+            copyTextSafe(script, `Script protegido copiado (${targetDesc})! Cole em script.google.com, implante como Nova versão e teste no LIFEPACS.`);
         }
 
         function openHealthExportHelpModal() {
             ensureGymAndHealthState();
+            const tok = ensureHealthSyncToken();
             const driveEl = document.getElementById('health-drive-folder-input');
+            const tokEl = document.getElementById('health-sync-token-input');
             const urlEl = document.getElementById('health-sync-url-input');
             const authEl = document.getElementById('health-sync-auth-input');
             const autoEl = document.getElementById('health-auto-sync-input');
             const folderEl = document.getElementById('health-folder-status');
             if (driveEl) driveEl.value = appState.health.driveFolderRef || '';
+            if (tokEl) tokEl.value = tok;
             if (urlEl) urlEl.value = appState.health.syncUrl || '';
             if (authEl) authEl.value = appState.health.syncAuthHeader || '';
             if (autoEl) autoEl.checked = Boolean(appState.health.autoSyncOnOpen);
@@ -9018,7 +9197,6 @@ function jsonOut(obj) {
         function normalizeHealthSyncUrl(rawUrl) {
             const u = String(rawUrl || '').trim();
             if (!u) return '';
-            // Converte link padrão do Google Sheets (/edit...) em exportação CSV automática
             const sheetsMatch = u.match(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)(?:\/edit[^#?]*)?(?:\?([^#]*))?(?:#gid=(\d+))?/i);
             if (sheetsMatch && !/\/pub\b|format=csv|output=csv/i.test(u)) {
                 const id = sheetsMatch[1];
@@ -9031,10 +9209,10 @@ function jsonOut(obj) {
         function saveHealthSyncSettingsOnly() {
             ensureGymAndHealthState();
             const driveInput = document.getElementById('health-drive-folder-input');
+            const tokInput = document.getElementById('health-sync-token-input');
             const urlInput = document.getElementById('health-sync-url-input');
             let rawUrl = (urlInput?.value || '').trim();
 
-            // Se o usuário colou um link de pasta do Google Drive direto na URL, orienta automaticamente para o Passo 1/2
             if (/drive\.google\.com\/drive\/.*folders\//i.test(rawUrl)) {
                 if (driveInput) driveInput.value = rawUrl;
                 appState.health.driveFolderRef = rawUrl;
@@ -9045,6 +9223,7 @@ function jsonOut(obj) {
             }
 
             if (driveInput) appState.health.driveFolderRef = driveInput.value.trim();
+            if (tokInput) appState.health.syncToken = tokInput.value.trim() || ensureHealthSyncToken();
             appState.health.syncUrl = rawUrl;
             appState.health.syncAuthHeader = (document.getElementById('health-sync-auth-input')?.value || '').trim();
             appState.health.autoSyncOnOpen = Boolean(document.getElementById('health-auto-sync-input')?.checked);
@@ -9357,51 +9536,71 @@ function jsonOut(obj) {
                 return { sourceName, detectedHeight, days: outByDate };
             }
 
-            // 3. CSV (Health Sync, Samsung Health 2-row header, Google Sheets ou CSV genérico)
-            const lines = cleanText.split(/\r?\n/).filter(l => l.trim().length > 0);
+            // 3. CSV / TSV (Health Sync com subpastas, Samsung Health 2-row header, Google Sheets ou CSV genérico)
+            const bomClean = cleanText.replace(/^\uFEFF/, '');
+            const lines = bomClean.split(/\r?\n/).filter(l => l.trim().length > 0);
             if (lines.length < 2) return { sourceName, detectedHeight, days: outByDate };
 
-            const fnameLower = String(filename || '').toLowerCase();
-            let headerIdx = 0;
-            if (/^com\.samsung\.shealth/i.test(lines[0]) || /^com\.samsung\.health/i.test(lines[0])) {
+            const fnameNorm = stripAccents(filename || '').toLowerCase();
+            const sampleTxt = lines.slice(0, 4).join('\n');
+            const semiCount = (sampleTxt.match(/;/g) || []).length;
+            const commaCount = (sampleTxt.match(/,/g) || []).length;
+            const tabCount = (sampleTxt.match(/\t/g) || []).length;
+            const sep = (tabCount > commaCount && tabCount > semiCount) ? '\t' : (semiCount > commaCount ? ';' : ',');
+
+            // Localiza a linha de cabeçalho nas 5 primeiras linhas
+            let headerIdx = (/^com\.samsung/i.test(lines[0])) ? 1 : 0;
+            const maxScan = Math.min(5, lines.length - 1);
+            for (let li = 0; li < maxScan; li++) {
+                const cells = splitCsvRow(lines[li], sep).map(c => stripAccents(c.replace(/^"|"$/g, '')).trim().toLowerCase()).filter(Boolean);
+                if (cells.length < 2 || /^com\.samsung/i.test(cells[0])) continue;
+                if (cells.some(c => /date|data|time|tempo|inicio|start|day|dia|step|passo|weight|peso|heart|cardiac|bpm|systolic|sistol|diastol|oxygen|oxigen|spo2|sleep|sono|fat|gordura|value|valor|duration|duracao/.test(c))) {
+                    headerIdx = li;
+                    break;
+                }
+            }
+
+            if (/^com\.samsung/i.test(lines[0]) || /samsung/i.test(fnameNorm)) {
                 sourceName = 'Samsung Health';
-                headerIdx = 1;
-            } else if (/samsung/i.test(fnameLower)) {
-                sourceName = 'Samsung Health';
-            } else if (/health.?sync|steps|heart.?rate|blood.?pressure|oxygen|weight|sleep/i.test(fnameLower)) {
+            } else if (/health.?sync|steps|heart|cardiac|pressure|pressao|oxygen|oxigen|weight|peso|sleep|sono|fat|gordura/i.test(fnameNorm)) {
                 sourceName = 'Health Sync';
             } else {
                 sourceName = 'CSV Saúde';
             }
 
-            const sep = (lines[headerIdx].split(';').length > lines[headerIdx].split(',').length) ? ';' : ',';
-            const headers = splitCsvRow(lines[headerIdx], sep).map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
+            const headers = splitCsvRow(lines[headerIdx], sep).map(h => stripAccents(h.replace(/^"|"$/g, '')).trim().toLowerCase());
             const findCol = (patterns, excludeRe) => headers.findIndex(h => patterns.some(p => p.test(h)) && (!excludeRe || !excludeRe.test(h)));
 
-            const colDate = findCol([/start.?time|day.?time|create.?time|update.?time|timestamp|\bdate\b|\bdata\b/]);
-            let colWeight = findCol([/(?:^|\.)weight$|weight|peso|body.?mass/], /index|bmi|imc/);
+            const colDate = findCol([/start.?time|start.?date|day.?time|create.?time|update.?time|timestamp|\bdate\b|\bdata\b|inicio|\btime\b/]);
+            let colWeight = findCol([/weight|peso|body.?mass|\bkg\b/], /index|bmi|imc|lean|magra|muscle|muscul|bone|ossea/);
             let colHeight = findCol([/height|altura|estatura/]);
-            let colBf = findCol([/body.?fat|fat.?percent|gordura|(?:^|\.)bf$|\bbf\b/]);
+            let colBf = findCol([/body.?fat|fat.?percent|fat.?ratio|gordura|(?:^|\.)bf$|\bbf\b/]);
             let colWaist = findCol([/waist|cintura|abdom/]);
             let colRestHr = findCol([/resting.?heart|resting.?hr|fc.?repouso|repouso/]);
-            let colHr = findCol([/heart.?rate|pulse|pulso|\bbpm\b|\bfc\b/]);
-            let colSys = findCol([/systolic|pa.?sis|sistolica|sistólica/]);
-            let colDia = findCol([/diastolic|pa.?dia|diastolica|diastólica/]);
-            let colSteps = findCol([/step.?count|\bsteps\b|passos|(?:^|\.)count$/]);
-            let colSpo2 = findCol([/spo2|oxygen.?saturation|saturacao|saturação/]);
-            let colSleep = findCol([/sleep|sono|duration|duração|duracao/]);
+            let colHr = findCol([/heart.?rate|frequencia.?cardiaca|cardiac|pulse|pulso|\bbpm\b|\bfc\b/]);
+            let colSys = findCol([/systolic|sistol|pa.?sis|\bsys\b/]);
+            let colDia = findCol([/diastolic|diastol|pa.?dia|\bdia\b/]);
+            let colBpPair = findCol([/blood.?pressure|pressao.?arterial|\bbp\b|\bpa\b/]);
+            let colSteps = findCol([/step.?count|\bsteps\b|passos|total.?steps|(?:^|\.)count$/]);
+            let colSpo2 = findCol([/spo2|oxygen|oxigen|saturacao|saturation/]);
+            let colSleep = findCol([/duration|duracao|sleep.?time|sleep.?min|sleep.?hour|tempo.?sono/], /stage|fase|estagio|type|tipo|state|estado/);
+            if (colSleep < 0) colSleep = findCol([/sleep|sono/], /stage|fase|estagio|type|tipo|state|estado/);
+            const colSleepStage = findCol([/stage|fase|estagio|type|tipo|state|estado/]);
 
-            // Inferência pelo nome do arquivo (muito comum nos CSVs individuais do Health Sync no Drive)
-            const colGenericVal = findCol([/^value$|^valor$|^total$|^amount$|^reading$|^average$/]);
+            // Inferência pelo caminho (subpasta + nome do arquivo — essencial para Health Sync)
+            const colGenericVal = findCol([/^value|^valor|^total|^amount|^reading|^average|^media|^min|^medida|^measure|^result/]);
             if (colGenericVal >= 0) {
-                if (colSteps < 0 && /step|passo/.test(fnameLower)) colSteps = colGenericVal;
-                else if (colWeight < 0 && /weight|peso/.test(fnameLower)) colWeight = colGenericVal;
-                else if (colBf < 0 && /fat|gordura/.test(fnameLower)) colBf = colGenericVal;
-                else if (colHr < 0 && /heart|bpm|pulse|\bfc\b/.test(fnameLower)) colHr = colGenericVal;
-                else if (colSpo2 < 0 && /oxygen|spo2|satur/.test(fnameLower)) colSpo2 = colGenericVal;
-                else if (colSleep < 0 && /sleep|sono/.test(fnameLower)) colSleep = colGenericVal;
+                if (colSteps < 0 && /step|passo/.test(fnameNorm)) colSteps = colGenericVal;
+                else if (colWeight < 0 && /weight|peso|body.?comp|composicao/.test(fnameNorm)) colWeight = colGenericVal;
+                else if (colBf < 0 && /fat|gordura/.test(fnameNorm)) colBf = colGenericVal;
+                else if (colHr < 0 && /heart|cardiac|bpm|pulse|pulso|\bfc\b/.test(fnameNorm)) colHr = colGenericVal;
+                else if (colSpo2 < 0 && /oxygen|oxigen|spo2|satur/.test(fnameNorm)) colSpo2 = colGenericVal;
+                else if (colSleep < 0 && /sleep|sono/.test(fnameNorm)) colSleep = colGenericVal;
+                else if (colWaist < 0 && /waist|cintura/.test(fnameNorm)) colWaist = colGenericVal;
+                else if (colHeight < 0 && /height|altura/.test(fnameNorm)) colHeight = colGenericVal;
             }
 
+            const isSleepCtx = /sleep|sono/.test(fnameNorm) || (colSleep >= 0 && /sleep|sono/.test(headers[colSleep] || ''));
             const stepSums = {};
             const hrBuckets = {};
             const sleepSums = {};
@@ -9414,16 +9613,20 @@ function jsonOut(obj) {
                 const day = ensureDay(d);
                 const numAt = (idx) => {
                     if (idx < 0 || idx >= cols.length || !cols[idx]) return null;
-                    const cleaned = cols[idx].replace(/[^0-9.,-]/g, '').replace(',', '.');
-                    if (!cleaned) return null;
-                    const v = parseFloat(cleaned);
+                    let s = cols[idx].trim();
+                    if (/\d+\s*\/\s*\d+/.test(s)) return null;
+                    s = s.replace(/[^0-9.,-]/g, '');
+                    if (!s) return null;
+                    if (s.includes(',') && !s.includes('.')) s = s.replace(',', '.');
+                    else if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+                    const v = parseFloat(s);
                     return isNaN(v) ? null : v;
                 };
                 const h = numAt(colHeight);
                 if (h && h > 0) detectedHeight = h < 3 ? Number((h * 100).toFixed(1)) : h;
                 const w = numAt(colWeight); if (w && w > 20 && w < 350) day.weight = w;
-                const bf = numAt(colBf); if (bf && bf > 0) day.bodyFat = bf <= 1 ? Number((bf * 100).toFixed(1)) : bf;
-                const ws = numAt(colWaist); if (ws && ws > 40) day.waist = ws;
+                const bf = numAt(colBf); if (bf && bf > 0 && bf < 80) day.bodyFat = bf <= 1 ? Number((bf * 100).toFixed(1)) : bf;
+                const ws = numAt(colWaist); if (ws && ws > 40 && ws < 200) day.waist = ws;
                 const rhr = numAt(colRestHr);
                 if (rhr && rhr >= 30 && rhr <= 220) day.hr = Math.round(rhr);
                 const hr = numAt(colHr);
@@ -9431,15 +9634,31 @@ function jsonOut(obj) {
                     if (!hrBuckets[d]) hrBuckets[d] = [];
                     hrBuckets[d].push(hr);
                 }
-                const sy = numAt(colSys); if (sy && sy >= 60 && sy <= 260) day.sys = Math.round(sy);
-                const di = numAt(colDia); if (di && di >= 30 && di <= 180) day.dia = Math.round(di);
+                let sy = numAt(colSys);
+                let di = numAt(colDia);
+                if ((!sy || !di) && colBpPair >= 0 && cols[colBpPair]) {
+                    const bpM = cols[colBpPair].match(/(\d{2,3})\s*\/\s*(\d{2,3})/);
+                    if (bpM) { sy = parseInt(bpM[1], 10); di = parseInt(bpM[2], 10); }
+                }
+                if (sy && sy >= 60 && sy <= 260) day.sys = Math.round(sy);
+                if (di && di >= 30 && di <= 180) day.dia = Math.round(di);
                 const st = numAt(colSteps); if (st && st > 0) stepSums[d] = (stepSums[d] || 0) + st;
-                const sp = numAt(colSpo2); if (sp && sp > 0) day.spo2 = sp <= 1 ? Number((sp * 100).toFixed(1)) : sp;
-                if (colSleep >= 0 && (/sleep|sono/.test(fnameLower) || /sleep|sono/.test(headers[colSleep] || ''))) {
-                    const sl = numAt(colSleep);
-                    if (sl && sl > 0) {
-                        const hrs = sl > 1000 ? sl / 3600 : (sl > 24 ? sl / 60 : sl);
-                        if (hrs > 0.2 && hrs <= 18) sleepSums[d] = (sleepSums[d] || 0) + hrs;
+                const sp = numAt(colSpo2);
+                if (sp && sp > 0) {
+                    const spNorm = sp <= 1 ? Number((sp * 100).toFixed(1)) : sp;
+                    if (spNorm >= 70 && spNorm <= 100) day.spo2 = spNorm;
+                }
+                if (isSleepCtx && colSleep >= 0) {
+                    const stg = colSleepStage >= 0 ? stripAccents(cols[colSleepStage] || '').toLowerCase() : '';
+                    if (!/awake|acordado|out_of_bed/.test(stg)) {
+                        const sl = numAt(colSleep);
+                        if (sl && sl > 0) {
+                            const hSl = headers[colSleep] || '';
+                            let hrs = sl;
+                            if (/sec|seg/.test(hSl) || sl > 1000) hrs = sl / 3600;
+                            else if (/min/.test(hSl) || sl > 24) hrs = sl / 60;
+                            if (hrs > 0.1 && hrs <= 18) sleepSums[d] = (sleepSums[d] || 0) + hrs;
+                        }
                     }
                 }
             }
@@ -9480,13 +9699,14 @@ function jsonOut(obj) {
             return count;
         }
 
-        async function collectHealthFilesFromDir(dirHandle, depth = 0, out = []) {
-            if (!dirHandle || depth > 3) return out;
+        async function collectHealthFilesFromDir(dirHandle, depth = 0, out = [], relPrefix = '') {
+            if (!dirHandle || depth > 6) return out;
+            const curPrefix = relPrefix ? `${relPrefix}/${dirHandle.name}` : (dirHandle.name || '');
             for await (const entry of dirHandle.values()) {
-                if (entry.kind === 'file' && /\.(csv|json|xml|txt)$/i.test(entry.name)) {
-                    out.push(entry);
-                } else if (entry.kind === 'directory' && depth < 3) {
-                    await collectHealthFilesFromDir(entry, depth + 1, out);
+                if (entry.kind === 'file' && /\.(csv|tsv|json|xml|txt)$/i.test(entry.name)) {
+                    out.push({ entry, relPath: curPrefix ? `${curPrefix}/${entry.name}` : entry.name });
+                } else if (entry.kind === 'directory' && depth < 6) {
+                    await collectHealthFilesFromDir(entry, depth + 1, out, curPrefix);
                 }
             }
             return out;
@@ -9517,18 +9737,21 @@ function jsonOut(obj) {
             let daysSynced = 0;
             const sourcesUsed = new Set();
             const errors = [];
+            let remoteStats = null;
 
             try {
-                // 1. Sincronização via URL (Google Apps Script /exec, Google Sheets CSV, HC Gateway JSON, XML)
+                // 1. Sincronização via URL (Google Apps Script /exec com token, Google Sheets CSV, HC Gateway JSON, XML)
                 if (rawUrl) {
                     const baseUrl = normalizeHealthSyncUrl(rawUrl);
                     const sepChar = baseUrl.includes('?') ? '&' : '?';
-                    const fetchUrl = `${baseUrl}${sepChar}_t=${Date.now()}`;
+                    const tokParam = (appState.health.syncToken && /script\.google\.com/i.test(baseUrl))
+                        ? `&token=${encodeURIComponent(appState.health.syncToken)}`
+                        : '';
+                    const fetchUrl = `${baseUrl}${sepChar}_t=${Date.now()}${tokParam}`;
                     const controller = new AbortController();
-                    const timerId = setTimeout(() => controller.abort(), 20000);
+                    const timerId = setTimeout(() => controller.abort(), 25000);
                     try {
                         const fetchOpts = { method: 'GET', signal: controller.signal, redirect: 'follow' };
-                        // Só envia headers customizados se o usuário definiu Authorization (evita preflight CORS no Google Apps Script)
                         if (appState.health.syncAuthHeader) {
                             fetchOpts.headers = { 'Authorization': appState.health.syncAuthHeader };
                         }
@@ -9536,6 +9759,10 @@ function jsonOut(obj) {
                         clearTimeout(timerId);
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const text = await res.text();
+                        try {
+                            const j = JSON.parse(text);
+                            if (j && j.stats) remoteStats = j.stats;
+                        } catch {}
                         const parsed = parseHealthAppFileText(baseUrl, text);
                         if (parsed.error) {
                             errors.push(parsed.error);
@@ -9547,12 +9774,12 @@ function jsonOut(obj) {
                         }
                     } catch (err) {
                         clearTimeout(timerId);
-                        const msg = err?.name === 'AbortError' ? 'Tempo esgotado (20s)' : (err?.message || 'Erro de CORS/rede');
+                        const msg = err?.name === 'AbortError' ? 'Tempo esgotado (25s)' : (err?.message || 'Erro de CORS/rede');
                         errors.push(`URL: ${msg}`);
                     }
                 }
 
-                // 2. Sincronização via Pasta Local vinculada (recursiva até 3 níveis de subpastas)
+                // 2. Sincronização via Pasta Local vinculada (recursiva até 6 níveis, passando nome das subpastas!)
                 if (hasFolder) {
                     try {
                         if (typeof healthSyncDirHandle.queryPermission === 'function') {
@@ -9563,12 +9790,12 @@ function jsonOut(obj) {
                             if (perm !== 'granted') {
                                 if (!silent) errors.push('Permissão da pasta local pendente (clique em Configurar Sync → Vincular Pasta)');
                             } else {
-                                const fileEntries = await collectHealthFilesFromDir(healthSyncDirHandle, 0, []);
-                                for (const entry of fileEntries) {
-                                    const file = await entry.getFile();
+                                const fileItems = await collectHealthFilesFromDir(healthSyncDirHandle, 0, [], '');
+                                for (const item of fileItems) {
+                                    const file = await item.entry.getFile();
                                     if (file.size > 40 * 1024 * 1024) continue;
                                     const text = await file.text();
-                                    const parsed = parseHealthAppFileText(file.name, text);
+                                    const parsed = parseHealthAppFileText(item.relPath, text);
                                     daysSynced += applyParsedHealthPayload(parsed, sourcesUsed);
                                 }
                             }
@@ -9580,15 +9807,19 @@ function jsonOut(obj) {
 
                 if (daysSynced > 0) {
                     const nowTime = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                    const metricNames = { weight: 'peso', bodyFat: '% gordura', waist: 'cintura', hr: 'FC', bp: 'PA', steps: 'passos', spo2: 'SpO2', sleep: 'sono' };
+                    const metricsTxt = remoteStats?.metricsFound?.length
+                        ? ` (${remoteStats.metricsFound.map(k => metricNames[k] || k).join(', ')} • ${remoteStats.filesScanned || 0} arq. / ${remoteStats.foldersScanned || 1} pastas)`
+                        : '';
                     appState.health.lastSyncAt = new Date().toISOString();
-                    appState.health.lastImportLabel = `Sincronizado (${[...sourcesUsed].join(', ')}) às ${nowTime} · ${formatDateBR(getTodayISO())}`;
+                    appState.health.lastImportLabel = `Sincronizado (${[...sourcesUsed].join(', ')}) às ${nowTime}${metricsTxt}`;
                     renderHealthBiometrics();
                     renderGymAll();
                     renderOverview();
                     scheduleSaveState();
-                    if (!silent) showToast(`Sincronização concluída! ${daysSynced} registro(s) atualizado(s).`, 'success');
+                    if (!silent) showToast(`Sincronização concluída! ${daysSynced} registro(s) atualizado(s)${metricsTxt}.`, 'success', 5500);
                 } else if (errors.length > 0) {
-                    if (!silent) showToast(`Falha ao sincronizar (${errors.join(' | ')}).`, 'error', 6000);
+                    if (!silent) showToast(`Falha ao sincronizar (${errors.join(' | ')}).`, 'error', 6500);
                 } else if (!silent) {
                     showToast('Pasta/feed lido, mas nenhum dado biométrico recente encontrado (últimos 120 dias).', 'warning', 5500);
                 }
@@ -9611,7 +9842,8 @@ function jsonOut(obj) {
             for (const file of files) {
                 try {
                     const text = await file.text();
-                    const parsed = parseHealthAppFileText(file.name, text);
+                    const relName = file.webkitRelativePath || file.name;
+                    const parsed = parseHealthAppFileText(relName, text);
                     daysImported += applyParsedHealthPayload(parsed, sourcesUsed);
                 } catch (err) {
                     console.warn('Erro ao ler arquivo de saúde:', file.name, err);
@@ -11183,6 +11415,7 @@ ${JSON.stringify(ctx)}`;
                 calendarEvents: Array.isArray(loaded.calendarEvents) ? loaded.calendarEvents : [],
                 calendarLastImport: loaded.calendarLastImport || '',
                 calendarSyncUrl: loaded.calendarSyncUrl || '',
+                calendarSyncToken: loaded.calendarSyncToken || '',
                 calendarAutoSync: loaded.calendarAutoSync !== undefined ? Boolean(loaded.calendarAutoSync) : true,
                 calendarIncludeAll: loaded.calendarIncludeAll !== undefined ? Boolean(loaded.calendarIncludeAll) : true,
                 invDividends: Array.isArray(loaded.invDividends) ? loaded.invDividends : [],
