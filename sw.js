@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'lifepacs-cache-';
-const CACHE_NAME = 'lifepacs-cache-v25';
+const CACHE_NAME = 'lifepacs-cache-v26';
 
 const APP_SHELL = [
     './',
@@ -128,4 +128,26 @@ self.addEventListener('fetch', (event) => {
             )
         );
     }
+});
+
+// Clique em notificação local do PWA: foca a janela aberta na aba certa ou abre o app
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const targetTab = (event.notification && event.notification.data && event.notification.data.tab) || 'overview';
+    const targetUrl = `./index.html?tab=${encodeURIComponent(targetTab)}`;
+
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+            for (const client of clientList) {
+                if (client.url && client.url.includes('/LIFEPACS/') && 'focus' in client) {
+                    client.postMessage({ type: 'OPEN_TAB', tab: targetTab });
+                    return client.focus();
+                }
+            }
+            if (self.clients.openWindow) {
+                return self.clients.openWindow(targetUrl);
+            }
+            return null;
+        })
+    );
 });

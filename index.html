@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=25">
+    <link rel="manifest" href="./manifest.webmanifest?v=26">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -167,6 +167,10 @@
                     <button onclick="openCommandPalette()" title="Busca Global (Ctrl+K)" aria-label="Busca Global" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800/90 text-xs flex items-center transition-colors">
                         <i class="fa-solid fa-magnifying-glass text-cyan-400"></i>
                     </button>
+                    <button id="notif-btn-mobile" onclick="openNotificationsModal()" title="Lembretes & Notificações" aria-label="Lembretes e Notificações" class="relative px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800/90 text-xs flex items-center transition-colors">
+                        <i class="fa-solid fa-bell text-amber-300"></i>
+                        <span id="notif-dot-mobile" class="w-1.5 h-1.5 rounded-full bg-slate-600 absolute top-1.5 right-1.5"></span>
+                    </button>
                     <button id="pwa-install-btn-mobile" onclick="triggerPwaInstall()" title="Instalar App" class="hidden px-2.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs flex items-center gap-1.5 transition-colors">
                         <i class="fa-solid fa-mobile-screen-button"></i>
                     </button>
@@ -217,6 +221,10 @@
                     <i class="fa-solid fa-magnifying-glass text-cyan-400 text-[11px]"></i>
                     <span class="hidden xl:inline text-slate-400">Buscar</span>
                     <kbd class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-400">Ctrl K</kbd>
+                </button>
+                <button id="notif-btn-desktop" onclick="openNotificationsModal()" title="Lembretes & Notificações Locais" aria-label="Lembretes e Notificações" class="relative px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800/90 text-xs transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-bell text-amber-300 text-[11px]"></i>
+                    <span id="notif-dot-desktop" class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
                 </button>
                 <button id="pwa-install-btn-desktop" onclick="triggerPwaInstall()" title="Instalar como aplicativo" class="hidden px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-circle-down"></i> Instalar
@@ -2670,6 +2678,122 @@
         </div>
     </div>
 
+    <!-- Modal: Lembretes & Notificações Locais do PWA -->
+    <div id="notifications-modal" onclick="if (event.target === this) closeNotificationsModal()" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-lg rounded-2xl border-amber-500/30 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-800/90 bg-slate-950/70">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0">
+                        <i class="fa-solid fa-bell text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2 flex-wrap">
+                            Lembretes &amp; Notificações Locais
+                            <span id="notif-perm-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Inativo</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400">Alertas nativos do PWA — funcionam localmente sem servidor externo</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeNotificationsModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="overflow-y-auto p-5 space-y-4">
+                <!-- Banner de Permissão / Ativação -->
+                <div id="notif-perm-banner" class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-xs text-slate-300 leading-snug max-w-xs" id="notif-perm-text">
+                        Ative as notificações do navegador para receber avisos da agenda, hidratação e vencimentos do Cofre.
+                    </div>
+                    <button id="notif-enable-btn" type="button" onclick="toggleNotificationsMaster()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-bell"></i> Ativar Notificações
+                    </button>
+                </div>
+
+                <!-- Regras de Lembretes -->
+                <div class="space-y-2.5">
+                    <!-- 1. Agenda -->
+                    <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/90 flex items-center justify-between gap-3">
+                        <label class="flex items-start gap-2.5 cursor-pointer min-w-0">
+                            <input id="notif-agenda-enabled" type="checkbox" class="mt-0.5 accent-cyan-400 w-4 h-4 rounded">
+                            <div>
+                                <p class="text-xs font-semibold text-white">Próximo bloco da Agenda</p>
+                                <p class="text-[11px] text-slate-400">Avisa antes de começar cada evento pendente de hoje</p>
+                            </div>
+                        </label>
+                        <select id="notif-agenda-min" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-cyan-300 focus:outline-none focus:border-cyan-400 shrink-0">
+                            <option value="5">5 min antes</option>
+                            <option value="10">10 min antes</option>
+                            <option value="15">15 min antes</option>
+                            <option value="30">30 min antes</option>
+                        </select>
+                    </div>
+
+                    <!-- 2. Hidratação -->
+                    <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/90 flex items-center justify-between gap-3">
+                        <label class="flex items-start gap-2.5 cursor-pointer min-w-0">
+                            <input id="notif-water-enabled" type="checkbox" class="mt-0.5 accent-cyan-400 w-4 h-4 rounded">
+                            <div>
+                                <p class="text-xs font-semibold text-white">Lembrete de Hidratação</p>
+                                <p class="text-[11px] text-slate-400">Pausa automaticamente ao atingir sua meta diária</p>
+                            </div>
+                        </label>
+                        <select id="notif-water-hours" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-sky-300 focus:outline-none focus:border-cyan-400 shrink-0">
+                            <option value="1">A cada 1h</option>
+                            <option value="2">A cada 2h</option>
+                            <option value="3">A cada 3h</option>
+                        </select>
+                    </div>
+
+                    <!-- 3. Cofre -->
+                    <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/90 flex items-center justify-between gap-3">
+                        <label class="flex items-start gap-2.5 cursor-pointer min-w-0">
+                            <input id="notif-vault-enabled" type="checkbox" class="mt-0.5 accent-amber-400 w-4 h-4 rounded">
+                            <div>
+                                <p class="text-xs font-semibold text-white">Alertas de Vencimento do Cofre</p>
+                                <p class="text-[11px] text-slate-400">1 aviso por dia para itens vencidos ou vencendo em até 15 dias</p>
+                            </div>
+                        </label>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25 shrink-0">1x / dia</span>
+                    </div>
+
+                    <!-- 4. Horário Silencioso -->
+                    <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/90 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-semibold text-white"><i class="fa-solid fa-moon text-indigo-400 mr-1.5"></i>Horário Silencioso</p>
+                            <p class="text-[11px] text-slate-400">Sem lembretes de água ou Cofre durante o descanso</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs font-mono">
+                            <input id="notif-quiet-start" type="time" value="22:00" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 focus:outline-none focus:border-cyan-400">
+                            <span class="text-slate-500">até</span>
+                            <input id="notif-quiet-end" type="time" value="07:00" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 focus:outline-none focus:border-cyan-400">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Próximos Lembretes Programados -->
+                <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800/90 space-y-2">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-clock text-cyan-400"></i> Próximos Lembretes Monitorados
+                    </p>
+                    <div id="notif-upcoming-list" class="space-y-1.5 text-[11.5px] text-slate-300"></div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-slate-800/90 bg-slate-950/80 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="sendTestLocalNotification()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-paper-plane text-cyan-400"></i> Testar Notificação
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeNotificationsModal()" class="px-3 py-1.5 rounded-xl text-slate-400 hover:text-white text-xs transition-colors">Fechar</button>
+                    <button type="button" onclick="saveNotificationsSettings()" class="px-4 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-colors">
+                        Salvar Preferências
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Container de Toasts -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -2799,6 +2923,16 @@
                     weatherLon: null,
                     newsCategory: 'top',
                     lastBriefing: null
+                },
+                notifications: {
+                    enabled: false,
+                    agendaEnabled: true,
+                    agendaBeforeMin: 15,
+                    waterEnabled: true,
+                    waterIntervalHours: 2,
+                    vaultEnabled: true,
+                    quietStart: '22:00',
+                    quietEnd: '07:00'
                 },
                 aiProfile: '',
                 geminiApiKey: '',
@@ -11983,6 +12117,10 @@ ${JSON.stringify(ctx)}`;
                 overview: {
                     ...fresh.overview,
                     ...(loaded.overview || {})
+                },
+                notifications: {
+                    ...fresh.notifications,
+                    ...(loaded.notifications || {})
                 }
             };
             const roll = syncScheduleForToday(false);
@@ -12104,6 +12242,7 @@ ${JSON.stringify(ctx)}`;
                 { title: 'Atualizar Cotações da Carteira', sub: 'Buscar preços ao vivo na B3 e exterior', badge: 'Ação', icon: 'fa-arrows-rotate', color: 'text-violet-400', action: () => { switchMainTab('investments'); fetchAllLiveQuotes(); } },
                 { title: 'Sugerir Metas de Alocação (IA)', sub: 'Pedir divisão ideal conforme sua carteira atual', badge: 'IA', icon: 'fa-wand-magic-sparkles', color: 'text-violet-400', action: () => { switchMainTab('investments'); suggestIdealTargetsWithAi(); } },
                 { title: 'Configurar Perfil & Chave Gemini IA', sub: 'Testar chave, escolher modelo Gemini 4 / 3.8 / 2.5', badge: 'IA', icon: 'fa-sliders', color: 'text-violet-400', action: () => openAiAgentModal() },
+                { title: 'Configurar Lembretes & Notificações', sub: 'Avisos da agenda (15 min), hidratação e vencimentos do Cofre', badge: 'Alertas', icon: 'fa-bell', color: 'text-amber-300', action: () => openNotificationsModal() },
                 { title: 'Exportar Backup Completo (.json)', sub: 'Baixar cópia local de todos os dados', badge: 'Backup', icon: 'fa-download', color: 'text-slate-300', action: () => exportBackupJSON() }
             ];
 
@@ -12426,6 +12565,7 @@ ${JSON.stringify(ctx)}`;
             renderStudyAll();
             renderAiAgentPanel();
             renderOverview();
+            updateNotificationHeaderIndicator();
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -12456,6 +12596,11 @@ ${JSON.stringify(ctx)}`;
                     const modal = document.getElementById('command-palette-modal');
                     if (modal && !modal.classList.contains('hidden')) {
                         closeCommandPalette();
+                        return;
+                    }
+                    const notifModal = document.getElementById('notifications-modal');
+                    if (notifModal && !notifModal.classList.contains('hidden')) {
+                        closeNotificationsModal();
                         return;
                     }
                 }
@@ -12502,6 +12647,7 @@ ${JSON.stringify(ctx)}`;
             }
 
             initPwaSupport();
+            initLocalNotificationsScheduler();
         });
 
         // ============================================================
@@ -12571,6 +12717,14 @@ ${JSON.stringify(ctx)}`;
             });
 
             if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+                navigator.serviceWorker.addEventListener('message', (event) => {
+                    const msg = event.data;
+                    if (msg && msg.type === 'OPEN_TAB' && msg.tab) {
+                        if (['overview', 'agenda', 'study', 'work', 'investments', 'gym', 'vault'].includes(msg.tab)) {
+                            switchMainTab(msg.tab);
+                        }
+                    }
+                });
                 const registerSw = () => {
                     navigator.serviceWorker.register('./sw.js', { scope: './' })
                         .then((reg) => {
@@ -12592,6 +12746,476 @@ ${JSON.stringify(ctx)}`;
                     window.addEventListener('load', registerSw);
                 }
             }
+        }
+
+        // ============================================================
+        // 10B. NOTIFICAÇÕES & LEMBRETES LOCAIS DO PWA
+        // ============================================================
+        const NOTIF_SENT_STORAGE_KEY = 'lifepacs_notif_sent_v1';
+        let localNotifInterval = null;
+
+        function ensureNotificationsState() {
+            const defaults = {
+                enabled: false,
+                agendaEnabled: true,
+                agendaBeforeMin: 15,
+                waterEnabled: true,
+                waterIntervalHours: 2,
+                vaultEnabled: true,
+                quietStart: '22:00',
+                quietEnd: '07:00'
+            };
+            if (!appState.notifications || typeof appState.notifications !== 'object') {
+                appState.notifications = { ...defaults };
+            } else {
+                appState.notifications = { ...defaults, ...appState.notifications };
+            }
+            return appState.notifications;
+        }
+
+        function getNotificationPermissionState() {
+            if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
+            return Notification.permission || 'default';
+        }
+
+        function parseHHMMToMinutes(hhmm) {
+            if (!hhmm || typeof hhmm !== 'string') return null;
+            const m = hhmm.trim().match(/^(\d{1,2}):(\d{2})$/);
+            if (!m) return null;
+            const h = Number(m[1]);
+            const min = Number(m[2]);
+            if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+            return h * 60 + min;
+        }
+
+        function isInQuietHours(nowDate, quietStart, quietEnd) {
+            const startMin = parseHHMMToMinutes(quietStart);
+            const endMin = parseHHMMToMinutes(quietEnd);
+            if (startMin === null || endMin === null || startMin === endMin) return false;
+            const curMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+            if (startMin < endMin) {
+                return curMin >= startMin && curMin < endMin;
+            }
+            // Janela cruza meia-noite (ex: 22:00 até 07:00)
+            return curMin >= startMin || curMin < endMin;
+        }
+
+        function loadNotifSentMap(todayISO) {
+            try {
+                const raw = localStorage.getItem(NOTIF_SENT_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                if (!parsed || typeof parsed !== 'object') return {};
+                // Mantém apenas chaves do dia atual + metadado _lastWaterAt
+                const cleaned = {};
+                if (typeof parsed._lastWaterAt === 'number') cleaned._lastWaterAt = parsed._lastWaterAt;
+                Object.keys(parsed).forEach(k => {
+                    if (k.startsWith(`${todayISO}:`)) cleaned[k] = parsed[k];
+                });
+                return cleaned;
+            } catch {
+                return {};
+            }
+        }
+
+        function saveNotifSentMap(map) {
+            try {
+                localStorage.setItem(NOTIF_SENT_STORAGE_KEY, JSON.stringify(map || {}));
+            } catch {}
+        }
+
+        // Motor puro e determinístico para avaliar alertas devidos no momento atual
+        function evaluateDueLocalNotifications(nowDate, state, sentMap, helpers = {}) {
+            const cfg = state?.notifications;
+            if (!cfg || !cfg.enabled) return { due: [], nextSentMap: { ...(sentMap || {}) } };
+
+            const todayISO = helpers.todayISO || getTodayISO();
+            const nowMs = nowDate.getTime();
+            const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+            const quiet = isInQuietHours(nowDate, cfg.quietStart, cfg.quietEnd);
+            const nextSentMap = { ...(sentMap || {}) };
+            const due = [];
+
+            // 1. Agenda: aviso X min antes de cada bloco pendente de hoje
+            if (cfg.agendaEnabled) {
+                const leadMin = Math.max(1, Number(cfg.agendaBeforeMin) || 15);
+                const sorted = typeof helpers.sortScheduleItems === 'function'
+                    ? helpers.sortScheduleItems(state.schedule || [])
+                    : sortScheduleItems(state.schedule || []);
+                const fmtRange = typeof helpers.formatScheduleTimeRange === 'function'
+                    ? helpers.formatScheduleTimeRange
+                    : formatScheduleTimeRange;
+
+                for (const item of sorted) {
+                    if (!item || item.done || !item.time) continue;
+                    const blockMin = parseHHMMToMinutes(item.time);
+                    if (blockMin === null) continue;
+                    const diffMin = blockMin - nowMin;
+                    const key = `${todayISO}:agenda:${item.id || item.time}`;
+                    if (diffMin > 0 && diffMin <= leadMin && !nextSentMap[key]) {
+                        nextSentMap[key] = nowMs;
+                        due.push({
+                            key,
+                            title: `⏰ Em ${diffMin} min: ${item.title}`,
+                            body: `${fmtRange(item)}${item.tag ? ` • ${item.tag}` : ''}`,
+                            tag: `lifepacs-agenda-${item.id || item.time}`,
+                            tab: 'agenda'
+                        });
+                    }
+                }
+            }
+
+            // 2. Hidratação: a cada N horas fora do horário silencioso enquanto meta diária não atingida
+            if (cfg.waterEnabled && !quiet) {
+                const waterMl = Number(state?.wellness?.waterMl || 0);
+                const waterGoal = typeof helpers.getDynamicWaterGoalMl === 'function'
+                    ? helpers.getDynamicWaterGoalMl()
+                    : getDynamicWaterGoalMl();
+                const intervalMs = Math.max(1, Number(cfg.waterIntervalHours) || 2) * 3600000;
+
+                if (waterMl < waterGoal) {
+                    if (typeof nextSentMap._lastWaterAt !== 'number') {
+                        // Primeira inicialização: agenda o primeiro aviso para daqui a N horas (evita spam imediato)
+                        nextSentMap._lastWaterAt = nowMs;
+                    } else if (nowMs - nextSentMap._lastWaterAt >= intervalMs) {
+                        nextSentMap._lastWaterAt = nowMs;
+                        const falta = Math.max(0, waterGoal - waterMl);
+                        const pct = waterGoal > 0 ? Math.round((waterMl / waterGoal) * 100) : 0;
+                        due.push({
+                            key: `${todayISO}:water:${Math.floor(nowMs / 60000)}`,
+                            title: '💧 Hora de beber água!',
+                            body: `Você está em ${waterMl.toLocaleString('pt-BR')} / ${waterGoal.toLocaleString('pt-BR')} ml (${pct}%). Faltam ${falta.toLocaleString('pt-BR')} ml hoje.`,
+                            tag: 'lifepacs-water-reminder',
+                            tab: 'gym'
+                        });
+                    }
+                }
+            }
+
+            // 3. Cofre: 1 alerta por dia para itens vencidos ou vencendo em até 15 dias
+            if (cfg.vaultEnabled && !quiet) {
+                const vaultKey = `${todayISO}:vault`;
+                if (!nextSentMap[vaultKey]) {
+                    const urgent = typeof helpers.getVaultUrgentItems === 'function'
+                        ? helpers.getVaultUrgentItems()
+                        : (typeof getVaultUrgentItems === 'function' ? getVaultUrgentItems() : []);
+                    if (Array.isArray(urgent) && urgent.length > 0) {
+                        nextSentMap[vaultKey] = nowMs;
+                        const top = urgent[0];
+                        const whenText = top.days < 0
+                            ? `vencido há ${Math.abs(top.days)}d`
+                            : (top.days === 0 ? 'vence hoje' : `vence em ${top.days}d`);
+                        const extra = urgent.length > 1 ? ` (+${urgent.length - 1} outro${urgent.length - 1 > 1 ? 's' : ''})` : '';
+                        due.push({
+                            key: vaultKey,
+                            title: '🔐 Alerta do Cofre Pessoal',
+                            body: `"${top.title}" ${whenText}${extra}.`,
+                            tag: 'lifepacs-vault-alert',
+                            tab: 'vault'
+                        });
+                    }
+                }
+            }
+
+            return { due, nextSentMap };
+        }
+
+        async function dispatchLocalNotification(item) {
+            const perm = getNotificationPermissionState();
+            const opts = {
+                body: item.body || '',
+                icon: './icons/icon-192.png',
+                badge: './icons/icon-192.png',
+                tag: item.tag || 'lifepacs-alert',
+                renotify: true,
+                data: { tab: item.tab || 'overview' }
+            };
+
+            let deliveredNative = false;
+            if (perm === 'granted') {
+                try {
+                    if ('serviceWorker' in navigator) {
+                        const reg = await navigator.serviceWorker.getRegistration('./');
+                        if (reg && typeof reg.showNotification === 'function') {
+                            await reg.showNotification(item.title, opts);
+                            deliveredNative = true;
+                        }
+                    }
+                    if (!deliveredNative) {
+                        const n = new Notification(item.title, opts);
+                        n.onclick = () => {
+                            try { window.focus(); } catch {}
+                            if (item.tab) switchMainTab(item.tab);
+                            n.close();
+                        };
+                        deliveredNative = true;
+                    }
+                } catch (err) {
+                    console.warn('Falha ao disparar notificação nativa:', err);
+                }
+            }
+
+            if (document.visibilityState === 'visible') {
+                showToast(`${item.title} — ${item.body}`, 'info');
+            }
+            return deliveredNative;
+        }
+
+        function checkScheduledLocalNotifications() {
+            const cfg = ensureNotificationsState();
+            if (!cfg.enabled) return;
+            const todayISO = getTodayISO();
+            const sentMap = loadNotifSentMap(todayISO);
+            const { due, nextSentMap } = evaluateDueLocalNotifications(new Date(), appState, sentMap, { todayISO });
+            saveNotifSentMap(nextSentMap);
+            due.forEach(item => {
+                dispatchLocalNotification(item);
+            });
+        }
+
+        function updateNotificationHeaderIndicator() {
+            const cfg = ensureNotificationsState();
+            const perm = getNotificationPermissionState();
+            const active = cfg.enabled && perm === 'granted';
+            const blocked = cfg.enabled && perm === 'denied';
+            const dotClass = active
+                ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]'
+                : (blocked ? 'bg-rose-400' : (cfg.enabled ? 'bg-amber-400' : 'bg-slate-600'));
+
+            const deskDot = document.getElementById('notif-dot-desktop');
+            const mobDot = document.getElementById('notif-dot-mobile');
+            if (deskDot) deskDot.className = `w-1.5 h-1.5 rounded-full ${dotClass}`;
+            if (mobDot) mobDot.className = `w-1.5 h-1.5 rounded-full ${dotClass} absolute top-1.5 right-1.5`;
+        }
+
+        function computeUpcomingRemindersPreview(nowDate) {
+            const cfg = ensureNotificationsState();
+            const lines = [];
+            const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+
+            // 1. Próximo bloco da Agenda
+            if (cfg.agendaEnabled) {
+                const lead = Number(cfg.agendaBeforeMin) || 15;
+                const nextBlock = sortScheduleItems(appState.schedule || []).find(s => {
+                    if (!s || s.done || !s.time) return false;
+                    const bm = parseHHMMToMinutes(s.time);
+                    return bm !== null && bm > nowMin;
+                });
+                if (nextBlock) {
+                    const bm = parseHHMMToMinutes(nextBlock.time);
+                    const alertMin = Math.max(0, bm - lead);
+                    const ah = String(Math.floor(alertMin / 60)).padStart(2, '0');
+                    const am = String(alertMin % 60).padStart(2, '0');
+                    lines.push({ icon: 'fa-calendar-day text-cyan-400', text: `Agenda: aviso às ${ah}:${am} (${lead} min antes de "${nextBlock.title}" às ${nextBlock.time})` });
+                } else {
+                    lines.push({ icon: 'fa-calendar-check text-slate-500', text: 'Agenda: sem próximos blocos pendentes para hoje.' });
+                }
+            } else {
+                lines.push({ icon: 'fa-calendar-xmark text-slate-500', text: 'Agenda: alertas desativados.' });
+            }
+
+            // 2. Hidratação
+            if (cfg.waterEnabled) {
+                const waterMl = appState.wellness?.waterMl || 0;
+                const waterGoal = getDynamicWaterGoalMl();
+                if (waterMl >= waterGoal) {
+                    lines.push({ icon: 'fa-droplet text-emerald-400', text: `Hidratação: meta diária já batida (${waterMl}/${waterGoal} ml) — pausado hoje.` });
+                } else if (isInQuietHours(nowDate, cfg.quietStart, cfg.quietEnd)) {
+                    lines.push({ icon: 'fa-moon text-indigo-400', text: `Hidratação: pausado no horário silencioso (retoma às ${cfg.quietEnd}).` });
+                } else {
+                    const sent = loadNotifSentMap(getTodayISO());
+                    const intervalMs = (Number(cfg.waterIntervalHours) || 2) * 3600000;
+                    const nextTs = (sent._lastWaterAt || nowDate.getTime()) + intervalMs;
+                    const remMin = Math.max(1, Math.round((nextTs - nowDate.getTime()) / 60000));
+                    const nextClock = new Date(Math.max(nowDate.getTime() + 60000, nextTs)).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                    lines.push({ icon: 'fa-droplet text-sky-400', text: `Hidratação: próximo aviso ~${nextClock} (em ~${remMin} min • faltam ${(waterGoal - waterMl).toLocaleString('pt-BR')} ml).` });
+                }
+            } else {
+                lines.push({ icon: 'fa-droplet-slash text-slate-500', text: 'Hidratação: alertas desativados.' });
+            }
+
+            // 3. Cofre
+            if (cfg.vaultEnabled) {
+                const urgent = typeof getVaultUrgentItems === 'function' ? getVaultUrgentItems() : [];
+                if (urgent.length > 0) {
+                    lines.push({ icon: 'fa-vault text-amber-400', text: `Cofre: ${urgent.length} item(ns) urgente(s) — destaque "${urgent[0].title}".` });
+                } else {
+                    lines.push({ icon: 'fa-shield-halved text-emerald-400', text: 'Cofre: nenhum vencimento urgente nos próximos 15 dias.' });
+                }
+            } else {
+                lines.push({ icon: 'fa-vault text-slate-500', text: 'Cofre: alertas desativados.' });
+            }
+
+            return lines;
+        }
+
+        function renderNotificationsModal() {
+            const cfg = ensureNotificationsState();
+            const perm = getNotificationPermissionState();
+            const badge = document.getElementById('notif-perm-badge');
+            const permText = document.getElementById('notif-perm-text');
+            const enableBtn = document.getElementById('notif-enable-btn');
+
+            if (perm === 'unsupported') {
+                if (badge) { badge.textContent = 'Indisponível'; badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700'; }
+                if (permText) permText.textContent = 'Este navegador não suporta notificações nativas. Os avisos aparecerão apenas dentro do app quando aberto.';
+                if (enableBtn) { enableBtn.innerHTML = cfg.enabled ? '<i class="fa-solid fa-pause"></i> Pausar' : '<i class="fa-solid fa-bell"></i> Ativar no App'; }
+            } else if (perm === 'denied') {
+                if (badge) { badge.textContent = 'Bloqueado no navegador'; badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30'; }
+                if (permText) permText.textContent = 'Permissão bloqueada pelo navegador. Libere notificações nas configurações do site (cadeado na barra de endereço) para receber alertas fora da aba.';
+                if (enableBtn) { enableBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Bloqueado'; }
+            } else if (cfg.enabled && perm === 'granted') {
+                if (badge) { badge.textContent = 'Ativo'; badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'; }
+                if (permText) permText.textContent = 'Notificações locais ativas! Enquanto o LIFEPACS estiver aberto ou em segundo plano no PWA, você receberá os alertas abaixo.';
+                if (enableBtn) {
+                    enableBtn.className = 'px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition-all flex items-center gap-1.5 shrink-0';
+                    enableBtn.innerHTML = '<i class="fa-solid fa-bell-slash text-amber-300"></i> Pausar Alertas';
+                }
+            } else {
+                if (badge) { badge.textContent = perm === 'granted' ? 'Pausado' : 'Inativo'; badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30'; }
+                if (permText) permText.textContent = 'Ative as notificações do PWA para receber avisos antes da agenda, lembretes de água e vencimentos do Cofre.';
+                if (enableBtn) {
+                    enableBtn.className = 'px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shrink-0';
+                    enableBtn.innerHTML = '<i class="fa-solid fa-bell"></i> Ativar Notificações';
+                }
+            }
+
+            const agEn = document.getElementById('notif-agenda-enabled');
+            const agMin = document.getElementById('notif-agenda-min');
+            const wtEn = document.getElementById('notif-water-enabled');
+            const wtH = document.getElementById('notif-water-hours');
+            const vtEn = document.getElementById('notif-vault-enabled');
+            const qS = document.getElementById('notif-quiet-start');
+            const qE = document.getElementById('notif-quiet-end');
+
+            if (agEn) agEn.checked = Boolean(cfg.agendaEnabled);
+            if (agMin) agMin.value = String(cfg.agendaBeforeMin || 15);
+            if (wtEn) wtEn.checked = Boolean(cfg.waterEnabled);
+            if (wtH) wtH.value = String(cfg.waterIntervalHours || 2);
+            if (vtEn) vtEn.checked = Boolean(cfg.vaultEnabled);
+            if (qS) qS.value = cfg.quietStart || '22:00';
+            if (qE) qE.value = cfg.quietEnd || '07:00';
+
+            const upList = document.getElementById('notif-upcoming-list');
+            if (upList) {
+                const lines = computeUpcomingRemindersPreview(new Date());
+                upList.innerHTML = lines.map(l => `
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid ${l.icon} mt-0.5 text-[11px] shrink-0"></i>
+                        <span>${escapeHtml(l.text)}</span>
+                    </div>
+                `).join('');
+            }
+            updateNotificationHeaderIndicator();
+        }
+
+        function openNotificationsModal() {
+            const modal = document.getElementById('notifications-modal');
+            if (!modal) return;
+            renderNotificationsModal();
+            modal.classList.remove('hidden');
+        }
+
+        function closeNotificationsModal() {
+            const modal = document.getElementById('notifications-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function toggleNotificationsMaster() {
+            const cfg = ensureNotificationsState();
+            const perm = getNotificationPermissionState();
+
+            if (cfg.enabled) {
+                cfg.enabled = false;
+                scheduleSaveState();
+                renderNotificationsModal();
+                showToast('Notificações locais pausadas.', 'info');
+                return;
+            }
+
+            if (perm === 'denied') {
+                showToast('Permissão bloqueada no navegador. Libere notificações nas configurações do site.', 'warning');
+                return;
+            }
+
+            if (perm === 'default' && 'Notification' in window) {
+                try {
+                    const res = await Notification.requestPermission();
+                    if (res !== 'granted') {
+                        renderNotificationsModal();
+                        showToast('Permissão de notificação não concedida.', 'warning');
+                        return;
+                    }
+                } catch (err) {
+                    console.warn('Erro ao pedir permissão de notificação:', err);
+                }
+            }
+
+            cfg.enabled = true;
+            // Inicializa relógio de hidratação para começar a contar a partir de agora
+            const todayISO = getTodayISO();
+            const sent = loadNotifSentMap(todayISO);
+            sent._lastWaterAt = Date.now();
+            saveNotifSentMap(sent);
+
+            scheduleSaveState();
+            renderNotificationsModal();
+            showToast('Notificações locais do LIFEPACS ativadas!', 'success');
+            checkScheduledLocalNotifications();
+        }
+
+        function saveNotificationsSettings() {
+            const cfg = ensureNotificationsState();
+            const agEn = document.getElementById('notif-agenda-enabled');
+            const agMin = document.getElementById('notif-agenda-min');
+            const wtEn = document.getElementById('notif-water-enabled');
+            const wtH = document.getElementById('notif-water-hours');
+            const vtEn = document.getElementById('notif-vault-enabled');
+            const qS = document.getElementById('notif-quiet-start');
+            const qE = document.getElementById('notif-quiet-end');
+
+            if (agEn) cfg.agendaEnabled = agEn.checked;
+            if (agMin) cfg.agendaBeforeMin = Number(agMin.value) || 15;
+            if (wtEn) cfg.waterEnabled = wtEn.checked;
+            if (wtH) cfg.waterIntervalHours = Number(wtH.value) || 2;
+            if (vtEn) cfg.vaultEnabled = vtEn.checked;
+            if (qS && qS.value) cfg.quietStart = qS.value;
+            if (qE && qE.value) cfg.quietEnd = qE.value;
+
+            scheduleSaveState();
+            renderNotificationsModal();
+            showToast('Preferências de lembretes salvas!', 'success');
+            if (cfg.enabled) checkScheduledLocalNotifications();
+        }
+
+        async function sendTestLocalNotification() {
+            const perm = getNotificationPermissionState();
+            if (perm === 'default' && 'Notification' in window) {
+                try {
+                    await Notification.requestPermission();
+                    renderNotificationsModal();
+                } catch {}
+            }
+            const ok = await dispatchLocalNotification({
+                title: 'LIFEPACS • Teste de Lembrete',
+                body: 'Suas notificações locais estão funcionando perfeitamente!',
+                tag: 'lifepacs-test-notif',
+                tab: 'overview'
+            });
+            if (!ok && getNotificationPermissionState() === 'denied') {
+                showToast('Notificação bloqueada no navegador — exibida apenas aqui no app.', 'warning');
+            }
+        }
+
+        function initLocalNotificationsScheduler() {
+            updateNotificationHeaderIndicator();
+            if (localNotifInterval) clearInterval(localNotifInterval);
+            localNotifInterval = setInterval(checkScheduledLocalNotifications, 30000);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    checkScheduledLocalNotifications();
+                }
+            });
+            setTimeout(checkScheduledLocalNotifications, 4000);
         }
     </script>
 
