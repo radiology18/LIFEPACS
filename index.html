@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=23">
+    <link rel="manifest" href="./manifest.webmanifest?v=24">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -164,6 +164,9 @@
 
                 <!-- Ações Mobile -->
                 <div class="flex lg:hidden items-center gap-1.5">
+                    <button onclick="openCommandPalette()" title="Busca Global (Ctrl+K)" aria-label="Busca Global" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800/90 text-xs flex items-center transition-colors">
+                        <i class="fa-solid fa-magnifying-glass text-cyan-400"></i>
+                    </button>
                     <button id="pwa-install-btn-mobile" onclick="triggerPwaInstall()" title="Instalar App" class="hidden px-2.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs flex items-center gap-1.5 transition-colors">
                         <i class="fa-solid fa-mobile-screen-button"></i>
                     </button>
@@ -210,6 +213,11 @@
 
             <!-- Conta & Ações Compactas Desktop -->
             <div class="hidden lg:flex items-center gap-2">
+                <button onclick="openCommandPalette()" title="Busca Global em todo o LIFEPACS (Ctrl+K)" class="px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800/90 text-xs transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass text-cyan-400 text-[11px]"></i>
+                    <span class="hidden xl:inline text-slate-400">Buscar</span>
+                    <kbd class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-400">Ctrl K</kbd>
+                </button>
                 <button id="pwa-install-btn-desktop" onclick="triggerPwaInstall()" title="Instalar como aplicativo" class="hidden px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-circle-down"></i> Instalar
                 </button>
@@ -2617,6 +2625,31 @@
                 <button onclick="saveAiAgentSettings()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 text-slate-950 font-bold text-xs">
                     Salvar Configurações
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Busca Global / Command Palette (Ctrl + K) -->
+    <div id="command-palette-modal" onclick="if (event.target === this) closeCommandPalette()" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-start justify-center p-4 pt-12 sm:pt-20">
+        <div class="glass-card w-full max-w-2xl rounded-2xl border-cyan-500/35 shadow-2xl overflow-hidden flex flex-col max-h-[76vh]">
+            <div class="flex items-center gap-3 px-4 py-3.5 border-b border-slate-800/90 bg-slate-950/70">
+                <i class="fa-solid fa-magnifying-glass text-cyan-400 text-sm shrink-0"></i>
+                <input id="cmd-palette-input" type="text" autocomplete="off" placeholder="Buscar tarefas, eventos, ativos, plantões, treinos, flashcards, Cofre ou ações..." oninput="renderCommandPaletteResults()" onkeydown="handleCommandPaletteKeydown(event)" class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none">
+                <span id="cmd-palette-count" class="text-[10.5px] font-mono text-slate-500 shrink-0">0</span>
+                <button type="button" onclick="closeCommandPalette()" class="text-slate-400 hover:text-white px-1.5 py-0.5 rounded-lg hover:bg-slate-800 text-xs">
+                    <kbd class="font-mono text-[10px]">Esc</kbd>
+                </button>
+            </div>
+
+            <div id="cmd-palette-results" class="overflow-y-auto p-2.5 space-y-1 flex-1"></div>
+
+            <div class="px-4 py-2 border-t border-slate-800/90 bg-slate-950/80 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-500">
+                <div class="flex items-center gap-3">
+                    <span><kbd class="font-mono px-1 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">↑↓</kbd> navegar</span>
+                    <span><kbd class="font-mono px-1 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">Enter</kbd> abrir</span>
+                    <span><kbd class="font-mono px-1 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">Esc</kbd> fechar</span>
+                </div>
+                <span class="font-mono text-cyan-400/80">Busca Global • 7 módulos</span>
             </div>
         </div>
     </div>
@@ -11789,6 +11822,345 @@ ${JSON.stringify(ctx)}`;
         }
 
         // ============================================================
+        // 8B. BUSCA GLOBAL / COMMAND PALETTE (CTRL + K)
+        // ============================================================
+        let cmdPaletteResults = [];
+        let cmdPaletteActiveIdx = 0;
+
+        function buildCommandPaletteItems(rawQuery) {
+            const q = stripAccents(rawQuery || '').trim().toLowerCase();
+            const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+            const matches = (...fields) => {
+                if (tokens.length === 0) return true;
+                const hay = stripAccents(fields.filter(Boolean).join(' ')).toLowerCase();
+                return tokens.every(tk => hay.includes(tk));
+            };
+
+            const results = [];
+            const push = (item) => {
+                if (results.length < 40) results.push(item);
+            };
+
+            // 1. Ações Rápidas & Navegação
+            const quickActions = [
+                { title: 'Ir para Início (Cockpit)', sub: 'Clima, notícias, linha do dia e resumo', badge: 'Navegação', icon: 'fa-table-cells-large', color: 'text-cyan-400', action: () => switchMainTab('overview') },
+                { title: 'Ir para Agenda & Rotina', sub: 'Cronograma, Google Agenda, tarefas e IA', badge: 'Navegação', icon: 'fa-calendar-day', color: 'text-cyan-400', action: () => switchMainTab('agenda') },
+                { title: 'Ir para Estudo & Aprendizado', sub: 'Timer, artigos, Tutor IA, SRS e flashcards', badge: 'Navegação', icon: 'fa-book-open', color: 'text-sky-400', action: () => switchMainTab('study') },
+                { title: 'Ir para Plantões & Finanças', sub: 'Serviços, caixa do mês e gráficos', badge: 'Navegação', icon: 'fa-stethoscope', color: 'text-emerald-400', action: () => switchMainTab('work') },
+                { title: 'Ir para Investimentos', sub: 'Carteira por natureza, IA de aportes e proventos', badge: 'Navegação', icon: 'fa-chart-line', color: 'text-violet-400', action: () => switchMainTab('investments') },
+                { title: 'Ir para Saúde & Treinos', sub: 'Biometria, Health Sync, treinos livres e Coach IA', badge: 'Navegação', icon: 'fa-heart-pulse', color: 'text-emerald-400', action: () => switchMainTab('gym') },
+                { title: 'Ir para Cofre Pessoal', sub: 'Documentos, links rápidos, vencimentos e snippets', badge: 'Navegação', icon: 'fa-vault', color: 'text-amber-400', action: () => switchMainTab('vault') },
+                { title: 'Sincronizar Google Agenda agora', sub: 'Puxar eventos atualizados do Google Agenda', badge: 'Ação', icon: 'fa-brands fa-google', color: 'text-cyan-400', action: () => { switchMainTab('agenda'); syncGoogleCalendarNow(false); } },
+                { title: 'Sincronizar Saúde (Health Sync / Drive)', sub: 'Atualizar passos, FC, peso, PA, SpO2 e sono', badge: 'Ação', icon: 'fa-rotate', color: 'text-emerald-400', action: () => { switchMainTab('gym'); syncHealthNow(false); } },
+                { title: 'Atualizar Cotações da Carteira', sub: 'Buscar preços ao vivo na B3 e exterior', badge: 'Ação', icon: 'fa-arrows-rotate', color: 'text-violet-400', action: () => { switchMainTab('investments'); fetchAllLiveQuotes(); } },
+                { title: 'Sugerir Metas de Alocação (IA)', sub: 'Pedir divisão ideal conforme sua carteira atual', badge: 'IA', icon: 'fa-wand-magic-sparkles', color: 'text-violet-400', action: () => { switchMainTab('investments'); suggestIdealTargetsWithAi(); } },
+                { title: 'Configurar Perfil & Chave Gemini IA', sub: 'Testar chave, escolher modelo Gemini 4 / 3.8 / 2.5', badge: 'IA', icon: 'fa-sliders', color: 'text-violet-400', action: () => openAiAgentModal() },
+                { title: 'Exportar Backup Completo (.json)', sub: 'Baixar cópia local de todos os dados', badge: 'Backup', icon: 'fa-download', color: 'text-slate-300', action: () => exportBackupJSON() }
+            ];
+
+            if (!q) {
+                quickActions.slice(0, 10).forEach(push);
+                return results;
+            }
+
+            // Busca em todos os 7 módulos quando há texto digitado
+            quickActions.forEach(a => {
+                if (matches(a.title, a.sub, a.badge)) push(a);
+            });
+
+            // 2. Investimentos (Ativos)
+            (appState.investments || []).forEach(a => {
+                if (matches(a.ticker, a.cls, 'investimento carteira ativo acao fii etf ouro cripto')) {
+                    const pos = a.qty * a.live;
+                    push({
+                        title: `${a.ticker} — ${a.cls}`,
+                        sub: `${a.qty} un. • Posição: ${formatBRL(pos)} • PM ${formatBRL(a.avg)}`,
+                        badge: 'Investimentos',
+                        icon: 'fa-chart-line',
+                        color: 'text-violet-400',
+                        action: () => {
+                            switchMainTab('investments');
+                            const flt = document.getElementById('inv-class-filter');
+                            if (flt && INV_CLASS_KEYS.includes(a.cls)) { flt.value = a.cls; renderInvestmentsTable(); }
+                        }
+                    });
+                }
+            });
+
+            // 3. Agenda (Hoje, Eventos Futuros, Tarefas e Checklist)
+            (appState.schedule || []).forEach(s => {
+                if (matches(s.title, s.tag, s.time, s.endTime, 'agenda hoje bloco')) {
+                    push({
+                        title: s.title,
+                        sub: `Hoje · ${formatScheduleTimeRange(s)} • ${s.tag}`,
+                        badge: 'Agenda',
+                        icon: 'fa-clock',
+                        color: 'text-cyan-400',
+                        action: () => switchMainTab('agenda')
+                    });
+                }
+            });
+
+            (appState.calendarEvents || []).slice(0, 120).forEach(ev => {
+                if (matches(ev.title, ev.tag, ev.startISO, 'calendario google agenda')) {
+                    push({
+                        title: ev.title,
+                        sub: `${formatDateBR(ev.startISO)} · ${formatScheduleTimeRange({ time: ev.startTime, endTime: ev.endTime, isAllDay: ev.isAllDay })}`,
+                        badge: 'Calendário',
+                        icon: 'fa-calendar-day',
+                        color: 'text-sky-400',
+                        action: () => switchMainTab('agenda')
+                    });
+                }
+            });
+
+            (appState.tasks || []).forEach(t => {
+                if (matches(t.title, t.category, t.priority, 'tarefa prioridade')) {
+                    push({
+                        title: t.title,
+                        sub: `${t.done ? 'Concluída' : 'Pendente'} • ${t.priority}${t.dueDate ? ` • Prazo ${formatDateBR(t.dueDate)}` : ''}`,
+                        badge: 'Tarefa',
+                        icon: 'fa-list-check',
+                        color: t.done ? 'text-slate-500' : 'text-cyan-400',
+                        action: () => switchMainTab('agenda')
+                    });
+                }
+            });
+
+            // 4. Plantões & Serviços
+            (appState.workServices || []).slice(0, 80).forEach(s => {
+                if (matches(s.service, s.type, s.comp, s.pay, s.obs, s.date, 'plantao servico')) {
+                    push({
+                        title: `${s.service} (${s.type})`,
+                        sub: `${formatDateBR(s.date)} • ${formatBRL(s.value)} • ${s.paid ? 'Pago' : 'A receber'} (${s.pay})`,
+                        badge: 'Plantões',
+                        icon: 'fa-stethoscope',
+                        color: s.paid ? 'text-emerald-400' : 'text-amber-400',
+                        action: () => switchMainTab('work')
+                    });
+                }
+            });
+
+            // 5. Saúde (Treinos & Exercícios)
+            const splits = appState.gym?.splits || {};
+            const labels = appState.gym?.workoutLabels || {};
+            Object.entries(splits).forEach(([splitKey, exList]) => {
+                const wName = labels[splitKey] || `Treino ${splitKey}`;
+                if (matches(wName, 'treino saude academia')) {
+                    push({
+                        title: wName,
+                        sub: `${(exList || []).length} exercício(s) cadastrados`,
+                        badge: 'Saúde',
+                        icon: 'fa-dumbbell',
+                        color: 'text-emerald-400',
+                        action: () => { switchMainTab('gym'); selectGymSplit(splitKey); }
+                    });
+                }
+                (exList || []).forEach(ex => {
+                    if (matches(ex.name, ex.sets, wName, 'exercicio treino')) {
+                        push({
+                            title: ex.name,
+                            sub: `${wName} • ${ex.sets}${ex.weight ? ` • Carga: ${ex.weight}` : ''}`,
+                            badge: 'Exercício',
+                            icon: 'fa-heart-pulse',
+                            color: 'text-emerald-400',
+                            action: () => { switchMainTab('gym'); selectGymSplit(splitKey); }
+                        });
+                    }
+                });
+            });
+
+            // 6. Estudo (Trilha SRS, Flashcards e Biblioteca)
+            const st = appState.study || {};
+            (st.topics || []).forEach(tp => {
+                if (matches(tp.title, tp.category, 'estudo topico srs revisao')) {
+                    push({
+                        title: tp.title,
+                        sub: `${tp.category || 'Geral'} • Próx. revisão: ${tp.nextReviewISO ? formatDateBR(tp.nextReviewISO) : 'Hoje'}`,
+                        badge: 'Estudo',
+                        icon: 'fa-graduation-cap',
+                        color: 'text-sky-400',
+                        action: () => { switchMainTab('study'); switchStudySubtab('topics'); }
+                    });
+                }
+            });
+            (st.flashcards || []).forEach((fc, idx) => {
+                if (matches(fc.front, fc.back, fc.tag, 'flashcard')) {
+                    push({
+                        title: fc.front,
+                        sub: `Flashcard (${fc.tag || 'Geral'})`,
+                        badge: 'Flashcard',
+                        icon: 'fa-layer-group',
+                        color: 'text-violet-400',
+                        action: () => { switchMainTab('study'); switchStudySubtab('flashcards'); fcCurrentIndex = idx; fcFlipped = false; renderFlashcardPlayer(); }
+                    });
+                }
+            });
+            (st.library || []).forEach(item => {
+                if (matches(item.title, item.source, item.topic, 'artigo biblioteca leitura')) {
+                    push({
+                        title: item.title,
+                        sub: `${item.source || 'Biblioteca'} • ${item.read ? 'Lido' : 'Para ler'}`,
+                        badge: 'Biblioteca',
+                        icon: 'fa-bookmark',
+                        color: 'text-cyan-400',
+                        action: () => { switchMainTab('study'); switchStudySubtab('library'); }
+                    });
+                }
+            });
+
+            // 7. Cofre (Documentos, Links, Vencimentos e Snippets — respeitando Modo Privacidade!)
+            const v = appState.vault || {};
+            (v.documents || []).forEach(doc => {
+                if (matches(doc.title, doc.category, doc.notes, 'cofre documento')) {
+                    push({
+                        title: doc.title,
+                        sub: `Documento • ${doc.category}${doc.expiry ? ` • Val: ${formatDateBR(doc.expiry)}` : ''}`,
+                        badge: 'Cofre',
+                        icon: 'fa-file-shield',
+                        color: 'text-cyan-400',
+                        action: () => { switchMainTab('vault'); switchVaultSubtab('documents'); }
+                    });
+                }
+            });
+            (v.links || []).forEach(lk => {
+                if (matches(lk.title, lk.category, lk.url, lk.note, 'cofre link')) {
+                    push({
+                        title: lk.title,
+                        sub: `${lk.category} • ${lk.url}`,
+                        badge: 'Link Cofre',
+                        icon: 'fa-link',
+                        color: 'text-sky-400',
+                        action: () => { switchMainTab('vault'); switchVaultSubtab('links'); }
+                    });
+                }
+            });
+            (v.renewals || []).forEach(rn => {
+                if (matches(rn.title, rn.category, rn.dueDate, 'cofre vencimento radar')) {
+                    push({
+                        title: rn.title,
+                        sub: `Vencimento: ${formatDateBR(rn.dueDate)} • ${rn.category}`,
+                        badge: 'Vencimento',
+                        icon: 'fa-bell',
+                        color: 'text-amber-400',
+                        action: () => { switchMainTab('vault'); switchVaultSubtab('renewals'); }
+                    });
+                }
+            });
+            (v.snippets || []).forEach(sn => {
+                const canSearchContent = !(vaultPrivacyHidden && sn.sensitive);
+                if (matches(sn.title, sn.category, canSearchContent ? sn.content : '', 'cofre dado snippet pix')) {
+                    push({
+                        title: sn.title,
+                        sub: (vaultPrivacyHidden && sn.sensitive) ? `${sn.category} • [Oculto no Modo Privacidade]` : `${sn.category} • ${String(sn.content || '').slice(0, 60)}`,
+                        badge: 'Dado Cofre',
+                        icon: 'fa-key',
+                        color: 'text-violet-400',
+                        action: () => { switchMainTab('vault'); switchVaultSubtab('snippets'); }
+                    });
+                }
+            });
+
+            return results;
+        }
+
+        function openCommandPalette() {
+            const modal = document.getElementById('command-palette-modal');
+            const inp = document.getElementById('cmd-palette-input');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            cmdPaletteActiveIdx = 0;
+            if (inp) {
+                inp.value = '';
+                renderCommandPaletteResults();
+                setTimeout(() => inp.focus(), 20);
+            }
+        }
+
+        function closeCommandPalette() {
+            document.getElementById('command-palette-modal')?.classList.add('hidden');
+        }
+
+        function renderCommandPaletteResults() {
+            const inp = document.getElementById('cmd-palette-input');
+            const box = document.getElementById('cmd-palette-results');
+            const cnt = document.getElementById('cmd-palette-count');
+            if (!box) return;
+
+            const q = inp ? inp.value : '';
+            cmdPaletteResults = buildCommandPaletteItems(q);
+            if (cmdPaletteActiveIdx >= cmdPaletteResults.length) cmdPaletteActiveIdx = 0;
+            if (cnt) cnt.textContent = `${cmdPaletteResults.length} resultado${cmdPaletteResults.length === 1 ? '' : 's'}`;
+
+            if (cmdPaletteResults.length === 0) {
+                box.innerHTML = `<div class="py-10 text-center text-xs text-slate-500">Nenhum resultado encontrado para "<span class="text-slate-300">${escapeHtml(q)}</span>".</div>`;
+                return;
+            }
+
+            box.innerHTML = cmdPaletteResults.map((item, idx) => {
+                const active = idx === cmdPaletteActiveIdx;
+                const icClass = item.icon.includes('fa-brands') ? item.icon : `fa-solid ${item.icon}`;
+                return `
+                    <button type="button" data-cmd-idx="${idx}" onmouseenter="cmdPaletteActiveIdx=${idx}; highlightCommandPaletteRow()" onclick="executeCommandPaletteItem(${idx})" class="w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 transition-colors ${active ? 'bg-cyan-500/15 border border-cyan-500/40' : 'hover:bg-slate-900/90 border border-transparent'}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0">
+                                <i class="${icClass} ${item.color} text-xs"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs font-semibold text-white truncate">${escapeHtml(item.title)}</p>
+                                ${item.sub ? `<p class="text-[11px] text-slate-400 truncate">${escapeHtml(item.sub)}</p>` : ''}
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-slate-300 shrink-0">${escapeHtml(item.badge)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function highlightCommandPaletteRow() {
+            const box = document.getElementById('cmd-palette-results');
+            if (!box) return;
+            Array.from(box.children).forEach((el, idx) => {
+                if (idx === cmdPaletteActiveIdx) {
+                    el.className = 'w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 transition-colors bg-cyan-500/15 border border-cyan-500/40';
+                    el.scrollIntoView({ block: 'nearest' });
+                } else {
+                    el.className = 'w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 transition-colors hover:bg-slate-900/90 border border-transparent';
+                }
+            });
+        }
+
+        function executeCommandPaletteItem(idx) {
+            const item = cmdPaletteResults[idx];
+            closeCommandPalette();
+            if (item && typeof item.action === 'function') {
+                item.action();
+            }
+        }
+
+        function handleCommandPaletteKeydown(e) {
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (cmdPaletteResults.length > 0) {
+                    cmdPaletteActiveIdx = (cmdPaletteActiveIdx + 1) % cmdPaletteResults.length;
+                    highlightCommandPaletteRow();
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (cmdPaletteResults.length > 0) {
+                    cmdPaletteActiveIdx = (cmdPaletteActiveIdx - 1 + cmdPaletteResults.length) % cmdPaletteResults.length;
+                    highlightCommandPaletteRow();
+                }
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                executeCommandPaletteItem(cmdPaletteActiveIdx);
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                closeCommandPalette();
+            }
+        }
+
+        // ============================================================
         // 9. INICIALIZAÇÃO GLOBAL
         // ============================================================
         function renderAllViews() {
@@ -11822,8 +12194,22 @@ ${JSON.stringify(ctx)}`;
             const divMonthEl = document.getElementById('div-month');
             if (divMonthEl && !divMonthEl.value) divMonthEl.value = getCurrentMonthLabel();
 
-            // Atalho Espaço para o Timer quando não estiver digitando
+            // Atalhos globais de teclado: Ctrl/Cmd+K (Busca Global), Esc (fechar busca), Espaço (Timer no Estudo)
             document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    const modal = document.getElementById('command-palette-modal');
+                    if (modal && !modal.classList.contains('hidden')) closeCommandPalette();
+                    else openCommandPalette();
+                    return;
+                }
+                if (e.key === 'Escape') {
+                    const modal = document.getElementById('command-palette-modal');
+                    if (modal && !modal.classList.contains('hidden')) {
+                        closeCommandPalette();
+                        return;
+                    }
+                }
                 if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
                     if (appState.activeTab === 'study') {
                         e.preventDefault();
