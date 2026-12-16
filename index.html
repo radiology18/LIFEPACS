@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=27">
+    <link rel="manifest" href="./manifest.webmanifest?v=28">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -1441,6 +1441,9 @@
                         </select>
                         <button onclick="openBrapiTokenModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium">
                             <i class="fa-solid fa-key mr-1 text-amber-400"></i> Token Brapi
+                        </button>
+                        <button id="btn-fetch-all-dy" type="button" onclick="fetchAllTrailingDy12m()" title="Calcula automaticamente o Dividend Yield real pago nos últimos 12 meses (Yahoo Finance / Brapi) para ações, FIIs e ETFs" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 font-semibold text-xs transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-percent"></i> Puxar DY% (12m)
                         </button>
                         <button id="btn-fetch-all-quotes" onclick="fetchAllLiveQuotes()" class="px-3.5 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-xs transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-rotate"></i> Atualizar Cotações
@@ -8967,7 +8970,7 @@ ${JSON.stringify(payload)}`;
                             <input type="number" step="0.01" value="${Number(a.live).toFixed(2)}" title="${isUsd ? `Cotação em US$ (≈ ${formatBRL(a.live * fxRate)} a R$ ${fxRate.toFixed(2)})` : 'Cotação em R$'}" onchange="updateAssetLiveManual('${a.id}', this.value)" class="w-20 text-right bg-slate-950 text-xs font-mono text-white px-1.5 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
                         </td>
                         <td class="py-2 px-2 text-right">
-                            <input type="number" step="0.1" value="${Number(a.dy || 0).toFixed(1)}" onchange="updateAssetDyManual('${a.id}', this.value)" class="w-14 text-right bg-slate-950 text-xs font-mono text-violet-300 px-1.5 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
+                            <input type="number" step="0.1" value="${Number(a.dy || 0).toFixed(1)}" title="${a.dyMeta ? escapeHtml(a.dyMeta) : 'DY anual (%)'}" onchange="updateAssetDyManual('${a.id}', this.value)" class="w-14 text-right bg-slate-950 text-xs font-mono text-violet-300 px-1.5 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
                         </td>
                         <td class="py-2 px-2 text-right font-mono font-semibold whitespace-nowrap ${isFixed ? 'text-slate-500' : (diffPct >= 0 ? 'text-emerald-400' : 'text-rose-400')}">
                             ${isFixed ? '—' : `${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(2)}%`}
@@ -9367,6 +9370,163 @@ ${JSON.stringify(payload)}`;
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-rotate"></i> Atualizar Cotações';
+            }
+        }
+
+        // --- Motor de DY% Real (12 meses) via Yahoo Finance & Brapi ---
+        function computeTrailing12mDyFromEvents(divEventsObj, price, nowMs = Date.now()) {
+            const px = Number(price);
+            if (!isFinite(px) || px <= 0) return null;
+            const cutoffSec = (nowMs / 1000) - (366 * 86400);
+            let sumDiv = 0;
+            let count = 0;
+            if (divEventsObj && typeof divEventsObj === 'object') {
+                Object.values(divEventsObj).forEach(ev => {
+                    const ts = Number(ev?.date || 0);
+                    const amt = Number(ev?.amount || 0);
+                    if (ts >= cutoffSec && amt > 0) {
+                        sumDiv += amt;
+                        count++;
+                    }
+                });
+            }
+            const rawDy = (sumDiv / px) * 100;
+            if (!isFinite(rawDy) || rawDy < 0 || rawDy > 60) return null;
+            return {
+                dy: Number(rawDy.toFixed(1)),
+                div12m: Number(sumDiv.toFixed(4)),
+                count
+            };
+        }
+
+        function computeTrailing12mDyFromBrapiCash(cashDividends, price, nowMs = Date.now()) {
+            const px = Number(price);
+            if (!isFinite(px) || px <= 0 || !Array.isArray(cashDividends)) return null;
+            const cutoffMs = nowMs - (366 * 86400 * 1000);
+            let sumDiv = 0;
+            let count = 0;
+            cashDividends.forEach(ev => {
+                const rawDate = ev?.paymentDate || ev?.lastDatePrior || ev?.approvedOn;
+                const ts = rawDate ? Date.parse(rawDate) : NaN;
+                const rate = Number(ev?.rate || 0);
+                if (isFinite(ts) && ts >= cutoffMs && rate > 0) {
+                    sumDiv += rate;
+                    count++;
+                }
+            });
+            const rawDy = (sumDiv / px) * 100;
+            if (!isFinite(rawDy) || rawDy < 0 || rawDy > 60) return null;
+            return {
+                dy: Number(rawDy.toFixed(1)),
+                div12m: Number(sumDiv.toFixed(4)),
+                count
+            };
+        }
+
+        async function queryTrailing12mDividendYield(ticker, fallbackPrice = 0) {
+            const clean = String(ticker || '').trim().toUpperCase();
+            const isB3Ticker = /^[A-Z]{4}\d{1,2}$/.test(clean);
+            const yahooSymbol = isB3Ticker ? `${clean}.SA` : clean;
+            let yahooZeroResult = null;
+
+            // 1. Yahoo Finance 1y com eventos de dividendos (funciona para B3 e EUA/Exterior)
+            try {
+                const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?interval=1d&range=1y&events=div`;
+                const r = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(yUrl)}`);
+                if (r.ok) {
+                    const wrap = await r.json();
+                    const parsed = JSON.parse(wrap.contents);
+                    const res0 = parsed?.chart?.result?.[0];
+                    const livePrice = Number(res0?.meta?.regularMarketPrice || fallbackPrice || 0);
+                    if (livePrice > 0) {
+                        const calc = computeTrailing12mDyFromEvents(res0?.events?.dividends, livePrice);
+                        if (calc) {
+                            const out = { ...calc, price: livePrice, source: 'Yahoo 12m' };
+                            if (calc.count > 0) return out;
+                            yahooZeroResult = out;
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            // 2. Fallback Brapi para ativos B3 (útil quando Yahoo não registra algum FII/BDR)
+            if (isB3Ticker) {
+                try {
+                    const tokenParam = appState.brapiToken ? `&token=${encodeURIComponent(appState.brapiToken)}` : '';
+                    const r = await fetch(`https://brapi.dev/api/quote/${clean}?dividends=true${tokenParam}`);
+                    if (r.ok) {
+                        const data = await r.json();
+                        const item = data?.results?.[0];
+                        const livePrice = Number(item?.regularMarketPrice || fallbackPrice || 0);
+                        const cashDivs = item?.dividendsData?.cashDividends;
+                        if (livePrice > 0 && Array.isArray(cashDivs) && cashDivs.length > 0) {
+                            const calc = computeTrailing12mDyFromBrapiCash(cashDivs, livePrice);
+                            if (calc && calc.count > 0) {
+                                return { ...calc, price: livePrice, source: 'Brapi 12m' };
+                            }
+                        }
+                        const directDy = Number(item?.dividendYield);
+                        if (isFinite(directDy) && directDy > 0 && directDy <= 60) {
+                            return {
+                                dy: Number(directDy.toFixed(1)),
+                                div12m: livePrice > 0 ? Number(((directDy / 100) * livePrice).toFixed(4)) : 0,
+                                count: 1,
+                                price: livePrice,
+                                source: 'Brapi'
+                            };
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            return yahooZeroResult;
+        }
+
+        async function fetchAllTrailingDy12m() {
+            const targets = appState.investments.filter(a => !isManualFixedAsset(a));
+            if (targets.length === 0) {
+                showToast('Cadastre ações, FIIs ou ETFs na carteira primeiro.', 'info');
+                return;
+            }
+            const btn = document.getElementById('btn-fetch-all-dy');
+            const status = document.getElementById('inv-quote-status');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Calculando DY...';
+            }
+
+            let updatedCount = 0;
+            let payingCount = 0;
+            try {
+                for (let i = 0; i < targets.length; i++) {
+                    const a = targets[i];
+                    if (status) status.textContent = `Calculando DY% (12m) de ${a.ticker} (${i + 1}/${targets.length})...`;
+                    const res = await queryTrailing12mDividendYield(a.ticker, a.live || a.avg || 0);
+                    if (res !== null) {
+                        a.dy = res.dy;
+                        a.dyMeta = res.count > 0
+                            ? `DY 12m real: ${res.dy.toFixed(1)}% (${res.count} pagto(s) via ${res.source})`
+                            : `Sem proventos nos últimos 12m (${res.source})`;
+                        if (!a.quoteOk && res.price > 0) {
+                            a.live = res.price;
+                            a.quoteOk = true;
+                        }
+                        updatedCount++;
+                        if (res.dy > 0) payingCount++;
+                    }
+                    await new Promise(r => setTimeout(r, 250));
+                }
+
+                syncAutoCurrentMonthDividends();
+                if (status) status.textContent = `DY% (12m) sincronizado em ${updatedCount}/${targets.length} ativos (${payingCount} pagadores de proventos).`;
+                renderInvestmentsAll();
+                scheduleSaveState();
+                showToast(`DY% (12m) atualizado em ${updatedCount}/${targets.length} ativos (${payingCount} com proventos)!`, updatedCount > 0 ? 'success' : 'warning');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-percent"></i> Puxar DY% (12m)';
+                }
             }
         }
 
@@ -12502,6 +12662,7 @@ ${JSON.stringify(ctx)}`;
                 { title: 'Sincronizar Google Agenda agora', sub: 'Puxar eventos atualizados do Google Agenda', badge: 'Ação', icon: 'fa-brands fa-google', color: 'text-cyan-400', action: () => { switchMainTab('agenda'); syncGoogleCalendarNow(false); } },
                 { title: 'Sincronizar Saúde (Health Sync / Drive)', sub: 'Atualizar passos, FC, peso, PA, SpO2 e sono', badge: 'Ação', icon: 'fa-rotate', color: 'text-emerald-400', action: () => { switchMainTab('gym'); syncHealthNow(false); } },
                 { title: 'Atualizar Cotações da Carteira', sub: 'Buscar preços ao vivo na B3 e exterior', badge: 'Ação', icon: 'fa-arrows-rotate', color: 'text-violet-400', action: () => { switchMainTab('investments'); fetchAllLiveQuotes(); } },
+                { title: 'Puxar DY% (12m) Automático', sub: 'Calcular Dividend Yield real dos últimos 12 meses (Yahoo / Brapi)', badge: 'Ação', icon: 'fa-percent', color: 'text-emerald-400', action: () => { switchMainTab('investments'); fetchAllTrailingDy12m(); } },
                 { title: 'Sugerir Metas de Alocação (IA)', sub: 'Pedir divisão ideal conforme sua carteira atual', badge: 'IA', icon: 'fa-wand-magic-sparkles', color: 'text-violet-400', action: () => { switchMainTab('investments'); suggestIdealTargetsWithAi(); } },
                 { title: 'Configurar Perfil & Chave Gemini IA', sub: 'Testar chave, escolher modelo Gemini 4 / 3.8 / 2.5', badge: 'IA', icon: 'fa-sliders', color: 'text-violet-400', action: () => openAiAgentModal() },
                 { title: 'Configurar Lembretes & Notificações', sub: 'Avisos da agenda (15 min), hidratação e vencimentos do Cofre', badge: 'Alertas', icon: 'fa-bell', color: 'text-amber-300', action: () => openNotificationsModal() },
