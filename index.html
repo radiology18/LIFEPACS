@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=16">
+    <link rel="manifest" href="./manifest.webmanifest?v=17">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -249,7 +249,7 @@
                         </span>
                         <span id="ov-full-date" class="text-xs text-slate-400 capitalize">Carregando data...</span>
                     </div>
-                    <h2 id="ov-greeting" class="text-xl sm:text-2xl font-display font-bold text-white tracking-tight">Sinais Vitais do Dia</h2>
+                    <h2 id="ov-greeting" class="text-xl sm:text-2xl font-display font-bold text-white tracking-tight">Bom dia</h2>
                     <p id="ov-day-summary" class="text-xs sm:text-sm text-slate-400">Carregando resumo da sua estação pessoal...</p>
                 </div>
 
@@ -282,7 +282,7 @@
                 </button>
             </div>
 
-            <!-- 4 KPIs Principais (Sinais Vitais dos Módulos) -->
+            <!-- 4 KPIs Principais -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <!-- Card Agenda -->
                 <button type="button" onclick="switchMainTab('agenda')" class="glass-card rounded-2xl p-4 text-left hover:border-cyan-500/45 transition-all group">
@@ -331,6 +331,98 @@
                     <div id="ov-kpi-inv-total" class="text-2xl font-mono font-bold text-white mt-1.5">R$ 0,00</div>
                     <p id="ov-kpi-inv-meta" class="text-[11px] text-slate-400 mt-1 truncate">0,00% • R$ 0,00/mês</p>
                 </button>
+            </div>
+
+            <!-- Clima Local & Notícias Relevantes do Dia -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Clima Local (5 cols) -->
+                <section class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 border-sky-500/20">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="text-base font-semibold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-cloud-sun text-sky-400"></i> Clima Local
+                                </h3>
+                                <p id="ov-weather-city-label" class="text-[11px] text-slate-400 truncate">Detectando sua localização...</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="useGpsForWeather()" title="Usar GPS do navegador" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[11px] transition-colors">
+                                    <i class="fa-solid fa-location-crosshairs text-sky-400"></i>
+                                </button>
+                                <button type="button" onclick="toggleWeatherCityEditor()" title="Alterar cidade" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[11px] transition-colors">
+                                    <i class="fa-solid fa-pen text-[10px]"></i>
+                                </button>
+                                <button id="ov-weather-refresh-btn" type="button" onclick="loadOverviewWeather(true)" title="Atualizar clima" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[11px] transition-colors">
+                                    <i class="fa-solid fa-rotate text-[10px]"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Seletor rápido de cidade (oculto por padrão) -->
+                        <form id="ov-weather-city-form" onsubmit="searchAndSaveWeatherCity(event)" class="hidden flex items-center gap-1.5">
+                            <input id="ov-weather-city-input" type="text" placeholder="Digite a cidade (ex: Belo Horizonte, São Paulo)..." class="flex-1 bg-slate-950 text-xs text-white px-3 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-sky-500 placeholder-slate-500">
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition-colors">Definir</button>
+                        </form>
+
+                        <!-- Condição atual -->
+                        <div id="ov-weather-main" class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/90 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <div id="ov-weather-icon" class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/25 flex items-center justify-center text-sky-300 text-2xl shrink-0">
+                                    <i class="fa-solid fa-spinner fa-spin text-base"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-baseline gap-2">
+                                        <span id="ov-weather-temp" class="text-3xl font-mono font-bold text-white">--°</span>
+                                        <span id="ov-weather-minmax" class="text-[11px] font-mono text-slate-400">--° / --°</span>
+                                    </div>
+                                    <p id="ov-weather-desc" class="text-xs text-slate-300 truncate">Buscando previsão...</p>
+                                </div>
+                            </div>
+                            <div class="text-right text-[11px] text-slate-400 space-y-0.5 shrink-0 font-mono">
+                                <div id="ov-weather-feels">Sens. --°</div>
+                                <div id="ov-weather-rain" class="text-sky-300"><i class="fa-solid fa-droplet text-[9px] mr-1"></i>--%</div>
+                                <div id="ov-weather-wind"><i class="fa-solid fa-wind text-[9px] mr-1"></i>-- km/h</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mini previsão próximos dias -->
+                    <div id="ov-weather-forecast" class="grid grid-cols-3 gap-2">
+                        <div class="p-2.5 rounded-xl bg-slate-950/50 border border-slate-800/70 text-center text-[11px] text-slate-500">—</div>
+                        <div class="p-2.5 rounded-xl bg-slate-950/50 border border-slate-800/70 text-center text-[11px] text-slate-500">—</div>
+                        <div class="p-2.5 rounded-xl bg-slate-950/50 border border-slate-800/70 text-center text-[11px] text-slate-500">—</div>
+                    </div>
+                </section>
+
+                <!-- Notícias Relevantes do Dia (7 cols) -->
+                <section class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col gap-3.5 border-cyan-500/20">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div>
+                            <h3 class="text-base font-semibold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-newspaper text-cyan-400"></i> Notícias Relevantes do Dia
+                            </h3>
+                            <p id="ov-news-subtitle" class="text-[11px] text-slate-400">Manchetes atualizadas em português</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <div class="inline-flex flex-wrap rounded-lg bg-slate-950/80 p-0.5 border border-slate-800 gap-0.5">
+                                <button id="ovnews-top" onclick="setOverviewNewsCategory('top')" class="px-2 py-1 rounded text-[10.5px] font-semibold bg-cyan-500 text-slate-950">Principais</button>
+                                <button id="ovnews-economia" onclick="setOverviewNewsCategory('economia')" class="px-2 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Economia</button>
+                                <button id="ovnews-saude" onclick="setOverviewNewsCategory('saude')" class="px-2 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Saúde</button>
+                                <button id="ovnews-tech" onclick="setOverviewNewsCategory('tech')" class="px-2 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Tech</button>
+                                <button id="ovnews-mundo" onclick="setOverviewNewsCategory('mundo')" class="px-2 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Mundo</button>
+                            </div>
+                            <button id="ov-news-refresh-btn" type="button" onclick="loadOverviewNews(true)" title="Atualizar notícias" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[11px] transition-colors">
+                                <i class="fa-solid fa-rotate text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="ov-news-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                        <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/70 text-xs text-slate-400 flex items-center gap-2">
+                            <i class="fa-solid fa-spinner fa-spin text-cyan-400"></i> Carregando manchetes do dia...
+                        </div>
+                    </div>
+                </section>
             </div>
 
             <!-- Painel Inferior do Cockpit: Linha do Dia + Saúde & Prioridades -->
@@ -2564,6 +2656,12 @@
                     flashcards: [],
                     library: []
                 },
+                overview: {
+                    weatherCity: '',
+                    weatherLat: null,
+                    weatherLon: null,
+                    newsCategory: 'top'
+                },
                 aiProfile: '',
                 geminiApiKey: '',
                 geminiModel: 'auto',
@@ -2896,7 +2994,7 @@
             const hour = now.getHours();
             const greeting = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
             const greetEl = document.getElementById('ov-greeting');
-            if (greetEl) greetEl.textContent = `${greeting} • Sinais Vitais`;
+            if (greetEl) greetEl.textContent = `${greeting}`;
 
             const fullDateEl = document.getElementById('ov-full-date');
             if (fullDateEl) {
@@ -3081,6 +3179,388 @@
                 } else {
                     alertBox.classList.add('hidden');
                 }
+            }
+            renderOverviewWidgetsState();
+        }
+
+        // ============================================================
+        // 3B. INÍCIO: CLIMA LOCAL (OPEN-METEO) & NOTÍCIAS DO DIA
+        // ============================================================
+        let ovWeatherCache = { key: '', ts: 0, data: null };
+        let ovNewsCache = {};
+
+        const WMO_WEATHER_MAP = {
+            0:  { label: 'Céu limpo', icon: 'fa-sun', color: 'text-amber-300' },
+            1:  { label: 'Predom. ensolarado', icon: 'fa-sun', color: 'text-amber-300' },
+            2:  { label: 'Parcialmente nublado', icon: 'fa-cloud-sun', color: 'text-sky-300' },
+            3:  { label: 'Nublado', icon: 'fa-cloud', color: 'text-slate-300' },
+            45: { label: 'Neblina', icon: 'fa-smog', color: 'text-slate-400' },
+            48: { label: 'Nevoeiro', icon: 'fa-smog', color: 'text-slate-400' },
+            51: { label: 'Garoa leve', icon: 'fa-cloud-rain', color: 'text-sky-300' },
+            53: { label: 'Garoa moderada', icon: 'fa-cloud-rain', color: 'text-sky-400' },
+            55: { label: 'Garoa intensa', icon: 'fa-cloud-rain', color: 'text-sky-400' },
+            61: { label: 'Chuva fraca', icon: 'fa-cloud-showers-heavy', color: 'text-sky-400' },
+            63: { label: 'Chuva moderada', icon: 'fa-cloud-showers-heavy', color: 'text-blue-400' },
+            65: { label: 'Chuva forte', icon: 'fa-cloud-showers-heavy', color: 'text-blue-400' },
+            71: { label: 'Neve fraca', icon: 'fa-snowflake', color: 'text-cyan-200' },
+            80: { label: 'Pancadas leves', icon: 'fa-cloud-sun-rain', color: 'text-sky-300' },
+            81: { label: 'Pancadas moderadas', icon: 'fa-cloud-showers-heavy', color: 'text-sky-400' },
+            82: { label: 'Pancadas fortes', icon: 'fa-cloud-showers-heavy', color: 'text-blue-400' },
+            95: { label: 'Tempestade', icon: 'fa-cloud-bolt', color: 'text-amber-400' },
+            96: { label: 'Tempestade com granizo', icon: 'fa-cloud-bolt', color: 'text-amber-400' },
+            99: { label: 'Tempestade severa', icon: 'fa-cloud-bolt', color: 'text-rose-400' }
+        };
+
+        function getWmoWeatherInfo(code) {
+            return WMO_WEATHER_MAP[Number(code)] || { label: 'Tempo variável', icon: 'fa-cloud-sun', color: 'text-sky-300' };
+        }
+
+        function ensureOverviewState() {
+            if (!appState.overview || typeof appState.overview !== 'object') {
+                appState.overview = { weatherCity: '', weatherLat: null, weatherLon: null, newsCategory: 'top' };
+            }
+            if (!appState.overview.newsCategory) appState.overview.newsCategory = 'top';
+            return appState.overview;
+        }
+
+        function renderOverviewWidgetsState() {
+            const ov = ensureOverviewState();
+            ['top', 'economia', 'saude', 'tech', 'mundo'].forEach(cat => {
+                const btn = document.getElementById(`ovnews-${cat}`);
+                if (!btn) return;
+                btn.className = cat === ov.newsCategory
+                    ? 'px-2 py-1 rounded text-[10.5px] font-semibold bg-cyan-500 text-slate-950'
+                    : 'px-2 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white';
+            });
+        }
+
+        function toggleWeatherCityEditor() {
+            const form = document.getElementById('ov-weather-city-form');
+            const inp = document.getElementById('ov-weather-city-input');
+            if (!form) return;
+            form.classList.toggle('hidden');
+            if (!form.classList.contains('hidden') && inp) {
+                inp.value = appState.overview?.weatherCity || '';
+                inp.focus();
+            }
+        }
+
+        async function searchAndSaveWeatherCity(e) {
+            e.preventDefault();
+            const inp = document.getElementById('ov-weather-city-input');
+            const q = (inp?.value || '').trim();
+            if (!q) return;
+            try {
+                const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=pt&format=json`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const hit = data?.results?.[0];
+                if (!hit) {
+                    showToast(`Cidade "${q}" não encontrada. Tente outro nome.`, 'warning');
+                    return;
+                }
+                const ov = ensureOverviewState();
+                ov.weatherCity = [hit.name, hit.admin1].filter(Boolean).join(', ');
+                ov.weatherLat = hit.latitude;
+                ov.weatherLon = hit.longitude;
+                document.getElementById('ov-weather-city-form')?.classList.add('hidden');
+                scheduleSaveState();
+                await loadOverviewWeather(true);
+                showToast(`Clima configurado para ${ov.weatherCity}!`, 'success');
+            } catch {
+                showToast('Não foi possível buscar a cidade agora.', 'error');
+            }
+        }
+
+        function useGpsForWeather() {
+            if (!navigator.geolocation) {
+                showToast('Geolocalização não suportada neste navegador.', 'warning');
+                return;
+            }
+            showToast('Obtendo sua localização...', 'info');
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    const lat = Number(pos.coords.latitude.toFixed(4));
+                    const lon = Number(pos.coords.longitude.toFixed(4));
+                    let cityLabel = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+                    try {
+                        const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=pt`);
+                        if (r.ok) {
+                            const g = await r.json();
+                            const city = g.city || g.locality || g.principalSubdivision;
+                            const state = g.principalSubdivision;
+                            if (city) cityLabel = (state && state !== city) ? `${city}, ${state}` : city;
+                        }
+                    } catch {}
+                    const ov = ensureOverviewState();
+                    ov.weatherCity = cityLabel;
+                    ov.weatherLat = lat;
+                    ov.weatherLon = lon;
+                    scheduleSaveState();
+                    await loadOverviewWeather(true);
+                    showToast(`Localização atualizada: ${cityLabel}`, 'success');
+                },
+                () => {
+                    showToast('Permissão de GPS negada. Você pode digitar sua cidade no ícone de lápis.', 'warning');
+                },
+                { timeout: 10000 }
+            );
+        }
+
+        function renderOverviewWeatherUI(cityLabel, data) {
+            const cur = data?.current || {};
+            const daily = data?.daily || {};
+            const info = getWmoWeatherInfo(cur.weather_code);
+
+            const cityEl = document.getElementById('ov-weather-city-label');
+            const iconEl = document.getElementById('ov-weather-icon');
+            const tempEl = document.getElementById('ov-weather-temp');
+            const mmEl = document.getElementById('ov-weather-minmax');
+            const descEl = document.getElementById('ov-weather-desc');
+            const feelsEl = document.getElementById('ov-weather-feels');
+            const rainEl = document.getElementById('ov-weather-rain');
+            const windEl = document.getElementById('ov-weather-wind');
+            const fcEl = document.getElementById('ov-weather-forecast');
+
+            if (cityEl) cityEl.textContent = cityLabel || 'Localização atual';
+            if (iconEl) iconEl.innerHTML = `<i class="fa-solid ${info.icon} ${info.color}"></i>`;
+            if (tempEl) tempEl.textContent = cur.temperature_2m !== undefined ? `${Math.round(cur.temperature_2m)}°` : '--°';
+            if (mmEl && Array.isArray(daily.temperature_2m_min) && Array.isArray(daily.temperature_2m_max)) {
+                mmEl.textContent = `${Math.round(daily.temperature_2m_min[0])}° / ${Math.round(daily.temperature_2m_max[0])}°`;
+            }
+            if (descEl) descEl.textContent = info.label;
+            if (feelsEl) feelsEl.textContent = cur.apparent_temperature !== undefined ? `Sens. ${Math.round(cur.apparent_temperature)}° • ${cur.relative_humidity_2m ?? '--'}%` : 'Sens. --°';
+            if (rainEl) {
+                const rainPct = Array.isArray(daily.precipitation_probability_max) ? daily.precipitation_probability_max[0] : null;
+                rainEl.innerHTML = `<i class="fa-solid fa-droplet text-[9px] mr-1"></i>Chuva ${rainPct !== null && rainPct !== undefined ? rainPct + '%' : '--%'}`;
+            }
+            if (windEl) windEl.innerHTML = `<i class="fa-solid fa-wind text-[9px] mr-1"></i>${cur.wind_speed_10m !== undefined ? Math.round(cur.wind_speed_10m) : '--'} km/h`;
+
+            if (fcEl && Array.isArray(daily.time) && daily.time.length >= 4) {
+                const days = [1, 2, 3].map(idx => {
+                    const dt = new Date(daily.time[idx] + 'T12:00:00');
+                    const dayName = idx === 1
+                        ? 'Amanhã'
+                        : dt.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+                    const dInfo = getWmoWeatherInfo(daily.weather_code?.[idx]);
+                    const dMin = Math.round(daily.temperature_2m_min?.[idx] ?? 0);
+                    const dMax = Math.round(daily.temperature_2m_max?.[idx] ?? 0);
+                    const dRain = daily.precipitation_probability_max?.[idx];
+                    return `
+                        <div class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center space-y-1">
+                            <span class="text-[10.5px] text-slate-400 uppercase font-semibold block">${escapeHtml(dayName)}</span>
+                            <div class="text-base ${dInfo.color}"><i class="fa-solid ${dInfo.icon}"></i></div>
+                            <div class="text-[11px] font-mono text-white font-semibold">${dMin}° <span class="text-slate-500">/</span> ${dMax}°</div>
+                            <span class="text-[9.5px] font-mono text-sky-400/80 block">${dRain !== undefined && dRain !== null ? dRain + '% chuva' : ''}</span>
+                        </div>
+                    `;
+                });
+                fcEl.innerHTML = days.join('');
+            }
+        }
+
+        async function loadOverviewWeather(force = false) {
+            const ov = ensureOverviewState();
+            const btn = document.getElementById('ov-weather-refresh-btn');
+            let lat = ov.weatherLat;
+            let lon = ov.weatherLon;
+            let cityLabel = ov.weatherCity;
+
+            if (lat === null || lon === null || isNaN(lat) || isNaN(lon)) {
+                try {
+                    const ctl = new AbortController();
+                    const tid = setTimeout(() => ctl.abort(), 7000);
+                    const geoRes = await fetch('https://get.geojs.io/v1/ip/geo.json', { signal: ctl.signal });
+                    clearTimeout(tid);
+                    if (geoRes.ok) {
+                        const g = await geoRes.json();
+                        if (g.latitude && g.longitude) {
+                            lat = parseFloat(g.latitude);
+                            lon = parseFloat(g.longitude);
+                            cityLabel = [g.city, g.region].filter(Boolean).join(', ') || 'Sua região';
+                        }
+                    }
+                } catch {}
+                if (lat === null || lon === null || isNaN(lat) || isNaN(lon)) {
+                    lat = -23.5505;
+                    lon = -46.6333;
+                    cityLabel = 'São Paulo, SP (clique no lápis para alterar)';
+                }
+            }
+
+            const cacheKey = `${Number(lat).toFixed(2)},${Number(lon).toFixed(2)}`;
+            if (!force && ovWeatherCache.key === cacheKey && ovWeatherCache.data && (Date.now() - ovWeatherCache.ts < 15 * 60 * 1000)) {
+                renderOverviewWeatherUI(cityLabel, ovWeatherCache.data);
+                return;
+            }
+
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[10px]"></i>`;
+            try {
+                const ctl = new AbortController();
+                const tid = setTimeout(() => ctl.abort(), 10000);
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4`;
+                const res = await fetch(url, { signal: ctl.signal });
+                clearTimeout(tid);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                ovWeatherCache = { key: cacheKey, ts: Date.now(), data };
+                renderOverviewWeatherUI(cityLabel, data);
+            } catch {
+                const descEl = document.getElementById('ov-weather-desc');
+                if (descEl) descEl.textContent = 'Clima indisponível offline.';
+            } finally {
+                if (btn) btn.innerHTML = `<i class="fa-solid fa-rotate text-[10px]"></i>`;
+            }
+        }
+
+        const OVERVIEW_NEWS_FEEDS = {
+            top: {
+                label: 'Principais manchetes do Brasil',
+                urls: [
+                    'https://news.google.com/rss?hl=pt-BR&gl=BR&ceid=BR:pt-419',
+                    'https://g1.globo.com/rss/g1/'
+                ]
+            },
+            economia: {
+                label: 'Economia, Mercados & Finanças',
+                urls: [
+                    'https://g1.globo.com/rss/g1/economia/',
+                    'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=pt-BR&gl=BR&ceid=BR:pt-419'
+                ]
+            },
+            saude: {
+                label: 'Ciência, Medicina & Saúde',
+                urls: [
+                    'https://g1.globo.com/rss/g1/ciencia-e-saude/',
+                    'https://news.google.com/rss/headlines/section/topic/HEALTH?hl=pt-BR&gl=BR&ceid=BR:pt-419'
+                ]
+            },
+            tech: {
+                label: 'Tecnologia & Inovação',
+                urls: [
+                    'https://g1.globo.com/rss/g1/tecnologia/',
+                    'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=pt-BR&gl=BR&ceid=BR:pt-419'
+                ]
+            },
+            mundo: {
+                label: 'Internacional & Mundo',
+                urls: [
+                    'https://g1.globo.com/rss/g1/mundo/',
+                    'https://news.google.com/rss/headlines/section/topic/WORLD?hl=pt-BR&gl=BR&ceid=BR:pt-419'
+                ]
+            }
+        };
+
+        function formatRelativeNewsTime(rawDate) {
+            if (!rawDate) return '';
+            const dt = new Date(String(rawDate).replace(' ', 'T') + (String(rawDate).includes('T') || String(rawDate).includes('GMT') ? '' : 'Z'));
+            if (isNaN(dt.getTime())) return '';
+            const diffMin = Math.max(0, Math.round((Date.now() - dt.getTime()) / 60000));
+            if (diffMin < 60) return `há ${Math.max(1, diffMin)} min`;
+            if (diffMin < 24 * 60) return `há ${Math.floor(diffMin / 60)}h`;
+            return dt.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+        }
+
+        function splitNewsHeadline(rawTitle, fallbackSource) {
+            const clean = String(rawTitle || '').trim();
+            const lastDash = clean.lastIndexOf(' - ');
+            if (lastDash > 18 && clean.length - lastDash <= 42) {
+                return {
+                    title: clean.slice(0, lastDash).trim(),
+                    source: clean.slice(lastDash + 3).trim()
+                };
+            }
+            return { title: clean, source: fallbackSource || 'Notícias' };
+        }
+
+        function setOverviewNewsCategory(cat) {
+            const ov = ensureOverviewState();
+            ov.newsCategory = OVERVIEW_NEWS_FEEDS[cat] ? cat : 'top';
+            renderOverviewWidgetsState();
+            scheduleSaveState();
+            loadOverviewNews(false);
+        }
+
+        function renderOverviewNewsList(cat, items, feedTitle) {
+            const listEl = document.getElementById('ov-news-list');
+            const subEl = document.getElementById('ov-news-subtitle');
+            const cfg = OVERVIEW_NEWS_FEEDS[cat] || OVERVIEW_NEWS_FEEDS.top;
+            if (subEl) subEl.textContent = cfg.label;
+            if (!listEl) return;
+
+            if (!Array.isArray(items) || items.length === 0) {
+                listEl.innerHTML = `<div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/70 text-xs text-slate-400">Nenhuma notícia disponível no momento. Tente atualizar em instantes.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = items.slice(0, 8).map(item => {
+                const { title, source } = splitNewsHeadline(item.title, item.author || feedTitle || 'G1');
+                const when = formatRelativeNewsTime(item.pubDate);
+                const href = item.link || '#';
+                return `
+                    <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl bg-slate-950/65 hover:bg-slate-900/95 border border-slate-800/80 hover:border-cyan-500/35 transition-all group">
+                        <div class="flex items-start justify-between gap-2.5">
+                            <p class="text-xs font-medium text-slate-100 group-hover:text-cyan-300 leading-snug line-clamp-2 transition-colors">${escapeHtml(title)}</p>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-600 group-hover:text-cyan-400 mt-0.5 shrink-0"></i>
+                        </div>
+                        <div class="flex items-center gap-2 mt-1.5 text-[10px] text-slate-500">
+                            <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300 font-medium truncate max-w-[160px]">${escapeHtml(source)}</span>
+                            ${when ? `<span class="font-mono">${escapeHtml(when)}</span>` : ''}
+                        </div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        async function loadOverviewNews(force = false) {
+            const ov = ensureOverviewState();
+            const cat = ov.newsCategory || 'top';
+            const cfg = OVERVIEW_NEWS_FEEDS[cat] || OVERVIEW_NEWS_FEEDS.top;
+            renderOverviewWidgetsState();
+
+            const cached = ovNewsCache[cat];
+            if (!force && cached && (Date.now() - cached.ts < 15 * 60 * 1000)) {
+                renderOverviewNewsList(cat, cached.items, cached.feedTitle);
+                return;
+            }
+
+            const btn = document.getElementById('ov-news-refresh-btn');
+            const listEl = document.getElementById('ov-news-list');
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[10px]"></i>`;
+            if (listEl && !cached) {
+                listEl.innerHTML = `<div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/70 text-xs text-slate-400 flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-cyan-400"></i> Buscando manchetes (${escapeHtml(cfg.label)})...</div>`;
+            }
+
+            try {
+                let loadedItems = null;
+                let feedTitle = 'Notícias';
+                for (const rssUrl of cfg.urls) {
+                    const ctl = new AbortController();
+                    const tid = setTimeout(() => ctl.abort(), 10000);
+                    try {
+                        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`, { signal: ctl.signal });
+                        clearTimeout(tid);
+                        if (!res.ok) continue;
+                        const data = await res.json();
+                        if (data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+                            loadedItems = data.items;
+                            feedTitle = data.feed?.title || 'Notícias';
+                            break;
+                        }
+                    } catch {
+                        clearTimeout(tid);
+                    }
+                }
+                if (loadedItems) {
+                    ovNewsCache[cat] = { ts: Date.now(), items: loadedItems, feedTitle };
+                    renderOverviewNewsList(cat, loadedItems, feedTitle);
+                } else if (cached) {
+                    renderOverviewNewsList(cat, cached.items, cached.feedTitle);
+                } else if (listEl) {
+                    listEl.innerHTML = `<div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/70 text-xs text-slate-400">Não foi possível carregar as notícias agora (modo offline ou limite do feed). Clique em atualizar mais tarde.</div>`;
+                }
+            } finally {
+                if (btn) btn.innerHTML = `<i class="fa-solid fa-rotate text-[10px]"></i>`;
             }
         }
 
@@ -10162,9 +10642,15 @@ ${JSON.stringify(ctx)}`;
                     topics: Array.isArray(loaded.study?.topics) ? loaded.study.topics : [],
                     flashcards: Array.isArray(loaded.study?.flashcards) ? loaded.study.flashcards : [],
                     library: Array.isArray(loaded.study?.library) ? loaded.study.library : []
+                },
+                overview: {
+                    ...fresh.overview,
+                    ...(loaded.overview || {})
                 }
             };
             renderAllViews();
+            loadOverviewWeather(false);
+            loadOverviewNews(false);
             if (appState.health?.autoSyncOnOpen && appState.health?.syncUrl && !window._healthAutoSyncedOnce) {
                 window._healthAutoSyncedOnce = true;
                 setTimeout(() => syncHealthNow(true), 1200);
@@ -10288,6 +10774,8 @@ ${JSON.stringify(ctx)}`;
             renderAllViews();
             switchMainTab(appState.activeTab || 'overview');
             fetchWeeklyRsnaArticle(false);
+            loadOverviewWeather(false);
+            loadOverviewNews(false);
 
             // Atalhos PWA (?tab=overview|agenda|study|work|investments|gym|vault)
             const tabParam = new URLSearchParams(window.location.search).get('tab');
