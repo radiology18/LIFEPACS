@@ -10,10 +10,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=34">
+    <link rel="manifest" href="./manifest.webmanifest?v=35">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -524,7 +528,7 @@
                 </div>
 
                 <div id="ai-agent-output" class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-4 text-xs text-slate-400">
-                    Clique em <strong class="text-slate-200">Gerar Sugestões & Checklist</strong> para analisar seu dia agora (funciona offline com o motor local ou conectado ao <strong class="text-violet-300">Gemini 2.5 Flash</strong> em <em>Perfil & IA</em>).
+                    Clique em <strong class="text-slate-200">Gerar Sugestões & Checklist</strong> para analisar seu dia agora (funciona offline com o motor local ou conectado ao <strong class="text-violet-300">Gemini IA</strong> em <em>Perfil & IA</em>).
                 </div>
             </section>
 
@@ -2911,14 +2915,13 @@
                             </button>
                         </div>
                         <select id="ai-gemini-model-input" class="w-full bg-slate-900 text-xs text-slate-200 px-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-violet-500">
-                            <option value="auto">Automático — Mais recente disponível (Gemini 4 → 3.8 → 3.1 → 2.5)</option>
-                            <option value="gemini-4-neon">Gemini 4 Neon (Frontier — rápido &amp; inteligente)</option>
-                            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Ultra-rápido &amp; eficiente)</option>
-                            <option value="gemini-4-carbon">Gemini 4 Carbon (Raciocínio avançado)</option>
+                            <option value="auto">Automático — Mais recente disponível na sua chave (Gemini 3.8 → 3.1 → 3 → 2.5)</option>
                             <option value="gemini-3.8-flash">Gemini 3.8 Flash (Alta velocidade)</option>
                             <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (Análise profunda)</option>
-                            <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Baixa latência)</option>
-                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Legado)</option>
+                            <option value="gemini-3-flash-preview">Gemini 3 Flash (Rápido &amp; moderno)</option>
+                            <option value="gemini-3.1-flash-lite-preview">Gemini 3.1 Flash-Lite (Baixa latência)</option>
+                            <option value="gemini-2.5-pro">Gemini 2.5 Pro (Estável)</option>
+                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Legado rápido)</option>
                             <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Legado leve)</option>
                         </select>
                     </div>
@@ -3469,9 +3472,19 @@
             return `${y}-${m}-${day}`;
         }
 
+        const BRL_FORMATTER = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+        const USD_NUM_FORMATTER = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        let isBatchRendering = false;
+        let studyArticleLoadedOnce = false;
+
+        function isTabVisible(tabId) {
+            const el = document.getElementById(`view-${tabId}`);
+            return Boolean(el && !el.classList.contains('hidden'));
+        }
+
         function formatBRL(val) {
             if (val === null || val === undefined || isNaN(val)) return 'A definir';
-            return Number(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            return BRL_FORMATTER.format(Number(val));
         }
 
         function escapeHtml(str) {
@@ -3734,7 +3747,14 @@
             });
 
             if (tabId === 'overview') renderOverview();
-            if (tabId === 'study') renderStudyAll();
+            if (tabId === 'agenda') { renderSchedule(); renderHabits(); renderTasks(); renderAiAgentPanel(); }
+            if (tabId === 'study') {
+                renderStudyAll();
+                if (!studyArticleLoadedOnce) {
+                    studyArticleLoadedOnce = true;
+                    fetchWeeklyRsnaArticle(false);
+                }
+            }
             if (tabId === 'work') renderWorkAll();
             if (tabId === 'investments') {
                 renderInvestmentsAll();
@@ -3758,6 +3778,7 @@
         }
 
         function renderOverview() {
+            if (isBatchRendering) return;
             const now = new Date();
             const hour = now.getHours();
             const greeting = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
@@ -5921,21 +5942,29 @@ function doGet(e) {
             renderOverview();
         }
 
-        // --- Agente IA da Rotina (Motor Contextual Local + Gemini API Unificada com Descoberta de Modelos & Fallback) ---
+        // --- Agente IA da Rotina (Motor Contextual Local + Gemini API Unificada com Auto-Descoberta & Cache) ---
+        const GEMINI_MODELS_CACHE_KEY = 'lifepacs_gemini_models_v1';
         const DEFAULT_GEMINI_MODELS = [
-            { id: 'gemini-4-neon', label: 'Gemini 4 Neon (Frontier — rápido & inteligente)' },
-            { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Ultra-rápido & eficiente)' },
-            { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon (Raciocínio avançado)' },
             { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (Alta velocidade)' },
             { id: 'gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro (Análise profunda)' },
-            { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite (Baixa latência)' },
-            { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Legado)' },
+            { id: 'gemini-3-flash-preview', label: 'Gemini 3 Flash (Rápido & moderno)' },
+            { id: 'gemini-3.1-flash-lite-preview', label: 'Gemini 3.1 Flash-Lite (Baixa latência)' },
+            { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Estável)' },
+            { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Legado rápido)' },
             { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite (Legado leve)' }
         ];
         let discoveredGeminiModels = [];
+        let discoveredGeminiKeyFp = '';
+        let lastWorkingGeminiModel = '';
 
         function cleanGeminiKey(raw) {
             return String(raw || '').trim().replace(/^["'\s]+|["'\s]+$/g, '');
+        }
+
+        function getGeminiKeyFingerprint(apiKey) {
+            const k = cleanGeminiKey(apiKey);
+            if (!k) return '';
+            return `${k.slice(0, 6)}_${k.slice(-4)}_${k.length}`;
         }
 
         function getGeminiModelDisplayName(modelId) {
@@ -5948,8 +5977,11 @@ function doGet(e) {
                 'gemini-3.7-flash': 'Gemini 3.7 Flash',
                 'gemini-3.6-flash': 'Gemini 3.6 Flash',
                 'gemini-3.1-pro-preview': 'Gemini 3.1 Pro',
+                'gemini-3.1-flash-lite-preview': 'Gemini 3.1 Flash-Lite',
                 'gemini-3.1-flash-lite': 'Gemini 3.1 Flash-Lite',
+                'gemini-3-flash-preview': 'Gemini 3 Flash',
                 'gemini-3-pro-preview': 'Gemini 3 Pro',
+                'gemini-2.5-pro': 'Gemini 2.5 Pro',
                 'gemini-2.5-flash': 'Gemini 2.5 Flash',
                 'gemini-2.5-flash-lite': 'Gemini 2.5 Flash-Lite',
                 'gemini-2.0-flash': 'Gemini 2.0 Flash'
@@ -5958,6 +5990,7 @@ function doGet(e) {
             if (map[modelId]) return map[modelId];
             return String(modelId)
                 .replace(/^models\//, '')
+                .replace(/-preview$/i, '')
                 .replace(/-/g, ' ')
                 .replace(/\b\w/g, c => c.toUpperCase());
         }
@@ -5965,9 +5998,8 @@ function doGet(e) {
         function getSelectedGeminiBadgeLabel() {
             const m = appState.geminiModel || 'auto';
             if (m === 'auto') {
-                return discoveredGeminiModels[0]?.id
-                    ? getGeminiModelDisplayName(discoveredGeminiModels[0].id)
-                    : 'Gemini (Auto)';
+                const topId = lastWorkingGeminiModel || discoveredGeminiModels[0]?.id;
+                return topId ? getGeminiModelDisplayName(topId) : 'Gemini (Auto)';
             }
             return getGeminiModelDisplayName(m);
         }
@@ -5979,19 +6011,38 @@ function doGet(e) {
             let tier = 50;
             if (s.includes('neon')) tier = 95;
             else if (s.includes('hydrogen')) tier = 90;
-            else if (s.includes('flash') && !s.includes('lite')) tier = 85;
-            else if (s.includes('pro')) tier = 80;
-            else if (s.includes('carbon')) tier = 75;
-            else if (s.includes('lite')) tier = 70;
+            else if (s.includes('flash') && !s.includes('lite')) tier = 86;
+            else if (s.includes('pro')) tier = 82;
+            else if (s.includes('carbon')) tier = 78;
+            else if (s.includes('lite')) tier = 72;
             if (s.includes('exp') || s.includes('001') || s.includes('002')) tier -= 8;
             return ver * 1000 + tier;
         }
 
-        async function fetchAvailableGeminiModels(rawApiKey) {
+        async function fetchAvailableGeminiModels(rawApiKey, force = false) {
             const apiKey = cleanGeminiKey(rawApiKey);
             if (!apiKey) return [];
+            const fp = getGeminiKeyFingerprint(apiKey);
+
+            if (!force) {
+                if (discoveredGeminiKeyFp === fp && discoveredGeminiModels.length > 0) {
+                    return discoveredGeminiModels;
+                }
+                try {
+                    const raw = localStorage.getItem(GEMINI_MODELS_CACHE_KEY);
+                    if (raw) {
+                        const cached = JSON.parse(raw);
+                        if (cached && cached.fp === fp && Array.isArray(cached.models) && cached.models.length > 0 && (Date.now() - (cached.ts || 0)) < 12 * 3600000) {
+                            discoveredGeminiModels = cached.models;
+                            discoveredGeminiKeyFp = fp;
+                            return discoveredGeminiModels;
+                        }
+                    }
+                } catch {}
+            }
+
             const controller = new AbortController();
-            const timerId = setTimeout(() => controller.abort(), 12000);
+            const timerId = setTimeout(() => controller.abort(), 10000);
             try {
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}&pageSize=100`, {
                     method: 'GET',
@@ -6007,10 +6058,9 @@ function doGet(e) {
                         displayName: m.displayName || ''
                     }))
                     .filter(m => /^gemini-/i.test(m.id))
-                    .filter(m => !/(embedding|imagen|veo|tts|audio|image|computer-use|robotics|aqa|vision|live|bison|gecko)/i.test(m.id))
+                    .filter(m => !/(embedding|imagen|veo|tts|audio|image|computer-use|robotics|aqa|vision|live|bison|gecko|deep-research)/i.test(m.id))
                     .sort((a, b) => scoreGeminiModelId(b.id) - scoreGeminiModelId(a.id));
 
-                // Deduplica mantendo o primeiro
                 const seen = new Set();
                 const unique = [];
                 list.forEach(m => {
@@ -6021,6 +6071,10 @@ function doGet(e) {
                 });
                 if (unique.length > 0) {
                     discoveredGeminiModels = unique;
+                    discoveredGeminiKeyFp = fp;
+                    try {
+                        localStorage.setItem(GEMINI_MODELS_CACHE_KEY, JSON.stringify({ fp, ts: Date.now(), models: unique.slice(0, 20) }));
+                    } catch {}
                 }
                 return unique;
             } catch {
@@ -6062,7 +6116,7 @@ function doGet(e) {
                 btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[9px]"></i> Detectando...`;
             }
             try {
-                const models = await fetchAvailableGeminiModels(key);
+                const models = await fetchAvailableGeminiModels(key, true);
                 if (models.length > 0) {
                     populateGeminiModelSelect();
                     showToast(`${models.length} modelos Gemini detectados na sua chave! Mais recente: ${getGeminiModelDisplayName(models[0].id)}.`, 'success');
@@ -6111,10 +6165,17 @@ function doGet(e) {
             if (!apiKey) throw new Error('Chave Gemini API não informada.');
 
             const preferred = options.model || appState.geminiModel || 'auto';
-            // Se já descobrimos os modelos reais da chave, prioriza-os; senão usa cadeia atualizada (Gemini 4 -> 3.8 -> 3.1 -> 2.5)
+            const fp = getGeminiKeyFingerprint(apiKey);
+            // Auto-descobre os modelos reais ativos na chave do usuário (com cache local de 12h) para sempre usar a versão mais nova sem 404!
+            if (preferred === 'auto' && (discoveredGeminiKeyFp !== fp || discoveredGeminiModels.length === 0)) {
+                await fetchAvailableGeminiModels(apiKey, false);
+            }
             const discoveredIds = discoveredGeminiModels.map(m => m.id).slice(0, 6);
             const fallbackIds = DEFAULT_GEMINI_MODELS.map(m => m.id);
-            const baseChain = [...new Set([...discoveredIds, ...fallbackIds])];
+            const warmFirst = (preferred === 'auto' && lastWorkingGeminiModel && discoveredGeminiKeyFp === fp)
+                ? [lastWorkingGeminiModel]
+                : [];
+            const baseChain = [...new Set([...warmFirst, ...discoveredIds, ...fallbackIds])];
             const modelsToTry = preferred === 'auto'
                 ? baseChain
                 : [preferred, ...baseChain.filter(m => m !== preferred)];
@@ -6188,6 +6249,7 @@ function doGet(e) {
 
                         const data = await res.json();
                         const parsed = extractGeminiJson(data);
+                        if (preferred === 'auto') lastWorkingGeminiModel = model;
                         return { parsed, model, elapsedMs };
                     } catch (err) {
                         clearTimeout(timerId);
@@ -6257,6 +6319,9 @@ function doGet(e) {
             document.getElementById('ai-profile-input').value = appState.aiProfile || '';
             document.getElementById('ai-gemini-key-input').value = appState.geminiApiKey || '';
             populateGeminiModelSelect(appState.geminiModel || 'auto');
+            if (appState.geminiApiKey && discoveredGeminiModels.length === 0) {
+                fetchAvailableGeminiModels(appState.geminiApiKey, false).then(() => populateGeminiModelSelect(appState.geminiModel || 'auto'));
+            }
             document.getElementById('ai-auto-apply-input').checked = Boolean(appState.aiAutoApply);
             const testOut = document.getElementById('ai-key-test-result');
             if (testOut) testOut.classList.add('hidden');
@@ -6272,6 +6337,7 @@ function doGet(e) {
             appState.geminiApiKey = cleanGeminiKey(document.getElementById('ai-gemini-key-input').value);
             appState.geminiModel = document.getElementById('ai-gemini-model-input')?.value || 'auto';
             appState.aiAutoApply = Boolean(document.getElementById('ai-auto-apply-input').checked);
+            lastWorkingGeminiModel = '';
             closeAiAgentModal();
             renderAiAgentPanel();
             if (typeof renderStudyAiBadge === 'function') renderStudyAiBadge();
@@ -6559,7 +6625,7 @@ ${JSON.stringify(contextObj)}`;
             if (!out) return;
             const ins = appState.aiLastInsight;
             if (!ins) {
-                out.innerHTML = `Clique em <strong class="text-slate-200">Gerar Sugestões &amp; Checklist</strong> para analisar seu dia agora (funciona offline com o motor local ou conectado ao <strong class="text-violet-300">Gemini 2.5 Flash</strong> em <em>Perfil &amp; IA</em>).`;
+                out.innerHTML = `Clique em <strong class="text-slate-200">Gerar Sugestões &amp; Checklist</strong> para analisar seu dia agora (funciona offline com o motor local ou conectado ao <strong class="text-violet-300">${escapeHtml(getSelectedGeminiBadgeLabel())}</strong> em <em>Perfil &amp; IA</em>).`;
                 return;
             }
 
@@ -7076,7 +7142,7 @@ ${JSON.stringify(contextObj)}`;
                         { front: `Definição essencial de ${topic}`, back: 'Anote aqui a definição direta em 1–2 frases (ou conecte o Gemini para gerar preenchido automaticamente).', tag: topic.slice(0, 24) },
                         { front: `Principal aplicação prática de ${topic}`, back: 'Quando e como aplicar no dia a dia / casos reais.', tag: topic.slice(0, 24) }
                     ],
-                    note: 'Conecte o Gemini 2.5 Flash em "Perfil & Chave IA" para gerar 4–5 flashcards completos e prontos sobre qualquer tema ou artigo.'
+                    note: 'Conecte o Gemini IA em "Perfil & Chave IA" para gerar 4–5 flashcards completos e prontos sobre qualquer tema ou artigo.'
                 };
             }
 
@@ -8371,6 +8437,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         }
 
         function renderWorkCharts() {
+            if (!isTabVisible('work')) return;
             const evoCanvas = document.getElementById('work-evolution-chart');
             const brkCanvas = document.getElementById('work-breakdown-chart');
             if (!evoCanvas || !brkCanvas) return;
@@ -8717,8 +8784,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         }
 
         function formatUSD(val) {
-            const num = Number(val || 0);
-            return 'US$ ' + num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return 'US$ ' + USD_NUM_FORMATTER.format(Number(val || 0));
         }
 
         function ensureInvFxState() {
@@ -10051,6 +10117,7 @@ ${JSON.stringify(payload)}`;
         }
 
         function renderInvestmentCharts() {
+            if (!isTabVisible('investments')) return;
             ensureInvExtras();
             const allocCanvas = document.getElementById('inv-allocation-chart');
             const evoCanvas = document.getElementById('inv-evolution-chart');
@@ -10843,6 +10910,7 @@ ${JSON.stringify(payload)}`;
         }
 
         function renderInvestmentReturnBenchmarkChart() {
+            if (!isTabVisible('investments')) return;
             const canvas = document.getElementById('inv-return-bench-chart');
             const scoreEl = document.getElementById('inv-bench-scorecards');
             const badge = document.getElementById('inv-bench-source-badge');
@@ -11384,6 +11452,7 @@ ${JSON.stringify(payload)}`;
             countEl.textContent = `${items.length} registro${items.length === 1 ? '' : 's'}`;
 
             const fmtBRLTick = (v) => 'R$ ' + Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+            if (isTabVisible('investments')) {
             if (invDivChart) invDivChart.destroy();
 
             if (currentInvDivChart === 'byasset') {
@@ -11456,6 +11525,7 @@ ${JSON.stringify(payload)}`;
                         }
                     }
                 });
+            }
             }
 
             if (items.length === 0) {
@@ -13137,6 +13207,7 @@ function jsonOut(obj) {
         }
 
         function renderHealthChart() {
+            if (!isTabVisible('gym')) return;
             ensureGymAndHealthState();
             const canvas = document.getElementById('health-metrics-chart');
             const titleEl = document.getElementById('health-chart-title');
@@ -14080,7 +14151,7 @@ ${JSON.stringify(ctx)}`;
 
             // Gráfico Chart.js
             const canvas = document.getElementById('gym-load-chart');
-            if (!canvas) return;
+            if (!canvas || !isTabVisible('gym')) return;
             if (gymLoadChart) gymLoadChart.destroy();
             const rows = summary ? summary.rows : [];
             gymLoadChart = new Chart(canvas, {
@@ -14357,7 +14428,7 @@ ${JSON.stringify(ctx)}`;
             // Gráfico Temporal
             const canvas = document.getElementById('health-labs-chart');
             const titleEl = document.getElementById('health-lab-chart-title');
-            if (!canvas) return;
+            if (!canvas || !isTabVisible('gym')) return;
             if (healthLabsChart) healthLabsChart.destroy();
 
             const chrono = [...labs].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
@@ -15392,14 +15463,20 @@ ${JSON.stringify(ctx)}`;
 
         function initVaultAutoLockWatcher() {
             if (vaultAutoLockTimer) clearInterval(vaultAutoLockTimer);
-            vaultAutoLockTimer = setInterval(() => {
+            const checkLock = () => {
                 if (isVaultPinEnabled() && isVaultCurrentlyLocked()) {
                     const unlockedWrap = document.getElementById('vault-unlocked-content');
                     if (unlockedWrap && !unlockedWrap.classList.contains('hidden')) {
                         renderVaultLockState();
                     }
                 }
+            };
+            vaultAutoLockTimer = setInterval(() => {
+                if (document.visibilityState === 'visible') checkLock();
             }, 15000);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') checkLock();
+            });
         }
 
         // ============================================================
@@ -15622,7 +15699,7 @@ ${JSON.stringify(ctx)}`;
                 { title: 'Puxar DY% (12m) Automático', sub: 'Calcular Dividend Yield real dos últimos 12 meses (Yahoo / Brapi)', badge: 'Ação', icon: 'fa-percent', color: 'text-emerald-400', action: () => { switchMainTab('investments'); fetchAllTrailingDy12m(); } },
                 { title: 'Resumo Anual / Imposto de Renda (IRPF)', sub: 'Bens e Direitos (PM × Qtd), proventos, aportes do ano e CSV', badge: 'IRPF', icon: 'fa-file-invoice-dollar', color: 'text-amber-300', action: () => { switchMainTab('investments'); openInvIrpfModal(); } },
                 { title: 'Sugerir Metas de Alocação (IA)', sub: 'Pedir divisão ideal conforme sua carteira atual', badge: 'IA', icon: 'fa-wand-magic-sparkles', color: 'text-violet-400', action: () => { switchMainTab('investments'); suggestIdealTargetsWithAi(); } },
-                { title: 'Configurar Perfil & Chave Gemini IA', sub: 'Testar chave, escolher modelo Gemini 4 / 3.8 / 2.5', badge: 'IA', icon: 'fa-sliders', color: 'text-violet-400', action: () => openAiAgentModal() },
+                { title: 'Configurar Perfil & Chave Gemini IA', sub: 'Testar chave, escolher modelo Gemini 3.8 / 3.1 / 3 / 2.5', badge: 'IA', icon: 'fa-sliders', color: 'text-violet-400', action: () => openAiAgentModal() },
                 { title: 'Configurar Lembretes & Notificações', sub: 'Avisos da agenda (15 min), hidratação e vencimentos do Cofre', badge: 'Alertas', icon: 'fa-bell', color: 'text-amber-300', action: () => openNotificationsModal() },
                 { title: 'Exportar Backup Completo (.json)', sub: 'Baixar cópia local de todos os dados', badge: 'Backup', icon: 'fa-download', color: 'text-slate-300', action: () => exportBackupJSON() }
             ];
@@ -15947,20 +16024,36 @@ ${JSON.stringify(ctx)}`;
         // 9. INICIALIZAÇÃO GLOBAL
         // ============================================================
         function renderAllViews() {
-            document.getElementById('scratchpad-textarea').value = appState.notes || '';
-            document.getElementById('header-workout-select').value = appState.gym.currentSplit || 'A';
-            updateTimerUI();
-            renderSchedule();
-            renderHabits();
-            renderTasks();
-            renderWorkAll();
-            renderInvestmentsAll();
-            renderGymAll();
-            renderVaultAll();
-            renderStudyAll();
-            renderAiAgentPanel();
+            isBatchRendering = true;
+            try {
+                const scratch = document.getElementById('scratchpad-textarea');
+                if (scratch) scratch.value = appState.notes || '';
+                const hwSel = document.getElementById('header-workout-select');
+                if (hwSel) hwSel.value = appState.gym.currentSplit || 'A';
+                updateTimerUI();
+                updateNotificationHeaderIndicator();
+
+                const active = appState.activeTab || 'overview';
+                if (active === 'agenda') {
+                    renderSchedule();
+                    renderHabits();
+                    renderTasks();
+                    renderAiAgentPanel();
+                } else if (active === 'study') {
+                    renderStudyAll();
+                } else if (active === 'work') {
+                    renderWorkAll();
+                } else if (active === 'investments') {
+                    renderInvestmentsAll();
+                } else if (active === 'gym') {
+                    renderGymAll();
+                } else if (active === 'vault') {
+                    renderVaultAll();
+                }
+            } finally {
+                isBatchRendering = false;
+            }
             renderOverview();
-            updateNotificationHeaderIndicator();
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -16026,24 +16119,36 @@ ${JSON.stringify(ctx)}`;
                 }
             } catch (e) {}
 
+            if (typeof Chart !== 'undefined' && Chart.defaults) {
+                Chart.defaults.animation = { duration: 200 };
+            }
+
             syncScheduleForToday(false);
-            renderAllViews();
             switchMainTab(appState.activeTab || 'overview');
-            fetchWeeklyRsnaArticle(false);
+            renderAllViews();
             loadOverviewWeather(false);
             loadOverviewNews(false);
+            if (appState.geminiApiKey) {
+                setTimeout(() => fetchAvailableGeminiModels(appState.geminiApiKey, false), 2200);
+            }
 
-            // Verifica virada de dia automaticamente (caso o PWA fique aberto após meia-noite)
-            setInterval(() => {
+            // Verifica virada de dia automaticamente (apenas com aba visível ou ao retornar)
+            const checkDayRollover = () => {
                 if (appState.scheduleDate && appState.scheduleDate !== getTodayISO()) {
                     const roll = syncScheduleForToday(false);
                     if (roll.changed) {
-                        renderSchedule();
+                        if (isTabVisible('agenda')) renderSchedule();
                         renderOverview();
                         scheduleSaveState();
                     }
                 }
+            };
+            setInterval(() => {
+                if (document.visibilityState === 'visible') checkDayRollover();
             }, 60000);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') checkDayRollover();
+            });
 
             // Atalhos PWA (?tab=overview|agenda|study|work|investments|gym|vault)
             const tabParam = new URLSearchParams(window.location.search).get('tab');
