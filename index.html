@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>LIFEPACS • Estação Pessoal</title>
-    <meta name="description" content="LIFEPACS — Estação Pessoal: foco, estudos, serviços, plantões, investimentos e saúde com sincronização em nuvem.">
+    <meta name="description" content="LIFEPACS — Estação Pessoal: agenda, estudos, trabalho, finanças, investimentos e saúde com sincronização em nuvem.">
     <meta name="theme-color" content="#090d16">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=32">
+    <link rel="manifest" href="./manifest.webmanifest?v=33">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -193,7 +193,7 @@
                     <i class="fa-solid fa-book-open text-[11px]"></i> Estudo
                 </button>
                 <button id="nav-tab-work" onclick="switchMainTab('work')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
-                    <i class="fa-solid fa-stethoscope text-[11px]"></i> Plantões
+                    <i class="fa-solid fa-briefcase text-[11px]"></i> Trabalho
                 </button>
                 <button id="nav-tab-investments" onclick="switchMainTab('investments')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
                     <i class="fa-solid fa-chart-line text-[11px]"></i> Investimentos
@@ -325,7 +325,7 @@
                 <button type="button" onclick="switchMainTab('work')" class="glass-card rounded-2xl p-4 text-left hover:border-emerald-500/45 transition-all group">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                            <i class="fa-solid fa-stethoscope"></i> Plantões & Caixa
+                            <i class="fa-solid fa-briefcase"></i> Trabalho & Caixa
                         </span>
                         <i class="fa-solid fa-arrow-right text-[10px] text-slate-600 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all"></i>
                     </div>
@@ -542,7 +542,7 @@
                         <h2 class="text-base font-semibold text-white flex items-center gap-2">
                             <i class="fa-solid fa-calendar-day text-cyan-400"></i> Cronograma Diário <span class="text-xs font-normal text-cyan-400">• Time-Blocking</span>
                         </h2>
-                        <p id="agenda-ics-status" class="text-[11px] text-slate-400">Blocos horários do dia sincronizados automaticamente com seus plantões e calendário .ics</p>
+                        <p id="agenda-ics-status" class="text-[11px] text-slate-400">Blocos horários do dia sincronizados automaticamente com seu trabalho e Google Agenda</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button id="agenda-gcal-sync-btn" onclick="syncGoogleCalendarNow(false)" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm">
@@ -603,7 +603,7 @@
                             Agente IA da Rotina
                             <span id="ai-mode-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">Motor Contextual</span>
                         </h2>
-                        <p class="text-[11px] text-slate-400">Analisa sua agenda, plantões, tarefas, saúde e cofre para montar seu checklist e sugerir ajustes personalizados</p>
+                        <p class="text-[11px] text-slate-400">Analisa sua agenda, trabalho, tarefas, saúde e cofre para montar seu checklist e sugerir ajustes personalizados</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button id="ai-run-btn" onclick="runAgendaAiAgent()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm shadow-violet-500/20">
@@ -1113,7 +1113,7 @@
                         <div class="flex items-center justify-between gap-2">
                             <h2 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-money-bill-transfer text-violet-400"></i>
-                                Fluxo Plantões → Investimentos
+                                Fluxo Trabalho → Investimentos
                             </h2>
                             <span id="work-bridge-month-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-200 border border-violet-500/30">MÊS</span>
                         </div>
@@ -1161,9 +1161,12 @@
                                 <i class="fa-solid fa-receipt text-rose-400"></i>
                                 Despesas Fixas &amp; Saldo Líquido Mensal
                             </h2>
-                            <p class="text-[11px] text-slate-400">Acompanhe seus custos recorrentes e sua taxa real de poupança no mês</p>
+                            <p class="text-[11px] text-slate-400">Edite qualquer valor abaixo para ajustar só no mês escolhido (impostos, condomínio, contas variáveis)</p>
                         </div>
-                        <span id="work-savings-badge" class="text-[10.5px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Poupança: 0%</span>
+                        <div class="flex items-center gap-1.5">
+                            <select id="work-exp-month-select" onchange="setWorkExpenseMonth(this.value)" title="Escolha o mês para ver ou ajustar valores específicos das despesas" class="bg-slate-950 text-xs font-mono font-bold text-cyan-300 px-2.5 py-1 rounded-xl border border-slate-700 focus:outline-none focus:border-cyan-400"></select>
+                            <span id="work-savings-badge" class="text-[10.5px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Poupança: 0%</span>
+                        </div>
                     </div>
 
                     <!-- 3 mini KPIs -->
@@ -1267,7 +1270,7 @@
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-clipboard-list text-cyan-400"></i> Relação de Serviços & Plantões
+                            <i class="fa-solid fa-clipboard-list text-cyan-400"></i> Relação de Serviços &amp; Trabalho
                         </h2>
                         <p id="work-filtered-summary" class="text-[11px] text-slate-400 mt-0.5">Exibindo 0 lançamentos</p>
                     </div>
@@ -1413,8 +1416,8 @@
                         <div class="flex items-center gap-2 bg-slate-950/80 px-3 py-1.5 rounded-xl border border-slate-800">
                             <label class="text-xs text-slate-300 font-medium whitespace-nowrap">Novo Aporte (R$):</label>
                             <input id="inv-aporte-input" type="number" step="100" value="2000" oninput="renderRebalancePanel(); renderInvestmentCharts();" class="w-24 bg-slate-900 text-xs font-mono text-emerald-400 font-bold px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-violet-500">
-                            <button id="btn-pull-work-aporte" type="button" onclick="pullAporteFromWorkCashflow()" title="Puxar valor calculado pela sua regra na aba Plantões & Finanças" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[10.5px] font-semibold whitespace-nowrap transition-colors">
-                                <i class="fa-solid fa-stethoscope mr-1"></i>Plantões
+                            <button id="btn-pull-work-aporte" type="button" onclick="pullAporteFromWorkCashflow()" title="Puxar valor calculado pela sua regra na aba Trabalho & Finanças" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[10.5px] font-semibold whitespace-nowrap transition-colors">
+                                <i class="fa-solid fa-briefcase mr-1"></i>Trabalho
                             </button>
                         </div>
                     </div>
@@ -3034,7 +3037,7 @@
         <div class="glass-card w-full max-w-2xl rounded-2xl border-cyan-500/35 shadow-2xl overflow-hidden flex flex-col max-h-[76vh]">
             <div class="flex items-center gap-3 px-4 py-3.5 border-b border-slate-800/90 bg-slate-950/70">
                 <i class="fa-solid fa-magnifying-glass text-cyan-400 text-sm shrink-0"></i>
-                <input id="cmd-palette-input" type="text" autocomplete="off" placeholder="Buscar tarefas, eventos, ativos, plantões, treinos, flashcards, Cofre ou ações..." oninput="renderCommandPaletteResults()" onkeydown="handleCommandPaletteKeydown(event)" class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none">
+                <input id="cmd-palette-input" type="text" autocomplete="off" placeholder="Buscar tarefas, eventos, ativos, trabalho, treinos, flashcards, Cofre ou ações..." oninput="renderCommandPaletteResults()" onkeydown="handleCommandPaletteKeydown(event)" class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none">
                 <span id="cmd-palette-count" class="text-[10.5px] font-mono text-slate-500 shrink-0">0</span>
                 <button type="button" onclick="closeCommandPalette()" class="text-slate-400 hover:text-white px-1.5 py-0.5 rounded-lg hover:bg-slate-800 text-xs">
                     <kbd class="font-mono text-[10px]">Esc</kbd>
@@ -6290,7 +6293,7 @@ function doGet(e) {
                     title: 'Dia de plantão: proteja sua energia',
                     detail: `Você tem plantão hoje (${todayShifts[0].service}). Reduza metas extras e foque apenas nas 1–2 prioridades críticas e hidratação.`,
                     actionType: 'tab',
-                    actionLabel: 'Ver Plantões',
+                    actionLabel: 'Ver Trabalho',
                     actionPayload: 'work'
                 });
             }
@@ -7724,7 +7727,9 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             renderOverview();
         }
 
-        // --- #7 Fluxo de Caixa Integrado (Plantões → Investimentos) & #8 Despesas Fixas ---
+        // --- #7 Fluxo de Caixa Integrado (Trabalho → Investimentos) & #8 Despesas Fixas por Mês ---
+        let selectedWorkExpenseMonth = '';
+
         function ensureWorkCashflowState() {
             if (!appState.workAporteRule || typeof appState.workAporteRule !== 'object') {
                 appState.workAporteRule = { percent: 30, base: 'paid' };
@@ -7733,13 +7738,76 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             if (!isFinite(pct) || pct <= 0 || pct > 100) appState.workAporteRule.percent = 30;
             if (!['paid', 'net', 'projected'].includes(appState.workAporteRule.base)) appState.workAporteRule.base = 'paid';
             if (!Array.isArray(appState.workExpenses)) appState.workExpenses = [];
+            appState.workExpenses.forEach(exp => {
+                if (!exp.monthlyOverrides || typeof exp.monthlyOverrides !== 'object') {
+                    exp.monthlyOverrides = {};
+                }
+            });
             return { rule: appState.workAporteRule, expenses: appState.workExpenses };
         }
 
-        function computeMonthlyCashflowMetrics(state = appState, nowDate = new Date()) {
-            const currMonthScore = (nowDate.getFullYear() * 100) + (nowDate.getMonth() + 1);
+        function getExpenseAmountForMonth(exp, monthLabel) {
+            if (!exp) return 0;
+            const key = String(monthLabel || '').trim().toUpperCase();
+            if (key && exp.monthlyOverrides && typeof exp.monthlyOverrides[key] === 'number' && isFinite(exp.monthlyOverrides[key])) {
+                return Math.max(0, Number(exp.monthlyOverrides[key]));
+            }
+            return Math.max(0, Number(exp.amount || 0));
+        }
+
+        function hasExpenseOverrideForMonth(exp, monthLabel) {
+            const key = String(monthLabel || '').trim().toUpperCase();
+            return Boolean(key && exp && exp.monthlyOverrides && typeof exp.monthlyOverrides[key] === 'number' && isFinite(exp.monthlyOverrides[key]));
+        }
+
+        function getWorkExpenseMonthOptions(nowDate = new Date()) {
             const monthsPT = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
-            const currMonthLabel = `${monthsPT[nowDate.getMonth()]}/${String(nowDate.getFullYear()).slice(-2)}`;
+            const set = new Map();
+            const addMonth = (y, mIdx) => {
+                const lbl = `${monthsPT[mIdx]}/${String(y).slice(-2)}`;
+                set.set(lbl, y * 100 + (mIdx + 1));
+            };
+            // 3 meses atrás até 6 meses à frente
+            for (let off = -3; off <= 6; off++) {
+                const d = new Date(nowDate.getFullYear(), nowDate.getMonth() + off, 1);
+                addMonth(d.getFullYear(), d.getMonth());
+            }
+            (appState.workServices || []).forEach(s => {
+                if (s.pay) {
+                    const lbl = String(s.pay).trim().toUpperCase();
+                    const sc = getMonthSortScore(lbl, s.date, 'payment');
+                    if (sc < 999999 && !set.has(lbl)) set.set(lbl, sc);
+                }
+            });
+            (appState.workExpenses || []).forEach(exp => {
+                if (exp.monthlyOverrides && typeof exp.monthlyOverrides === 'object') {
+                    Object.keys(exp.monthlyOverrides).forEach(k => {
+                        const lbl = String(k).trim().toUpperCase();
+                        const sc = getMonthSortScore(lbl, '', 'general');
+                        if (sc < 999999 && !set.has(lbl)) set.set(lbl, sc);
+                    });
+                }
+            });
+            return Array.from(set.entries()).sort((a, b) => a[1] - b[1]).map(e => e[0]);
+        }
+
+        function getActiveWorkExpenseMonth(nowDate = new Date()) {
+            const curr = getCurrentMonthLabel();
+            if (!selectedWorkExpenseMonth) selectedWorkExpenseMonth = curr;
+            return selectedWorkExpenseMonth;
+        }
+
+        function setWorkExpenseMonth(monthLabel) {
+            selectedWorkExpenseMonth = String(monthLabel || getCurrentMonthLabel()).trim().toUpperCase();
+            renderWorkCashflowAndExpenses();
+        }
+
+        function computeMonthlyCashflowMetrics(state = appState, nowDate = new Date(), targetMonthLabel = '') {
+            const monthsPT = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+            const defaultLabel = `${monthsPT[nowDate.getMonth()]}/${String(nowDate.getFullYear()).slice(-2)}`;
+            const currMonthLabel = String(targetMonthLabel || defaultLabel).trim().toUpperCase();
+            const parsedScore = getMonthSortScore(currMonthLabel, '', 'general');
+            const currMonthScore = parsedScore < 999999 ? parsedScore : ((nowDate.getFullYear() * 100) + (nowDate.getMonth() + 1));
 
             let paidMonth = 0, pendingMonth = 0;
             (state.workServices || []).forEach(s => {
@@ -7754,7 +7822,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
             const expenses = Array.isArray(state.workExpenses) ? state.workExpenses : [];
             const activeExpenses = expenses.filter(e => e.active !== false);
-            const expensesTotal = activeExpenses.reduce((acc, e) => acc + Math.max(0, Number(e.amount || 0)), 0);
+            const expensesTotal = activeExpenses.reduce((acc, e) => acc + getExpenseAmountForMonth(e, currMonthLabel), 0);
 
             const netPaid = paidMonth - expensesTotal;
             const netProjected = projectedMonth - expensesTotal;
@@ -7800,7 +7868,22 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
         function renderWorkCashflowAndExpenses() {
             ensureWorkCashflowState();
-            const m = computeMonthlyCashflowMetrics(appState, new Date());
+            const now = new Date();
+            const actualCurrMonth = getCurrentMonthLabel();
+            const targetMonth = getActiveWorkExpenseMonth(now);
+
+            // Popula seletor de mês das despesas
+            const monthSel = document.getElementById('work-exp-month-select');
+            if (monthSel) {
+                const opts = getWorkExpenseMonthOptions(now);
+                if (!opts.includes(targetMonth)) opts.push(targetMonth);
+                monthSel.innerHTML = opts.map(lbl => `
+                    <option value="${escapeHtml(lbl)}" class="bg-slate-900 text-slate-100">${escapeHtml(lbl)}${lbl === actualCurrMonth ? ' (Atual)' : ''}</option>
+                `).join('');
+                monthSel.value = targetMonth;
+            }
+
+            const m = computeMonthlyCashflowMetrics(appState, now, targetMonth);
 
             // #7 Bridge UI
             const badge = document.getElementById('work-bridge-month-badge');
@@ -7824,7 +7907,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             if (gapEl) {
                 gapEl.textContent = m.remainingAporte > 0
                     ? `Faltam ${formatBRL(m.remainingAporte)} da meta`
-                    : (m.suggestedAporte > 0 ? 'Meta de aporte batida!' : 'Lance/quite plantões no mês');
+                    : (m.suggestedAporte > 0 ? 'Meta de aporte batida!' : `Lance/quite serviços em ${m.currMonthLabel}`);
             }
 
             // #8 Expenses & Net Balance UI
@@ -7836,8 +7919,9 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const invRateEl = document.getElementById('work-invest-rate');
             const savBadge = document.getElementById('work-savings-badge');
 
+            const overrideCount = (appState.workExpenses || []).filter(e => e.active !== false && hasExpenseOverrideForMonth(e, targetMonth)).length;
             if (expTot) expTot.textContent = formatBRL(m.expensesTotal);
-            if (expCnt) expCnt.textContent = `${m.activeExpensesCount} ativa${m.activeExpensesCount === 1 ? '' : 's'} de ${m.totalExpensesCount}`;
+            if (expCnt) expCnt.textContent = `${m.activeExpensesCount} ativa${m.activeExpensesCount === 1 ? '' : 's'}${overrideCount > 0 ? ` • ${overrideCount} ajust.${overrideCount > 1 ? '' : ''}` : ''}`;
             if (netPaidEl) {
                 netPaidEl.textContent = formatBRL(m.netPaid);
                 netPaidEl.className = `text-sm sm:text-base font-mono font-bold mt-0.5 ${m.netPaid >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
@@ -7861,20 +7945,31 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             if (!listEl) return;
             const expenses = appState.workExpenses || [];
             if (expenses.length === 0) {
-                listEl.innerHTML = `<div class="text-center py-3 text-[11.5px] text-slate-500">Nenhuma despesa fixa cadastrada. Adicione aluguel, internet, contas fixas acima para ver seu Saldo Líquido real.</div>`;
+                listEl.innerHTML = `<div class="text-center py-3 text-[11.5px] text-slate-500">Nenhuma despesa fixa cadastrada. Adicione aluguel, condomínio, impostos acima e personalize o valor mês a mês.</div>`;
                 return;
             }
             listEl.innerHTML = expenses.map(exp => {
                 const active = exp.active !== false;
+                const monthVal = getExpenseAmountForMonth(exp, targetMonth);
+                const isOverridden = hasExpenseOverrideForMonth(exp, targetMonth) && Math.abs(monthVal - Number(exp.amount || 0)) > 0.009;
                 return `
-                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/75 border ${active ? 'border-slate-800' : 'border-slate-800/40 opacity-55'} text-xs">
+                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/75 border ${active ? (isOverridden ? 'border-amber-500/35' : 'border-slate-800') : 'border-slate-800/40 opacity-55'} text-xs">
                         <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
                             <input type="checkbox" ${active ? 'checked' : ''} onchange="toggleWorkExpenseActive('${exp.id}')" class="accent-rose-400 w-3.5 h-3.5 rounded shrink-0">
                             <span class="font-medium text-slate-200 truncate ${active ? '' : 'line-through'}">${escapeHtml(exp.title)}</span>
                             <span class="text-[9.5px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 shrink-0">${escapeHtml(exp.category || 'Outros')}</span>
+                            ${isOverridden ? `<span title="Valor personalizado em ${escapeHtml(targetMonth)} (padrão mensal: ${formatBRL(exp.amount)})" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">${escapeHtml(targetMonth)}</span>` : ''}
                         </label>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <input type="number" step="0.01" min="0" value="${Number(exp.amount || 0).toFixed(2)}" onchange="updateWorkExpenseAmount('${exp.id}', this.value)" class="w-20 text-right bg-slate-900 text-[11px] font-mono text-rose-300 px-1.5 py-0.5 rounded border border-slate-800 focus:outline-none focus:border-rose-400">
+                        <div class="flex items-center gap-1 shrink-0">
+                            <input type="number" step="0.01" min="0" value="${monthVal.toFixed(2)}" title="${isOverridden ? `Valor em ${targetMonth} (padrão: ${formatBRL(exp.amount)}). Edite para alterar só neste mês.` : `Valor em ${targetMonth}. Ao editar, altera somente este mês (mantendo o padrão nos outros).`}" onchange="updateWorkExpenseAmount('${exp.id}', this.value)" class="w-20 text-right bg-slate-900 text-[11px] font-mono ${isOverridden ? 'text-amber-300 border-amber-500/45' : 'text-rose-300 border-slate-800'} px-1.5 py-0.5 rounded border focus:outline-none focus:border-rose-400">
+                            ${isOverridden ? `
+                                <button type="button" onclick="applyWorkExpenseMonthAsBase('${exp.id}')" title="Tornar ${formatBRL(monthVal)} o novo padrão para todos os meses" class="text-slate-500 hover:text-emerald-400 p-0.5 text-[10.5px]">
+                                    <i class="fa-solid fa-check-double"></i>
+                                </button>
+                                <button type="button" onclick="resetWorkExpenseMonthOverride('${exp.id}')" title="Restaurar valor padrão (${formatBRL(exp.amount)}) em ${escapeHtml(targetMonth)}" class="text-slate-500 hover:text-cyan-400 p-0.5 text-[10.5px]">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                            ` : ''}
                             <button type="button" onclick="deleteWorkExpense('${exp.id}')" title="Remover despesa" class="text-slate-600 hover:text-rose-400 p-0.5">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
@@ -7895,10 +7990,10 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         }
 
         function sendWorkAporteToInvestments() {
-            const m = computeMonthlyCashflowMetrics(appState, new Date());
+            const m = computeMonthlyCashflowMetrics(appState, new Date(), getActiveWorkExpenseMonth());
             const valToSend = m.remainingAporte > 0 ? m.remainingAporte : m.suggestedAporte;
             if (valToSend <= 0) {
-                showToast('Nenhum valor calculado ainda para o mês atual. Marque plantões como pagos ou troque a base para "Total Previsto".', 'warning');
+                showToast(`Nenhum valor calculado ainda para ${m.currMonthLabel}. Marque serviços como pagos ou troque a base para "Total Previsto".`, 'warning');
                 return;
             }
             const inp = document.getElementById('inv-aporte-input');
@@ -7906,21 +8001,21 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             switchMainTab('investments');
             renderRebalancePanel();
             renderInvestmentCharts();
-            showToast(`Aporte de ${formatBRL(valToSend)} (${m.rulePercent}% dos plantões de ${m.currMonthLabel}) carregado no Simulador!`, 'success');
+            showToast(`Aporte de ${formatBRL(valToSend)} (${m.rulePercent}% de Trabalho em ${m.currMonthLabel}) carregado no Simulador!`, 'success');
         }
 
         function pullAporteFromWorkCashflow() {
-            const m = computeMonthlyCashflowMetrics(appState, new Date());
+            const m = computeMonthlyCashflowMetrics(appState, new Date(), getActiveWorkExpenseMonth());
             const valToUse = m.remainingAporte > 0 ? m.remainingAporte : m.suggestedAporte;
             if (valToUse <= 0) {
-                showToast('Sem saldo calculado em Plantões para este mês. Ajuste a regra na aba Plantões.', 'info');
+                showToast('Sem saldo calculado na aba Trabalho para este mês. Ajuste a regra na aba Trabalho.', 'info');
                 return;
             }
             const inp = document.getElementById('inv-aporte-input');
             if (inp) inp.value = Math.round(valToUse);
             renderRebalancePanel();
             renderInvestmentCharts();
-            showToast(`Valor de ${formatBRL(valToUse)} puxado da regra de Plantões (${m.rulePercent}% · ${m.currMonthLabel})!`, 'success');
+            showToast(`Valor de ${formatBRL(valToUse)} puxado da regra de Trabalho (${m.rulePercent}% · ${m.currMonthLabel})!`, 'success');
         }
 
         function handleAddWorkExpense(e) {
@@ -7939,13 +8034,14 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 title,
                 category,
                 amount: Number(amount.toFixed(2)),
-                active: true
+                active: true,
+                monthlyOverrides: {}
             });
             if (titleEl) titleEl.value = '';
             if (valEl) valEl.value = '';
             renderWorkCashflowAndExpenses();
             scheduleSaveState();
-            showToast(`Despesa fixa "${title}" (${formatBRL(amount)}) adicionada!`, 'success');
+            showToast(`Despesa fixa "${title}" (${formatBRL(amount)}/mês padrão) adicionada!`, 'success');
         }
 
         function toggleWorkExpenseActive(id) {
@@ -7962,9 +8058,41 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const exp = appState.workExpenses.find(x => x.id === id);
             const num = parseFloat(val);
             if (!exp || isNaN(num) || num < 0) return;
-            exp.amount = Number(num.toFixed(2));
+            const targetMonth = getActiveWorkExpenseMonth();
+            const rounded = Number(num.toFixed(2));
+            if (!exp.monthlyOverrides || typeof exp.monthlyOverrides !== 'object') exp.monthlyOverrides = {};
+            if (Math.abs(rounded - Number(exp.amount || 0)) < 0.009) {
+                delete exp.monthlyOverrides[targetMonth];
+            } else {
+                exp.monthlyOverrides[targetMonth] = rounded;
+            }
             renderWorkCashflowAndExpenses();
             scheduleSaveState();
+            showToast(`"${exp.title}" ajustada para ${formatBRL(rounded)} em ${targetMonth} (demais meses mantêm ${formatBRL(exp.amount)}).`, 'info');
+        }
+
+        function applyWorkExpenseMonthAsBase(id) {
+            ensureWorkCashflowState();
+            const exp = appState.workExpenses.find(x => x.id === id);
+            if (!exp) return;
+            const targetMonth = getActiveWorkExpenseMonth();
+            const val = getExpenseAmountForMonth(exp, targetMonth);
+            exp.amount = Number(val.toFixed(2));
+            if (exp.monthlyOverrides) delete exp.monthlyOverrides[targetMonth];
+            renderWorkCashflowAndExpenses();
+            scheduleSaveState();
+            showToast(`"${exp.title}": ${formatBRL(exp.amount)} definido como novo valor padrão mensal!`, 'success');
+        }
+
+        function resetWorkExpenseMonthOverride(id) {
+            ensureWorkCashflowState();
+            const exp = appState.workExpenses.find(x => x.id === id);
+            if (!exp || !exp.monthlyOverrides) return;
+            const targetMonth = getActiveWorkExpenseMonth();
+            delete exp.monthlyOverrides[targetMonth];
+            renderWorkCashflowAndExpenses();
+            scheduleSaveState();
+            showToast(`"${exp.title}" restaurada para o padrão (${formatBRL(exp.amount)}) em ${targetMonth}.`, 'info');
         }
 
         function deleteWorkExpense(id) {
@@ -8311,7 +8439,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                     }
                 });
             } else if (currentWorkChartMode === 'volume') {
-                if (titleEl) titleEl.textContent = 'Quantidade de Plantões / Serviços por Mês';
+                if (titleEl) titleEl.textContent = 'Quantidade de Serviços / Turnos por Mês';
                 workEvoChart = new Chart(evoCanvas, {
                     type: 'bar',
                     data: {
@@ -15436,7 +15564,7 @@ ${JSON.stringify(ctx)}`;
                 { title: 'Ir para Início (Cockpit)', sub: 'Clima, notícias, linha do dia e resumo', badge: 'Navegação', icon: 'fa-table-cells-large', color: 'text-cyan-400', action: () => switchMainTab('overview') },
                 { title: 'Ir para Agenda & Rotina', sub: 'Cronograma, Google Agenda, tarefas e IA', badge: 'Navegação', icon: 'fa-calendar-day', color: 'text-cyan-400', action: () => switchMainTab('agenda') },
                 { title: 'Ir para Estudo & Aprendizado', sub: 'Timer, artigos, Tutor IA, SRS e flashcards', badge: 'Navegação', icon: 'fa-book-open', color: 'text-sky-400', action: () => switchMainTab('study') },
-                { title: 'Ir para Plantões & Finanças', sub: 'Serviços, caixa do mês e gráficos', badge: 'Navegação', icon: 'fa-stethoscope', color: 'text-emerald-400', action: () => switchMainTab('work') },
+                { title: 'Ir para Trabalho & Finanças', sub: 'Serviços, despesas fixas, caixa do mês e gráficos', badge: 'Navegação', icon: 'fa-briefcase', color: 'text-emerald-400', action: () => switchMainTab('work') },
                 { title: 'Ir para Investimentos', sub: 'Carteira por natureza, IA de aportes e proventos', badge: 'Navegação', icon: 'fa-chart-line', color: 'text-violet-400', action: () => switchMainTab('investments') },
                 { title: 'Ir para Saúde & Treinos', sub: 'Biometria, Health Sync, treinos livres e Coach IA', badge: 'Navegação', icon: 'fa-heart-pulse', color: 'text-emerald-400', action: () => switchMainTab('gym') },
                 { title: 'Ir para Cofre Pessoal', sub: 'Documentos, links rápidos, vencimentos e snippets', badge: 'Navegação', icon: 'fa-vault', color: 'text-amber-400', action: () => switchMainTab('vault') },
@@ -15527,7 +15655,7 @@ ${JSON.stringify(ctx)}`;
                     push({
                         title: `${s.service} (${s.type})`,
                         sub: `${formatDateBR(s.date)} • ${formatBRL(s.value)} • ${s.paid ? 'Pago' : 'A receber'} (${s.pay})`,
-                        badge: 'Plantões',
+                        badge: 'Trabalho',
                         icon: 'fa-stethoscope',
                         color: s.paid ? 'text-emerald-400' : 'text-amber-400',
                         action: () => switchMainTab('work')
