@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=30">
+    <link rel="manifest" href="./manifest.webmanifest?v=31">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -174,19 +174,10 @@
                     <button id="pwa-install-btn-mobile" onclick="triggerPwaInstall()" title="Instalar App" class="hidden px-2.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs flex items-center gap-1.5 transition-colors">
                         <i class="fa-solid fa-mobile-screen-button"></i>
                     </button>
-                    <button onclick="openAccountModal()" title="Conta & Nuvem" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800/90 text-xs flex items-center gap-1.5 transition-colors">
+                    <button onclick="openAccountModal()" title="Conta & Nuvem (Salvamento Automático)" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800/90 text-xs flex items-center gap-1.5 transition-colors">
                         <span id="cloud-dot-mobile" class="w-2 h-2 rounded-full bg-amber-400"></span>
                         <i class="fa-solid fa-cloud text-cyan-400"></i>
                     </button>
-                    <div class="flex items-center p-0.5 rounded-xl bg-slate-900/90 border border-slate-800/90">
-                        <button onclick="exportBackupJSON()" title="Exportar Backup (.json)" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-cyan-300 text-xs transition-colors">
-                            <i class="fa-solid fa-download"></i>
-                        </button>
-                        <label title="Restaurar Backup (.json)" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-emerald-300 text-xs cursor-pointer transition-colors">
-                            <i class="fa-solid fa-upload"></i>
-                            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
-                        </label>
-                    </div>
                 </div>
             </div>
 
@@ -229,20 +220,10 @@
                 <button id="pwa-install-btn-desktop" onclick="triggerPwaInstall()" title="Instalar como aplicativo" class="hidden px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-circle-down"></i> Instalar
                 </button>
-                <button onclick="openAccountModal()" title="Conta e Sincronização na Nuvem" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800/90 text-xs font-medium transition-colors flex items-center gap-2">
+                <button onclick="openAccountModal()" title="Conta e Salvamento Automático na Nuvem" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800/90 text-xs font-medium transition-colors flex items-center gap-2">
                     <span id="cloud-dot-desktop" class="w-2 h-2 rounded-full bg-amber-400"></span>
                     <span id="cloud-status-label">Entrar / Nuvem</span>
                 </button>
-                <div class="flex items-center p-0.5 rounded-xl bg-slate-900/90 border border-slate-800/90">
-                    <button onclick="exportBackupJSON()" title="Exportar Backup (.json)" aria-label="Exportar Backup (.json)" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-cyan-300 text-xs transition-colors flex items-center">
-                        <i class="fa-solid fa-download"></i>
-                    </button>
-                    <span class="w-px h-4 bg-slate-800" aria-hidden="true"></span>
-                    <label title="Restaurar Backup (.json)" aria-label="Restaurar Backup (.json)" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-emerald-300 text-xs transition-colors flex items-center cursor-pointer">
-                        <i class="fa-solid fa-upload"></i>
-                        <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
-                    </label>
-                </div>
             </div>
         </div>
     </header>
@@ -2492,17 +2473,30 @@
             <div id="account-logged-view" class="hidden space-y-4">
                 <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 text-xs space-y-1">
                     <p class="text-emerald-300 font-semibold flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-check"></i> Sincronização Ativa na Nuvem
+                        <i class="fa-solid fa-circle-check"></i> Salvamento Automático Ativo na Nuvem
                     </p>
                     <p class="text-slate-300">Conta: <span id="account-email-display" class="font-mono text-white"></span></p>
+                    <p class="text-[11px] text-slate-400">Todas as alterações são salvas automaticamente (local + nuvem) sem precisar clicar em nada.</p>
                 </div>
                 <div class="flex gap-2">
-                    <button onclick="forceCloudSyncNow()" class="flex-1 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-colors">
-                        <i class="fa-solid fa-rotate mr-1"></i> Salvar Agora
+                    <button onclick="forceCloudSyncNow()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-semibold text-xs transition-colors">
+                        <i class="fa-solid fa-rotate mr-1"></i> Sincronizar Agora
                     </button>
                     <button onclick="handleCloudLogout()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold text-xs transition-colors">
                         Sair
                     </button>
+                </div>
+                <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px]">
+                    <span class="text-slate-500">Cópia de segurança local (.json):</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="exportBackupJSON()" class="text-slate-400 hover:text-cyan-300 transition-colors">
+                            <i class="fa-solid fa-download mr-1"></i>Exportar
+                        </button>
+                        <label class="text-slate-400 hover:text-emerald-300 cursor-pointer transition-colors">
+                            <i class="fa-solid fa-upload mr-1"></i>Restaurar
+                            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                        </label>
+                    </div>
                 </div>
             </div>
 
@@ -3333,6 +3327,7 @@
                 ],
                 schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
                 scheduleDate: '',
+                scheduleDoneKeys: { date: '', keys: [] },
                 calendarEvents: [],
                 calendarLastImport: '',
                 calendarSyncUrl: '',
@@ -3706,19 +3701,47 @@
             } catch (e) {}
         }
 
-        // Persistência via Nuvem (Firebase) + espelho local seguro (fallback offline)
+        // Persistência Automática Contínua: espelho local imediato + nuvem Firebase (com flush ao sair)
         const LOCAL_BACKUP_KEY = 'lifepacs_local_state_v1';
         window.getAppState = () => appState;
         let saveDebounce = null;
-        function scheduleSaveState() {
+        let hasPendingCloudSave = false;
+        window.hasPendingCloudSave = () => hasPendingCloudSave;
+
+        function flushPendingSave() {
             try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState)); } catch (e) {}
             clearTimeout(saveDebounce);
-            saveDebounce = setTimeout(() => {
-                if (window.CloudSync && typeof window.CloudSync.save === 'function') {
-                    window.CloudSync.save(appState);
-                }
-            }, 600);
+            saveDebounce = null;
+            if (window.CloudSync && typeof window.CloudSync.save === 'function') {
+                hasPendingCloudSave = false;
+                window.CloudSync.save(appState);
+            }
         }
+        window.flushPendingSave = flushPendingSave;
+
+        function scheduleSaveState() {
+            appState._updatedAt = Date.now();
+            appState._localDirty = true;
+            try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState)); } catch (e) {}
+            hasPendingCloudSave = true;
+            if (window.CloudSync && typeof window.CloudSync.markSaving === 'function') {
+                window.CloudSync.markSaving();
+            }
+            clearTimeout(saveDebounce);
+            saveDebounce = setTimeout(() => {
+                flushPendingSave();
+            }, 350);
+        }
+
+        // Garante que nenhuma alteração recente se perca ao trocar de aba, minimizar o PWA ou fechar a página
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden' && hasPendingCloudSave) {
+                flushPendingSave();
+            }
+        });
+        window.addEventListener('pagehide', () => {
+            if (hasPendingCloudSave) flushPendingSave();
+        });
 
         // ============================================================
         // 3. NAVEGAÇÃO ENTRE AS 7 ABAS + VISÃO GERAL (COCKPIT)
@@ -4705,11 +4728,38 @@ ${JSON.stringify(payload)}`;
             scheduleSaveState();
         }
 
+        function getScheduleItemKey(item) {
+            if (!item) return '';
+            const t = String(item.time || '').trim().toLowerCase();
+            const title = String(item.title || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            return `${t}|${title}`;
+        }
+
+        function ensureScheduleDoneKeysForToday(today = getTodayISO()) {
+            if (!appState.scheduleDoneKeys || typeof appState.scheduleDoneKeys !== 'object' || appState.scheduleDoneKeys.date !== today) {
+                appState.scheduleDoneKeys = { date: today, keys: [] };
+            }
+            if (!Array.isArray(appState.scheduleDoneKeys.keys)) {
+                appState.scheduleDoneKeys.keys = [];
+            }
+            return appState.scheduleDoneKeys;
+        }
+
         function toggleScheduleItem(id) {
             const item = appState.schedule.find(s => s.id === id);
             if (item) {
                 item.done = !item.done;
+                const today = getTodayISO();
+                const doneStore = ensureScheduleDoneKeysForToday(today);
+                const key = getScheduleItemKey(item);
+                if (key) {
+                    const set = new Set(doneStore.keys);
+                    if (item.done) set.add(key);
+                    else set.delete(key);
+                    doneStore.keys = Array.from(set);
+                }
                 renderSchedule();
+                renderOverview();
                 scheduleSaveState();
             }
         }
@@ -5021,15 +5071,41 @@ ${JSON.stringify(payload)}`;
                         return syncScheduleForToday(true);
                     }
                 }
+                // Reaplica marcações de itens riscados hoje caso algum item tenha perdido a flag
+                const savedTodayKeys = (appState.scheduleDoneKeys && appState.scheduleDoneKeys.date === today && Array.isArray(appState.scheduleDoneKeys.keys))
+                    ? new Set(appState.scheduleDoneKeys.keys)
+                    : null;
+                if (savedTodayKeys && savedTodayKeys.size > 0) {
+                    (appState.schedule || []).forEach(s => {
+                        if (!s.done && savedTodayKeys.has(getScheduleItemKey(s))) s.done = true;
+                    });
+                }
                 return { changed: false, added: 0 };
+            }
+
+            // Preserva todos os itens riscados (done) no mesmo dia ANTES de recriar os eventos do Google Agenda/.ics!
+            const preservedDoneKeys = new Set();
+            if (!isNewDay) {
+                if (appState.scheduleDoneKeys && appState.scheduleDoneKeys.date === today && Array.isArray(appState.scheduleDoneKeys.keys)) {
+                    appState.scheduleDoneKeys.keys.forEach(k => preservedDoneKeys.add(k));
+                }
+                (appState.schedule || []).forEach(s => {
+                    if (s && s.done) {
+                        const k = getScheduleItemKey(s);
+                        if (k) preservedDoneKeys.add(k);
+                    }
+                });
             }
 
             // Remove eventos antigos vindos de .ics (preservando blocos manuais do usuário)
             appState.schedule = (appState.schedule || []).filter(s => s.source !== 'ics' && !String(s.id || '').startsWith('ics_'));
 
-            // Na virada do dia, desmarca checkboxes dos blocos manuais/rotina para o novo dia
+            // Na virada do dia, desmarca checkboxes dos blocos manuais/rotina e zera chaves riscadas para o novo dia
             if (isNewDay) {
                 appState.schedule.forEach(s => { s.done = false; });
+                appState.scheduleDoneKeys = { date: today, keys: [] };
+            } else {
+                appState.scheduleDoneKeys = { date: today, keys: Array.from(preservedDoneKeys) };
             }
 
             let added = 0;
@@ -5041,7 +5117,7 @@ ${JSON.stringify(payload)}`;
                         s.time === evItem.time && s.title.toLowerCase().trim() === normTitle
                     );
                     if (exists) return;
-                    appState.schedule.push({
+                    const candidate = {
                         id: 'ics_' + Date.now() + '_' + idx,
                         time: evItem.time,
                         endTime: evItem.endTime || '',
@@ -5050,7 +5126,11 @@ ${JSON.stringify(payload)}`;
                         tag: evItem.tag,
                         source: 'ics',
                         done: false
-                    });
+                    };
+                    if (!isNewDay && preservedDoneKeys.has(getScheduleItemKey(candidate))) {
+                        candidate.done = true;
+                    }
+                    appState.schedule.push(candidate);
                     added++;
                 });
             }
@@ -14468,6 +14548,9 @@ ${JSON.stringify(ctx)}`;
                 ...loaded,
                 activeTab: currentTab === 'focus' ? 'agenda' : currentTab,
                 scheduleDate: loaded.scheduleDate || '',
+                scheduleDoneKeys: (loaded.scheduleDoneKeys && typeof loaded.scheduleDoneKeys === 'object')
+                    ? { date: loaded.scheduleDoneKeys.date || '', keys: Array.isArray(loaded.scheduleDoneKeys.keys) ? loaded.scheduleDoneKeys.keys : [] }
+                    : { date: '', keys: [] },
                 calendarEvents: Array.isArray(loaded.calendarEvents) ? loaded.calendarEvents : [],
                 calendarLastImport: loaded.calendarLastImport || '',
                 calendarSyncUrl: loaded.calendarSyncUrl || '',
@@ -15690,6 +15773,9 @@ ${JSON.stringify(ctx)}`;
         let currentUser = null;
         let unsubscribeDoc = null;
         let isApplyingRemote = false;
+        let lastClientSaveId = '';
+        let savedStatusRevertTimer = null;
+        let retrySaveTimer = null;
 
         function setCloudUI(state, labelText) {
             const dotDesk = document.getElementById('cloud-dot-desktop');
@@ -15701,6 +15787,7 @@ ${JSON.stringify(ctx)}`;
 
             const dotColors = {
                 online: 'bg-emerald-400',
+                saving: 'bg-cyan-400 animate-pulse',
                 ready: 'bg-cyan-400',
                 offline: 'bg-amber-400'
             };
@@ -15743,13 +15830,31 @@ ${JSON.stringify(ctx)}`;
             unsubscribeDoc = onSnapshot(ref, (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
+                    // Ignora eco da própria gravação desta aba para nunca sobrescrever edições recém-feitas!
+                    if (snap.metadata && snap.metadata.hasPendingWrites) return;
+                    if (data && data.clientSaveId && data.clientSaveId === lastClientSaveId) return;
                     if (data && data.payload) {
+                        // Se há uma alteração local ainda não confirmada na nuvem (_localDirty) e mais recente que o servidor,
+                        // preserva o estado local e envia para a nuvem (evita perder um clique antes de um F5 rápido!)
+                        const localState = typeof window.getAppState === 'function' ? window.getAppState() : null;
+                        const localIsDirtyAndNewer = Boolean(
+                            localState &&
+                            (localState._localDirty || (typeof window.hasPendingCloudSave === 'function' && window.hasPendingCloudSave())) &&
+                            localState._updatedAt &&
+                            (!data.updatedAt || localState._updatedAt > data.updatedAt)
+                        );
+                        if (localIsDirtyAndNewer) {
+                            window.CloudSync.save(localState);
+                            return;
+                        }
                         isApplyingRemote = true;
                         try {
                             const parsed = JSON.parse(data.payload);
+                            parsed._localDirty = false;
                             window.applyLoadedState(parsed);
+                            try { localStorage.setItem('lifepacs_local_state_v1', JSON.stringify(window.getAppState())); } catch (e) {}
                         } catch (e) {}
-                        setTimeout(() => { isApplyingRemote = false; }, 400);
+                        setTimeout(() => { isApplyingRemote = false; }, 150);
                     }
                 }
             }, (err) => {
@@ -15775,6 +15880,9 @@ ${JSON.stringify(ctx)}`;
                 if (user && !user.isAnonymous) {
                     setCloudUI('online', 'Nuvem Ativa');
                     attachUserSnapshot(user);
+                    if (typeof window.hasPendingCloudSave === 'function' && window.hasPendingCloudSave() && typeof window.flushPendingSave === 'function') {
+                        setTimeout(() => window.flushPendingSave(), 500);
+                    }
                 } else if (user && user.isAnonymous) {
                     setCloudUI('ready', 'Entrar / Salvar');
                     attachUserSnapshot(user);
@@ -15785,6 +15893,12 @@ ${JSON.stringify(ctx)}`;
 
             window.CloudSync = {
                 isReady: () => Boolean(auth && db),
+                markSaving: () => {
+                    if (currentUser && !currentUser.isAnonymous) {
+                        clearTimeout(savedStatusRevertTimer);
+                        setCloudUI('saving', 'Salvando...');
+                    }
+                },
                 login: async (email, pass) => {
                     try {
                         await signInWithEmailAndPassword(auth, email, pass);
@@ -15798,21 +15912,50 @@ ${JSON.stringify(ctx)}`;
                         // Já salva o estado atual na nova conta
                         const ref = doc(db, 'artifacts', appId, 'users', cred.user.uid, 'dashboard', 'state');
                         const initialPayload = typeof window.getAppState === 'function' ? window.getAppState() : window.createFreshState();
-                        await setDoc(ref, { payload: JSON.stringify(initialPayload), updatedAt: Date.now() });
+                        const saveId = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                        lastClientSaveId = saveId;
+                        await setDoc(ref, { payload: JSON.stringify(initialPayload), updatedAt: Date.now(), clientSaveId: saveId });
                     } catch (e) {
                         throw new Error(mapAuthError(e.code));
                     }
                 },
                 save: async (stateObj, notify = false) => {
-                    if (!currentUser || !db || isApplyingRemote) {
-                        if (notify) window.showToast('Entre na sua conta para salvar na nuvem.', 'info');
+                    if (!currentUser || !db) {
+                        if (notify) window.showToast('Entre na sua conta para sincronizar na nuvem (suas alterações continuam salvas localmente neste aparelho).', 'info');
+                        return;
+                    }
+                    // Se estiver aplicando snapshot remoto no exato milissegundo, reagenda em vez de descartar!
+                    if (isApplyingRemote) {
+                        clearTimeout(retrySaveTimer);
+                        retrySaveTimer = setTimeout(() => {
+                            if (window.CloudSync && typeof window.getAppState === 'function') {
+                                window.CloudSync.save(window.getAppState(), notify);
+                            }
+                        }, 250);
                         return;
                     }
                     try {
+                        if (!currentUser.isAnonymous) setCloudUI('saving', 'Salvando...');
                         const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'dashboard', 'state');
-                        await setDoc(ref, { payload: JSON.stringify(stateObj), updatedAt: Date.now() });
+                        const saveId = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                        const saveTs = stateObj._updatedAt || Date.now();
+                        lastClientSaveId = saveId;
+                        const cleanToSave = { ...stateObj, _localDirty: false, _updatedAt: saveTs };
+                        await setDoc(ref, { payload: JSON.stringify(cleanToSave), updatedAt: saveTs, clientSaveId: saveId });
+                        if (stateObj && stateObj._updatedAt === saveTs) {
+                            stateObj._localDirty = false;
+                            try { localStorage.setItem('lifepacs_local_state_v1', JSON.stringify(stateObj)); } catch (e) {}
+                        }
+                        if (!currentUser.isAnonymous) {
+                            setCloudUI('online', 'Salvo ✓');
+                            clearTimeout(savedStatusRevertTimer);
+                            savedStatusRevertTimer = setTimeout(() => {
+                                if (currentUser && !currentUser.isAnonymous) setCloudUI('online', 'Nuvem Ativa');
+                            }, 2200);
+                        }
                         if (notify) window.showToast('Dados sincronizados na nuvem!', 'success');
                     } catch (e) {
+                        if (!currentUser.isAnonymous) setCloudUI('offline', 'Salvo local');
                         if (notify) window.showToast('Erro ao salvar na nuvem. Verifique as regras do Firestore.', 'error');
                     }
                 },
