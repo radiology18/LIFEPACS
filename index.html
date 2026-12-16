@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=22">
+    <link rel="manifest" href="./manifest.webmanifest?v=23">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -465,7 +465,7 @@
                             <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
                                 <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Hidratação</span>
                                 <span id="ov-water-text" class="text-sm font-mono font-bold text-sky-400 mt-0.5 block">0 ml</span>
-                                <span class="text-[11px] text-slate-500">Meta: 3.000 ml</span>
+                                <span id="ov-water-goal" class="text-[11px] text-slate-500">Meta: 3.000 ml</span>
                             </div>
                         </div>
 
@@ -2656,10 +2656,10 @@
         };
 
         const DEFAULT_SCHEDULE = [
-            { id: 's1', time: '07:30', title: 'Residência / Rotina Matinal', tag: 'Residência', done: false },
-            { id: 's2', time: '12:30', title: 'Almoço & Pausa Descompressão', tag: 'Pessoal', done: false },
-            { id: 's3', time: '18:00', title: 'Academia (Treino do Dia)', tag: 'Academia', done: false },
-            { id: 's4', time: '20:00', title: 'Estudo & Artigo da Semana', tag: 'Estudo', done: false }
+            { id: 's1', time: '08:00', endTime: '12:00', title: 'Trabalho / Foco Principal', tag: 'Trabalho', source: 'manual', done: false },
+            { id: 's2', time: '12:30', endTime: '13:30', title: 'Almoço & Pausa Descompressão', tag: 'Pessoal', source: 'manual', done: false },
+            { id: 's3', time: '18:00', endTime: '19:00', title: 'Saúde / Treino do Dia', tag: 'Saúde', source: 'manual', done: false },
+            { id: 's4', time: '20:00', endTime: '21:00', title: 'Estudo & Leitura', tag: 'Estudo', source: 'manual', done: false }
         ];
 
         function createFreshState() {
@@ -3028,9 +3028,12 @@
             } catch (e) {}
         }
 
-        // Persistência via Nuvem (Firebase)
+        // Persistência via Nuvem (Firebase) + espelho local seguro (fallback offline)
+        const LOCAL_BACKUP_KEY = 'lifepacs_local_state_v1';
+        window.getAppState = () => appState;
         let saveDebounce = null;
         function scheduleSaveState() {
+            try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState)); } catch (e) {}
             clearTimeout(saveDebounce);
             saveDebounce = setTimeout(() => {
                 if (window.CloudSync && typeof window.CloudSync.save === 'function') {
@@ -3213,9 +3216,13 @@
             const splitEl = document.getElementById('ov-gym-split');
             const gymProgEl = document.getElementById('ov-gym-progress');
             const waterEl = document.getElementById('ov-water-text');
+            const waterGoalEl = document.getElementById('ov-water-goal');
             if (splitEl) splitEl.textContent = splitLabel;
             if (gymProgEl) gymProgEl.textContent = `${doneEx}/${exercises.length} exercícios`;
             if (waterEl) waterEl.textContent = `${appState.wellness?.waterMl || 0} ml`;
+            if (waterGoalEl && typeof getDynamicWaterGoalMl === 'function') {
+                waterGoalEl.textContent = `Meta: ${getDynamicWaterGoalMl().toLocaleString('pt-BR')} ml`;
+            }
 
             const habitsPrev = document.getElementById('ov-habits-preview');
             if (habitsPrev) {
@@ -4705,17 +4712,22 @@ function doGet(e) {
             const cat = normalizeTaskCategory(t.category);
             const tagMap = { Trabalho: 'Trabalho', Estudo: 'Estudo', Saúde: 'Saúde', Finanças: 'Pessoal', Projetos: 'Trabalho', Pessoal: 'Pessoal' };
             const now = new Date();
-            const nextH = String(Math.min(23, now.getHours() + 1)).padStart(2, '0');
+            const startHour = Math.min(22, now.getHours() + 1);
+            const nextH = String(startHour).padStart(2, '0');
+            const endH = String(Math.min(23, startHour + 1)).padStart(2, '0');
+            appState.scheduleDate = getTodayISO();
             appState.schedule.push({
                 id: 'sc_t_' + Date.now(),
                 time: `${nextH}:00`,
+                endTime: `${endH}:00`,
                 title: t.title,
                 tag: tagMap[cat] || 'Pessoal',
+                source: 'manual',
                 done: false
             });
             renderSchedule();
             scheduleSaveState();
-            showToast(`"${t.title}" adicionada ao Cronograma às ${nextH}:00!`, 'success');
+            showToast(`"${t.title}" adicionada ao Cronograma (${nextH}:00 – ${endH}:00)!`, 'success');
         }
 
         function getTaskDueBadgeHtml(dueDate) {
@@ -5400,11 +5412,19 @@ ${JSON.stringify(contextObj)}`;
             if (s.actionType === 'tab' && s.actionPayload) {
                 switchMainTab(s.actionPayload);
             } else if (s.actionType === 'schedule' && s.actionPayload) {
+                const startT = s.actionPayload.time || '15:00';
+                const partsT = startT.split(':');
+                const endT = partsT.length === 2
+                    ? `${String(Math.min(23, (parseInt(partsT[0], 10) || 15) + 1)).padStart(2, '0')}:${partsT[1]}`
+                    : '';
+                appState.scheduleDate = getTodayISO();
                 appState.schedule.push({
                     id: 'sc_ai_' + Date.now(),
-                    time: s.actionPayload.time || '15:00',
+                    time: startT,
+                    endTime: endT,
                     title: s.actionPayload.title || s.title,
                     tag: s.actionPayload.tag || 'Pessoal',
+                    source: 'manual',
                     done: false
                 });
                 renderSchedule();
@@ -8595,20 +8615,25 @@ ${JSON.stringify(payload)}`;
 
         async function queryTickerPrice(ticker) {
             const clean = ticker.trim().toUpperCase();
-            // 1. Brapi (se tiver token ou tickers gratuitos)
-            try {
-                const tokenParam = appState.brapiToken ? `?token=${encodeURIComponent(appState.brapiToken)}` : '';
-                const r = await fetch(`https://brapi.dev/api/quote/${clean}${tokenParam}`);
-                if (r.ok) {
-                    const data = await r.json();
-                    const p = data?.results?.[0]?.regularMarketPrice;
-                    if (p && !isNaN(p)) return Number(p);
-                }
-            } catch (e) {}
+            const isB3Ticker = /^[A-Z]{4}\d{1,2}$/.test(clean);
 
-            // 2. Yahoo Finance via proxy CORS (AllOrigins)
+            // 1. Brapi (para ativos listados na B3)
+            if (isB3Ticker) {
+                try {
+                    const tokenParam = appState.brapiToken ? `?token=${encodeURIComponent(appState.brapiToken)}` : '';
+                    const r = await fetch(`https://brapi.dev/api/quote/${clean}${tokenParam}`);
+                    if (r.ok) {
+                        const data = await r.json();
+                        const p = data?.results?.[0]?.regularMarketPrice;
+                        if (p && !isNaN(p)) return Number(p);
+                    }
+                } catch (e) {}
+            }
+
+            // 2. Yahoo Finance via proxy CORS (suporta B3 com .SA e ativos EUA/Internacionais direto sem .SA)
+            const yahooSymbol = isB3Ticker ? `${clean}.SA` : clean;
             try {
-                const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${clean}.SA?interval=1d&range=1d`;
+                const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?interval=1d&range=1d`;
                 const r = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(yUrl)}`);
                 if (r.ok) {
                     const wrap = await r.json();
@@ -8652,24 +8677,26 @@ ${JSON.stringify(payload)}`;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Atualizando...';
 
             let okCount = 0;
-            for (let i = 0; i < targets.length; i++) {
-                const a = targets[i];
-                status.textContent = `Consultando ${a.ticker} (${i + 1}/${targets.length})...`;
-                const price = await queryTickerPrice(a.ticker);
-                if (price !== null) {
-                    a.live = price;
-                    a.quoteOk = true;
-                    okCount++;
+            try {
+                for (let i = 0; i < targets.length; i++) {
+                    const a = targets[i];
+                    status.textContent = `Consultando ${a.ticker} (${i + 1}/${targets.length})...`;
+                    const price = await queryTickerPrice(a.ticker);
+                    if (price !== null) {
+                        a.live = price;
+                        a.quoteOk = true;
+                        okCount++;
+                    }
+                    await new Promise(r => setTimeout(r, 250));
                 }
-                await new Promise(r => setTimeout(r, 250));
+                status.textContent = `Última atualização: ${okCount}/${targets.length} ativos sincronizados.`;
+                renderInvestmentsAll();
+                scheduleSaveState();
+                showToast(`${okCount} de ${targets.length} cotações atualizadas!`, okCount > 0 ? 'success' : 'warning');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-rotate"></i> Atualizar Cotações';
             }
-
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-rotate"></i> Atualizar Cotações';
-            status.textContent = `Última atualização: ${okCount}/${targets.length} ativos sincronizados.`;
-            renderInvestmentsAll();
-            scheduleSaveState();
-            showToast(`${okCount} de ${targets.length} cotações atualizadas!`, okCount > 0 ? 'success' : 'warning');
         }
 
         // --- Proventos & Dividendos Recebidos por Mês ---
@@ -8754,53 +8781,50 @@ ${JSON.stringify(payload)}`;
             let estHits = 0;
             let totalAdded = 0;
 
-            for (const asset of appState.investments) {
-                let paidVal = 0;
-                let sourceTag = 'estimado';
+            try {
+                for (const asset of appState.investments) {
+                    let paidVal = 0;
+                    let sourceTag = 'estimado';
 
-                // 1. Para ativos de bolsa, tenta buscar dividendo real pago no mês
-                if (!isManualFixedAsset(asset)) {
-                    const realRes = await queryMonthlyDividendPerShare(asset.ticker, targetYear, targetMonth);
-                    if (realRes && realRes.amount > 0) {
-                        paidVal = realRes.amount * asset.qty;
-                        sourceTag = 'real B3';
-                        realHits++;
+                    if (!isManualFixedAsset(asset)) {
+                        const realRes = await queryMonthlyDividendPerShare(asset.ticker, targetYear, targetMonth);
+                        if (realRes && realRes.amount > 0) {
+                            paidVal = realRes.amount * asset.qty;
+                            sourceTag = 'real B3';
+                            realHits++;
+                        }
+                        await new Promise(r => setTimeout(r, 150));
                     }
-                    await new Promise(r => setTimeout(r, 150));
+
+                    if (paidVal <= 0 && asset.dy && asset.dy > 0) {
+                        paidVal = ((asset.qty * asset.live) * (asset.dy / 100)) / 12;
+                        sourceTag = 'estimado DY';
+                        estHits++;
+                    }
+
+                    if (paidVal > 0.01) {
+                        appState.invDividends = appState.invDividends.filter(d => !(d.month === monthLabel && d.ticker === asset.ticker && d.source !== 'manual'));
+                        appState.invDividends.unshift({
+                            id: 'div_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                            month: monthLabel,
+                            ticker: asset.ticker,
+                            type: asset.cls === 'FIIs / Imóveis' ? 'Rendimento FII' : ((asset.cls === 'Renda Fixa' || asset.cls === 'Reserva / Caixa') ? 'Renda Fixa' : 'Dividendo'),
+                            value: Number(paidVal.toFixed(2)),
+                            source: sourceTag
+                        });
+                        totalAdded += paidVal;
+                    }
                 }
-
-                // 2. Fallback: usa o DY Anual (%) cadastrado no ativo para estimar o provento mensal
-                if (paidVal <= 0 && asset.dy && asset.dy > 0) {
-                    paidVal = ((asset.qty * asset.live) * (asset.dy / 100)) / 12;
-                    sourceTag = 'estimado DY';
-                    estHits++;
+                renderDividendsSection();
+                scheduleSaveState();
+                if (totalAdded > 0) {
+                    showToast(`${monthLabel}: ${formatBRL(totalAdded)} sincronizados (${realHits} reais B3, ${estHits} via DY%).`, 'success');
+                } else {
+                    showToast(`Nenhum dividendo encontrado automaticamente para ${monthLabel}. Preencha o DY% dos ativos ou lance manualmente.`, 'warning');
                 }
-
-                if (paidVal > 0.01) {
-                    // Evita duplicar cálculo automático para o mesmo ativo e mês
-                    appState.invDividends = appState.invDividends.filter(d => !(d.month === monthLabel && d.ticker === asset.ticker && d.source !== 'manual'));
-                    appState.invDividends.unshift({
-                        id: 'div_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                        month: monthLabel,
-                        ticker: asset.ticker,
-                        type: asset.cls === 'FIIs / Imóveis' ? 'Rendimento FII' : ((asset.cls === 'Renda Fixa' || asset.cls === 'Reserva / Caixa') ? 'Renda Fixa' : 'Dividendo'),
-                        value: Number(paidVal.toFixed(2)),
-                        source: sourceTag
-                    });
-                    totalAdded += paidVal;
-                }
-            }
-
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Calcular Mês Automaticamente';
-
-            renderDividendsSection();
-            scheduleSaveState();
-
-            if (totalAdded > 0) {
-                showToast(`${monthLabel}: ${formatBRL(totalAdded)} calculados (${realHits} reais B3, ${estHits} via DY%).`, 'success');
-            } else {
-                showToast(`Nenhum dividendo encontrado automaticamente para ${monthLabel}. Preencha o DY% dos ativos ou lance manualmente.`, 'warning');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Sincronizar Dividendos Reais B3';
             }
         }
 
@@ -11808,6 +11832,15 @@ ${JSON.stringify(ctx)}`;
                 }
             });
 
+            // Restaura espelho local offline se houver (antes do snapshot do Firebase sobrescrever)
+            try {
+                const rawLocal = localStorage.getItem(LOCAL_BACKUP_KEY);
+                if (rawLocal) {
+                    const parsedLocal = JSON.parse(rawLocal);
+                    if (parsedLocal && typeof parsedLocal === 'object') applyLoadedState(parsedLocal);
+                }
+            } catch (e) {}
+
             syncScheduleForToday(false);
             renderAllViews();
             switchMainTab(appState.activeTab || 'overview');
@@ -12078,7 +12111,8 @@ ${JSON.stringify(ctx)}`;
                         const cred = await createUserWithEmailAndPassword(auth, email, pass);
                         // Já salva o estado atual na nova conta
                         const ref = doc(db, 'artifacts', appId, 'users', cred.user.uid, 'dashboard', 'state');
-                        await setDoc(ref, { payload: JSON.stringify(window.appState), updatedAt: Date.now() });
+                        const initialPayload = typeof window.getAppState === 'function' ? window.getAppState() : window.createFreshState();
+                        await setDoc(ref, { payload: JSON.stringify(initialPayload), updatedAt: Date.now() });
                     } catch (e) {
                         throw new Error(mapAuthError(e.code));
                     }
@@ -12100,6 +12134,7 @@ ${JSON.stringify(ctx)}`;
                     if (!auth) return;
                     if (unsubscribeDoc) { unsubscribeDoc(); unsubscribeDoc = null; }
                     await signOut(auth);
+                    try { localStorage.removeItem('lifepacs_local_state_v1'); } catch (e) {}
                     window.applyLoadedState(window.createFreshState());
                     window.closeAccountModal();
                     window.showToast('Você saiu da conta.', 'info');
