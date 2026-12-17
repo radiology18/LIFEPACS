@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=38">
+    <link rel="manifest" href="./manifest.webmanifest?v=39">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -1040,17 +1040,23 @@
         <!-- ABA 2: SERVIÇOS & PLANTÕES                                   -->
         <!-- ============================================================ -->
         <div id="view-work" class="hidden space-y-6">
-            <!-- KPIs Financeiros dos Serviços (com A Receber focado no mês atual + Meta Mensal) -->
+            <!-- KPIs Financeiros dos Serviços (focados no mês atual + Meta Mensal) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div class="glass-card rounded-2xl p-4">
-                    <span class="text-[11px] text-slate-400 uppercase font-semibold">Total Lançado</span>
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] text-slate-400 uppercase font-semibold">Total Lançado (Mês)</span>
+                        <span id="work-kpi-total-month-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/[0.08]">MÊS</span>
+                    </div>
                     <div id="work-kpi-total" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1">R$ 0,00</div>
                     <p id="work-kpi-count" class="text-[11px] text-slate-500 mt-1">0 serviços • Ticket: R$ 0,00</p>
                 </div>
                 <div class="glass-card rounded-2xl p-4 border-emerald-500/20">
-                    <span class="text-[11px] text-emerald-400 uppercase font-semibold">Já Recebido (Pago)</span>
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] text-emerald-400 uppercase font-semibold">Já Recebido (Mês)</span>
+                        <span id="work-kpi-paid-month-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">MÊS</span>
+                    </div>
                     <div id="work-kpi-paid" class="text-xl sm:text-2xl font-mono font-bold text-emerald-400 mt-1">R$ 0,00</div>
-                    <p id="work-kpi-paid-sub" class="text-[11px] text-slate-500 mt-1">Serviços confirmados</p>
+                    <p id="work-kpi-paid-sub" class="text-[11px] text-slate-500 mt-1">Serviços confirmados no mês</p>
                 </div>
                 <div class="glass-card rounded-2xl p-4 border-amber-500/30 bg-amber-500/[0.03]">
                     <div class="flex items-center justify-between gap-1">
@@ -8451,25 +8457,30 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const currMonthScore = (now.getFullYear() * 100) + (now.getMonth() + 1);
             const currMonthLabel = getCurrentMonthLabel();
 
-            let total = 0, valuedCount = 0, paid = 0, paidCount = 0;
             let pendingCurrentMonth = 0, pendingOtherMonths = 0, tbd = 0;
-            let currentMonthTotal = 0;
+            let currentMonthTotal = 0, currentMonthCount = 0, currentMonthValuedCount = 0;
+            let paidCurrentMonth = 0, paidCurrentMonthCount = 0;
             const byPayMonth = {};
 
             appState.workServices.forEach(s => {
                 const score = getMonthSortScore(s.pay, s.date, 'payment');
                 const isCurrPayMonth = score === currMonthScore;
 
+                if (isCurrPayMonth) currentMonthCount++;
+
                 if (s.value === null || isNaN(s.value)) {
                     tbd++;
                 } else {
                     const v = Number(s.value);
-                    total += v;
-                    valuedCount++;
-                    if (isCurrPayMonth) currentMonthTotal += v;
+                    if (isCurrPayMonth) {
+                        currentMonthTotal += v;
+                        currentMonthValuedCount++;
+                    }
                     if (s.paid) {
-                        paid += v;
-                        paidCount++;
+                        if (isCurrPayMonth) {
+                            paidCurrentMonth += v;
+                            paidCurrentMonthCount++;
+                        }
                     } else if (isCurrPayMonth) {
                         pendingCurrentMonth += v;
                     } else {
@@ -8490,12 +8501,17 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 }
             });
 
-            const avgTicket = valuedCount > 0 ? total / valuedCount : 0;
-            document.getElementById('work-kpi-total').textContent = formatBRL(total);
-            document.getElementById('work-kpi-count').textContent = `${appState.workServices.length} turno(s) • Ticket: ${formatBRL(avgTicket)}`;
-            document.getElementById('work-kpi-paid').textContent = formatBRL(paid);
+            const avgTicketMonth = currentMonthValuedCount > 0 ? currentMonthTotal / currentMonthValuedCount : 0;
+            document.getElementById('work-kpi-total').textContent = formatBRL(currentMonthTotal);
+            const totalBadge = document.getElementById('work-kpi-total-month-badge');
+            if (totalBadge) totalBadge.textContent = currMonthLabel;
+            document.getElementById('work-kpi-count').textContent = `${currentMonthCount} lançamento(s) • Ticket: ${formatBRL(avgTicketMonth)}`;
+
+            document.getElementById('work-kpi-paid').textContent = formatBRL(paidCurrentMonth);
+            const paidBadge = document.getElementById('work-kpi-paid-month-badge');
+            if (paidBadge) paidBadge.textContent = currMonthLabel;
             const paidSubEl = document.getElementById('work-kpi-paid-sub');
-            if (paidSubEl) paidSubEl.textContent = `${paidCount} serviço(s) quitado(s)`;
+            if (paidSubEl) paidSubEl.textContent = `${paidCurrentMonthCount} quitado(s) em ${currMonthLabel}`;
 
             document.getElementById('work-kpi-pending').textContent = formatBRL(pendingCurrentMonth);
             const currBadge = document.getElementById('work-kpi-curr-month-badge');
