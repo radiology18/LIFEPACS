@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="referrer" content="no-referrer">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';">
     <title>LIFEPACS • Estação Pessoal</title>
     <meta name="description" content="LIFEPACS — Estação Pessoal: agenda, estudos, finanças, investimentos e saúde com sincronização em nuvem.">
@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=37">
+    <link rel="manifest" href="./manifest.webmanifest?v=38">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -120,18 +120,26 @@
             border-color: var(--lp-border-focus) !important;
             box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
         }
-        /* Tabelas mais limpas com divisórias hairline */
+        /* Tabelas limpas com contraste nítido e divisórias visíveis */
+        div.overflow-x-auto:has(> table) {
+            border-color: rgba(255, 255, 255, 0.11) !important;
+            background-color: #0d0d10;
+        }
+        table thead tr {
+            background-color: rgba(255, 255, 255, 0.04) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+        }
         table thead th {
             letter-spacing: 0.055em;
             font-weight: 600;
-            color: #71717a;
+            color: #a1a1aa;
         }
         table tbody tr {
-            border-color: rgba(255, 255, 255, 0.055) !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
             transition: background-color 120ms ease;
         }
         table tbody tr:hover {
-            background-color: rgba(255, 255, 255, 0.025);
+            background-color: rgba(255, 255, 255, 0.035);
         }
         :focus-visible {
             outline: 2px solid rgba(255, 255, 255, 0.45);
@@ -266,21 +274,21 @@
             </nav>
 
             <!-- Conta & Ações Compactas Desktop -->
-            <div class="hidden lg:flex items-center gap-1.5">
-                <button onclick="openCommandPalette()" title="Busca Global em todo o LIFEPACS (Ctrl+K)" class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-slate-400 hover:text-slate-100 border border-white/[0.08] text-xs transition-colors flex items-center gap-2">
+            <div class="hidden lg:flex items-center gap-1.5 shrink-0">
+                <button onclick="openCommandPalette()" title="Busca Global em todo o LIFEPACS (Ctrl+K)" class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-slate-400 hover:text-slate-100 border border-white/[0.08] text-xs transition-colors flex items-center gap-2 whitespace-nowrap shrink-0">
                     <i class="fa-solid fa-magnifying-glass text-[11px]"></i>
                     <span class="hidden xl:inline">Buscar</span>
-                    <kbd class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.08] text-slate-400">Ctrl K</kbd>
+                    <kbd class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.08] text-slate-400 whitespace-nowrap">Ctrl K</kbd>
                 </button>
-                <button id="notif-btn-desktop" onclick="openNotificationsModal()" title="Lembretes & Notificações Locais" aria-label="Lembretes e Notificações" class="relative px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-slate-400 hover:text-slate-100 border border-white/[0.08] text-xs transition-colors flex items-center gap-1.5">
+                <button id="notif-btn-desktop" onclick="openNotificationsModal()" title="Lembretes & Notificações Locais" aria-label="Lembretes e Notificações" class="relative px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-slate-400 hover:text-slate-100 border border-white/[0.08] text-xs transition-colors flex items-center gap-1.5 shrink-0">
                     <i class="fa-regular fa-bell text-[11px]"></i>
                     <span id="notif-dot-desktop" class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
                 </button>
-                <button id="pwa-install-btn-desktop" onclick="triggerPwaInstall()" title="Instalar como aplicativo" class="hidden px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-slate-100 border border-white/[0.12] text-xs font-medium transition-colors flex items-center gap-1.5">
+                <button id="pwa-install-btn-desktop" onclick="triggerPwaInstall()" title="Instalar como aplicativo" class="hidden px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-slate-100 border border-white/[0.12] text-xs font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0">
                     <i class="fa-solid fa-circle-down text-[11px]"></i> Instalar
                 </button>
-                <button onclick="openAccountModal()" title="Conta, Nuvem & Segurança" class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-slate-200 border border-white/[0.08] text-xs font-medium transition-colors flex items-center gap-2">
-                    <span id="cloud-dot-desktop" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <button onclick="openAccountModal()" title="Conta, Nuvem & Segurança" class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-slate-200 border border-white/[0.08] text-xs font-medium transition-colors flex items-center gap-2 whitespace-nowrap shrink-0">
+                    <span id="cloud-dot-desktop" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
                     <span id="cloud-status-label">Entrar / Nuvem</span>
                 </button>
             </div>
@@ -8022,7 +8030,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             renderWorkKPIsAndCards();
             renderWorkCashflowAndExpenses();
             renderWorkTable();
-            renderWorkCharts();
+            try { renderWorkCharts(); } catch (e) { console.warn('Erro gráfico Finanças:', e); }
             renderOverview();
         }
 
@@ -9788,10 +9796,10 @@ Regras obrigatórias: use EXATAMENTE essas 7 chaves em targets, números inteiro
 
             renderInvFxWidget();
             renderInvAiBadge();
-            renderRebalancePanel();
+            try { renderRebalancePanel(); } catch (e) { console.warn('Erro rebalanceamento:', e); }
             renderInvestmentsTable();
-            renderInvestmentCharts();
-            renderDividendsSection();
+            try { renderInvestmentCharts(); } catch (e) { console.warn('Erro gráficos Investimentos:', e); }
+            try { renderDividendsSection(); } catch (e) { console.warn('Erro proventos:', e); }
             renderWorkCashflowAndExpenses();
             renderOverview();
         }
@@ -16237,7 +16245,7 @@ service cloud.firestore {
                 item(
                     isSecureOrigin && cryptoOk,
                     'Conexão Segura (HTTPS) & Web Crypto',
-                    isSecureOrigin ? 'Tráfego criptografado + política CSP e no-referrer ativos.' : 'Use via HTTPS para habilitar todas as proteções criptográficas.'
+                    isSecureOrigin ? 'Tráfego criptografado + política CSP e strict-origin ativos.' : 'Use via HTTPS para habilitar todas as proteções criptográficas.'
                 ),
                 item(
                     pinActive,
@@ -16887,19 +16895,21 @@ service cloud.firestore {
             } catch (e) {}
 
             if (typeof Chart !== 'undefined' && Chart.defaults) {
-                Chart.defaults.animation = { duration: 200 };
-                Chart.defaults.color = '#a1a1aa';
-                Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.06)';
-                Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
-                if (Chart.defaults.plugins?.tooltip) {
-                    Chart.defaults.plugins.tooltip.backgroundColor = '#141418';
-                    Chart.defaults.plugins.tooltip.titleColor = '#f4f4f5';
-                    Chart.defaults.plugins.tooltip.bodyColor = '#d4d4d8';
-                    Chart.defaults.plugins.tooltip.borderColor = 'rgba(255, 255, 255, 0.12)';
-                    Chart.defaults.plugins.tooltip.borderWidth = 1;
-                    Chart.defaults.plugins.tooltip.padding = 10;
-                    Chart.defaults.plugins.tooltip.cornerRadius = 10;
-                }
+                try {
+                    Chart.defaults.animation = { duration: 200 };
+                    Chart.defaults.color = '#a1a1aa';
+                    Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.06)';
+                    if (Chart.defaults.font) Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+                    if (Chart.defaults.plugins?.tooltip) {
+                        Chart.defaults.plugins.tooltip.backgroundColor = '#141418';
+                        Chart.defaults.plugins.tooltip.titleColor = '#f4f4f5';
+                        Chart.defaults.plugins.tooltip.bodyColor = '#d4d4d8';
+                        Chart.defaults.plugins.tooltip.borderColor = 'rgba(255, 255, 255, 0.12)';
+                        Chart.defaults.plugins.tooltip.borderWidth = 1;
+                        Chart.defaults.plugins.tooltip.padding = 10;
+                        Chart.defaults.plugins.tooltip.cornerRadius = 10;
+                    }
+                } catch (e) {}
             }
 
             syncScheduleForToday(false);
