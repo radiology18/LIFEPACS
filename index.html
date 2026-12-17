@@ -7,12 +7,12 @@
     <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';">
     <title>LIFEPACS • Estação Pessoal</title>
     <meta name="description" content="LIFEPACS — Estação Pessoal: agenda, estudos, finanças, investimentos e saúde com sincronização em nuvem.">
-    <meta name="theme-color" content="#090d16">
+    <meta name="theme-color" content="#09090b">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=36">
+    <link rel="manifest" href="./manifest.webmanifest?v=37">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -21,16 +21,31 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 
-    <!-- Tailwind CSS -->
+    <!-- Tailwind CSS (Clean Neutral Dark System — Linear / Geist / Raycast inspired) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
+                    colors: {
+                        slate: {
+                            50: '#fafafa',
+                            100: '#f4f4f5',
+                            200: '#e4e4e7',
+                            300: '#d4d4d8',
+                            400: '#a1a1aa',
+                            500: '#71717a',
+                            600: '#52525b',
+                            700: '#27272b',
+                            800: '#1c1c21',
+                            900: '#121215',
+                            950: '#09090b'
+                        }
+                    },
                     fontFamily: {
-                        display: ['Space Grotesk', 'Plus Jakarta Sans', 'sans-serif'],
-                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
                         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
                     }
                 }
@@ -38,10 +53,10 @@
         };
     </script>
 
-    <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+    <!-- Google Fonts: Inter, Space Grotesk & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -50,38 +65,76 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <style>
+        :root {
+            --lp-canvas: #09090b;
+            --lp-surface: #111114;
+            --lp-surface-elevated: #16161a;
+            --lp-border-hairline: rgba(255, 255, 255, 0.075);
+            --lp-border-hover: rgba(255, 255, 255, 0.14);
+            --lp-border-focus: rgba(255, 255, 255, 0.26);
+        }
         html {
             color-scheme: dark;
         }
         body {
-            background-color: #090d16;
-            background-image: radial-gradient(ellipse 80% 42% at 50% -8%, rgba(14, 165, 233, 0.09), transparent 70%);
+            background-color: var(--lp-canvas);
+            background-image: radial-gradient(ellipse 75% 32% at 50% -14%, rgba(255, 255, 255, 0.036), transparent 72%);
             background-repeat: no-repeat;
-            color: #f1f5f9;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #ededef;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
             padding-bottom: env(safe-area-inset-bottom);
         }
         header {
             padding-top: env(safe-area-inset-top);
         }
         h1, h2, h3, .font-display {
-            font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            letter-spacing: -0.022em;
         }
         .font-mono, .tabular-nums {
             font-variant-numeric: tabular-nums;
         }
+        /* Superfícies minimalistas com borda hairline 1px (sem ruído visual) */
         .glass-card {
-            background: rgba(13, 20, 36, 0.86);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(51, 65, 85, 0.58);
-            box-shadow: 0 1px 0 rgba(148, 163, 184, 0.05) inset;
-            transition: border-color 180ms ease;
+            background: var(--lp-surface);
+            border: 1px solid var(--lp-border-hairline);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.28);
+            transition: border-color 150ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms cubic-bezier(0.2, 0, 0, 1);
         }
-        .glass-card:hover {
-            border-color: rgba(71, 85, 105, 0.78);
+        .glass-card:not(#ov-vault-alert) {
+            border-color: var(--lp-border-hairline) !important;
+        }
+        .glass-card:not(#ov-vault-alert):hover {
+            border-color: var(--lp-border-hover) !important;
+        }
+        /* Campos de formulário e seletores limpos e consistentes */
+        input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+        select,
+        textarea {
+            transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+        }
+        input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--lp-border-focus) !important;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+        }
+        /* Tabelas mais limpas com divisórias hairline */
+        table thead th {
+            letter-spacing: 0.055em;
+            font-weight: 600;
+            color: #71717a;
+        }
+        table tbody tr {
+            border-color: rgba(255, 255, 255, 0.055) !important;
+            transition: background-color 120ms ease;
+        }
+        table tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.025);
         }
         :focus-visible {
-            outline: 2px solid rgba(34, 211, 238, 0.75);
+            outline: 2px solid rgba(255, 255, 255, 0.45);
             outline-offset: 2px;
         }
         .no-scrollbar {
@@ -96,14 +149,14 @@
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #090d16;
+            background: #09090b;
         }
         ::-webkit-scrollbar-thumb {
-            background: #334155;
+            background: #27272b;
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
+            background: #3f3f46;
         }
         @keyframes breatheCircle {
             0%, 100% { transform: scale(0.85); opacity: 0.65; }
@@ -114,119 +167,119 @@
         }
     </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+<body class="min-h-screen antialiased selection:bg-white/20 selection:text-white overflow-x-hidden">
 
     <!-- ============================================================ -->
     <!-- CABEÇALHO E NAVEGAÇÃO PRINCIPAL                              -->
     <!-- ============================================================ -->
-    <header class="sticky top-0 z-40 bg-[#070b14]/88 backdrop-blur-xl border-b border-slate-800/75 shadow-[0_8px_28px_-14px_rgba(0,0,0,0.7)]">
+    <header class="sticky top-0 z-40 bg-[#09090b]/84 backdrop-blur-md border-b border-white/[0.07]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:gap-4">
             <!-- Marca & Data -->
             <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2.5">
                     <!-- Logo LIFEPACS (PACS + Pulso Vital) -->
-                    <div class="w-10 h-10 shrink-0 drop-shadow-[0_2px_10px_rgba(6,182,212,0.22)]" aria-hidden="true">
+                    <div class="w-9 h-9 shrink-0" aria-hidden="true">
                         <svg viewBox="0 0 512 512" fill="none" class="w-full h-full">
                             <defs>
                                 <linearGradient id="hdr-bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#111c33"/>
-                                    <stop offset="100%" stop-color="#050811"/>
+                                    <stop offset="0%" stop-color="#18181d"/>
+                                    <stop offset="100%" stop-color="#09090b"/>
                                 </linearGradient>
                                 <linearGradient id="hdr-ring" x1="88" y1="88" x2="424" y2="424" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.78"/>
-                                    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.72"/>
+                                    <stop offset="0%" stop-color="#e4e4e7" stop-opacity="0.45"/>
+                                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.55"/>
                                 </linearGradient>
                                 <linearGradient id="hdr-pulse" x1="132" y1="256" x2="380" y2="256" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#67e8f9"/>
-                                    <stop offset="50%" stop-color="#22d3ee"/>
-                                    <stop offset="100%" stop-color="#3b82f6"/>
+                                    <stop offset="0%" stop-color="#a5f3fc"/>
+                                    <stop offset="55%" stop-color="#38bdf8"/>
+                                    <stop offset="100%" stop-color="#60a5fa"/>
                                 </linearGradient>
                             </defs>
                             <rect width="512" height="512" rx="120" fill="url(#hdr-bg)"/>
-                            <rect x="10" y="10" width="492" height="492" rx="112" stroke="#38bdf8" stroke-opacity="0.26" stroke-width="8"/>
-                            <path d="M 118 190 A 152 152 0 0 1 190 118" stroke="url(#hdr-ring)" stroke-width="18" stroke-linecap="round"/>
-                            <path d="M 322 118 A 152 152 0 0 1 394 190" stroke="url(#hdr-ring)" stroke-width="18" stroke-linecap="round"/>
-                            <path d="M 394 322 A 152 152 0 0 1 322 394" stroke="url(#hdr-ring)" stroke-width="18" stroke-linecap="round"/>
-                            <path d="M 190 394 A 152 152 0 0 1 118 322" stroke="url(#hdr-ring)" stroke-width="18" stroke-linecap="round"/>
-                            <line x1="256" y1="74" x2="256" y2="112" stroke="#67e8f9" stroke-opacity="0.82" stroke-width="14" stroke-linecap="round"/>
-                            <line x1="256" y1="400" x2="256" y2="438" stroke="#38bdf8" stroke-opacity="0.72" stroke-width="14" stroke-linecap="round"/>
-                            <line x1="74" y1="256" x2="108" y2="256" stroke="#67e8f9" stroke-opacity="0.62" stroke-width="14" stroke-linecap="round"/>
-                            <line x1="404" y1="256" x2="438" y2="256" stroke="#3b82f6" stroke-opacity="0.62" stroke-width="14" stroke-linecap="round"/>
+                            <rect x="10" y="10" width="492" height="492" rx="112" stroke="#ffffff" stroke-opacity="0.12" stroke-width="8"/>
+                            <path d="M 118 190 A 152 152 0 0 1 190 118" stroke="url(#hdr-ring)" stroke-width="16" stroke-linecap="round"/>
+                            <path d="M 322 118 A 152 152 0 0 1 394 190" stroke="url(#hdr-ring)" stroke-width="16" stroke-linecap="round"/>
+                            <path d="M 394 322 A 152 152 0 0 1 322 394" stroke="url(#hdr-ring)" stroke-width="16" stroke-linecap="round"/>
+                            <path d="M 190 394 A 152 152 0 0 1 118 322" stroke="url(#hdr-ring)" stroke-width="16" stroke-linecap="round"/>
+                            <line x1="256" y1="74" x2="256" y2="112" stroke="#d4d4d8" stroke-opacity="0.55" stroke-width="12" stroke-linecap="round"/>
+                            <line x1="256" y1="400" x2="256" y2="438" stroke="#d4d4d8" stroke-opacity="0.45" stroke-width="12" stroke-linecap="round"/>
+                            <line x1="74" y1="256" x2="108" y2="256" stroke="#d4d4d8" stroke-opacity="0.45" stroke-width="12" stroke-linecap="round"/>
+                            <line x1="404" y1="256" x2="438" y2="256" stroke="#d4d4d8" stroke-opacity="0.45" stroke-width="12" stroke-linecap="round"/>
                             <polyline points="138,258 182,258 206,222 234,324 274,164 308,292 332,258 374,258" stroke="url(#hdr-pulse)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-                            <circle cx="274" cy="164" r="18" fill="#cffafe"/>
+                            <circle cx="274" cy="164" r="16" fill="#f4f4f5"/>
                         </svg>
                     </div>
                     <div class="min-w-0">
-                        <h1 class="font-display text-[19px] sm:text-[20px] font-bold tracking-[-0.03em] leading-none flex items-center">
-                            <span class="text-white">LIFE</span><span class="bg-gradient-to-r from-cyan-300 via-cyan-400 to-sky-400 bg-clip-text text-transparent">PACS</span>
+                        <h1 class="font-display text-[17px] sm:text-[18px] font-bold tracking-[-0.03em] leading-none flex items-center">
+                            <span class="text-slate-100">LIFE</span><span class="text-cyan-400">PACS</span>
                         </h1>
-                        <p class="leading-none mt-1.5 flex items-center gap-1.5 whitespace-nowrap">
-                            <span class="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-300/85">Estação Pessoal</span>
+                        <p class="leading-none mt-1 flex items-center gap-1.5 whitespace-nowrap">
+                            <span class="font-display text-[9.5px] font-medium uppercase tracking-[0.14em] text-slate-400">Estação Pessoal</span>
                             <span class="text-slate-600 text-[10px]" aria-hidden="true">·</span>
-                            <span id="current-date-label" class="font-mono text-[10.5px] capitalize text-slate-400">Carregando...</span>
+                            <span id="current-date-label" class="font-mono text-[10px] capitalize text-slate-500">Carregando...</span>
                         </p>
                     </div>
                 </div>
 
                 <!-- Ações Mobile -->
                 <div class="flex lg:hidden items-center gap-1.5">
-                    <button onclick="openCommandPalette()" title="Busca Global (Ctrl+K)" aria-label="Busca Global" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800/90 text-xs flex items-center transition-colors">
-                        <i class="fa-solid fa-magnifying-glass text-cyan-400"></i>
+                    <button onclick="openCommandPalette()" title="Busca Global (Ctrl+K)" aria-label="Busca Global" class="px-2.5 py-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-slate-300 border border-white/[0.08] text-xs flex items-center transition-colors">
+                        <i class="fa-solid fa-magnifying-glass text-slate-300"></i>
                     </button>
-                    <button id="notif-btn-mobile" onclick="openNotificationsModal()" title="Lembretes & Notificações" aria-label="Lembretes e Notificações" class="relative px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800/90 text-xs flex items-center transition-colors">
-                        <i class="fa-solid fa-bell text-amber-300"></i>
+                    <button id="notif-btn-mobile" onclick="openNotificationsModal()" title="Lembretes & Notificações" aria-label="Lembretes e Notificações" class="relative px-2.5 py-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-slate-300 border border-white/[0.08] text-xs flex items-center transition-colors">
+                        <i class="fa-regular fa-bell text-slate-300"></i>
                         <span id="notif-dot-mobile" class="w-1.5 h-1.5 rounded-full bg-slate-600 absolute top-1.5 right-1.5"></span>
                     </button>
-                    <button id="pwa-install-btn-mobile" onclick="triggerPwaInstall()" title="Instalar App" class="hidden px-2.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs flex items-center gap-1.5 transition-colors">
+                    <button id="pwa-install-btn-mobile" onclick="triggerPwaInstall()" title="Instalar App" class="hidden px-2.5 py-2 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-slate-100 border border-white/[0.12] text-xs flex items-center gap-1.5 transition-colors">
                         <i class="fa-solid fa-mobile-screen-button"></i>
                     </button>
-                    <button onclick="openAccountModal()" title="Conta & Nuvem (Salvamento Automático)" class="px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800/90 text-xs flex items-center gap-1.5 transition-colors">
+                    <button onclick="openAccountModal()" title="Conta & Nuvem (Salvamento Automático)" class="px-2.5 py-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-slate-200 border border-white/[0.08] text-xs flex items-center gap-1.5 transition-colors">
                         <span id="cloud-dot-mobile" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                        <i class="fa-solid fa-cloud text-cyan-400"></i>
+                        <i class="fa-solid fa-cloud text-slate-300"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- 7 Abas Principais (Trilho Unificado) -->
-            <nav aria-label="Navegação principal" class="flex items-center gap-1 p-1 rounded-2xl bg-slate-900/90 border border-slate-800/90 overflow-x-auto no-scrollbar">
-                <button id="nav-tab-overview" onclick="switchMainTab('overview')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 shadow-sm shadow-cyan-500/25">
-                    <i class="fa-solid fa-table-cells-large text-[11px]"></i> Início
+            <!-- 7 Abas Principais (Trilho Minimalista) -->
+            <nav aria-label="Navegação principal" class="flex items-center gap-0.5 p-1 rounded-xl bg-white/[0.03] border border-white/[0.07] overflow-x-auto no-scrollbar">
+                <button id="nav-tab-overview" onclick="switchMainTab('overview')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap bg-white/[0.11] text-white border border-white/[0.10] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+                    <i class="fa-solid fa-table-cells-large text-[11px] opacity-85"></i> Início
                 </button>
-                <button id="nav-tab-agenda" onclick="switchMainTab('agenda')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
-                    <i class="fa-solid fa-calendar-day text-[11px]"></i> Agenda
+                <button id="nav-tab-agenda" onclick="switchMainTab('agenda')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent">
+                    <i class="fa-solid fa-calendar-day text-[11px] opacity-75"></i> Agenda
                 </button>
-                <button id="nav-tab-study" onclick="switchMainTab('study')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
-                    <i class="fa-solid fa-book-open text-[11px]"></i> Estudo
+                <button id="nav-tab-study" onclick="switchMainTab('study')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent">
+                    <i class="fa-solid fa-book-open text-[11px] opacity-75"></i> Estudo
                 </button>
-                <button id="nav-tab-work" onclick="switchMainTab('work')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
-                    <i class="fa-solid fa-coins text-[11px]"></i> Finanças
+                <button id="nav-tab-work" onclick="switchMainTab('work')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent">
+                    <i class="fa-solid fa-coins text-[11px] opacity-75"></i> Finanças
                 </button>
-                <button id="nav-tab-investments" onclick="switchMainTab('investments')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
-                    <i class="fa-solid fa-chart-line text-[11px]"></i> Investimentos
+                <button id="nav-tab-investments" onclick="switchMainTab('investments')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent">
+                    <i class="fa-solid fa-chart-line text-[11px] opacity-75"></i> Investimentos
                 </button>
-                <button id="nav-tab-gym" onclick="switchMainTab('gym')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
-                    <i class="fa-solid fa-heart-pulse text-[11px]"></i> Saúde
+                <button id="nav-tab-gym" onclick="switchMainTab('gym')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent">
+                    <i class="fa-solid fa-heart-pulse text-[11px] opacity-75"></i> Saúde
                 </button>
-                <button id="nav-tab-vault" onclick="switchMainTab('vault')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75">
-                    <i class="fa-solid fa-vault text-[11px]"></i> Cofre
+                <button id="nav-tab-vault" onclick="switchMainTab('vault')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent">
+                    <i class="fa-solid fa-vault text-[11px] opacity-75"></i> Cofre
                 </button>
             </nav>
 
             <!-- Conta & Ações Compactas Desktop -->
-            <div class="hidden lg:flex items-center gap-2">
-                <button onclick="openCommandPalette()" title="Busca Global em todo o LIFEPACS (Ctrl+K)" class="px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800/90 text-xs transition-colors flex items-center gap-2">
-                    <i class="fa-solid fa-magnifying-glass text-cyan-400 text-[11px]"></i>
-                    <span class="hidden xl:inline text-slate-400">Buscar</span>
-                    <kbd class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-400">Ctrl K</kbd>
+            <div class="hidden lg:flex items-center gap-1.5">
+                <button onclick="openCommandPalette()" title="Busca Global em todo o LIFEPACS (Ctrl+K)" class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-slate-400 hover:text-slate-100 border border-white/[0.08] text-xs transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass text-[11px]"></i>
+                    <span class="hidden xl:inline">Buscar</span>
+                    <kbd class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.08] text-slate-400">Ctrl K</kbd>
                 </button>
-                <button id="notif-btn-desktop" onclick="openNotificationsModal()" title="Lembretes & Notificações Locais" aria-label="Lembretes e Notificações" class="relative px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800/90 text-xs transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-bell text-amber-300 text-[11px]"></i>
+                <button id="notif-btn-desktop" onclick="openNotificationsModal()" title="Lembretes & Notificações Locais" aria-label="Lembretes e Notificações" class="relative px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-slate-400 hover:text-slate-100 border border-white/[0.08] text-xs transition-colors flex items-center gap-1.5">
+                    <i class="fa-regular fa-bell text-[11px]"></i>
                     <span id="notif-dot-desktop" class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
                 </button>
-                <button id="pwa-install-btn-desktop" onclick="triggerPwaInstall()" title="Instalar como aplicativo" class="hidden px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-circle-down"></i> Instalar
+                <button id="pwa-install-btn-desktop" onclick="triggerPwaInstall()" title="Instalar como aplicativo" class="hidden px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-slate-100 border border-white/[0.12] text-xs font-medium transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-down text-[11px]"></i> Instalar
                 </button>
-                <button onclick="openAccountModal()" title="Conta e Salvamento Automático na Nuvem" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800/90 text-xs font-medium transition-colors flex items-center gap-2">
+                <button onclick="openAccountModal()" title="Conta, Nuvem & Segurança" class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-slate-200 border border-white/[0.08] text-xs font-medium transition-colors flex items-center gap-2">
                     <span id="cloud-dot-desktop" class="w-2 h-2 rounded-full bg-amber-400"></span>
                     <span id="cloud-status-label">Entrar / Nuvem</span>
                 </button>
@@ -237,7 +290,7 @@
     <!-- ============================================================ -->
     <!-- CONTEÚDO PRINCIPAL                                           -->
     <!-- ============================================================ -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-8 space-y-7">
 
         <!-- ============================================================ -->
         <!-- ABA 0: INÍCIO (BRIEFING, CLIMA, NOTÍCIAS & CULTURA LOCAL)    -->
@@ -273,8 +326,8 @@
                         </h3>
                         <span id="ov-briefing-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">Resumo Instantâneo</span>
                     </div>
-                    <button id="ov-briefing-btn" type="button" onclick="runOverviewAiBriefing()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 text-slate-950 font-bold text-[11.5px] transition-all flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar com IA
+                    <button id="ov-briefing-btn" type="button" onclick="runOverviewAiBriefing()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-[11.5px] transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-[10.5px]"></i> Gerar com IA
                     </button>
                 </div>
                 <div id="ov-briefing-body" class="space-y-2 text-xs text-slate-300"></div>
@@ -351,12 +404,12 @@
                             <p id="ov-news-subtitle" class="text-[11px] text-slate-400">Manchetes atualizadas em português</p>
                         </div>
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <div class="inline-flex flex-wrap rounded-lg bg-slate-950/80 p-0.5 border border-slate-800 gap-0.5">
-                                <button id="ovnews-top" onclick="setOverviewNewsCategory('top')" class="px-2 py-1 rounded text-[10.5px] font-semibold bg-cyan-500 text-slate-950">Principais</button>
-                                <button id="ovnews-economia" onclick="setOverviewNewsCategory('economia')" class="px-2 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Economia</button>
-                                <button id="ovnews-saude" onclick="setOverviewNewsCategory('saude')" class="px-2 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Saúde</button>
-                                <button id="ovnews-tech" onclick="setOverviewNewsCategory('tech')" class="px-2 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Tech</button>
-                                <button id="ovnews-mundo" onclick="setOverviewNewsCategory('mundo')" class="px-2 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Mundo</button>
+                            <div class="inline-flex flex-wrap rounded-lg bg-slate-950/90 p-0.5 border border-white/[0.07] gap-0.5">
+                                <button id="ovnews-top" onclick="setOverviewNewsCategory('top')" class="px-2.5 py-1 rounded-md text-[10.5px] font-semibold bg-white/[0.12] text-white">Principais</button>
+                                <button id="ovnews-economia" onclick="setOverviewNewsCategory('economia')" class="px-2.5 py-1 rounded-md text-[10.5px] font-medium text-slate-400 hover:text-slate-100">Economia</button>
+                                <button id="ovnews-saude" onclick="setOverviewNewsCategory('saude')" class="px-2.5 py-1 rounded-md text-[10.5px] font-medium text-slate-400 hover:text-slate-100">Saúde</button>
+                                <button id="ovnews-tech" onclick="setOverviewNewsCategory('tech')" class="px-2.5 py-1 rounded-md text-[10.5px] font-medium text-slate-400 hover:text-slate-100">Tech</button>
+                                <button id="ovnews-mundo" onclick="setOverviewNewsCategory('mundo')" class="px-2.5 py-1 rounded-md text-[10.5px] font-medium text-slate-400 hover:text-slate-100">Mundo</button>
                             </div>
                             <button id="ov-news-refresh-btn" type="button" onclick="loadOverviewNews(true)" title="Atualizar notícias" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[11px] transition-colors">
                                 <i class="fa-solid fa-rotate text-[10px]"></i>
@@ -384,12 +437,12 @@
                         <p id="ov-culture-subtitle" class="text-[11px] text-slate-400 mt-0.5">Shows, cinema, teatro, exposições, feiras e o que fazer esta semana na sua região</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <div class="inline-flex flex-wrap rounded-lg bg-slate-950/80 p-0.5 border border-slate-800 gap-0.5">
-                            <button id="ovcult-destaques" type="button" onclick="setOverviewCultureCategory('destaques')" class="px-2.5 py-1 rounded text-[10.5px] font-semibold bg-amber-400 text-slate-950">Destaques</button>
-                            <button id="ovcult-shows" type="button" onclick="setOverviewCultureCategory('shows')" class="px-2.5 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Shows &amp; Música</button>
-                            <button id="ovcult-cinema" type="button" onclick="setOverviewCultureCategory('cinema')" class="px-2.5 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Cinema &amp; Teatro</button>
-                            <button id="ovcult-arte" type="button" onclick="setOverviewCultureCategory('arte')" class="px-2.5 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Exposições</button>
-                            <button id="ovcult-gastro" type="button" onclick="setOverviewCultureCategory('gastro')" class="px-2.5 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white">Gastronomia</button>
+                        <div class="inline-flex flex-wrap rounded-lg bg-slate-950/90 p-0.5 border border-white/[0.07] gap-0.5">
+                            <button id="ovcult-destaques" type="button" onclick="setOverviewCultureCategory('destaques')" class="px-2.5 py-1 rounded-md text-[10.5px] font-semibold bg-white/[0.12] text-white">Destaques</button>
+                            <button id="ovcult-shows" type="button" onclick="setOverviewCultureCategory('shows')" class="px-2.5 py-1 rounded-md text-[10.5px] font-medium text-slate-400 hover:text-slate-100">Shows &amp; Música</button>
+                            <button id="ovcult-cinema" type="button" onclick="setOverviewCultureCategory('cinema')" class="px-2.5 py-1 rounded-md text-[10.5px] font-medium text-slate-400 hover:text-slate-100">Cinema &amp; Teatro</button>
+                            <button id="ovcult-arte" type="button" onclick="setOverviewCultureCategory('arte')" class="px-2.5 py-1 rounded-md text-[10.5px] font-medium text-slate-400 hover:text-slate-100">Exposições</button>
+                            <button id="ovcult-gastro" type="button" onclick="setOverviewCultureCategory('gastro')" class="px-2.5 py-1 rounded-md text-[10.5px] font-medium text-slate-400 hover:text-slate-100">Gastronomia</button>
                         </div>
                         <button id="ov-culture-ai-btn" type="button" onclick="curateLocalCultureWithAi()" title="Pedir à IA os 3 melhores programas desta semana cruzando com a previsão do tempo" class="px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/35 text-[11px] font-semibold flex items-center gap-1 transition-colors">
                             <i class="fa-solid fa-wand-magic-sparkles text-violet-400 text-[10px]"></i> Curadoria IA
@@ -459,7 +512,7 @@
                         <p id="agenda-ics-status" class="text-[11px] text-slate-400">Blocos horários do dia sincronizados automaticamente com seu trabalho e Google Agenda</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button id="agenda-gcal-sync-btn" onclick="syncGoogleCalendarNow(false)" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm">
+                        <button id="agenda-gcal-sync-btn" onclick="syncGoogleCalendarNow(false)" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-xs transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-rotate"></i> Sincronizar Google Agenda
                         </button>
                         <button onclick="openGcalSyncModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5">
@@ -520,7 +573,7 @@
                         <p class="text-[11px] text-slate-400">Analisa sua agenda, trabalho, tarefas, saúde e cofre para montar seu checklist e sugerir ajustes personalizados</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button id="ai-run-btn" onclick="runAgendaAiAgent()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm shadow-violet-500/20">
+                        <button id="ai-run-btn" onclick="runAgendaAiAgent()" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-xs transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-bolt"></i> Gerar Sugestões & Checklist
                         </button>
                         <button onclick="openAiAgentModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5">
@@ -862,7 +915,7 @@
 
                         <form onsubmit="runStudyAiAgent(event)" class="flex items-center gap-2">
                             <input id="study-ai-prompt" type="text" placeholder="Digite um tema, dúvida ou deixe vazio para usar sua trilha/artigo atual..." class="flex-1 min-w-0 bg-slate-950/80 text-xs text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-violet-500 placeholder-slate-500">
-                            <button id="study-ai-run-btn" type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shrink-0">
+                            <button id="study-ai-run-btn" type="submit" class="px-4 py-2.5 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-xs transition-colors flex items-center gap-1.5 shrink-0">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar
                             </button>
                         </form>
@@ -1062,7 +1115,7 @@
                         </div>
                     </div>
 
-                    <button type="button" onclick="sendWorkAporteToInvestments()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-500 to-emerald-500 hover:from-violet-400 hover:to-emerald-400 text-slate-950 font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-sm">
+                    <button type="button" onclick="sendWorkAporteToInvestments()" class="w-full py-2.5 px-4 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-xs transition-colors flex items-center justify-center gap-2">
                         <i class="fa-solid fa-paper-plane"></i> Enviar para Simulador de Aportes (Investimentos)
                     </button>
                 </section>
@@ -1321,7 +1374,7 @@
                         <p id="inv-aporte-impact-label" class="text-xs text-slate-400">Defina suas metas por classe e simule seu aporte para ver a distribuição e o ganho de renda passiva</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button id="btn-ai-suggest-targets" type="button" onclick="suggestIdealTargetsWithAi()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm">
+                        <button id="btn-ai-suggest-targets" type="button" onclick="suggestIdealTargetsWithAi()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-xs transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-wand-magic-sparkles"></i> Sugerir Metas (IA)
                         </button>
                         <span id="inv-target-sum-badge" class="px-2.5 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] font-mono text-emerald-400">
@@ -1365,7 +1418,7 @@
                             <option value="crescimento">Foco: Crescimento / Desconto</option>
                             <option value="defensivo">Foco: Defensivo / Caixa</option>
                         </select>
-                        <button id="inv-ai-run-btn" onclick="runInvestmentAiAgent()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 hover:from-cyan-300 hover:to-violet-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm shadow-cyan-500/20">
+                        <button id="inv-ai-run-btn" onclick="runInvestmentAiAgent()" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-xs transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-wand-magic-sparkles"></i> Analisar & Sugerir Aporte
                         </button>
                         <button onclick="openAiAgentModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5">
@@ -1714,7 +1767,7 @@
                         <p id="health-sync-status" class="text-[11px] text-slate-400">Importe arquivos do Samsung Health, Health Connect / Google Fit ou Apple Health, ou registre suas medidas abaixo</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button id="health-sync-now-btn" onclick="syncHealthNow(false)" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm">
+                        <button id="health-sync-now-btn" onclick="syncHealthNow(false)" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-xs transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-rotate"></i> Sincronizar Agora
                         </button>
                         <button onclick="openHealthExportHelpModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5">
@@ -1834,7 +1887,7 @@
                         <option value="ar_livre">Local: Corrida / Ao Ar Livre</option>
                     </select>
                     <input id="health-ai-prompt" type="text" placeholder="Pedido específico (opc., ex: treino 40 min costas/core, sem impacto joelho)..." class="sm:col-span-4 bg-slate-950/80 text-xs text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 placeholder-slate-500">
-                    <button id="health-ai-run-btn" type="submit" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+                    <button id="health-ai-run-btn" type="submit" class="sm:col-span-2 px-3 py-2.5 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-wand-magic-sparkles"></i> Sugerir Treino
                     </button>
                 </form>
@@ -2188,7 +2241,7 @@
                     <form onsubmit="handleVaultUnlockSubmit(event)" class="space-y-3">
                         <input id="vault-unlock-pin-input" type="password" minlength="4" maxlength="12" autocomplete="off" spellcheck="false" placeholder="••••••" required class="w-52 mx-auto block text-center tracking-[0.28em] text-lg font-mono font-bold bg-slate-950 text-white px-4 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400">
                         <p id="vault-unlock-error" class="hidden text-xs text-rose-400 font-medium">PIN/senha incorreto. Tente novamente.</p>
-                        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-bold text-xs transition-all flex items-center justify-center gap-2">
+                        <button type="submit" class="w-full py-2.5 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-xs transition-colors flex items-center justify-center gap-2">
                             <i class="fa-solid fa-unlock-keyhole"></i> Desbloquear Cofre
                         </button>
                     </form>
@@ -2682,7 +2735,7 @@
                         <span class="text-xs text-slate-200">Sincronizar automaticamente com o Google Agenda sempre que abrir o LIFEPACS</span>
                     </label>
                     <div class="flex flex-wrap items-center gap-2 pt-1">
-                        <button type="button" onclick="saveAndSyncGoogleCalendar()" class="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 font-bold text-xs flex items-center gap-1.5">
+                        <button type="button" onclick="saveAndSyncGoogleCalendar()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition-colors">
                             <i class="fa-solid fa-rotate"></i> Salvar &amp; Sincronizar Agora
                         </button>
                         <button type="button" onclick="saveGcalSyncSettingsOnly()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">
@@ -3871,10 +3924,10 @@
                 if (!view || !btn) return;
                 if (t === tabId) {
                     view.classList.remove('hidden');
-                    btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 shadow-sm shadow-cyan-500/25';
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap bg-white/[0.11] text-white border border-white/[0.10] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]';
                 } else {
                     view.classList.add('hidden');
-                    btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/75';
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent';
                 }
             });
 
@@ -4001,15 +4054,15 @@
                 const btn = document.getElementById(`ovnews-${cat}`);
                 if (!btn) return;
                 btn.className = cat === ov.newsCategory
-                    ? 'px-2 py-1 rounded text-[10.5px] font-semibold bg-cyan-500 text-slate-950'
-                    : 'px-2 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white';
+                    ? 'px-2.5 py-1 rounded-md text-[10.5px] font-semibold bg-white/[0.12] text-white'
+                    : 'px-2.5 py-1 rounded-md text-[10.5px] font-medium text-slate-400 hover:text-slate-100';
             });
             ['destaques', 'shows', 'cinema', 'arte', 'gastro'].forEach(cat => {
                 const btn = document.getElementById(`ovcult-${cat}`);
                 if (!btn) return;
                 btn.className = cat === ov.cultureCategory
-                    ? 'px-2.5 py-1 rounded text-[10.5px] font-semibold bg-amber-400 text-slate-950'
-                    : 'px-2.5 py-1 rounded text-[10.5px] font-semibold text-slate-400 hover:text-white';
+                    ? 'px-2.5 py-1 rounded-md text-[10.5px] font-semibold bg-white/[0.12] text-white'
+                    : 'px-2.5 py-1 rounded-md text-[10.5px] font-medium text-slate-400 hover:text-slate-100';
             });
             renderOverviewBriefingCard();
         }
@@ -8641,7 +8694,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                         plugins: { legend: { position: 'top', labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 } }, tooltip: currencyTooltip },
                         scales: {
                             x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
-                            y: { stacked: true, ticks: { color: '#94a3b8', font: { size: 11 }, callback: fmtCurrencyTick }, grid: { color: 'rgba(51,65,85,0.35)' } }
+                            y: { stacked: true, ticks: { color: '#94a3b8', font: { size: 11 }, callback: fmtCurrencyTick }, grid: { color: 'rgba(255,255,255,0.06)' } }
                         }
                     }
                 });
@@ -8681,7 +8734,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                         plugins: { legend: { position: 'top', labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 } }, tooltip: currencyTooltip },
                         scales: {
                             x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
-                            y: { ticks: { color: '#94a3b8', font: { size: 11 }, callback: fmtCurrencyTick }, grid: { color: 'rgba(51,65,85,0.35)' } }
+                            y: { ticks: { color: '#94a3b8', font: { size: 11 }, callback: fmtCurrencyTick }, grid: { color: 'rgba(255,255,255,0.06)' } }
                         }
                     }
                 });
@@ -8706,7 +8759,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                         plugins: { legend: { display: false } },
                         scales: {
                             x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
-                            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(51,65,85,0.35)' } }
+                            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.06)' } }
                         }
                     }
                 });
@@ -8731,7 +8784,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                         plugins: { legend: { display: false }, tooltip: currencyTooltip },
                         scales: {
                             x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
-                            y: { ticks: { color: '#94a3b8', font: { size: 11 }, callback: fmtCurrencyTick }, grid: { color: 'rgba(51,65,85,0.35)' } }
+                            y: { ticks: { color: '#94a3b8', font: { size: 11 }, callback: fmtCurrencyTick }, grid: { color: 'rgba(255,255,255,0.06)' } }
                         }
                     }
                 });
@@ -8770,7 +8823,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                             tooltip: { callbacks: { label: (ctx) => `Média: ${formatBRL(ctx.parsed.x)}` } }
                         },
                         scales: {
-                            x: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: fmtCurrencyTick }, grid: { color: 'rgba(51,65,85,0.3)' } },
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: fmtCurrencyTick }, grid: { color: 'rgba(255,255,255,0.05)' } },
                             y: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } }
                         }
                     }
@@ -10331,7 +10384,7 @@ ${JSON.stringify(payload)}`;
                             tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.x >= 0 ? '+' : ''}${formatBRL(ctx.parsed.x)}` } }
                         },
                         scales: {
-                            x: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: fmtBRLTick }, grid: { color: 'rgba(51,65,85,0.35)' } },
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: fmtBRLTick }, grid: { color: 'rgba(255,255,255,0.06)' } },
                             y: { ticks: { color: '#cbd5e1', font: { size: 10.5 } }, grid: { display: false } }
                         }
                     }
@@ -10360,7 +10413,7 @@ ${JSON.stringify(payload)}`;
                         },
                         scales: {
                             x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
-                            y: { max: 100, ticks: { color: '#94a3b8', callback: (v) => v + '%' }, grid: { color: 'rgba(51,65,85,0.4)' } }
+                            y: { max: 100, ticks: { color: '#94a3b8', callback: (v) => v + '%' }, grid: { color: 'rgba(255,255,255,0.06)' } }
                         }
                     }
                 });
@@ -10424,7 +10477,7 @@ ${JSON.stringify(payload)}`;
                         },
                         scales: {
                             x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
-                            y: { ticks: { color: '#94a3b8', callback: fmtBRLTick }, grid: { color: 'rgba(51,65,85,0.4)' } }
+                            y: { ticks: { color: '#94a3b8', callback: fmtBRLTick }, grid: { color: 'rgba(255,255,255,0.06)' } }
                         }
                     }
                 });
@@ -10460,7 +10513,7 @@ ${JSON.stringify(payload)}`;
                         },
                         scales: {
                             x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
-                            y: { ticks: { color: '#94a3b8', callback: fmtBRLTick }, grid: { color: 'rgba(51,65,85,0.4)' } }
+                            y: { ticks: { color: '#94a3b8', callback: fmtBRLTick }, grid: { color: 'rgba(255,255,255,0.06)' } }
                         }
                     }
                 });
@@ -10543,7 +10596,7 @@ ${JSON.stringify(payload)}`;
                         },
                         scales: {
                             x: { ticks: { color: '#94a3b8', maxTicksLimit: 8, font: { size: 10 } }, grid: { display: false } },
-                            y: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: fmtBRLTick }, grid: { color: 'rgba(51,65,85,0.4)' } }
+                            y: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: fmtBRLTick }, grid: { color: 'rgba(255,255,255,0.06)' } }
                         }
                     }
                 });
@@ -11160,7 +11213,7 @@ ${JSON.stringify(payload)}`;
                         x: { ticks: { color: '#94a3b8', maxTicksLimit: 10, font: { size: 10 } }, grid: { display: false } },
                         y: {
                             ticks: { color: '#94a3b8', font: { size: 10 }, callback: v => `${v >= 0 ? '+' : ''}${Number(v).toFixed(1)}%` },
-                            grid: { color: 'rgba(51,65,85,0.35)' }
+                            grid: { color: 'rgba(255,255,255,0.06)' }
                         }
                     }
                 }
@@ -11616,7 +11669,7 @@ ${JSON.stringify(payload)}`;
                             tooltip: { callbacks: { label: (ctx) => `${formatBRL(ctx.parsed.x)}/mês` } }
                         },
                         scales: {
-                            x: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: fmtBRLTick }, grid: { color: 'rgba(51,65,85,0.35)' } },
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: fmtBRLTick }, grid: { color: 'rgba(255,255,255,0.06)' } },
                             y: { ticks: { color: '#cbd5e1', font: { size: 10.5 } }, grid: { display: false } }
                         }
                     }
@@ -11653,7 +11706,7 @@ ${JSON.stringify(payload)}`;
                         },
                         scales: {
                             x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
-                            y: { ticks: { color: '#94a3b8', font: { size: 11 }, callback: fmtBRLTick }, grid: { color: 'rgba(51,65,85,0.4)' } }
+                            y: { ticks: { color: '#94a3b8', font: { size: 11 }, callback: fmtBRLTick }, grid: { color: 'rgba(255,255,255,0.06)' } }
                         }
                     }
                 });
@@ -13365,7 +13418,7 @@ function jsonOut(obj) {
                     options: {
                         responsive: true, maintainAspectRatio: false,
                         plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10.5 }, boxWidth: 10 } } },
-                        scales: { x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.35)' } } }
+                        scales: { x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } } }
                     }
                 });
             } else if (currentHealthChartMode === 'cardio') {
@@ -13384,7 +13437,7 @@ function jsonOut(obj) {
                         plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10.5 }, boxWidth: 10 } } },
                         scales: {
                             x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
-                            y: { position: 'left', ticks: { color: '#fb7185', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.35)' } },
+                            y: { position: 'left', ticks: { color: '#fb7185', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } },
                             y1: { position: 'right', ticks: { color: '#38bdf8', font: { size: 10 } }, grid: { drawOnChartArea: false } }
                         }
                     }
@@ -13405,7 +13458,7 @@ function jsonOut(obj) {
                         plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10.5 }, boxWidth: 10 } } },
                         scales: {
                             x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
-                            y: { position: 'left', ticks: { color: '#c4b5fd', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.35)' } },
+                            y: { position: 'left', ticks: { color: '#c4b5fd', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } },
                             y1: { position: 'right', ticks: { color: '#34d399', font: { size: 10 } }, grid: { drawOnChartArea: false } }
                         }
                     }
@@ -13426,7 +13479,7 @@ function jsonOut(obj) {
                         plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10.5 }, boxWidth: 10 } } },
                         scales: {
                             x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
-                            y: { position: 'left', ticks: { color: '#67e8f9', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.35)' } },
+                            y: { position: 'left', ticks: { color: '#67e8f9', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } },
                             y1: { position: 'right', ticks: { color: '#34d399', font: { size: 10 } }, grid: { drawOnChartArea: false } }
                         }
                     }
@@ -14317,7 +14370,7 @@ ${JSON.stringify(ctx)}`;
                     plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10.5 }, boxWidth: 10 } } },
                     scales: {
                         x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
-                        y: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: v => `${v} kg` }, grid: { color: 'rgba(51,65,85,0.35)' } }
+                        y: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: v => `${v} kg` }, grid: { color: 'rgba(255,255,255,0.06)' } }
                     }
                 }
             });
@@ -14598,7 +14651,7 @@ ${JSON.stringify(ctx)}`;
                     plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10.5 }, boxWidth: 10 } } },
                     scales: {
                         x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
-                        y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.35)' } }
+                        y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } }
                     }
                 }
             });
@@ -16835,6 +16888,18 @@ service cloud.firestore {
 
             if (typeof Chart !== 'undefined' && Chart.defaults) {
                 Chart.defaults.animation = { duration: 200 };
+                Chart.defaults.color = '#a1a1aa';
+                Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.06)';
+                Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+                if (Chart.defaults.plugins?.tooltip) {
+                    Chart.defaults.plugins.tooltip.backgroundColor = '#141418';
+                    Chart.defaults.plugins.tooltip.titleColor = '#f4f4f5';
+                    Chart.defaults.plugins.tooltip.bodyColor = '#d4d4d8';
+                    Chart.defaults.plugins.tooltip.borderColor = 'rgba(255, 255, 255, 0.12)';
+                    Chart.defaults.plugins.tooltip.borderWidth = 1;
+                    Chart.defaults.plugins.tooltip.padding = 10;
+                    Chart.defaults.plugins.tooltip.cornerRadius = 10;
+                }
             }
 
             syncScheduleForToday(false);
