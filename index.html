@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=39">
+    <link rel="manifest" href="./manifest.webmanifest?v=40">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -173,6 +173,27 @@
         .breathing-active {
             animation: breatheCircle 8s ease-in-out infinite;
         }
+        /* Modo Privacidade Global (Ctrl+Shift+P): desfoca valores monetários; passe o mouse para espiar */
+        body.privacy-mode :is(#work-kpi-total, #work-kpi-paid, #work-kpi-pending, #work-kpi-goal-val, #work-cf-net, #work-cf-aporte-val, #work-exp-total-badge,
+            #work-bridge-suggested, #work-bridge-invested, #work-exp-total, #work-net-paid, #work-net-projected, #work-savings-badge,
+            #inv-kpi-total, #inv-kpi-cost, #inv-kpi-pnl, #inv-kpi-div-month, #inv-kpi-div-year, #inv-div-total-badge,
+            #work-table-body td:nth-child(5), #inv-table-body td:nth-child(4), #inv-table-body td:nth-child(5), #inv-table-body td:nth-child(8), #inv-table-body td:nth-child(9)) {
+            filter: blur(7px);
+            user-select: none;
+            transition: filter 150ms ease;
+        }
+        body.privacy-mode :is(#work-kpi-total, #work-kpi-paid, #work-kpi-pending, #work-kpi-goal-val, #work-cf-net, #work-cf-aporte-val, #work-exp-total-badge,
+            #work-bridge-suggested, #work-bridge-invested, #work-exp-total, #work-net-paid, #work-net-projected, #work-savings-badge,
+            #inv-kpi-total, #inv-kpi-cost, #inv-kpi-pnl, #inv-kpi-div-month, #inv-kpi-div-year, #inv-div-total-badge,
+            #work-table-body td:nth-child(5), #inv-table-body td:nth-child(4), #inv-table-body td:nth-child(5), #inv-table-body td:nth-child(8), #inv-table-body td:nth-child(9)):hover {
+            filter: blur(0);
+        }
+        #privacy-toggle-desktop[aria-pressed="true"],
+        #privacy-toggle-mobile[aria-pressed="true"] {
+            background-color: rgba(255, 255, 255, 0.10);
+            color: #f4f4f5;
+            border-color: rgba(255, 255, 255, 0.16);
+        }
     </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-white/20 selection:text-white overflow-x-hidden">
@@ -238,6 +259,9 @@
                         <i class="fa-regular fa-bell text-slate-300"></i>
                         <span id="notif-dot-mobile" class="w-1.5 h-1.5 rounded-full bg-slate-600 absolute top-1.5 right-1.5"></span>
                     </button>
+                    <button id="privacy-toggle-mobile" type="button" onclick="toggleGlobalPrivacyMode()" title="Modo Privacidade (Ctrl+Shift+P)" aria-label="Alternar Modo Privacidade" aria-pressed="false" class="px-2.5 py-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-slate-300 border border-white/[0.08] text-xs flex items-center transition-colors">
+                        <i class="fa-solid fa-eye text-slate-300"></i>
+                    </button>
                     <button id="pwa-install-btn-mobile" onclick="triggerPwaInstall()" title="Instalar App" class="hidden px-2.5 py-2 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-slate-100 border border-white/[0.12] text-xs flex items-center gap-1.5 transition-colors">
                         <i class="fa-solid fa-mobile-screen-button"></i>
                     </button>
@@ -283,6 +307,9 @@
                 <button id="notif-btn-desktop" onclick="openNotificationsModal()" title="Lembretes & Notificações Locais" aria-label="Lembretes e Notificações" class="relative px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-slate-400 hover:text-slate-100 border border-white/[0.08] text-xs transition-colors flex items-center gap-1.5 shrink-0">
                     <i class="fa-regular fa-bell text-[11px]"></i>
                     <span id="notif-dot-desktop" class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+                </button>
+                <button id="privacy-toggle-desktop" type="button" onclick="toggleGlobalPrivacyMode()" title="Modo Privacidade: desfoca valores (Ctrl+Shift+P)" aria-label="Alternar Modo Privacidade" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-slate-400 hover:text-slate-100 border border-white/[0.08] text-xs transition-colors flex items-center shrink-0">
+                    <i class="fa-solid fa-eye text-[11px]"></i>
                 </button>
                 <button id="pwa-install-btn-desktop" onclick="triggerPwaInstall()" title="Instalar como aplicativo" class="hidden px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-slate-100 border border-white/[0.12] text-xs font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0">
                     <i class="fa-solid fa-circle-down text-[11px]"></i> Instalar
@@ -1040,7 +1067,16 @@
         <!-- ABA 2: SERVIÇOS & PLANTÕES                                   -->
         <!-- ============================================================ -->
         <div id="view-work" class="hidden space-y-6">
-            <!-- KPIs Financeiros dos Serviços (focados no mês atual + Meta Mensal) -->
+            <!-- Seletor rápido de mês dos KPIs -->
+            <div class="flex items-center justify-between gap-2 -mb-2">
+                <div class="inline-flex items-center gap-1 p-0.5 rounded-lg bg-white/[0.03] border border-white/[0.08]">
+                    <button id="work-kpi-month-prev" type="button" onclick="shiftWorkKpiMonth(-1)" title="Mês anterior" aria-label="Mês anterior" class="px-2 py-1 rounded-md text-slate-400 hover:text-slate-100 hover:bg-white/[0.07] text-[11px] transition-colors"><i class="fa-solid fa-chevron-left"></i></button>
+                    <span id="work-kpi-month-label" class="px-2 text-[11px] font-mono font-semibold text-slate-200 min-w-[58px] text-center">MÊS</span>
+                    <button id="work-kpi-month-next" type="button" onclick="shiftWorkKpiMonth(1)" title="Próximo mês" aria-label="Próximo mês" class="px-2 py-1 rounded-md text-slate-400 hover:text-slate-100 hover:bg-white/[0.07] text-[11px] transition-colors"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                <button id="work-kpi-month-today" type="button" onclick="resetWorkKpiMonthToCurrent()" class="hidden px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-slate-400 hover:text-slate-100 border border-white/[0.08] text-[11px] transition-colors"><i class="fa-solid fa-rotate-left mr-1"></i> Mês atual</button>
+            </div>
+            <!-- KPIs Financeiros dos Serviços (mês selecionado, padrão = atual + Meta Mensal) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div class="glass-card rounded-2xl p-4">
                     <div class="flex items-center justify-between gap-1">
@@ -1256,7 +1292,7 @@
                         <p id="work-filtered-summary" class="text-[11px] text-slate-400 mt-0.5">Exibindo 0 lançamentos</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <input id="work-filter-search" type="text" oninput="renderWorkTable()" placeholder="Buscar local ou obs..." class="bg-slate-950 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500 w-36 sm:w-44">
+                        <input id="work-filter-search" type="text" oninput="debouncedRenderWorkTable()" placeholder="Buscar local ou obs..." class="bg-slate-950 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500 w-36 sm:w-44">
                         <select id="work-filter-comp" onchange="renderWorkTable()" class="bg-slate-950 text-xs text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-800">
                             <option value="ALL">Todas Referências</option>
                         </select>
@@ -1273,6 +1309,7 @@
                             <i class="fa-solid fa-check-double mr-1"></i> Quitar filtrados
                         </button>
                         <button onclick="resetWorkFilters()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs text-slate-400 border border-slate-800">Limpar</button>
+                        <button onclick="exportWorkServicesCSV()" title="Exportar os lançamentos filtrados em CSV (Excel PT-BR)" class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-xs text-slate-300 border border-white/[0.08] transition-colors"><i class="fa-solid fa-file-csv mr-1"></i> Exportar CSV</button>
                     </div>
                 </div>
 
@@ -2317,7 +2354,7 @@
                 <div class="flex items-center gap-2">
                     <div class="relative flex-1 lg:w-64">
                         <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input id="vault-search-input" type="text" oninput="renderVaultAll()" placeholder="Buscar no cofre..." class="w-full bg-slate-950/80 text-xs text-white pl-8 pr-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
+                        <input id="vault-search-input" type="text" oninput="debouncedRenderVaultAll()" placeholder="Buscar no cofre..." class="w-full bg-slate-950/80 text-xs text-white pl-8 pr-3 py-2 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
                     </div>
                     <button id="vault-privacy-btn" onclick="toggleVaultPrivacy()" title="Ocultar ou mostrar dados sensíveis na tela" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
                         <i id="vault-privacy-icon" class="fa-solid fa-eye-slash text-cyan-400"></i>
@@ -3052,7 +3089,7 @@
         <div class="glass-card w-full max-w-2xl rounded-2xl border-cyan-500/35 shadow-2xl overflow-hidden flex flex-col max-h-[76vh]">
             <div class="flex items-center gap-3 px-4 py-3.5 border-b border-slate-800/90 bg-slate-950/70">
                 <i class="fa-solid fa-magnifying-glass text-cyan-400 text-sm shrink-0"></i>
-                <input id="cmd-palette-input" type="text" autocomplete="off" placeholder="Buscar tarefas, eventos, ativos, finanças, treinos, flashcards, Cofre ou ações..." oninput="renderCommandPaletteResults()" onkeydown="handleCommandPaletteKeydown(event)" class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none">
+                <input id="cmd-palette-input" type="text" autocomplete="off" placeholder="Buscar tarefas, eventos, ativos, finanças, treinos, flashcards, Cofre ou ações..." oninput="debouncedRenderCommandPalette()" onkeydown="handleCommandPaletteKeydown(event)" class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none">
                 <span id="cmd-palette-count" class="text-[10.5px] font-mono text-slate-500 shrink-0">0</span>
                 <button type="button" onclick="closeCommandPalette()" class="text-slate-400 hover:text-white px-1.5 py-0.5 rounded-lg hover:bg-slate-800 text-xs">
                     <kbd class="font-mono text-[10px]">Esc</kbd>
@@ -3753,6 +3790,42 @@
             return `${months[now.getMonth()]}/${String(now.getFullYear()).slice(-2)}`;
         }
 
+        // Debounce simples (com cancel/flush) para campos de busca que re-renderizam listas grandes
+        function debounce(fn, waitMs = 160) {
+            let timer = null;
+            let lastArgs = null;
+            let lastThis = null;
+            const run = () => {
+                timer = null;
+                const args = lastArgs || [];
+                lastArgs = null;
+                return fn.apply(lastThis, args);
+            };
+            const debounced = function (...args) {
+                lastArgs = args;
+                lastThis = this;
+                clearTimeout(timer);
+                timer = setTimeout(run, waitMs);
+            };
+            debounced.cancel = () => { clearTimeout(timer); timer = null; lastArgs = null; };
+            debounced.flush = () => { if (timer !== null) { clearTimeout(timer); return run(); } };
+            return debounced;
+        }
+        window.debounce = debounce;
+        window.debouncedRenderWorkTable = debounce(() => renderWorkTable(), 160);
+        window.debouncedRenderVaultAll = debounce(() => renderVaultAll(), 160);
+        window.debouncedRenderCommandPalette = debounce(() => renderCommandPaletteResults(), 160);
+
+        // Célula CSV segura: neutraliza injeção de fórmulas (=, +, -, @, TAB, CR), escapa aspas e usa aspas duplas sempre
+        function csvSafeCell(val) {
+            if (typeof val === 'number') {
+                return `"${Number.isFinite(val) ? String(val).replace('.', ',') : ''}"`;
+            }
+            let s = (val === null || val === undefined) ? '' : String(val);
+            if (/^[=+\-@\t\r]/.test(s) || /^[=+\-@]/.test(s.trim())) s = `'${s}`;
+            return `"${s.replace(/"/g, '""')}"`;
+        }
+
         let clipboardAutoClearTimer = null;
         function copyTextSafe(text, successMsg = 'Copiado para a área de transferência!', sensitiveAutoClear = false) {
             const val = String(text || '');
@@ -3812,7 +3885,7 @@
             document.getElementById('confirm-modal').classList.add('hidden');
         }
 
-        function showToast(message, type = 'info', duration = 4200) {
+        function showToast(message, type = 'info', duration = 4200, action = null) {
             try {
                 let container = document.getElementById('toast-container');
                 if (!container) {
@@ -3842,10 +3915,29 @@
                 };
                 const st = styles[type] || styles.info;
 
+                const hasAction = Boolean(action && action.label && typeof action.onClick === 'function');
                 const el = document.createElement('div');
                 el.className = `pointer-events-auto max-w-sm px-3.5 py-2.5 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-medium flex items-start gap-2.5 transition-all duration-300 cursor-pointer ${st.wrap}`;
-                el.innerHTML = `<i class="fa-solid ${st.icon} mt-0.5 shrink-0"></i><span class="leading-snug">${escapeHtml(message)}</span>`;
+                el.innerHTML = `<i class="fa-solid ${st.icon} mt-0.5 shrink-0"></i><span class="leading-snug">${escapeHtml(message)}</span>` +
+                    (hasAction ? `<button type="button" data-toast-action="1" class="ml-1 shrink-0 px-2 py-0.5 rounded-md bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.12] text-[11px] font-semibold text-white transition-colors">${escapeHtml(action.label)}</button>` : '');
                 el.onclick = () => el.remove();
+                if (hasAction) {
+                    const actionBtn = el.querySelector('[data-toast-action]');
+                    if (actionBtn) {
+                        let actionFired = false;
+                        actionBtn.onclick = (ev) => {
+                            if (ev) {
+                                if (typeof ev.stopPropagation === 'function') ev.stopPropagation();
+                                if (typeof ev.preventDefault === 'function') ev.preventDefault();
+                            }
+                            if (actionFired) return;
+                            actionFired = true;
+                            actionBtn.disabled = true;
+                            try { action.onClick(); } catch (err) { console.warn('Toast action error:', err); }
+                            el.remove();
+                        };
+                    }
+                }
 
                 while (container.children.length >= 4) {
                     container.firstChild.remove();
@@ -3862,6 +3954,90 @@
             }
         }
         window.showToast = showToast;
+
+        // Desfazer exclusão: janela de 6s; onCommitExpire só roda se o usuário NÃO desfizer
+        const pendingUndoCommits = new Set();
+        function scheduleUndoableAction(message, restoreFn, onCommitExpire = null, durationMs = 6000) {
+            let settled = false;
+            let timer = null;
+            const commit = () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                pendingUndoCommits.delete(commit);
+                if (typeof onCommitExpire === 'function') {
+                    try { onCommitExpire(); } catch (err) { console.warn('Commit pós-desfazer falhou:', err); }
+                }
+            };
+            const undo = () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                pendingUndoCommits.delete(commit);
+                try { restoreFn(); } catch (err) { console.warn('Desfazer falhou:', err); }
+            };
+            timer = setTimeout(commit, durationMs);
+            pendingUndoCommits.add(commit);
+            showToast(message, 'info', durationMs, { label: 'Desfazer', onClick: undo });
+            return { undo, commit };
+        }
+        window.scheduleUndoableAction = scheduleUndoableAction;
+        // Ao sair da página, efetiva limpezas pendentes (ex.: anexos locais do Cofre)
+        window.addEventListener('pagehide', () => {
+            Array.from(pendingUndoCommits).forEach(c => c());
+        });
+
+        // Remove item de uma lista por id com opção de desfazer (restaura na posição original)
+        function removeWithUndo(getArray, id, message, opts = {}) {
+            const arr = getArray();
+            if (!Array.isArray(arr)) return false;
+            const idx = arr.findIndex(x => x && x.id === id);
+            if (idx < 0) return false;
+            const removed = arr.splice(idx, 1)[0];
+            const extra = typeof opts.snapshot === 'function' ? opts.snapshot(removed) : null;
+            if (typeof opts.afterRemove === 'function') opts.afterRemove(removed);
+            if (typeof opts.refresh === 'function') opts.refresh();
+            scheduleSaveState();
+            scheduleUndoableAction(message, () => {
+                const cur = getArray();
+                if (!Array.isArray(cur) || cur.some(x => x && x.id === removed.id)) return;
+                cur.splice(Math.min(idx, cur.length), 0, removed);
+                if (typeof opts.restoreExtra === 'function') opts.restoreExtra(removed, extra);
+                if (typeof opts.refresh === 'function') opts.refresh();
+                scheduleSaveState();
+                showToast('Item restaurado.', 'success', 2600);
+            }, typeof opts.onCommit === 'function' ? () => opts.onCommit(removed, extra) : null);
+            return true;
+        }
+
+        // Modo Privacidade Global (Ctrl+Shift+P): desfoca valores monetários e sincroniza o Cofre
+        const PRIVACY_MODE_STORAGE_KEY = 'lifepacs_privacy_mode_v1';
+        let globalPrivacyMode = false;
+        function toggleGlobalPrivacyMode(forceState, silent = false) {
+            const next = typeof forceState === 'boolean' ? forceState : !globalPrivacyMode;
+            globalPrivacyMode = next;
+            if (document.body && document.body.classList) document.body.classList.toggle('privacy-mode', next);
+            try { sessionStorage.setItem(PRIVACY_MODE_STORAGE_KEY, next ? '1' : '0'); } catch (e) {}
+            ['desktop', 'mobile'].forEach(kind => {
+                const btn = document.getElementById(`privacy-toggle-${kind}`);
+                if (!btn) return;
+                if (typeof btn.setAttribute === 'function') btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+                btn.title = next ? 'Modo Privacidade ATIVO: clique para mostrar valores (Ctrl+Shift+P)' : 'Modo Privacidade: desfoca valores (Ctrl+Shift+P)';
+                const icon = btn.querySelector ? btn.querySelector('i') : null;
+                if (icon) icon.className = next ? 'fa-solid fa-eye-slash text-[11px]' : 'fa-solid fa-eye text-[11px]';
+            });
+            vaultPrivacyHidden = next;
+            if (typeof syncVaultPrivacyButtonUi === 'function') syncVaultPrivacyButtonUi();
+            if (isTabVisible('vault')) renderVaultAll();
+            if (!silent) showToast(next ? 'Modo Privacidade ativado: valores desfocados (passe o mouse para espiar).' : 'Modo Privacidade desativado.', 'info', 2600);
+            return next;
+        }
+        window.toggleGlobalPrivacyMode = toggleGlobalPrivacyMode;
+        function restoreGlobalPrivacyMode() {
+            let saved = null;
+            try { saved = sessionStorage.getItem(PRIVACY_MODE_STORAGE_KEY); } catch (e) {}
+            if (saved === '1') toggleGlobalPrivacyMode(true, true);
+        }
 
         function playAlertBeep() {
             if (!soundEnabled) return;
@@ -3977,7 +4153,7 @@
         }
 
         function renderOverview() {
-            if (isBatchRendering) return;
+            if (isBatchRendering || !isTabVisible('overview')) return;
             const now = new Date();
             const hour = now.getHours();
             const greeting = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
@@ -5095,9 +5271,9 @@ Manchetes locais desta semana: ${JSON.stringify(headlines)}`;
         }
 
         function deleteScheduleItem(id) {
-            appState.schedule = appState.schedule.filter(s => s.id !== id);
-            renderSchedule();
-            scheduleSaveState();
+            removeWithUndo(() => appState.schedule, id, 'Bloco da agenda removido.', {
+                refresh: () => { renderSchedule(); renderOverview(); }
+            });
         }
 
         function resetSmartSchedule() {
@@ -6015,9 +6191,9 @@ function doGet(e) {
         }
 
         function deleteTask(id) {
-            appState.tasks = appState.tasks.filter(item => item.id !== id);
-            renderTasks();
-            scheduleSaveState();
+            removeWithUndo(() => appState.tasks, id, 'Tarefa removida.', {
+                refresh: () => { renderTasks(); renderOverview(); }
+            });
         }
 
         function clearCompletedTasks() {
@@ -7584,10 +7760,9 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         }
 
         function deleteStudyTopic(id) {
-            const st = ensureStudyState();
-            st.topics = st.topics.filter(t => t.id !== id);
-            renderStudyAll();
-            scheduleSaveState();
+            removeWithUndo(() => ensureStudyState().topics, id, 'Tópico removido.', {
+                refresh: () => { renderStudyAll(); renderOverview(); }
+            });
         }
 
         function renderStudyTopics() {
@@ -7973,11 +8148,9 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         }
 
         function deleteService(id) {
-            appState.workServices = appState.workServices.filter(s => s.id !== id);
-            renderWorkAll();
-            renderSchedule();
-            scheduleSaveState();
-            showToast('Lançamento removido.', 'info');
+            removeWithUndo(() => appState.workServices, id, 'Lançamento removido.', {
+                refresh: () => { renderWorkAll(); renderSchedule(); }
+            });
         }
 
         function markFilteredServicesPaid() {
@@ -8410,10 +8583,9 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
         function deleteWorkExpense(id) {
             ensureWorkCashflowState();
-            appState.workExpenses = appState.workExpenses.filter(x => x.id !== id);
-            renderWorkCashflowAndExpenses();
-            scheduleSaveState();
-            showToast('Despesa fixa removida.', 'info');
+            removeWithUndo(() => appState.workExpenses, id, 'Despesa fixa removida.', {
+                refresh: () => { renderWorkCashflowAndExpenses(); renderOverview(); }
+            });
         }
 
         function populateWorkFilterDropdowns() {
@@ -8454,8 +8626,16 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
         function renderWorkKPIsAndCards() {
             const now = new Date();
-            const currMonthScore = (now.getFullYear() * 100) + (now.getMonth() + 1);
-            const currMonthLabel = getCurrentMonthLabel();
+            const realCurrMonthScore = (now.getFullYear() * 100) + (now.getMonth() + 1);
+            const targetMonthLabel = selectedWorkKpiMonth || getCurrentMonthLabel();
+            const parsedTargetScore = getMonthSortScore(targetMonthLabel, getTodayISO(), 'payment');
+            const currMonthScore = parsedTargetScore < 999999 ? parsedTargetScore : realCurrMonthScore;
+            const currMonthLabel = targetMonthLabel;
+
+            const kpiMonthLabelEl = document.getElementById('work-kpi-month-label');
+            if (kpiMonthLabelEl) kpiMonthLabelEl.textContent = targetMonthLabel;
+            const kpiMonthTodayEl = document.getElementById('work-kpi-month-today');
+            if (kpiMonthTodayEl) kpiMonthTodayEl.classList.toggle('hidden', !selectedWorkKpiMonth);
 
             let pendingCurrentMonth = 0, pendingOtherMonths = 0, tbd = 0;
             let currentMonthTotal = 0, currentMonthCount = 0, currentMonthValuedCount = 0;
@@ -8549,7 +8729,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 const info = byPayMonth[m];
                 const allPaid = info.count > 0 && info.paidCount === info.count;
                 const isSelected = activePayFilter === m;
-                const isCurr = info.sortScore === currMonthScore;
+                const isCurr = info.sortScore === realCurrMonthScore;
                 const borderCls = isSelected
                     ? 'border-cyan-400 ring-1 ring-cyan-400/50 bg-cyan-500/10'
                     : (allPaid ? 'border-emerald-500/40 bg-slate-950/75 hover:bg-slate-900' : (isCurr ? 'border-amber-500/40 bg-amber-500/[0.04] hover:bg-slate-900' : 'border-slate-800 bg-slate-950/75 hover:bg-slate-900'));
@@ -8564,6 +8744,65 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                     </button>
                 `;
             }).join('');
+        }
+
+        // --- Seletor rápido de mês dos KPIs de Finanças (vazio = mês atual) ---
+        let selectedWorkKpiMonth = '';
+
+        function shiftWorkKpiMonth(delta) {
+            const step = Math.trunc(Number(delta)) || 0;
+            const baseLabel = selectedWorkKpiMonth || getCurrentMonthLabel();
+            let score = getMonthSortScore(baseLabel, getTodayISO(), 'payment');
+            if (score >= 999999) score = getMonthSortScore(getCurrentMonthLabel(), getTodayISO(), 'payment');
+            const monthIdx = (Math.floor(score / 100) * 12) + ((score % 100) - 1) + step;
+            const newYear = Math.floor(monthIdx / 12);
+            const newMonth = ((monthIdx % 12) + 12) % 12;
+            const months = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+            const label = `${months[newMonth]}/${String(newYear).slice(-2)}`;
+            selectedWorkKpiMonth = label === getCurrentMonthLabel() ? '' : label;
+            renderWorkKPIsAndCards();
+        }
+
+        function resetWorkKpiMonthToCurrent() {
+            selectedWorkKpiMonth = '';
+            renderWorkKPIsAndCards();
+        }
+
+        // --- Exportação CSV segura (Excel PT-BR: BOM UTF-8, delimitador ';', anti-injeção de fórmulas) ---
+        function buildWorkServicesCsv(list) {
+            const header = ['Data', 'Referência', 'Serviço', 'Tipo', 'Valor (R$)', 'Recebimento', 'Observações', 'Status'];
+            const rows = list.map(s => {
+                const hasVal = s.value !== null && s.value !== undefined && s.value !== '' && !isNaN(s.value);
+                return [
+                    formatDateBR(s.date),
+                    s.comp,
+                    s.service,
+                    s.type,
+                    hasVal ? Number(s.value) : '',
+                    s.pay,
+                    s.obs || '',
+                    s.paid ? 'PAGO' : (hasVal ? 'PENDENTE' : 'A DEFINIR')
+                ].map(csvSafeCell).join(';');
+            });
+            return '\uFEFF' + [header.map(csvSafeCell).join(';'), ...rows].join('\r\n');
+        }
+
+        function exportWorkServicesCSV() {
+            const list = getFilteredWorkServices();
+            if (list.length === 0) {
+                showToast('Nenhum lançamento para exportar com o filtro atual.', 'warning');
+                return;
+            }
+            const blob = new Blob([buildWorkServicesCsv(list)], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `LIFEPACS_Financas_${getTodayISO()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(`${list.length} lançamento(s) exportado(s) em CSV.`, 'success');
         }
 
         function getFilteredWorkServices() {
@@ -9388,11 +9627,9 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         }
 
         function deleteAsset(id) {
-            appState.investments = appState.investments.filter(x => x.id !== id);
-            syncAutoCurrentMonthDividends();
-            renderInvestmentsAll();
-            scheduleSaveState();
-            showToast('Ativo removido.', 'info');
+            removeWithUndo(() => appState.investments, id, 'Ativo removido.', {
+                refresh: () => { syncAutoCurrentMonthDividends(); renderInvestmentsAll(); renderOverview(); }
+            });
         }
 
         // --- Modal: Novo Aporte em Ativo (Recalcula Preço Médio + Proventos Auto) ---
@@ -14924,6 +15161,11 @@ ${JSON.stringify(ctx)}`;
 
         function toggleVaultPrivacy() {
             vaultPrivacyHidden = !vaultPrivacyHidden;
+            syncVaultPrivacyButtonUi();
+            renderVaultAll();
+        }
+
+        function syncVaultPrivacyButtonUi() {
             const icon = document.getElementById('vault-privacy-icon');
             const label = document.getElementById('vault-privacy-label');
             const btn = document.getElementById('vault-privacy-btn');
@@ -14934,7 +15176,6 @@ ${JSON.stringify(ctx)}`;
                     ? 'px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors'
                     : 'px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors';
             }
-            renderVaultAll();
         }
 
         function normalizeVaultUrl(raw) {
@@ -15064,16 +15305,30 @@ ${JSON.stringify(ctx)}`;
             copyTextSafe(plainNum, `Número de "${doc.title}" copiado! (limpa em 45s)`, true);
         }
 
+        // Cache em claro (RAM) de um item do Cofre: preservado para o Desfazer, restaurado só se o Cofre continuar destrancado
+        function snapshotVaultCache(itemId, fields) {
+            const snap = {};
+            fields.forEach(f => {
+                const key = `${itemId}:${f}`;
+                if (vaultDecryptedCache.has(key)) snap[f] = vaultDecryptedCache.get(key);
+                vaultDecryptedCache.delete(key);
+            });
+            return snap;
+        }
+
+        function restoreVaultCache(itemId, snap) {
+            if (!snap || isVaultCurrentlyLocked()) return;
+            Object.keys(snap).forEach(f => vaultDecryptedCache.set(`${itemId}:${f}`, snap[f]));
+        }
+
         function deleteVaultDocument(docId) {
-            const v = ensureVaultState();
-            v.documents = v.documents.filter(d => d.id !== docId);
-            vaultDecryptedCache.delete(`${docId}:number`);
-            vaultDecryptedCache.delete(`${docId}:notes`);
-            VaultFileStore.remove(docId);
-            renderVaultAll();
-            renderOverview();
-            scheduleSaveState();
-            showToast('Documento removido.', 'info');
+            removeWithUndo(() => ensureVaultState().documents, docId, 'Documento removido.', {
+                snapshot: (doc) => snapshotVaultCache(doc.id, ['number', 'notes']),
+                restoreExtra: (doc, snap) => restoreVaultCache(doc.id, snap),
+                // Anexo local (IndexedDB) só é apagado quando a janela de desfazer expira
+                onCommit: (doc) => { Promise.resolve().then(() => VaultFileStore.remove(doc.id)).catch(() => {}); },
+                refresh: () => { renderVaultAll(); renderOverview(); }
+            });
         }
 
         function setVaultDocCat(cat) {
@@ -15211,10 +15466,9 @@ ${JSON.stringify(ctx)}`;
         }
 
         function deleteVaultLink(id) {
-            const v = ensureVaultState();
-            v.links = v.links.filter(l => l.id !== id);
-            renderVaultAll();
-            scheduleSaveState();
+            removeWithUndo(() => ensureVaultState().links, id, 'Link removido.', {
+                refresh: () => renderVaultAll()
+            });
         }
 
         function setVaultLinkCat(cat) {
@@ -15356,11 +15610,9 @@ ${JSON.stringify(ctx)}`;
         }
 
         function deleteVaultRenewal(id) {
-            const v = ensureVaultState();
-            v.renewals = v.renewals.filter(r => r.id !== id);
-            renderVaultAll();
-            renderOverview();
-            scheduleSaveState();
+            removeWithUndo(() => ensureVaultState().renewals, id, 'Vencimento removido.', {
+                refresh: () => { renderVaultAll(); renderOverview(); }
+            });
         }
 
         function renderVaultRenewals() {
@@ -15456,11 +15708,11 @@ ${JSON.stringify(ctx)}`;
         }
 
         function deleteVaultSnippet(id) {
-            const v = ensureVaultState();
-            v.snippets = v.snippets.filter(s => s.id !== id);
-            vaultDecryptedCache.delete(`${id}:content`);
-            renderVaultAll();
-            scheduleSaveState();
+            removeWithUndo(() => ensureVaultState().snippets, id, 'Dado rápido removido.', {
+                snapshot: (sn) => snapshotVaultCache(sn.id, ['content']),
+                restoreExtra: (sn, snap) => restoreVaultCache(sn.id, snap),
+                refresh: () => renderVaultAll()
+            });
         }
 
         function renderVaultSnippets() {
@@ -16476,6 +16728,7 @@ service cloud.firestore {
                 { title: 'Ir para Investimentos', sub: 'Carteira por natureza, IA de aportes e proventos', badge: 'Navegação', icon: 'fa-chart-line', color: 'text-violet-400', action: () => switchMainTab('investments') },
                 { title: 'Ir para Saúde & Treinos', sub: 'Biometria, Health Sync, treinos livres e Coach IA', badge: 'Navegação', icon: 'fa-heart-pulse', color: 'text-emerald-400', action: () => switchMainTab('gym') },
                 { title: 'Ir para Cofre Pessoal', sub: 'Documentos, links rápidos, vencimentos e snippets', badge: 'Navegação', icon: 'fa-vault', color: 'text-amber-400', action: () => switchMainTab('vault') },
+                { title: 'Alternar Modo Privacidade Global (Ctrl+Shift+P)', sub: 'Desfoca valores monetários em Finanças e Investimentos; passe o mouse para espiar', badge: 'Privacidade', icon: 'fa-eye-slash', color: 'text-slate-300', action: () => toggleGlobalPrivacyMode() },
                 { title: 'Sincronizar Google Agenda agora', sub: 'Puxar eventos atualizados do Google Agenda', badge: 'Ação', icon: 'fa-brands fa-google', color: 'text-cyan-400', action: () => { switchMainTab('agenda'); syncGoogleCalendarNow(false); } },
                 { title: 'Sincronizar Saúde (Health Sync / Drive)', sub: 'Atualizar passos, FC, peso, PA, SpO2 e sono', badge: 'Ação', icon: 'fa-rotate', color: 'text-emerald-400', action: () => { switchMainTab('gym'); syncHealthNow(false); } },
                 { title: 'Atualizar Cotações da Carteira', sub: 'Buscar preços ao vivo na B3 e exterior', badge: 'Ação', icon: 'fa-arrows-rotate', color: 'text-violet-400', action: () => { switchMainTab('investments'); fetchAllLiveQuotes(); } },
@@ -16799,6 +17052,9 @@ service cloud.firestore {
                 }
             } else if (e.key === 'Enter') {
                 e.preventDefault();
+                if (window.debouncedRenderCommandPalette && typeof window.debouncedRenderCommandPalette.flush === 'function') {
+                    window.debouncedRenderCommandPalette.flush();
+                }
                 executeCommandPaletteItem(cmdPaletteActiveIdx);
             } else if (e.key === 'Escape') {
                 e.preventDefault();
@@ -16859,6 +17115,23 @@ service cloud.firestore {
 
             // Atalhos globais de teclado: Ctrl/Cmd+K (Busca Global), Esc (fechar busca), Espaço (Timer no Estudo)
             document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && String(e.key || '').toLowerCase() === 'p') {
+                    e.preventDefault();
+                    toggleGlobalPrivacyMode();
+                    return;
+                }
+                if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                    const digit = /^Digit([1-7])$/.exec(e.code || '');
+                    if (digit) {
+                        const ae = document.activeElement;
+                        const typing = ae && (['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName) || ae.isContentEditable);
+                        if (!typing) {
+                            e.preventDefault();
+                            switchMainTab(['overview', 'agenda', 'study', 'work', 'investments', 'gym', 'vault'][Number(digit[1]) - 1]);
+                        }
+                        return;
+                    }
+                }
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                     e.preventDefault();
                     const modal = document.getElementById('command-palette-modal');
@@ -16929,6 +17202,7 @@ service cloud.firestore {
             }
 
             syncScheduleForToday(false);
+            restoreGlobalPrivacyMode();
             switchMainTab(appState.activeTab || 'overview');
             renderAllViews();
             loadOverviewWeather(false);
