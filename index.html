@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=41">
+    <link rel="manifest" href="./manifest.webmanifest?v=42">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -1509,7 +1509,7 @@
 
             <!-- Gráficos de Investimentos (6 Visualizações Interativas) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <section class="lg:col-span-5 glass-card rounded-2xl p-5">
+                <section class="lg:col-span-5 min-w-0 glass-card rounded-2xl p-5">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <h3 id="inv-left-chart-title" class="text-sm font-semibold text-white">Alocação Atual vs Meta (%)</h3>
                         <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 gap-0.5">
@@ -1523,7 +1523,7 @@
                     </div>
                 </section>
 
-                <section class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-3">
+                <section class="lg:col-span-7 min-w-0 glass-card rounded-2xl p-5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h3 id="inv-right-chart-title" class="text-sm font-semibold text-white flex items-center gap-2">
@@ -1547,7 +1547,7 @@
             </div>
 
             <!-- Gráfico Contínuo de Rentabilidade (%) vs CDI & Índices -->
-            <section class="glass-card rounded-2xl p-5 space-y-4 border-cyan-500/20">
+            <section class="min-w-0 glass-card rounded-2xl p-5 space-y-4 border-cyan-500/20">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-semibold text-white flex items-center gap-2 flex-wrap">
@@ -1833,7 +1833,7 @@
             </div>
 
             <!-- Painel Biométrico + Integração Samsung Health / Health Connect / Apple Health + Gráficos -->
-            <section class="glass-card rounded-2xl p-5 space-y-4 border-cyan-500/20">
+            <section class="min-w-0 glass-card rounded-2xl p-5 space-y-4 border-cyan-500/20">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-semibold text-white flex items-center gap-2">
@@ -2097,7 +2097,7 @@
                 <!-- COLUNA DIREITA (5 cols): Respiração Guiada & Metas Fisiológicas -->
                 <div class="lg:col-span-5 space-y-6">
                     <!-- Respiração Guiada Anti-Estresse -->
-                    <section class="glass-card rounded-2xl p-5 space-y-4 border-cyan-500/20">
+                    <section class="min-w-0 glass-card rounded-2xl p-5 space-y-4 border-cyan-500/20">
                         <div class="flex items-center justify-between">
                             <div>
                                 <h3 class="text-sm font-semibold text-white flex items-center gap-2">
@@ -3690,6 +3690,45 @@
         function isTabVisible(tabId) {
             const el = document.getElementById(`view-${tabId}`);
             return Boolean(el && !el.classList.contains('hidden'));
+        }
+
+        // Recria o <canvas> limpo e destrói qualquer instância Chart.js presa (evita gráfico em branco ao alternar modos)
+        function mountChart(canvasId, prevChart, config) {
+            try { if (prevChart && typeof prevChart.destroy === 'function') prevChart.destroy(); } catch (e) {}
+            const oldCanvas = document.getElementById(canvasId);
+            if (!oldCanvas || typeof Chart === 'undefined') return null;
+            try {
+                const existing = typeof Chart.getChart === 'function' ? Chart.getChart(oldCanvas) : null;
+                if (existing && existing !== prevChart && typeof existing.destroy === 'function') existing.destroy();
+            } catch (e) {}
+
+            let targetCanvas = oldCanvas;
+            if (oldCanvas.parentNode && typeof document.createElement === 'function') {
+                const fresh = document.createElement('canvas');
+                fresh.id = oldCanvas.id;
+                fresh.className = oldCanvas.className || 'block w-full h-full';
+                oldCanvas.parentNode.replaceChild(fresh, oldCanvas);
+                targetCanvas = fresh;
+            }
+
+            const safeOptions = {
+                ...(config.options || {}),
+                animation: false,
+                responsive: true,
+                maintainAspectRatio: false
+            };
+            const chart = new Chart(targetCanvas, { ...config, options: safeOptions });
+            if (typeof requestAnimationFrame === 'function') {
+                requestAnimationFrame(() => {
+                    try {
+                        if (chart && !chart._destroyed && targetCanvas.isConnected !== false) {
+                            if (typeof chart.resize === 'function') chart.resize();
+                            if (typeof chart.update === 'function') chart.update('none');
+                        }
+                    } catch (e) {}
+                });
+            }
+            return chart;
         }
 
         function formatBRL(val) {
@@ -9353,11 +9392,9 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 }
             };
 
-            if (workEvoChart) workEvoChart.destroy();
-
             if (currentWorkChartMode === 'payment') {
                 if (titleEl) titleEl.textContent = 'Recebimento Mensal (Pago vs Pendente)';
-                workEvoChart = new Chart(evoCanvas, {
+                workEvoChart = mountChart('work-evolution-chart', workEvoChart, {
                     type: 'bar',
                     data: {
                         labels: safeLabels,
@@ -9395,7 +9432,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 let running = 0;
                 const monthlyVals = labels.length ? labels.map(k => grouped[k].total) : [0];
                 const cumulativeVals = monthlyVals.map(v => { running += v; return running; });
-                workEvoChart = new Chart(evoCanvas, {
+                workEvoChart = mountChart('work-evolution-chart', workEvoChart, {
                     type: 'line',
                     data: {
                         labels: safeLabels,
@@ -9432,7 +9469,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 });
             } else if (currentWorkChartMode === 'volume') {
                 if (titleEl) titleEl.textContent = 'Quantidade de Serviços / Turnos por Mês';
-                workEvoChart = new Chart(evoCanvas, {
+                workEvoChart = mountChart('work-evolution-chart', workEvoChart, {
                     type: 'bar',
                     data: {
                         labels: safeLabels,
@@ -9457,7 +9494,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 });
             } else {
                 if (titleEl) titleEl.textContent = 'Produção por Mês de Referência (Competência)';
-                workEvoChart = new Chart(evoCanvas, {
+                workEvoChart = mountChart('work-evolution-chart', workEvoChart, {
                     type: 'bar',
                     data: {
                         labels: safeLabels,
@@ -9485,15 +9522,13 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             // Gráfico Lateral (Local / Tipo / Ticket Médio)
             const brkTitleEl = document.getElementById('work-brk-chart-title');
             const palette = ['#06b6d4', '#10b981', '#8b5cf6', '#f59e0b', '#f43f5e', '#3b82f6', '#14b8a6', '#ec4899'];
-            if (workBreakChart) workBreakChart.destroy();
-
             if (currentWorkBreakMode === 'ticket') {
                 if (brkTitleEl) brkTitleEl.textContent = 'Ticket Médio por Local';
                 const entries = Object.keys(byServiceCount)
                     .map(loc => ({ loc, avg: byServiceCount[loc] > 0 ? byService[loc] / byServiceCount[loc] : 0 }))
                     .sort((a, b) => b.avg - a.avg)
                     .slice(0, 7);
-                workBreakChart = new Chart(brkCanvas, {
+                workBreakChart = mountChart('work-breakdown-chart', workBreakChart, {
                     type: 'bar',
                     data: {
                         labels: entries.length ? entries.map(e => e.loc) : ['Sem dados'],
@@ -9526,7 +9561,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 const sLabels = Object.keys(mapObj);
                 const sValues = sLabels.map(k => mapObj[k]);
                 const sumAll = sValues.reduce((a, b) => a + b, 0) || 1;
-                workBreakChart = new Chart(brkCanvas, {
+                workBreakChart = mountChart('work-breakdown-chart', workBreakChart, {
                     type: 'doughnut',
                     data: {
                         labels: sLabels.length ? sLabels : ['Sem dados'],
@@ -11016,7 +11051,6 @@ ${JSON.stringify(payload)}`;
 
             // --- GRÁFICO ESQUERDO (Meta | Ativos | Lucro/Prej.) ---
             const lTitle = document.getElementById('inv-left-chart-title');
-            if (invAllocChart) invAllocChart.destroy();
 
             if (currentInvLeftChart === 'assets') {
                 if (lTitle) lTitle.textContent = 'Composição por Ativo (Concentração)';
@@ -11024,7 +11058,7 @@ ${JSON.stringify(payload)}`;
                     .map(a => ({ ticker: a.ticker, pos: getAssetPositionBRL(a) }))
                     .sort((a, b) => b.pos - a.pos);
                 const sumA = sortedA.reduce((acc, x) => acc + x.pos, 0) || 1;
-                invAllocChart = new Chart(allocCanvas, {
+                invAllocChart = mountChart('inv-allocation-chart', invAllocChart, {
                     type: 'doughnut',
                     data: {
                         labels: sortedA.length ? sortedA.map(x => x.ticker) : ['Sem ativos'],
@@ -11054,7 +11088,7 @@ ${JSON.stringify(payload)}`;
                     .map(a => ({ ticker: a.ticker, pnl: getAssetPositionBRL(a) - getAssetCostBRL(a) }))
                     .sort((a, b) => b.pnl - a.pnl)
                     .slice(0, 8);
-                invAllocChart = new Chart(allocCanvas, {
+                invAllocChart = mountChart('inv-allocation-chart', invAllocChart, {
                     type: 'bar',
                     data: {
                         labels: pnlItems.length ? pnlItems.map(x => x.ticker) : ['Sem dados'],
@@ -11085,7 +11119,7 @@ ${JSON.stringify(payload)}`;
                 const chartClasses = activeMeta.length ? activeMeta : INV_ASSET_CLASSES.slice(0, 5);
                 const actualPcts = chartClasses.map(m => total > 0 ? Number(((byClass[m.key] / total) * 100).toFixed(1)) : 0);
                 const targetPcts = chartClasses.map(m => Number(appState.invTargets[m.key]) || 0);
-                invAllocChart = new Chart(allocCanvas, {
+                invAllocChart = mountChart('inv-allocation-chart', invAllocChart, {
                     type: 'bar',
                     data: {
                         labels: chartClasses.map(m => m.short),
@@ -11111,7 +11145,15 @@ ${JSON.stringify(payload)}`;
 
             // --- GRÁFICO DIREITO (Evolução | Projeção 10 Anos | Aportes/Mês) ---
             const rTitle = document.getElementById('inv-right-chart-title');
-            if (invEvoChart) invEvoChart.destroy();
+            const rBadge = document.getElementById('inv-evo-auto-badge');
+            const setRightChartHeading = (text, showBadge) => {
+                if (rTitle) {
+                    const txtNode = rTitle.childNodes[0];
+                    if (txtNode && txtNode.nodeType === 3) txtNode.textContent = text + ' ';
+                    else rTitle.prepend(document.createTextNode(text + ' '));
+                }
+                if (rBadge) rBadge.classList.toggle('hidden', !showBadge);
+            };
 
             if (currentInvRightChart === 'proj') {
                 const monthlyAporte = Math.max(0, parseFloat(document.getElementById('inv-aporte-input')?.value) || 0);
@@ -11133,9 +11175,9 @@ ${JSON.stringify(payload)}`;
                     }
                 }
                 const finalPassiveMonth = (projected[10] * (total > 0 && annualDiv > 0 ? (annualDiv / total) : 0.09)) / 12;
-                if (rTitle) rTitle.textContent = `Projeção 10 anos (${(annualRate * 100).toFixed(1)}%/a • Renda em +10a: ~${formatBRL(finalPassiveMonth)}/mês)`;
+                setRightChartHeading(`Projeção 10 anos (${(annualRate * 100).toFixed(1)}%/a • Renda em +10a: ~${formatBRL(finalPassiveMonth)}/mês)`, false);
 
-                invEvoChart = new Chart(evoCanvas, {
+                invEvoChart = mountChart('inv-evolution-chart', invEvoChart, {
                     type: 'line',
                     data: {
                         labels: years,
@@ -11172,7 +11214,7 @@ ${JSON.stringify(payload)}`;
                     }
                 });
             } else if (currentInvRightChart === 'aportes') {
-                if (rTitle) rTitle.textContent = 'Aportes Registrados por Mês (R$)';
+                setRightChartHeading('Aportes Registrados por Mês (R$)', false);
                 const byM = {};
                 appState.invContributions.forEach(c => {
                     const m = c.month || getCurrentMonthLabel();
@@ -11181,7 +11223,7 @@ ${JSON.stringify(payload)}`;
                     byM[m].total += Number(c.total || 0);
                 });
                 const mLabels = Object.keys(byM).sort((a, b) => byM[a].sortScore - byM[b].sortScore);
-                invEvoChart = new Chart(evoCanvas, {
+                invEvoChart = mountChart('inv-evolution-chart', invEvoChart, {
                     type: 'bar',
                     data: {
                         labels: mLabels.length ? mLabels : ['Sem aportes'],
@@ -11212,14 +11254,10 @@ ${JSON.stringify(payload)}`;
                 const modeNote = series.hasBackfill
                     ? (series.realDaysCount > 1 ? `Auto Diário (${series.realDaysCount}d reais + série histórica)` : 'Série Contínua Automática (Carteira Atual)')
                     : `Auto Diário (${series.realDaysCount} registro${series.realDaysCount === 1 ? '' : 's'})`;
-                const badgeEl = document.getElementById('inv-evo-auto-badge');
-                if (badgeEl) badgeEl.textContent = modeNote;
+                if (rBadge) rBadge.textContent = modeNote;
                 const subEl = document.getElementById('inv-evo-subtitle');
                 if (subEl) subEl.textContent = `Patrimônio vs Custo Aplicado (${currentInvPerfPeriod === 'ALL' ? 'Tudo' : currentInvPerfPeriod}) — salvo automaticamente todo dia`;
-                if (rTitle) {
-                    const txtNode = rTitle.childNodes[0];
-                    if (txtNode && txtNode.nodeType === 3) txtNode.textContent = 'Evolução Patrimonial Contínua ';
-                }
+                setRightChartHeading('Evolução Patrimonial Contínua', true);
 
                 const fmtShortDate = (iso) => {
                     if (!iso || iso.length < 10) return iso || 'Hoje';
@@ -11229,7 +11267,7 @@ ${JSON.stringify(payload)}`;
                 const patData = series.points.length ? series.points.map(p => p.total) : [total];
                 const costData = series.points.length ? series.points.map(p => p.cost) : [totalCost];
 
-                invEvoChart = new Chart(evoCanvas, {
+                invEvoChart = mountChart('inv-evolution-chart', invEvoChart, {
                     type: 'line',
                     data: {
                         labels,
@@ -11875,8 +11913,7 @@ ${JSON.stringify(payload)}`;
                 scoreEl.innerHTML = chips.join('');
             }
 
-            if (invBenchChart) invBenchChart.destroy();
-            invBenchChart = new Chart(canvas, {
+            invBenchChart = mountChart('inv-return-bench-chart', invBenchChart, {
                 type: 'line',
                 data: {
                     labels: labels.length ? labels : ['Hoje'],
@@ -12328,8 +12365,6 @@ ${JSON.stringify(payload)}`;
 
             const fmtBRLTick = (v) => 'R$ ' + Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
             if (isTabVisible('investments')) {
-            if (invDivChart) invDivChart.destroy();
-
             if (currentInvDivChart === 'byasset') {
                 if (chartTitle) chartTitle.textContent = 'Proventos Mensais Estimados por Ativo (R$/mês)';
                 const perAsset = appState.investments
@@ -12337,7 +12372,7 @@ ${JSON.stringify(payload)}`;
                     .filter(x => x.monthly > 0.01)
                     .sort((a, b) => b.monthly - a.monthly)
                     .slice(0, 8);
-                invDivChart = new Chart(chartCanvas, {
+                invDivChart = mountChart('inv-dividends-chart', invDivChart, {
                     type: 'bar',
                     data: {
                         labels: perAsset.length ? perAsset.map(x => x.ticker) : ['Sem DY% cadastrado'],
@@ -12374,7 +12409,7 @@ ${JSON.stringify(payload)}`;
                 });
                 const sortedMonths = Object.keys(byMonth).sort((a, b) => byMonth[a].sortScore - byMonth[b].sortScore);
 
-                invDivChart = new Chart(chartCanvas, {
+                invDivChart = mountChart('inv-dividends-chart', invDivChart, {
                     type: 'bar',
                     data: {
                         labels: sortedMonths.length ? sortedMonths : ['Sem registros'],
@@ -14092,11 +14127,9 @@ function jsonOut(obj) {
             const labels = hist.length ? hist.map(r => formatDateBR(r.date).slice(0, 5)) : ['Sem dados'];
             const hm = appState.health.heightCm ? appState.health.heightCm / 100 : null;
 
-            if (healthMetricsChart) healthMetricsChart.destroy();
-
             if (currentHealthChartMode === 'bp') {
                 if (titleEl) titleEl.textContent = 'Pressão Arterial (Sistólica / Diastólica mmHg)';
-                healthMetricsChart = new Chart(canvas, {
+                healthMetricsChart = mountChart('health-metrics-chart', healthMetricsChart, {
                     type: 'line',
                     data: {
                         labels,
@@ -14113,7 +14146,7 @@ function jsonOut(obj) {
                 });
             } else if (currentHealthChartMode === 'cardio') {
                 if (titleEl) titleEl.textContent = 'FC de Repouso (bpm) & Passos/dia';
-                healthMetricsChart = new Chart(canvas, {
+                healthMetricsChart = mountChart('health-metrics-chart', healthMetricsChart, {
                     type: 'bar',
                     data: {
                         labels,
@@ -14134,7 +14167,7 @@ function jsonOut(obj) {
                 });
             } else if (currentHealthChartMode === 'bmi') {
                 if (titleEl) titleEl.textContent = 'IMC & Massa Magra (kg)';
-                healthMetricsChart = new Chart(canvas, {
+                healthMetricsChart = mountChart('health-metrics-chart', healthMetricsChart, {
                     type: 'line',
                     data: {
                         labels,
@@ -14155,7 +14188,7 @@ function jsonOut(obj) {
                 });
             } else {
                 if (titleEl) titleEl.textContent = 'Evolução: Peso (kg) & % Gordura';
-                healthMetricsChart = new Chart(canvas, {
+                healthMetricsChart = mountChart('health-metrics-chart', healthMetricsChart, {
                     type: 'line',
                     data: {
                         labels,
@@ -15027,9 +15060,8 @@ ${JSON.stringify(ctx)}`;
             // Gráfico Chart.js
             const canvas = document.getElementById('gym-load-chart');
             if (!canvas || !isTabVisible('gym')) return;
-            if (gymLoadChart) gymLoadChart.destroy();
             const rows = summary ? summary.rows : [];
-            gymLoadChart = new Chart(canvas, {
+            gymLoadChart = mountChart('gym-load-chart', gymLoadChart, {
                 type: 'line',
                 data: {
                     labels: rows.length ? rows.map(r => formatDateBR(r.date).slice(0, 5)) : ['Sem dados'],
@@ -15304,7 +15336,6 @@ ${JSON.stringify(ctx)}`;
             const canvas = document.getElementById('health-labs-chart');
             const titleEl = document.getElementById('health-lab-chart-title');
             if (!canvas || !isTabVisible('gym')) return;
-            if (healthLabsChart) healthLabsChart.destroy();
 
             const chrono = [...labs].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
             const labels = chrono.length ? chrono.map(r => formatDateBR(r.date).slice(0, 5) + '/' + String(r.date || '').slice(2, 4)) : ['Sem dados'];
@@ -15332,7 +15363,7 @@ ${JSON.stringify(ctx)}`;
                 ];
             }
 
-            healthLabsChart = new Chart(canvas, {
+            healthLabsChart = mountChart('health-labs-chart', healthLabsChart, {
                 type: 'line',
                 data: { labels, datasets },
                 options: {
@@ -17639,7 +17670,7 @@ service cloud.firestore {
 
             if (typeof Chart !== 'undefined' && Chart.defaults) {
                 try {
-                    Chart.defaults.animation = { duration: 200 };
+                    Chart.defaults.animation = false;
                     Chart.defaults.color = '#a1a1aa';
                     Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.06)';
                     if (Chart.defaults.font) Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
