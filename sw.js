@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'lifepacs-cache-';
-const CACHE_NAME = 'lifepacs-cache-v40';
+const CACHE_NAME = 'lifepacs-cache-v41';
 
 const APP_SHELL = [
     './',

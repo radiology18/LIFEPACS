@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=40">
+    <link rel="manifest" href="./manifest.webmanifest?v=41">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -175,7 +175,7 @@
         }
         /* Modo Privacidade Global (Ctrl+Shift+P): desfoca valores monetários; passe o mouse para espiar */
         body.privacy-mode :is(#work-kpi-total, #work-kpi-paid, #work-kpi-pending, #work-kpi-goal-val, #work-cf-net, #work-cf-aporte-val, #work-exp-total-badge,
-            #work-bridge-suggested, #work-bridge-invested, #work-exp-total, #work-net-paid, #work-net-projected, #work-savings-badge,
+            #work-bridge-suggested, #work-bridge-invested, #work-exp-total, #work-net-paid, #work-net-projected, #work-tax-provision-sub, #work-savings-badge,
             #inv-kpi-total, #inv-kpi-cost, #inv-kpi-pnl, #inv-kpi-div-month, #inv-kpi-div-year, #inv-div-total-badge,
             #work-table-body td:nth-child(5), #inv-table-body td:nth-child(4), #inv-table-body td:nth-child(5), #inv-table-body td:nth-child(8), #inv-table-body td:nth-child(9)) {
             filter: blur(7px);
@@ -183,7 +183,7 @@
             transition: filter 150ms ease;
         }
         body.privacy-mode :is(#work-kpi-total, #work-kpi-paid, #work-kpi-pending, #work-kpi-goal-val, #work-cf-net, #work-cf-aporte-val, #work-exp-total-badge,
-            #work-bridge-suggested, #work-bridge-invested, #work-exp-total, #work-net-paid, #work-net-projected, #work-savings-badge,
+            #work-bridge-suggested, #work-bridge-invested, #work-exp-total, #work-net-paid, #work-net-projected, #work-tax-provision-sub, #work-savings-badge,
             #inv-kpi-total, #inv-kpi-cost, #inv-kpi-pnl, #inv-kpi-div-month, #inv-kpi-div-year, #inv-div-total-badge,
             #work-table-body td:nth-child(5), #inv-table-body td:nth-child(4), #inv-table-body td:nth-child(5), #inv-table-body td:nth-child(8), #inv-table-body td:nth-child(9)):hover {
             filter: blur(0);
@@ -1005,11 +1005,15 @@
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                         <!-- Player de Revisão -->
                         <div class="lg:col-span-6 bg-slate-950/75 border border-violet-500/25 rounded-2xl p-5 space-y-4">
-                            <div class="flex items-center justify-between text-xs">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                                 <span class="font-semibold text-violet-300 flex items-center gap-1.5">
                                     <i class="fa-solid fa-bolt"></i> Modo Revisão Ativa
                                 </span>
-                                <span id="fc-player-counter" class="font-mono text-slate-400">0 / 0</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button id="fc-filter-due" type="button" onclick="setFlashcardQueueFilter('due')" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-violet-500/20 text-violet-200 border border-violet-500/40 transition-colors">Vencem hoje (0)</button>
+                                    <button id="fc-filter-all" type="button" onclick="setFlashcardQueueFilter('all')" class="px-2 py-0.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white border border-slate-800 transition-colors">Todos (0)</button>
+                                    <span id="fc-player-counter" class="font-mono text-slate-400 ml-1">0 / 0</span>
+                                </div>
                             </div>
 
                             <div id="fc-card-box" onclick="flipCurrentFlashcard()" class="min-h-[160px] rounded-xl bg-slate-900/90 border border-slate-800 hover:border-violet-500/45 p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all select-none">
@@ -1019,14 +1023,14 @@
                             </div>
 
                             <div class="grid grid-cols-3 gap-2">
-                                <button onclick="reviewCurrentFlashcard(false)" class="py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 text-xs font-semibold transition-colors">
-                                    <i class="fa-solid fa-rotate-left mr-1"></i> Rever
+                                <button onclick="reviewCurrentFlashcard(false)" class="py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-rotate-left"></i> <span>Rever</span> <kbd class="px-1 py-0.5 text-[9px] font-mono rounded bg-black/30 border border-white/10 text-rose-200/80">1</kbd>
                                 </button>
-                                <button onclick="flipCurrentFlashcard()" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-semibold transition-colors">
-                                    Virar
+                                <button onclick="flipCurrentFlashcard()" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                                    <span>Virar</span> <kbd class="px-1 py-0.5 text-[9px] font-mono rounded bg-black/30 border border-white/10 text-slate-400">F</kbd>
                                 </button>
-                                <button onclick="reviewCurrentFlashcard(true)" class="py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-semibold transition-colors">
-                                    <i class="fa-solid fa-check mr-1"></i> Acertei
+                                <button onclick="reviewCurrentFlashcard(true)" class="py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-check"></i> <span>Acertei</span> <kbd class="px-1 py-0.5 text-[9px] font-mono rounded bg-black/30 border border-white/10 text-emerald-200/80">3</kbd>
                                 </button>
                             </div>
                         </div>
@@ -1043,6 +1047,18 @@
                                     </button>
                                 </div>
                             </form>
+                            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                                <span id="fc-deck-count-label" class="text-[11px] font-mono text-slate-400">0 cards no deck</span>
+                                <div class="flex items-center gap-1.5">
+                                    <label class="px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-[11px] text-slate-300 border border-white/[0.08] transition-colors cursor-pointer flex items-center gap-1.5" title="Importar flashcards de arquivo .tsv (Anki: Frente \t Verso \t Tag)">
+                                        <i class="fa-solid fa-file-import text-violet-400"></i> Importar Anki (.tsv)
+                                        <input id="fc-tsv-import-input" type="file" accept=".tsv,.txt,text/tab-separated-values,text/plain" onchange="importFlashcardsTsv(event)" class="hidden">
+                                    </label>
+                                    <button id="fc-tsv-export-btn" type="button" onclick="exportFlashcardsTsv()" title="Exportar deck em formato .tsv compatível com Anki" class="px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-[11px] text-slate-300 border border-white/[0.08] transition-colors flex items-center gap-1.5">
+                                        <i class="fa-solid fa-file-export text-cyan-400"></i> Exportar .tsv
+                                    </button>
+                                </div>
+                            </div>
                             <div id="study-flashcards-list" class="space-y-1.5 max-h-[220px] overflow-y-auto pr-1"></div>
                         </div>
                     </div>
@@ -1146,6 +1162,7 @@
                             <select id="work-aporte-base-select" onchange="updateWorkAporteRule()" class="bg-slate-900 text-xs text-slate-200 px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-violet-500">
                                 <option value="paid">Recebido (Pago no mês)</option>
                                 <option value="net">Saldo Líquido (após despesas)</option>
+                                <option value="net_after_tax">Saldo Líq. Pós-Imposto</option>
                                 <option value="projected">Total Previsto do mês</option>
                             </select>
                         </div>
@@ -1180,7 +1197,12 @@
                             </h2>
                             <p class="text-[11px] text-slate-400">Edite qualquer valor abaixo para ajustar só no mês escolhido (impostos, condomínio, contas variáveis)</p>
                         </div>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <label class="flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-950 border border-slate-700 text-[11px] text-slate-300" title="Provisão fiscal mensal (% sobre faturamento)">
+                                <span>Imposto</span>
+                                <input id="work-tax-rate-input" type="number" min="0" max="60" step="0.5" value="0" onchange="updateWorkTaxRate(this.value)" class="w-12 text-right bg-transparent font-mono font-bold text-amber-300 focus:outline-none">
+                                <span class="font-mono text-slate-400">%</span>
+                            </label>
                             <select id="work-exp-month-select" onchange="setWorkExpenseMonth(this.value)" title="Escolha o mês para ver ou ajustar valores específicos das despesas" class="bg-slate-950 text-xs font-mono font-bold text-cyan-300 px-2.5 py-1 rounded-xl border border-slate-700 focus:outline-none focus:border-cyan-400"></select>
                             <span id="work-savings-badge" class="text-[10.5px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Poupança: 0%</span>
                         </div>
@@ -1197,6 +1219,7 @@
                             <span class="text-[10px] uppercase text-emerald-300 font-semibold">Saldo Líquido (Pago)</span>
                             <div id="work-net-paid" class="text-sm sm:text-base font-mono font-bold text-emerald-400 mt-0.5">R$ 0,00</div>
                             <p id="work-net-projected" class="text-[10px] text-slate-500 truncate">Previsto: R$ 0,00</p>
+                            <p id="work-tax-provision-sub" class="hidden text-[10px] font-mono text-amber-300/90 truncate"></p>
                         </div>
                         <div class="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800">
                             <span class="text-[10px] uppercase text-cyan-300 font-semibold">Taxa Poupança</span>
@@ -1309,6 +1332,7 @@
                             <i class="fa-solid fa-check-double mr-1"></i> Quitar filtrados
                         </button>
                         <button onclick="resetWorkFilters()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs text-slate-400 border border-slate-800">Limpar</button>
+                        <button id="work-import-calendar-btn" type="button" onclick="importWorkServicesFromCalendar()" title="Importar eventos de Plantão/Trabalho da Agenda (±30 dias)" class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-xs text-slate-300 border border-white/[0.08] transition-colors flex items-center gap-1.5"><i class="fa-solid fa-calendar-plus text-cyan-400"></i> Importar da Agenda</button>
                         <button onclick="exportWorkServicesCSV()" title="Exportar os lançamentos filtrados em CSV (Excel PT-BR)" class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-xs text-slate-300 border border-white/[0.08] transition-colors"><i class="fa-solid fa-file-csv mr-1"></i> Exportar CSV</button>
                     </div>
                 </div>
@@ -1326,11 +1350,11 @@
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Serviço / Local</label>
-                        <input id="svc-name" type="text" list="work-services-datalist" placeholder="Ex: USG MADRE" required class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 uppercase">
+                        <input id="svc-name" type="text" list="work-services-datalist" placeholder="Ex: USG MADRE" required oninput="autofillWorkServiceFromMemory(this.value)" onchange="autofillWorkServiceFromMemory(this.value)" class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 uppercase">
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Tipo</label>
-                        <select id="svc-type" class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800">
+                        <select id="svc-type" onchange="this.dataset.userEdited='1'" class="bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800">
                             <option value="USG">USG</option>
                             <option value="TC">TC</option>
                             <option value="RM">RM</option>
@@ -1343,7 +1367,7 @@
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Valor (R$)</label>
-                        <input id="svc-value" type="number" step="0.01" placeholder="Vazio=A definir" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800">
+                        <input id="svc-value" type="number" step="0.01" placeholder="Vazio=A definir" oninput="this.dataset.userEdited='1'" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-2 rounded-lg border border-slate-800">
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-[10px] text-slate-400 uppercase">Mês Recebimento</label>
@@ -3478,6 +3502,7 @@
                 tasks: [],
                 workServices: [],
                 workMonthlyGoal: 0,
+                workTaxRate: 0,
                 workAporteRule: { percent: 30, base: 'paid' },
                 workExpenses: [],
                 investments: [],
@@ -3589,6 +3614,7 @@
         let currentVaultLinkCat = 'ALL';
         let currentVaultLinksFavOnly = false;
         let vaultPrivacyHidden = false;
+        let manualVaultPrivacyHidden = false;
         let vaultUnlockedUntil = 0;
         let vaultAutoLockTimer = null;
         let vaultAesKey = null; // Chave AES-256-GCM mantida apenas em RAM enquanto o Cofre estiver desbloqueado
@@ -3602,6 +3628,7 @@
         let lastGeneratedFlashcards = [];
         let fcCurrentIndex = 0;
         let fcFlipped = false;
+        let fcQueueFilter = 'due';
         let authMode = 'login';
 
         // Instâncias de gráficos Chart.js
@@ -3917,6 +3944,7 @@
 
                 const hasAction = Boolean(action && action.label && typeof action.onClick === 'function');
                 const el = document.createElement('div');
+                if (action && typeof action.onClick === 'function' && el.dataset) el.dataset.hasAction = '1';
                 el.className = `pointer-events-auto max-w-sm px-3.5 py-2.5 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-medium flex items-start gap-2.5 transition-all duration-300 cursor-pointer ${st.wrap}`;
                 el.innerHTML = `<i class="fa-solid ${st.icon} mt-0.5 shrink-0"></i><span class="leading-snug">${escapeHtml(message)}</span>` +
                     (hasAction ? `<button type="button" data-toast-action="1" class="ml-1 shrink-0 px-2 py-0.5 rounded-md bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.12] text-[11px] font-semibold text-white transition-colors">${escapeHtml(action.label)}</button>` : '');
@@ -3940,7 +3968,9 @@
                 }
 
                 while (container.children.length >= 4) {
-                    container.firstChild.remove();
+                    const victim = Array.from(container.children).find(ch => ch.dataset?.hasAction !== '1') || container.firstChild;
+                    if (!victim) break;
+                    victim.remove();
                 }
                 container.appendChild(el);
 
@@ -4014,6 +4044,7 @@
         const PRIVACY_MODE_STORAGE_KEY = 'lifepacs_privacy_mode_v1';
         let globalPrivacyMode = false;
         function toggleGlobalPrivacyMode(forceState, silent = false) {
+            const prev = globalPrivacyMode;
             const next = typeof forceState === 'boolean' ? forceState : !globalPrivacyMode;
             globalPrivacyMode = next;
             if (document.body && document.body.classList) document.body.classList.toggle('privacy-mode', next);
@@ -4026,7 +4057,14 @@
                 const icon = btn.querySelector ? btn.querySelector('i') : null;
                 if (icon) icon.className = next ? 'fa-solid fa-eye-slash text-[11px]' : 'fa-solid fa-eye text-[11px]';
             });
-            vaultPrivacyHidden = next;
+            if (!prev && next) {
+                manualVaultPrivacyHidden = vaultPrivacyHidden;
+                vaultPrivacyHidden = true;
+            } else if (prev && !next) {
+                vaultPrivacyHidden = manualVaultPrivacyHidden;
+            } else if (prev === next && next) {
+                vaultPrivacyHidden = true;
+            }
             if (typeof syncVaultPrivacyButtonUi === 'function') syncVaultPrivacyButtonUi();
             if (isTabVisible('vault')) renderVaultAll();
             if (!silent) showToast(next ? 'Modo Privacidade ativado: valores desfocados (passe o mouse para espiar).' : 'Modo Privacidade desativado.', 'info', 2600);
@@ -7191,6 +7229,13 @@ ${JSON.stringify(contextObj)}`;
             }
         ];
 
+        function addDaysISOFrom(baseISO, days) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(baseISO || '').trim());
+            const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date();
+            d.setDate(d.getDate() + (Number(days) || 0));
+            return localDateToISO(d);
+        }
+
         function ensureStudyState() {
             if (!appState.study || typeof appState.study !== 'object') {
                 appState.study = {
@@ -7209,6 +7254,21 @@ ${JSON.stringify(contextObj)}`;
             if (!Array.isArray(appState.study.topics)) appState.study.topics = [];
             if (!Array.isArray(appState.study.flashcards)) appState.study.flashcards = [];
             if (!Array.isArray(appState.study.library)) appState.study.library = [];
+
+            const todayISO = getTodayISO();
+            appState.study.flashcards = appState.study.flashcards
+                .filter(c => c && typeof c === 'object')
+                .map(c => {
+                    const hasStage = typeof c.stage === 'number' && isFinite(c.stage);
+                    const rawStage = hasStage ? Math.floor(c.stage) : (c.mastered ? 2 : 0);
+                    const stage = Math.max(0, Math.min(SRS_INTERVALS_DAYS.length - 1, rawStage));
+                    const nextReviewISO = typeof c.nextReviewISO === 'string'
+                        ? c.nextReviewISO
+                        : (c.mastered ? addDaysISOFrom(todayISO, 7) : '');
+                    const mastered = Boolean(stage >= 2 || c.mastered);
+                    return { ...c, stage, nextReviewISO, mastered };
+                });
+
             return appState.study;
         }
 
@@ -7674,6 +7734,8 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                     front: String(c.front).trim(),
                     back: String(c.back).trim(),
                     tag: String(c.tag || 'Geral').trim(),
+                    stage: 0,
+                    nextReviewISO: '',
                     mastered: false
                 });
                 added++;
@@ -7818,7 +7880,148 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             }).join('');
         }
 
-        // --- Flashcards (Revisão Ativa) ---
+        // --- Flashcards (Revisão Ativa + SRS + Anki TSV) ---
+        function getDueFlashcards(cards, todayISO = getTodayISO()) {
+            return (Array.isArray(cards) ? cards : []).filter(c => c && (!c.nextReviewISO || c.nextReviewISO <= todayISO));
+        }
+
+        function computeNextFlashcardSrs(card, isCorrect, todayISO = getTodayISO()) {
+            if (!isCorrect) {
+                return {
+                    stage: 0,
+                    nextReviewISO: todayISO,
+                    mastered: false
+                };
+            }
+            const curStage = Number(card?.stage || 0);
+            const nextStage = !card?.nextReviewISO && curStage === 0
+                ? 0
+                : Math.min(SRS_INTERVALS_DAYS.length - 1, curStage + 1);
+            const interval = SRS_INTERVALS_DAYS[nextStage] || 1;
+            return {
+                stage: nextStage,
+                nextReviewISO: addDaysISOFrom(todayISO, interval),
+                mastered: nextStage >= 2
+            };
+        }
+
+        function setFlashcardQueueFilter(mode) {
+            fcQueueFilter = mode === 'all' ? 'all' : 'due';
+            fcCurrentIndex = 0;
+            fcFlipped = false;
+            renderFlashcardPlayer();
+        }
+
+        function getActiveFlashcardQueue() {
+            const st = ensureStudyState();
+            return fcQueueFilter === 'all' ? st.flashcards : getDueFlashcards(st.flashcards);
+        }
+
+        function parseAnkiTsvText(rawText, maxCards = 500) {
+            const clean = String(rawText || '').replace(/^\uFEFF/, '');
+            const lines = clean.split(/\r?\n/);
+            const parsed = [];
+            for (const line of lines) {
+                if (!line || !line.trim()) continue;
+                const trimmed = line.trim();
+                if (trimmed.startsWith('#')) continue;
+                const cols = line.split('\t');
+                if (cols.length < 2) continue;
+                const front = cols[0].trim();
+                const back = cols[1].trim();
+                if (!front || !back) continue;
+                const fLow = front.toLowerCase();
+                const bLow = back.toLowerCase();
+                if ((fLow === 'front' || fLow === 'frente') && (bLow === 'back' || bLow === 'verso')) continue;
+                const tag = (cols[2] || '').trim() || 'Geral';
+                parsed.push({ front, back, tag });
+                if (parsed.length >= maxCards) break;
+            }
+            return parsed;
+        }
+
+        function sanitizeTsvCell(val) {
+            const collapsed = String(val ?? '').replace(/[\t\r\n]+/g, ' ').trim();
+            return /^\s*[=+\-@]/.test(collapsed) ? `'${collapsed}` : collapsed;
+        }
+
+        function buildAnkiTsvContent(cards) {
+            return (Array.isArray(cards) ? cards : [])
+                .filter(c => c && c.front && c.back)
+                .map(c => `${sanitizeTsvCell(c.front)}\t${sanitizeTsvCell(c.back)}\t${sanitizeTsvCell(c.tag || 'Geral')}`)
+                .join('\r\n');
+        }
+
+        async function importFlashcardsTsv(e) {
+            const file = e?.target?.files?.[0];
+            if (!file) return;
+            try {
+                const rawText = typeof file.text === 'function'
+                    ? await file.text()
+                    : await new Promise((resolve, reject) => {
+                        const r = new FileReader();
+                        r.onload = () => resolve(String(r.result || ''));
+                        r.onerror = reject;
+                        r.readAsText(file);
+                    });
+                const imported = parseAnkiTsvText(rawText, 500);
+                if (imported.length === 0) {
+                    showToast('Nenhum flashcard válido encontrado no .tsv (use Frente [TAB] Verso).', 'warning');
+                    return;
+                }
+                const st = ensureStudyState();
+                const now = Date.now();
+                const newCards = imported.map((c, idx) => ({
+                    id: `fc_tsv_${now}_${idx}`,
+                    front: c.front,
+                    back: c.back,
+                    tag: c.tag,
+                    stage: 0,
+                    nextReviewISO: '',
+                    mastered: false
+                }));
+                st.flashcards.unshift(...newCards);
+                fcCurrentIndex = 0;
+                fcFlipped = false;
+                renderStudyAll();
+                scheduleSaveState();
+                showToast(`${newCards.length} flashcard(s) importado(s) do arquivo Anki!`, 'success');
+            } catch (err) {
+                console.warn('Erro ao importar TSV:', err);
+                showToast('Não foi possível ler o arquivo .tsv selecionado.', 'error');
+            } finally {
+                if (e && e.target) e.target.value = '';
+            }
+        }
+
+        function exportFlashcardsTsv() {
+            const st = ensureStudyState();
+            if (st.flashcards.length === 0) {
+                showToast('Adicione flashcards ao deck antes de exportar.', 'info');
+                return;
+            }
+            const tsv = buildAnkiTsvContent(st.flashcards);
+            const blob = new Blob([tsv], { type: 'text/tab-separated-values;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `lifepacs-flashcards-${getTodayISO()}.tsv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(`${st.flashcards.length} flashcard(s) exportado(s) em .tsv!`, 'success');
+        }
+
+        function shouldHandleFlashcardShortcut(e) {
+            if (!e || e.ctrlKey || e.metaKey || e.altKey) return false;
+            if (appState.activeTab !== 'study' || currentStudySubtab !== 'flashcards') return false;
+            const ae = document.activeElement;
+            if (ae && (['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName) || ae.isContentEditable)) return false;
+            if (document.querySelector('.fixed.inset-0:not(.hidden)')) return false;
+            return true;
+        }
+
         function addFlashcard(e) {
             e.preventDefault();
             const st = ensureStudyState();
@@ -7827,7 +8030,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const tag = document.getElementById('fc-tag-input').value.trim() || 'Geral';
             if (!front || !back) return;
 
-            st.flashcards.unshift({ id: 'fc_' + Date.now(), front, back, tag, mastered: false });
+            st.flashcards.unshift({ id: 'fc_' + Date.now(), front, back, tag, stage: 0, nextReviewISO: '', mastered: false });
             document.getElementById('fc-front-input').value = '';
             document.getElementById('fc-back-input').value = '';
             document.getElementById('fc-tag-input').value = '';
@@ -7839,18 +8042,36 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         }
 
         function flipCurrentFlashcard() {
-            const st = ensureStudyState();
-            if (st.flashcards.length === 0) return;
+            const queue = getActiveFlashcardQueue();
+            if (queue.length === 0) return;
             fcFlipped = !fcFlipped;
             renderFlashcardPlayer();
         }
 
-        function reviewCurrentFlashcard(isMastered) {
+        function reviewCurrentFlashcard(isCorrect) {
             const st = ensureStudyState();
-            if (st.flashcards.length === 0) return;
-            const idx = fcCurrentIndex % st.flashcards.length;
-            st.flashcards[idx].mastered = Boolean(isMastered);
-            fcCurrentIndex = (idx + 1) % st.flashcards.length;
+            const queue = getActiveFlashcardQueue();
+            if (queue.length === 0) return;
+            const idx = ((fcCurrentIndex % queue.length) + queue.length) % queue.length;
+            const card = queue[idx];
+            const nextSrs = computeNextFlashcardSrs(card, Boolean(isCorrect), getTodayISO());
+            card.stage = nextSrs.stage;
+            card.nextReviewISO = nextSrs.nextReviewISO;
+            card.mastered = nextSrs.mastered;
+
+            if (!isCorrect && fcQueueFilter === 'due' && queue.length > 1) {
+                const rawIdx = st.flashcards.indexOf(card);
+                if (rawIdx >= 0) {
+                    st.flashcards.splice(rawIdx, 1);
+                    st.flashcards.push(card);
+                }
+                fcCurrentIndex = idx % queue.length;
+            } else if (fcQueueFilter === 'due') {
+                const remainingDue = getDueFlashcards(st.flashcards);
+                fcCurrentIndex = remainingDue.length > 0 ? idx % remainingDue.length : 0;
+            } else {
+                fcCurrentIndex = (idx + 1) % queue.length;
+            }
             fcFlipped = false;
             renderStudyAll();
             scheduleSaveState();
@@ -7868,6 +8089,24 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         function renderFlashcardPlayer() {
             const st = ensureStudyState();
             const cards = st.flashcards;
+            const dueCards = getDueFlashcards(cards);
+            const queue = fcQueueFilter === 'all' ? cards : dueCards;
+
+            const dueBtn = document.getElementById('fc-filter-due');
+            const allBtn = document.getElementById('fc-filter-all');
+            if (dueBtn) {
+                dueBtn.textContent = `Vencem hoje (${dueCards.length})`;
+                dueBtn.className = fcQueueFilter === 'due'
+                    ? 'px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-violet-500/20 text-violet-200 border border-violet-500/40 transition-colors'
+                    : 'px-2 py-0.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white border border-slate-800 transition-colors';
+            }
+            if (allBtn) {
+                allBtn.textContent = `Todos (${cards.length})`;
+                allBtn.className = fcQueueFilter === 'all'
+                    ? 'px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-violet-500/20 text-violet-200 border border-violet-500/40 transition-colors'
+                    : 'px-2 py-0.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white border border-slate-800 transition-colors';
+            }
+
             const counter = document.getElementById('fc-player-counter');
             const sideEl = document.getElementById('fc-card-side');
             const textEl = document.getElementById('fc-card-text');
@@ -7877,40 +8116,65 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             if (cards.length === 0) {
                 counter.textContent = '0 / 0';
                 sideEl.textContent = 'FRENTE';
+                sideEl.className = 'text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-2';
                 textEl.textContent = 'Adicione um flashcard ao lado ou gere com o Agente IA de Estudo.';
                 hintEl.textContent = 'Clique no card para revelar a resposta';
                 return;
             }
-            const idx = fcCurrentIndex % cards.length;
-            const card = cards[idx];
-            counter.textContent = `${idx + 1} / ${cards.length}`;
+            if (queue.length === 0) {
+                counter.textContent = '0 / 0';
+                sideEl.textContent = 'EM DIA ✓';
+                sideEl.className = 'text-[10px] font-mono uppercase tracking-widest text-emerald-400 mb-2';
+                textEl.textContent = 'Todos os flashcards de hoje foram revisados!';
+                hintEl.textContent = 'Clique em "Todos" acima para revisar o deck completo.';
+                return;
+            }
+            const idx = ((fcCurrentIndex % queue.length) + queue.length) % queue.length;
+            const card = queue[idx];
+            counter.textContent = `${idx + 1} / ${queue.length}`;
             sideEl.textContent = fcFlipped ? `VERSO · ${card.tag || 'Geral'}` : `FRENTE · ${card.tag || 'Geral'}`;
             sideEl.className = fcFlipped
                 ? 'text-[10px] font-mono uppercase tracking-widest text-emerald-400 mb-2'
                 : 'text-[10px] font-mono uppercase tracking-widest text-violet-300 mb-2';
             textEl.textContent = fcFlipped ? card.back : card.front;
-            hintEl.textContent = fcFlipped ? 'Marque "Acertei" ou "Rever" abaixo' : 'Clique no card para revelar a resposta';
+            const nextPreview = computeNextFlashcardSrs(card, true, getTodayISO());
+            const nextDays = SRS_INTERVALS_DAYS[nextPreview.stage] || 1;
+            hintEl.textContent = fcFlipped
+                ? `Nível ${(card.stage || 0) + 1}/${SRS_INTERVALS_DAYS.length} · Acertei (+${nextDays}d) ou Rever (hoje)`
+                : 'Clique ou pressione [F] / [2] para revelar a resposta';
         }
 
         function renderFlashcardsList() {
             const st = ensureStudyState();
+            const deckLbl = document.getElementById('fc-deck-count-label');
+            if (deckLbl) {
+                const dueCnt = getDueFlashcards(st.flashcards).length;
+                deckLbl.textContent = `${st.flashcards.length} card${st.flashcards.length === 1 ? '' : 's'} no deck (${dueCnt} para hoje)`;
+            }
             const list = document.getElementById('study-flashcards-list');
             if (!list) return;
             if (st.flashcards.length === 0) {
                 list.innerHTML = `<div class="text-center py-4 text-xs text-slate-500">Nenhum flashcard salvo ainda.</div>`;
                 return;
             }
-            list.innerHTML = st.flashcards.map((c, idx) => `
+            const todayISO = getTodayISO();
+            list.innerHTML = st.flashcards.map((c, idx) => {
+                const isDue = !c.nextReviewISO || c.nextReviewISO <= todayISO;
+                const srsMeta = c.nextReviewISO
+                    ? (isDue ? ' • Hoje' : ` • Próx: ${formatDateBR(c.nextReviewISO)}`)
+                    : ' • Novo';
+                return `
                 <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/70 border ${c.mastered ? 'border-emerald-500/30' : 'border-slate-800'}">
-                    <button onclick="fcCurrentIndex=${idx};fcFlipped=false;renderFlashcardPlayer();" class="text-left min-w-0 flex-1">
+                    <button onclick="fcQueueFilter='all';fcCurrentIndex=${idx};fcFlipped=false;renderFlashcardPlayer();" class="text-left min-w-0 flex-1">
                         <p class="text-xs font-medium text-slate-200 truncate">${escapeHtml(c.front)}</p>
-                        <span class="text-[10px] text-slate-500">${escapeHtml(c.tag || 'Geral')}${c.mastered ? ' • Dominado ✓' : ''}</span>
+                        <span class="text-[10px] text-slate-500">${escapeHtml(c.tag || 'Geral')} · N${(c.stage || 0) + 1}${srsMeta}${c.mastered ? ' • Dominado ✓' : ''}</span>
                     </button>
-                    <button onclick="deleteFlashcard('${c.id}')" class="text-slate-600 hover:text-rose-400 text-xs p-1 shrink-0">
+                    <button onclick="deleteFlashcard('${escapeJsStringAttr(c.id)}')" class="text-slate-600 hover:text-rose-400 text-xs p-1 shrink-0">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         // --- Biblioteca de Leituras ---
@@ -8030,15 +8294,133 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             return `${months[d.getMonth()]}/${String(d.getFullYear()).slice(-2)}`;
         }
 
-        function autofillWorkMonthsFromDate(isoDate) {
+        function findLastWorkServiceByLocal(serviceName, services = appState.workServices) {
+            const norm = String(serviceName || '').trim().toUpperCase();
+            if (!norm || !Array.isArray(services)) return null;
+            let best = null;
+            let bestDate = '';
+            services.forEach(s => {
+                if (!s) return;
+                const sName = String(s.service || '').trim().toUpperCase();
+                if (sName !== norm) return;
+                const d = String(s.date || '');
+                if (!best || d > bestDate) {
+                    best = s;
+                    bestDate = d;
+                }
+            });
+            if (!best) return null;
+            const compScore = best.comp ? getMonthSortScore(best.comp, best.date, 'competence') : 999999;
+            const payScore = best.pay ? getMonthSortScore(best.pay, best.date, 'payment') : 999999;
+            const payOffsetMonths = (compScore < 999999 && payScore < 999999 && compScore === payScore) ? 0 : 1;
+            const numVal = (best.value !== null && best.value !== undefined && best.value !== '' && !isNaN(Number(best.value)))
+                ? Number(best.value)
+                : null;
+            return {
+                type: best.type || 'OUTRO',
+                value: numVal,
+                payOffsetMonths
+            };
+        }
+
+        function autofillWorkMonthsFromDate(isoDate, payOffsetMonths = null) {
             if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return;
             const [y, m, day] = isoDate.split('-').map(Number);
             const refDate = new Date(y, m - 1, day);
-            const payDate = new Date(y, m, 1);
+            const resolvedOffset = (payOffsetMonths === null || payOffsetMonths === undefined)
+                ? (findLastWorkServiceByLocal(document.getElementById('svc-name')?.value)?.payOffsetMonths ?? 1)
+                : Number(payOffsetMonths);
+            const payDate = new Date(y, m - 1 + (isNaN(resolvedOffset) ? 1 : resolvedOffset), 1);
             const compEl = document.getElementById('svc-comp');
             const payEl = document.getElementById('svc-pay');
             if (compEl) compEl.value = getMonthLabelFromDateObj(refDate);
             if (payEl) payEl.value = getMonthLabelFromDateObj(payDate);
+        }
+
+        function autofillWorkServiceFromMemory(rawName) {
+            const match = findLastWorkServiceByLocal(rawName);
+            if (!match) return;
+            const typeEl = document.getElementById('svc-type');
+            if (typeEl && typeEl.dataset?.userEdited !== '1' && match.type) {
+                const hasOption = Array.from(typeEl.options || []).some(opt => opt.value === match.type);
+                if (hasOption) typeEl.value = match.type;
+            }
+            const valEl = document.getElementById('svc-value');
+            if (valEl && valEl.dataset?.userEdited !== '1' && match.value !== null && !isNaN(match.value)) {
+                valEl.value = match.value;
+            }
+            const dateEl = document.getElementById('svc-date');
+            if (dateEl && dateEl.value) {
+                autofillWorkMonthsFromDate(dateEl.value, match.payOffsetMonths);
+            }
+        }
+
+        function collectImportableWorkServicesFromCalendar(calendarEvents, existingServices, refDate = new Date()) {
+            const baseDate = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+            const seenKeys = new Set();
+            (Array.isArray(existingServices) ? existingServices : []).forEach(s => {
+                if (!s) return;
+                const key = `${String(s.date || '').trim()}|${String(s.service || '').trim().toUpperCase()}`;
+                seenKeys.add(key);
+            });
+
+            const imported = [];
+            const stamp = Date.now();
+            for (let offset = -30; offset <= 30; offset++) {
+                const dayDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + offset);
+                const dateISO = localDateToISO(dayDate);
+                const dayEvents = getCalendarEventsForDate(calendarEvents, dayDate)
+                    .filter(ev => ev && (ev.tag === 'Plantão' || ev.tag === 'Trabalho'));
+                for (const ev of dayEvents) {
+                    const normTitle = String(ev.title || '').trim().toUpperCase();
+                    if (!normTitle) continue;
+                    const dedupeKey = `${dateISO}|${normTitle}`;
+                    if (seenKeys.has(dedupeKey)) continue;
+                    seenKeys.add(dedupeKey);
+
+                    const mem = findLastWorkServiceByLocal(normTitle, existingServices);
+                    const type = mem?.type || (ev.tag === 'Plantão' ? 'PLANTÃO' : 'OUTRO');
+                    const value = (mem && mem.value !== null && !isNaN(mem.value)) ? mem.value : null;
+                    const payOffsetMonths = mem ? mem.payOffsetMonths : 1;
+                    const comp = getMonthLabelFromDateObj(dayDate);
+                    const pay = getMonthLabelFromDateObj(new Date(dayDate.getFullYear(), dayDate.getMonth() + payOffsetMonths, 1));
+                    imported.push({
+                        id: `w_cal_${stamp}_${imported.length}_${Math.random().toString(36).slice(2, 6)}`,
+                        date: dateISO,
+                        comp,
+                        service: normTitle,
+                        type,
+                        value,
+                        pay,
+                        obs: 'Importado da Agenda',
+                        paid: false
+                    });
+                }
+            }
+            return imported;
+        }
+
+        function importWorkServicesFromCalendar() {
+            const imported = collectImportableWorkServicesFromCalendar(appState.calendarEvents, appState.workServices, new Date());
+            if (!imported.length) {
+                showToast('Nenhum evento novo de Plantão ou Trabalho encontrado na Agenda (±30 dias).', 'info');
+                return;
+            }
+            const importedIds = new Set(imported.map(s => s.id));
+            appState.workServices.unshift(...imported);
+            renderWorkAll();
+            renderSchedule();
+            scheduleSaveState();
+            scheduleUndoableAction(
+                `${imported.length} serviço(s) importado(s) da Agenda.`,
+                () => {
+                    appState.workServices = (appState.workServices || []).filter(s => !importedIds.has(s.id));
+                    renderWorkAll();
+                    renderSchedule();
+                    scheduleSaveState();
+                    showToast('Importação da Agenda desfeita.', 'info', 2600);
+                }
+            );
         }
 
         function updateWorkMonthlyGoal(rawVal) {
@@ -8066,6 +8448,10 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
             document.getElementById('svc-value').value = '';
             document.getElementById('svc-obs').value = '';
+            const svcTypeEl = document.getElementById('svc-type');
+            const svcValEl = document.getElementById('svc-value');
+            if (svcTypeEl?.dataset) delete svcTypeEl.dataset.userEdited;
+            if (svcValEl?.dataset) delete svcValEl.dataset.userEdited;
             renderWorkAll();
             renderSchedule();
             scheduleSaveState();
@@ -8222,7 +8608,9 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             }
             const pct = Number(appState.workAporteRule.percent);
             if (!isFinite(pct) || pct <= 0 || pct > 100) appState.workAporteRule.percent = 30;
-            if (!['paid', 'net', 'projected'].includes(appState.workAporteRule.base)) appState.workAporteRule.base = 'paid';
+            if (!['paid', 'net', 'net_after_tax', 'projected'].includes(appState.workAporteRule.base)) appState.workAporteRule.base = 'paid';
+            const rawTax = Number(appState.workTaxRate);
+            appState.workTaxRate = isFinite(rawTax) ? Math.min(60, Math.max(0, Number(rawTax.toFixed(1)))) : 0;
             if (!Array.isArray(appState.workExpenses)) appState.workExpenses = [];
             appState.workExpenses.forEach(exp => {
                 if (!exp.monthlyOverrides || typeof exp.monthlyOverrides !== 'object') {
@@ -8310,8 +8698,15 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const activeExpenses = expenses.filter(e => e.active !== false);
             const expensesTotal = activeExpenses.reduce((acc, e) => acc + getExpenseAmountForMonth(e, currMonthLabel), 0);
 
+            const rawTax = Number(state.workTaxRate);
+            const taxRate = isFinite(rawTax) ? Math.min(60, Math.max(0, Number(rawTax.toFixed(1)))) : 0;
+            const taxProvisionPaid = Number(((paidMonth * taxRate) / 100).toFixed(2));
+            const taxProvisionProjected = Number(((projectedMonth * taxRate) / 100).toFixed(2));
+
             const netPaid = paidMonth - expensesTotal;
             const netProjected = projectedMonth - expensesTotal;
+            const netAfterTaxPaid = paidMonth - taxProvisionPaid - expensesTotal;
+            const netAfterTaxProjected = projectedMonth - taxProvisionProjected - expensesTotal;
 
             const investedMonth = (state.invContributions || [])
                 .filter(c => String(c.month || '').toUpperCase() === currMonthLabel)
@@ -8319,16 +8714,19 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
             const rule = state.workAporteRule || { percent: 30, base: 'paid' };
             const pct = Math.max(1, Math.min(100, Number(rule.percent) || 30));
-            const baseMode = ['paid', 'net', 'projected'].includes(rule.base) ? rule.base : 'paid';
+            const baseMode = ['paid', 'net', 'net_after_tax', 'projected'].includes(rule.base) ? rule.base : 'paid';
             const baseVal = baseMode === 'net'
                 ? Math.max(0, netPaid)
-                : (baseMode === 'projected' ? projectedMonth : paidMonth);
+                : (baseMode === 'net_after_tax'
+                    ? Math.max(0, netAfterTaxPaid)
+                    : (baseMode === 'projected' ? projectedMonth : paidMonth));
 
             const suggestedAporte = Number(((baseVal * pct) / 100).toFixed(2));
             const remainingAporte = Math.max(0, Number((suggestedAporte - investedMonth).toFixed(2)));
 
             const revRef = paidMonth > 0 ? paidMonth : projectedMonth;
-            const savingsRatePct = revRef > 0 ? ((revRef - expensesTotal) / revRef) * 100 : 0;
+            const taxRef = paidMonth > 0 ? taxProvisionPaid : taxProvisionProjected;
+            const savingsRatePct = revRef > 0 ? ((revRef - taxRef - expensesTotal) / revRef) * 100 : 0;
             const investRatePct = revRef > 0 ? (investedMonth / revRef) * 100 : 0;
 
             return {
@@ -8339,8 +8737,13 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 expensesTotal: Number(expensesTotal.toFixed(2)),
                 activeExpensesCount: activeExpenses.length,
                 totalExpensesCount: expenses.length,
+                taxRate,
+                taxProvisionPaid,
+                taxProvisionProjected,
                 netPaid: Number(netPaid.toFixed(2)),
                 netProjected: Number(netProjected.toFixed(2)),
+                netAfterTaxPaid: Number(netAfterTaxPaid.toFixed(2)),
+                netAfterTaxProjected: Number(netAfterTaxProjected.toFixed(2)),
                 investedMonth: Number(investedMonth.toFixed(2)),
                 rulePercent: pct,
                 ruleBase: baseMode,
@@ -8377,8 +8780,10 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
 
             const pctInp = document.getElementById('work-aporte-pct-input');
             const baseSel = document.getElementById('work-aporte-base-select');
+            const taxInp = document.getElementById('work-tax-rate-input');
             if (pctInp && document.activeElement !== pctInp) pctInp.value = m.rulePercent;
             if (baseSel) baseSel.value = m.ruleBase;
+            if (taxInp && document.activeElement !== taxInp) taxInp.value = m.taxRate;
 
             const sugEl = document.getElementById('work-bridge-suggested');
             const baseLbl = document.getElementById('work-bridge-base-label');
@@ -8386,7 +8791,11 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const gapEl = document.getElementById('work-bridge-gap');
             if (sugEl) sugEl.textContent = formatBRL(m.suggestedAporte);
             if (baseLbl) {
-                const modeLabel = m.ruleBase === 'net' ? 'Saldo líq.' : (m.ruleBase === 'projected' ? 'Previsto' : 'Recebido');
+                const modeLabel = m.ruleBase === 'net'
+                    ? 'Saldo líq.'
+                    : (m.ruleBase === 'net_after_tax'
+                        ? 'Líq. pós-imposto'
+                        : (m.ruleBase === 'projected' ? 'Previsto' : 'Recebido'));
                 baseLbl.textContent = `${modeLabel}: ${formatBRL(m.baseVal)}`;
             }
             if (invEl) invEl.textContent = formatBRL(m.investedMonth);
@@ -8401,6 +8810,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const expCnt = document.getElementById('work-exp-count');
             const netPaidEl = document.getElementById('work-net-paid');
             const netProjEl = document.getElementById('work-net-projected');
+            const taxSubEl = document.getElementById('work-tax-provision-sub');
             const savRateEl = document.getElementById('work-savings-rate');
             const invRateEl = document.getElementById('work-invest-rate');
             const savBadge = document.getElementById('work-savings-badge');
@@ -8408,11 +8818,22 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const overrideCount = (appState.workExpenses || []).filter(e => e.active !== false && hasExpenseOverrideForMonth(e, targetMonth)).length;
             if (expTot) expTot.textContent = formatBRL(m.expensesTotal);
             if (expCnt) expCnt.textContent = `${m.activeExpensesCount} ativa${m.activeExpensesCount === 1 ? '' : 's'}${overrideCount > 0 ? ` • ${overrideCount} ajust.${overrideCount > 1 ? '' : ''}` : ''}`;
+            const displayedNetPaid = m.taxRate > 0 ? m.netAfterTaxPaid : m.netPaid;
+            const displayedNetProjected = m.taxRate > 0 ? m.netAfterTaxProjected : m.netProjected;
             if (netPaidEl) {
-                netPaidEl.textContent = formatBRL(m.netPaid);
-                netPaidEl.className = `text-sm sm:text-base font-mono font-bold mt-0.5 ${m.netPaid >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+                netPaidEl.textContent = formatBRL(displayedNetPaid);
+                netPaidEl.className = `text-sm sm:text-base font-mono font-bold mt-0.5 ${displayedNetPaid >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
             }
-            if (netProjEl) netProjEl.textContent = `Previsto: ${formatBRL(m.netProjected)}`;
+            if (netProjEl) netProjEl.textContent = `Previsto: ${formatBRL(displayedNetProjected)}`;
+            if (taxSubEl) {
+                if (m.taxRate > 0) {
+                    taxSubEl.classList.remove('hidden');
+                    taxSubEl.textContent = `Provisão ${m.taxRate}%: -${formatBRL(m.taxProvisionPaid)} (prev: -${formatBRL(m.taxProvisionProjected)})`;
+                } else {
+                    taxSubEl.classList.add('hidden');
+                    taxSubEl.textContent = '';
+                }
+            }
             if (savRateEl) {
                 savRateEl.textContent = `${m.savingsRatePct.toFixed(1)}%`;
                 savRateEl.className = `text-sm sm:text-base font-mono font-bold mt-0.5 ${m.savingsRatePct >= 25 ? 'text-emerald-400' : (m.savingsRatePct >= 0 ? 'text-cyan-300' : 'text-rose-400')}`;
@@ -8465,12 +8886,20 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             }).join('');
         }
 
+        function updateWorkTaxRate(rawVal) {
+            ensureWorkCashflowState();
+            const parsed = Number(rawVal);
+            appState.workTaxRate = isFinite(parsed) ? Math.min(60, Math.max(0, Number(parsed.toFixed(1)))) : 0;
+            renderWorkCashflowAndExpenses();
+            scheduleSaveState();
+        }
+
         function updateWorkAporteRule() {
             const { rule } = ensureWorkCashflowState();
             const pct = parseFloat(document.getElementById('work-aporte-pct-input')?.value);
             const base = document.getElementById('work-aporte-base-select')?.value;
             if (!isNaN(pct) && pct >= 1 && pct <= 100) rule.percent = Math.round(pct);
-            if (['paid', 'net', 'projected'].includes(base)) rule.base = base;
+            if (['paid', 'net', 'net_after_tax', 'projected'].includes(base)) rule.base = base;
             renderWorkCashflowAndExpenses();
             scheduleSaveState();
         }
@@ -15161,6 +15590,7 @@ ${JSON.stringify(ctx)}`;
 
         function toggleVaultPrivacy() {
             vaultPrivacyHidden = !vaultPrivacyHidden;
+            if (!globalPrivacyMode) manualVaultPrivacyHidden = vaultPrivacyHidden;
             syncVaultPrivacyButtonUi();
             renderVaultAll();
         }
@@ -16050,6 +16480,8 @@ ${JSON.stringify(ctx)}`;
             vaultAesKey = null;
             vaultDecryptedCache.clear();
             vaultUnlockedUntil = 0;
+            manualVaultPrivacyHidden = false;
+            vaultPrivacyHidden = false;
             if (typeof lastWorkingGeminiModel !== 'undefined') lastWorkingGeminiModel = '';
             if (typeof discoveredGeminiModels !== 'undefined') discoveredGeminiModels = [];
             [
@@ -16555,6 +16987,10 @@ service cloud.firestore {
                 invDividends: Array.isArray(loaded.invDividends) ? loaded.invDividends : [],
                 invContributions: Array.isArray(loaded.invContributions) ? loaded.invContributions : [],
                 invDailyHistory: Array.isArray(loaded.invDailyHistory) ? loaded.invDailyHistory : [],
+                workTaxRate: (() => {
+                    const t = Number(loaded.workTaxRate);
+                    return isFinite(t) ? Math.min(60, Math.max(0, Number(t.toFixed(1)))) : 0;
+                })(),
                 workAporteRule: { ...fresh.workAporteRule, ...(loaded.workAporteRule || {}) },
                 workExpenses: Array.isArray(loaded.workExpenses) ? loaded.workExpenses : [],
                 invStrategy: loaded.invStrategy || 'equilibrado',
@@ -16876,7 +17312,7 @@ service cloud.firestore {
                         badge: 'Flashcard',
                         icon: 'fa-layer-group',
                         color: 'text-violet-400',
-                        action: () => { switchMainTab('study'); switchStudySubtab('flashcards'); fcCurrentIndex = idx; fcFlipped = false; renderFlashcardPlayer(); }
+                        action: () => { switchMainTab('study'); switchStudySubtab('flashcards'); fcQueueFilter = 'all'; fcCurrentIndex = idx; fcFlipped = false; renderFlashcardPlayer(); }
                     });
                 }
             });
@@ -17163,6 +17599,24 @@ service cloud.firestore {
                     const encModal = document.getElementById('enc-backup-modal');
                     if (encModal && !encModal.classList.contains('hidden')) {
                         closeEncryptedBackupModal();
+                        return;
+                    }
+                }
+                if (shouldHandleFlashcardShortcut(e)) {
+                    const k = String(e.key || '').toLowerCase();
+                    if (k === '1') {
+                        e.preventDefault();
+                        reviewCurrentFlashcard(false);
+                        return;
+                    }
+                    if (k === '2' || k === 'f') {
+                        e.preventDefault();
+                        flipCurrentFlashcard();
+                        return;
+                    }
+                    if (k === '3') {
+                        e.preventDefault();
+                        reviewCurrentFlashcard(true);
                         return;
                     }
                 }
