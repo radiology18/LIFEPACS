@@ -195,6 +195,7 @@
             border-color: rgba(255, 255, 255, 0.16);
         }
     </style>
+    <script type="module" src="./account-crypto.js?v=1"></script>
 </head>
 <body class="min-h-screen antialiased selection:bg-white/20 selection:text-white overflow-x-hidden">
 
@@ -2650,6 +2651,33 @@
         </div>
     </div>
 
+    <!-- Modal: desbloqueio de criptografia ponta a ponta da conta -->
+    <div id="account-crypto-modal" class="fixed inset-0 z-[100] hidden bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="account-crypto-title">
+        <div class="glass-card w-full max-w-md rounded-2xl p-6 space-y-4 border-cyan-500/30 shadow-2xl">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-cyan-500/15 flex items-center justify-center text-cyan-300"><i class="fa-solid fa-shield-halved"></i></div>
+                <div><h3 id="account-crypto-title" class="text-base font-bold text-white">Criptografia da conta</h3><p id="account-crypto-subtitle" class="text-[11px] text-slate-400">Seus dados só serão descriptografados neste dispositivo.</p></div>
+            </div>
+            <form id="account-crypto-form" onsubmit="handleAccountCryptoFormSubmit(event)" class="space-y-3">
+                <div id="account-crypto-pass-wrap"><label for="account-crypto-pass" class="text-[11px] text-slate-400 block mb-1">Frase-senha de criptografia</label><input id="account-crypto-pass" type="password" required minlength="14" autocomplete="off" spellcheck="false" class="w-full bg-slate-900 text-sm text-white px-3 py-3 rounded-xl border border-slate-800" placeholder="Pelo menos 14 caracteres"></div>
+                <div id="account-crypto-confirm-wrap" class="hidden"><label for="account-crypto-confirm" class="text-[11px] text-slate-400 block mb-1">Confirme a frase-senha</label><input id="account-crypto-confirm" type="password" autocomplete="new-password" class="w-full bg-slate-900 text-sm text-white px-3 py-3 rounded-xl border border-slate-800"></div>
+                <div id="account-crypto-recovery-wrap" class="hidden"><label for="account-crypto-recovery" class="text-[11px] text-slate-400 block mb-1">Código de recuperação</label><textarea id="account-crypto-recovery" rows="3" autocomplete="off" spellcheck="false" class="w-full bg-slate-900 text-xs font-mono text-white px-3 py-3 rounded-xl border border-slate-800" placeholder="Cole o código de recuperação"></textarea></div>
+                <p id="account-crypto-error" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-lg p-2.5" role="alert"></p>
+                <button id="account-crypto-submit" type="submit" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">Continuar</button>
+                <button id="account-crypto-recover-toggle" type="button" onclick="switchAccountCryptoToRecovery()" class="hidden w-full py-1 text-xs text-cyan-300 hover:text-cyan-200">Usar código de recuperação</button>
+                <button type="button" onclick="cancelAccountCryptoDialog()" class="w-full py-1 text-xs text-slate-500 hover:text-slate-300">Cancelar e sair da conta</button>
+            </form>
+            <div id="account-crypto-recovery-view" class="hidden space-y-3">
+                <p class="text-sm font-semibold text-amber-300">Guarde este código agora</p>
+                <p class="text-xs text-slate-300">Ele é a única forma de recuperar a chave se você esquecer a frase-senha. Não será exibido novamente. Guarde-o em um gerenciador de senhas ou local offline seguro.</p>
+                <textarea id="account-crypto-recovery-output" rows="3" readonly class="w-full bg-slate-950 text-xs font-mono text-emerald-300 p-3 rounded-xl border border-emerald-500/30 select-all"></textarea>
+                <button type="button" onclick="copyAccountCryptoRecovery()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-bold">Copiar código</button>
+                <label class="flex items-start gap-2 text-xs text-slate-300"><input id="account-crypto-recovery-saved" type="checkbox" onchange="document.getElementById('account-crypto-recovery-continue').disabled = !this.checked" class="mt-0.5"> Salvei o código de recuperação em local seguro.</label>
+                <button id="account-crypto-recovery-continue" type="button" disabled onclick="finishAccountCryptoRecovery()" class="w-full py-3 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 font-bold text-sm">Concluir configuração</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal: Gerador de Recibo / Resumo de Serviços -->
     <div id="receipt-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="glass-card w-full max-w-lg rounded-2xl p-6 space-y-4 border-slate-700 shadow-2xl">
@@ -4178,7 +4206,13 @@
         window.cancelPendingSaves = cancelPendingSaves;
 
         function flushPendingSave() {
-            try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState)); } catch (e) {}
+            try {
+                if (activeAccountUid && window.LPAccountCrypto?.isUnlockedFor(activeAccountUid)) {
+                    window.LPAccountCrypto.persistLocal(appState, activeAccountUid).catch(() => {});
+                } else if (!activeAccountUid) {
+                    localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState));
+                }
+            } catch (e) {}
             clearTimeout(saveDebounce);
             saveDebounce = null;
             if (window.CloudSync && typeof window.CloudSync.save === 'function') {
@@ -4192,7 +4226,13 @@
             if (activeAccountUid && !appState._ownerUid) appState._ownerUid = activeAccountUid;
             appState._updatedAt = Date.now();
             appState._localDirty = true;
-            try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState)); } catch (e) {}
+            try {
+                if (activeAccountUid && window.LPAccountCrypto?.isUnlockedFor(activeAccountUid)) {
+                    window.LPAccountCrypto.persistLocal(appState, activeAccountUid).catch(() => {});
+                } else if (!activeAccountUid) {
+                    localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState));
+                }
+            } catch (e) {}
             hasPendingCloudSave = true;
             if (window.CloudSync && typeof window.CloudSync.markSaving === 'function') {
                 window.CloudSync.markSaving();
@@ -17059,6 +17099,10 @@ ${JSON.stringify(ctx)}`;
             const isSecureOrigin = window.location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(window.location.hostname);
             const pinActive = isVaultPinEnabled();
             const cryptoOk = isWebCryptoAvailable();
+            const cspMeta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+            const cspHasScriptPolicy = Boolean(cspMeta && /script-src/i.test(cspMeta.content));
+            const uid = typeof getActiveAccountUid === 'function' ? getActiveAccountUid() : '';
+            const accountCryptoActive = Boolean(uid && window.LPAccountCrypto?.isUnlockedFor(uid));
             const item = (ok, label, sub, actionHtml = '') => `
                 <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border ${ok ? 'border-emerald-500/25' : 'border-amber-500/30'}">
                     <div class="min-w-0">
@@ -17074,24 +17118,29 @@ ${JSON.stringify(ctx)}`;
             el.innerHTML = [
                 item(
                     isSecureOrigin && cryptoOk,
-                    'Conexão Segura (HTTPS) & Web Crypto',
-                    isSecureOrigin ? 'Tráfego criptografado + política CSP e strict-origin ativos.' : 'Use via HTTPS para habilitar todas as proteções criptográficas.'
+                    'Origem HTTPS & Web Crypto',
+                    isSecureOrigin ? 'Origem segura e API criptográfica disponíveis neste navegador.' : 'Use HTTPS para habilitar a criptografia.'
+                ),
+                item(
+                    accountCryptoActive,
+                    accountCryptoActive ? 'Dados da conta criptografados (AES-256-GCM)' : 'Criptografia da conta bloqueada/inativa',
+                    accountCryptoActive ? 'Chave individual desbloqueada apenas em memória; nuvem e espelho local cifrados.' : 'Entre na conta e desbloqueie a frase-senha de criptografia.'
                 ),
                 item(
                     pinActive,
                     pinActive ? 'Cofre Criptografado (AES-256-GCM)' : 'Criptografia do Cofre não ativada',
-                    pinActive ? 'PBKDF2 210k + anti-força bruta + chave só em RAM.' : 'Ative um PIN ou senha no Cofre para criptografar documentos e dados.',
+                    pinActive ? 'PBKDF2 210k; bloqueio local não substitui proteção contra força bruta.' : 'Ative uma senha no Cofre para criptografar campos compatíveis.',
                     !pinActive ? `<button type="button" onclick="closeAccountModal(); switchMainTab('vault'); openVaultPinModal();" class="shrink-0 px-2 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/35 text-[10px] font-bold">Ativar</button>` : ''
                 ),
                 item(
-                    true,
-                    'Proteção XSS, URLs & Clipboard (45s)',
-                    'Links maliciosos bloqueados e dados sensíveis copiados limpam em 45s.'
+                    false,
+                    'CSP / XSS (proteção parcial)',
+                    cspHasScriptPolicy ? 'Existe script-src; os scripts inline e todos os pontos de inserção HTML ainda precisam de revisão.' : 'A CSP atual não define script-src; proteção XSS não está comprovada.'
                 ),
                 item(
-                    true,
-                    'Isolamento por Conta (UID) & Limpeza Total',
-                    'Cada conta só lê/grava seu próprio UID; sair limpa caches e anexos IndexedDB.'
+                    false,
+                    'Regras de acesso do Firestore',
+                    'As regras precisam ser verificadas no Firebase Console; o navegador não consegue atestar sua configuração.'
                 )
             ].join('');
         }
@@ -17254,6 +17303,129 @@ ${JSON.stringify(ctx)}`;
                 if (errEl) { errEl.textContent = err.message || 'Não foi possível enviar o e-mail de redefinição.'; errEl.classList.remove('hidden'); }
             }
         }
+
+        // Fluxo de frase-senha e recuperação da criptografia de ponta a ponta da conta.
+        let accountCryptoDialogResolver = null;
+        let accountCryptoDialogMode = 'unlock';
+        let accountCryptoRecoveryResolver = null;
+        function requestAccountCryptoDialog(mode, message = '') {
+            return new Promise(resolve => {
+                accountCryptoDialogResolver = resolve;
+                accountCryptoDialogMode = mode;
+                const modal = document.getElementById('account-crypto-modal');
+                const form = document.getElementById('account-crypto-form');
+                const recoveryView = document.getElementById('account-crypto-recovery-view');
+                const passWrap = document.getElementById('account-crypto-pass-wrap');
+                const confirmWrap = document.getElementById('account-crypto-confirm-wrap');
+                const recoveryWrap = document.getElementById('account-crypto-recovery-wrap');
+                const recoverToggle = document.getElementById('account-crypto-recover-toggle');
+                const pass = document.getElementById('account-crypto-pass');
+                const recovery = document.getElementById('account-crypto-recovery');
+                const error = document.getElementById('account-crypto-error');
+                const submit = document.getElementById('account-crypto-submit');
+                form.classList.remove('hidden');
+                recoveryView.classList.add('hidden');
+                passWrap.classList.toggle('hidden', mode === 'recovery');
+                confirmWrap.classList.toggle('hidden', mode !== 'setup' && mode !== 'recovery-passphrase');
+                recoveryWrap.classList.toggle('hidden', mode !== 'recovery');
+                recoverToggle.classList.toggle('hidden', mode !== 'unlock');
+                pass.value = '';
+                document.getElementById('account-crypto-confirm').value = '';
+                recovery.value = '';
+                error.textContent = message;
+                error.classList.toggle('hidden', !message);
+                const title = document.getElementById('account-crypto-title');
+                const subtitle = document.getElementById('account-crypto-subtitle');
+                if (mode === 'setup') {
+                    title.textContent = 'Criar frase-senha de criptografia';
+                    subtitle.textContent = 'Escolha uma frase-senha de pelo menos 14 caracteres. Ela será solicitada em cada novo dispositivo.';
+                    submit.textContent = 'Criar chave criptográfica';
+                    pass.autocomplete = 'new-password';
+                } else if (mode === 'recovery-passphrase') {
+                    title.textContent = 'Definir nova frase-senha';
+                    subtitle.textContent = 'A chave foi recuperada. Defina uma nova frase-senha para os próximos acessos.';
+                    submit.textContent = 'Atualizar frase-senha';
+                    pass.autocomplete = 'new-password';
+                } else if (mode === 'recovery') {
+                    title.textContent = 'Recuperar acesso criptográfico';
+                    subtitle.textContent = 'Digite o código de recuperação salvo quando a criptografia foi configurada.';
+                    submit.textContent = 'Recuperar chave';
+                } else {
+                    title.textContent = 'Desbloquear dados da conta';
+                    subtitle.textContent = 'Digite sua frase-senha de criptografia para desbloquear a sincronização.';
+                    submit.textContent = 'Desbloquear e sincronizar';
+                    pass.autocomplete = 'current-password';
+                }
+                modal.classList.remove('hidden');
+                setTimeout(() => (mode === 'recovery' ? recovery : pass).focus(), 30);
+            });
+        }
+        function handleAccountCryptoFormSubmit(event) {
+            event.preventDefault();
+            const pass = document.getElementById('account-crypto-pass').value;
+            const confirm = document.getElementById('account-crypto-confirm').value;
+            const recovery = document.getElementById('account-crypto-recovery').value.trim();
+            const error = document.getElementById('account-crypto-error');
+            let result;
+            if (accountCryptoDialogMode === 'setup' || accountCryptoDialogMode === 'recovery-passphrase') {
+                if (pass.length < 14) { error.textContent = 'Use uma frase-senha com pelo menos 14 caracteres.'; error.classList.remove('hidden'); return; }
+                if (pass !== confirm) { error.textContent = 'As frases-senha não conferem.'; error.classList.remove('hidden'); return; }
+                result = { secret: pass };
+            } else if (accountCryptoDialogMode === 'recovery') {
+                if (recovery.length < 20) { error.textContent = 'O código de recuperação parece incompleto.'; error.classList.remove('hidden'); return; }
+                result = { secret: recovery };
+            } else {
+                if (!pass) { error.textContent = 'Digite sua frase-senha.'; error.classList.remove('hidden'); return; }
+                result = { secret: pass };
+            }
+            const resolve = accountCryptoDialogResolver;
+            accountCryptoDialogResolver = null;
+            document.getElementById('account-crypto-modal').classList.add('hidden');
+            if (resolve) resolve(result);
+        }
+        function switchAccountCryptoToRecovery() {
+            const resolve = accountCryptoDialogResolver;
+            accountCryptoDialogResolver = null;
+            document.getElementById('account-crypto-modal').classList.add('hidden');
+            if (resolve) resolve({ switchToRecovery: true });
+        }
+        function cancelAccountCryptoDialog() {
+            const resolve = accountCryptoDialogResolver;
+            accountCryptoDialogResolver = null;
+            const recoveryResolve = accountCryptoRecoveryResolver;
+            accountCryptoRecoveryResolver = null;
+            document.getElementById('account-crypto-modal').classList.add('hidden');
+            if (resolve) resolve(null);
+            if (recoveryResolve) recoveryResolve(false);
+        }
+        function showAccountCryptoRecoveryKey(key) {
+            return new Promise(resolve => {
+                accountCryptoRecoveryResolver = resolve;
+                document.getElementById('account-crypto-form').classList.add('hidden');
+                document.getElementById('account-crypto-recovery-view').classList.remove('hidden');
+                document.getElementById('account-crypto-recovery-output').value = key;
+                const checkbox = document.getElementById('account-crypto-recovery-saved');
+                const button = document.getElementById('account-crypto-recovery-continue');
+                checkbox.checked = false;
+                button.disabled = true;
+                document.getElementById('account-crypto-title').textContent = 'Código de recuperação';
+                document.getElementById('account-crypto-subtitle').textContent = 'Essa etapa é obrigatória para evitar perda definitiva dos dados.';
+                document.getElementById('account-crypto-modal').classList.remove('hidden');
+            });
+        }
+        async function copyAccountCryptoRecovery() {
+            const value = document.getElementById('account-crypto-recovery-output').value;
+            try { await navigator.clipboard.writeText(value); showToast('Código de recuperação copiado.', 'success'); }
+            catch { const input = document.getElementById('account-crypto-recovery-output'); input.focus(); input.select(); showToast('Selecione e copie o código manualmente.', 'warning'); }
+        }
+        function finishAccountCryptoRecovery() {
+            const resolve = accountCryptoRecoveryResolver;
+            accountCryptoRecoveryResolver = null;
+            document.getElementById('account-crypto-modal').classList.add('hidden');
+            if (resolve) resolve(true);
+        }
+        window.requestAccountCryptoDialog = requestAccountCryptoDialog;
+        window.showAccountCryptoRecoveryKey = showAccountCryptoRecoveryKey;
 
         async function handleAuthSubmit(e) {
             e.preventDefault();
@@ -17804,7 +17976,10 @@ ${JSON.stringify(ctx)}`;
                 const rawLocal = localStorage.getItem(LOCAL_BACKUP_KEY);
                 if (rawLocal) {
                     const parsedLocal = JSON.parse(rawLocal);
-                    if (parsedLocal && typeof parsedLocal === 'object') applyLoadedState(parsedLocal);
+                    // Estados vinculados a uma conta só são carregados após autenticação e verificação do UID.
+                    if (parsedLocal && typeof parsedLocal === 'object'
+                        && parsedLocal.format !== 'lifepacs-local-encrypted-v1'
+                        && !parsedLocal._ownerUid) applyLoadedState(parsedLocal);
                 }
             } catch (e) {}
 
