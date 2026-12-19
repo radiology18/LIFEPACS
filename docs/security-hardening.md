@@ -49,7 +49,7 @@ As regras não comprovam criptograficamente que payload é ciphertext; elas imp�
 
 ## Limitações ainda existentes
 
-- A CSP atual não é uma política forte contra XSS. O aplicativo contém scripts e handlers inline. Uma política rigorosa exige refatorar esses scripts, remover handlers inline e ajustar dependências externas. Esta branch não declara que isso foi resolvido.
+- A CSP bloqueia blocos de script inline sem hash, mas ainda mantém `script-src-attr 'unsafe-inline'` para os handlers de eventos existentes. Uma política estrita completa exige migrar esses handlers e tratar os pontos de inserção HTML. A proteção contra XSS permanece parcial.
 - Chaves de API usadas pelo frontend continuam acessíveis ao JavaScript da aplicação enquanto as integrações são utilizadas. Criptografia em repouso não protege contra XSS ativo, extensões maliciosas, malware ou dispositivo comprometido.
 - Dados de convidado sem conta continuam locais e não possuem o envelope E2EE de conta.
 - Anexos do Cofre continuam locais a cada navegador; esta alteração não sincroniza binários entre dispositivos.
