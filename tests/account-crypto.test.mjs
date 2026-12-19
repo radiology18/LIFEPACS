@@ -40,6 +40,19 @@ test('client account crypto setup, UID binding, recovery, rotation and local env
   assert.equal(JSON.stringify(envelope).includes('PRIVATE_TEST_VALUE'), false);
   assert.deepEqual(JSON.parse(JSON.stringify(await api.decryptObject(envelope, uid, 'cloud-payload'))), payload);
   await assert.rejects(api.decryptObject(envelope, 'other-user', 'cloud-payload'));
+  await assert.rejects(api.decryptObject(envelope, uid, 'different-purpose'));
+
+  const binary = new Uint8Array([0, 1, 2, 127, 128, 254, 255]);
+  const binaryEnvelope = await api.encryptBytes(binary, uid, 'vault-file:doc-1');
+  const binaryClear = await api.decryptBytes(binaryEnvelope, uid, 'vault-file:doc-1');
+  assert.deepEqual(Array.from(binaryClear), Array.from(binary));
+  await assert.rejects(api.decryptBytes(binaryEnvelope, uid, 'vault-file:doc-2'));
+
+  const tampered = { ...envelope };
+  const changedCiphertext = Buffer.from(tampered.ciphertext, 'base64');
+  changedCiphertext[0] ^= 0x01;
+  tampered.ciphertext = changedCiphertext.toString('base64');
+  await assert.rejects(api.decryptObject(tampered, uid, 'cloud-payload'));
 
   api.lock();
   await assert.rejects(api.unlock('incorrect passphrase', created.profile, uid));
