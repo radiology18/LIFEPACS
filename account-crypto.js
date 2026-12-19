@@ -180,7 +180,7 @@
         // Serialize local writes so a slower older encryption cannot overwrite a newer snapshot.
         const snapshot = structuredClone(state);
         const ownerUid = String(uid);
-        localWriteQueue = localWriteQueue.then(async () => {
+        localWriteQueue = localWriteQueue.catch(() => {}).then(async () => {
             requireUnlocked(ownerUid);
             const payload = await encryptObject(snapshot, ownerUid, 'local-state');
             const record = {
