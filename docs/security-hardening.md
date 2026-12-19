@@ -16,7 +16,7 @@
 
 ## CSP, scripts e credenciais do repositório
 
-A política usa hashes SHA-256 para os três blocos de script inline revisados e remove `unsafe-inline` de `script-src`. Isso bloqueia blocos `<script>` inline não autorizados. Para manter a interface legada, `script-src-attr 'unsafe-inline'` continua ativo para os handlers inline existentes; portanto, a proteção contra XSS ainda é parcial, não uma mitigação completa.
+A política usa hashes SHA-256 para os três blocos de script inline revisados e remove `unsafe-inline` de `script-src`. `script-src-attr 'none'` bloqueia todos os atributos executáveis inline. Os handlers existentes foram migrados para um despachante delegado no script principal. Isso reduz a superfície de XSS, mas não substitui a revisão de todos os sinks HTML (`innerHTML` e URLs), nem protege contra script legítimo comprometido.
 
 A configuração web do Firebase (`apiKey`, `authDomain`, `projectId` e `appId`) é configuração cliente pública necessária ao SDK. Ela não substitui uma credencial de servidor e não deve ser tratada como segredo. Restrinja a chave no Google Cloud Console aos domínios e APIs necessários. Não inclua service-account keys, tokens privados ou chaves administrativas no repositório.
 
@@ -49,7 +49,7 @@ As regras não comprovam criptograficamente que payload é ciphertext; elas imp�
 
 ## Limitações ainda existentes
 
-- A CSP bloqueia blocos de script inline sem hash, mas ainda mantém `script-src-attr 'unsafe-inline'` para os handlers de eventos existentes. Uma política estrita completa exige migrar esses handlers e tratar os pontos de inserção HTML. A proteção contra XSS permanece parcial.
+- A CSP bloqueia blocos de script inline sem hash e atributos de evento inline; a proteção contra XSS ainda depende da revisão dos pontos de inserção HTML, URLs e dependências externas.
 - Chaves de API usadas pelo frontend continuam acessíveis ao JavaScript da aplicação enquanto as integrações são utilizadas. Criptografia em repouso não protege contra XSS ativo, extensões maliciosas, malware ou dispositivo comprometido.
 - Dados de convidado sem conta continuam locais e não possuem o envelope E2EE de conta.
 - Anexos do Cofre continuam locais a cada navegador; esta alteração não sincroniza binários entre dispositivos.
