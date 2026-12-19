@@ -15639,7 +15639,9 @@ ${JSON.stringify(ctx)}`;
                             rec = await readRecord(db, legacyKey);
                         }
                         if (!rec || rec.encrypted) continue;
-                        if (rec.ownerUid && rec.ownerUid !== uid) { skipped++; continue; }
+                        // Nunca atribui automaticamente anexos legados sem UID a uma conta.
+                        // O ownerUid precisa comprovar que o arquivo já pertencia ao usuário atual.
+                        if (!rec.ownerUid || rec.ownerUid !== uid) { skipped++; continue; }
                         const blob = rec.blob instanceof Blob ? rec.blob : null;
                         if (!blob) { skipped++; continue; }
                         const bytes = new Uint8Array(await blob.arrayBuffer());
@@ -18926,6 +18928,7 @@ ${JSON.stringify(ctx)}`;
                 if (typeof window.VaultFileStore?.migrateForAccount === 'function') {
                     const result = await window.VaultFileStore.migrateForAccount(state.vault?.documents || [], user.uid);
                     if (result.migrated) window.showToast(`${result.migrated} anexo(s) antigo(s) foram criptografados.`, 'success');
+                    if (result.skipped) window.showToast(`${result.skipped} anexo(s) antigo(s) sem propriedade UID comprovada não foram vinculados automaticamente. Revise-os manualmente antes de reutilizar.`, 'warning', 9000);
                 }
                 attachUserSnapshot(user);
                 setCloudUI('online', 'Nuvem criptografada ativa');
