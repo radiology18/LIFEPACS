@@ -42,8 +42,8 @@ const mainScript = inlineBodies.find(body => body.includes('LP_CSP_EVENT_HANDLER
 if (!mainScript || !mainScript.includes('data-lp-token="\${LP_CSP_EVENT_TOKEN}"')) {
   throw new Error('Dynamic event templates must carry the per-session handler token.');
 }
-const declaredHandlerIds = new Set([...mainScript.matchAll(/"(h\\d+)":\\s*function\\s*\\(/g)].map(match => match[1]));
-const referencedHandlerIds = new Set([...html.matchAll(/data-lp-(?:click|submit|change|input|keydown|mouseenter)="(h\\d+)"/g)].map(match => match[1]));
+const declaredHandlerIds = new Set([...mainScript.matchAll(/"(h\d+)":\s*function\s*\(/g)].map(match => match[1]));
+const referencedHandlerIds = new Set([...html.matchAll(/data-lp-(?:click|submit|change|input|keydown|mouseenter)="(h\d+)"/g)].map(match => match[1]));
 for (const id of referencedHandlerIds) {
   if (!declaredHandlerIds.has(id)) throw new Error('No delegated handler is defined for ' + id + '.');
 }
@@ -51,9 +51,9 @@ for (const id of declaredHandlerIds) {
   if (!referencedHandlerIds.has(id)) throw new Error('Unused delegated handler mapping: ' + id + '.');
 }
 
-const unsafeDynamicArgs = [...html.matchAll(/data-lp-arg="\\$\\{([^}]+)\\}"/g)]
+const unsafeDynamicArgs = [...html.matchAll(/data-lp-arg="\$\{([^}]+)\}"/g)]
   .map(match => match[1])
-  .filter(expression => !/^(?:escapeHtml|escapeJsStringAttr)\\(/.test(expression));
+  .filter(expression => !/^(?:escapeHtml|escapeJsStringAttr)\(/.test(expression));
 if (unsafeDynamicArgs.length) {
   throw new Error('Dynamic delegated-handler arguments must be HTML-escaped: ' + unsafeDynamicArgs.join(', '));
 }
