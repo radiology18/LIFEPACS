@@ -2640,7 +2640,7 @@
                             <i class="fa-solid fa-lock"></i> Backup Criptografado (.enc)
                         </button>
                         <button type="button" onclick="exportBackupJSON()" title="Remove chaves de API e tokens de sincronização antes de exportar" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold transition-colors flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-download"></i> JSON Sanitizado (sem chaves)
+                            <i class="fa-solid fa-download"></i> JSON sem criptografia
                         </button>
                     </div>
                     <p class="text-[10px] text-slate-500 leading-relaxed">
@@ -3438,12 +3438,12 @@
             <form onsubmit="handleEncryptedBackupSubmit(event)" class="p-5 space-y-4">
                 <p id="enc-backup-modal-desc" class="text-xs text-slate-300 leading-relaxed"></p>
                 <div class="space-y-1">
-                    <label class="text-[10.5px] uppercase text-slate-400 font-semibold">Senha do Backup (mín. 6 caracteres)</label>
-                    <input id="enc-backup-pass" type="password" minlength="6" autocomplete="off" required placeholder="Digite uma senha forte" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-400">
+                    <label id="enc-backup-pass-label" class="text-[10.5px] uppercase text-slate-400 font-semibold">Frase-senha do backup (mín. 14 caracteres)</label>
+                    <input id="enc-backup-pass" type="password" minlength="14" autocomplete="off" required placeholder="Digite uma frase-senha forte" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-400">
                 </div>
                 <div id="enc-backup-confirm-wrap" class="space-y-1">
                     <label class="text-[10.5px] uppercase text-slate-400 font-semibold">Confirmar Senha</label>
-                    <input id="enc-backup-confirm" type="password" minlength="6" autocomplete="off" placeholder="Repita a senha" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-400">
+                    <input id="enc-backup-confirm" type="password" minlength="14" autocomplete="off" placeholder="Repita a frase-senha" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-400">
                 </div>
                 <p id="enc-backup-error" class="hidden text-xs text-rose-400 font-medium"></p>
                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800/80">
@@ -17016,7 +17016,11 @@ ${JSON.stringify(ctx)}`;
             const salt = base64ToBytes(envelope.salt);
             const iv = base64ToBytes(envelope.iv);
             const ct = base64ToBytes(envelope.data);
-            const iterations = Number(envelope.iterations) || BACKUP_PBKDF2_ITERATIONS;
+            const iterations = Number(envelope.iterations) || 250000;
+            if (!Number.isSafeInteger(iterations) || iterations < 100000 || iterations > 2000000
+                || salt.length !== 16 || iv.length !== 12 || ct.length < 16) {
+                throw new Error('Parâmetros do backup inválidos.');
+            }
             const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(String(password)), 'PBKDF2', false, ['deriveKey']);
             const aesKey = await crypto.subtle.deriveKey(
                 { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
@@ -17030,6 +17034,8 @@ ${JSON.stringify(ctx)}`;
         }
 
         function exportBackupJSON() {
+            const confirmed = window.confirm('Este arquivo JSON NÃO é criptografado. Ele ainda contém dados pessoais, financeiros e de saúde; apenas algumas chaves/tokens são removidos. Salve-o somente em local privado e protegido. Deseja continuar?');
+            if (!confirmed) return;
             const sanitized = buildSanitizedBackupState(appState);
             const blob = new Blob([JSON.stringify(sanitized, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -17056,9 +17062,13 @@ ${JSON.stringify(ctx)}`;
             if (confEl) confEl.value = '';
             if (err) err.classList.add('hidden');
 
+            if (passEl) passEl.minLength = mode === 'export' ? 14 : 6;
+            const passLabel = document.getElementById('enc-backup-pass-label');
+            if (passLabel) passLabel.textContent = mode === 'export' ? 'Frase-senha do backup (mín. 14 caracteres)' : 'Senha do backup (senha legada aceita)';
+            if (confEl) confEl.minLength = 14;
             if (mode === 'export') {
                 if (title) title.innerHTML = '<i class="fa-solid fa-file-shield text-emerald-400"></i> Exportar Backup Criptografado (.enc)';
-                if (desc) desc.textContent = 'Defina uma senha forte (mín. 6 caracteres) para criptografar TODO o seu LIFEPACS (incluindo chaves de API e Cofre) com AES-256-GCM + PBKDF2 (250k iterações).';
+                if (desc) desc.textContent = 'Defina uma frase-senha forte (mín. 14 caracteres) para criptografar TODO o seu LIFEPACS (incluindo chaves de API e Cofre) com AES-256-GCM + PBKDF2 (600 mil iterações).';
                 if (confWrap) confWrap.classList.remove('hidden');
                 if (submitBtn) submitBtn.textContent = 'Criptografar & Baixar';
             } else {
@@ -17089,7 +17099,8 @@ ${JSON.stringify(ctx)}`;
             const btn = document.getElementById('enc-backup-submit-btn');
             const showErr = (msg) => { if (err) { err.textContent = msg; err.classList.remove('hidden'); } };
 
-            if (pass.length < 14) return showErr('A frase-senha deve ter no mínimo 14 caracteres.');
+            if (encBackupModalMode === 'export' && pass.length < 14) return showErr('A frase-senha deve ter no mínimo 14 caracteres.');
+            if (encBackupModalMode === 'import' && pass.length < 6) return showErr('A senha do backup está incompleta.');
             if (encBackupModalMode === 'export' && pass !== conf) return showErr('As senhas não conferem.');
 
             if (err) err.classList.add('hidden');
@@ -18985,7 +18996,17 @@ ${JSON.stringify(ctx)}`;
                 signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
             }
 
-            onAuthStateChanged(auth, user => {
+            onAuthStateChanged(auth, async user => {
+                const previousUser = currentUser;
+                if (previousUser && (!user || previousUser.uid !== user.uid)) {
+                    cryptoReady = false;
+                    activeCryptoProfile = null;
+                    window.LPAccountCrypto?.lock();
+                    if (unsubscribeDoc) { unsubscribeDoc(); unsubscribeDoc = null; }
+                    if (typeof window.wipeLocalSensitiveSession === 'function') {
+                        try { await window.wipeLocalSensitiveSession(); } catch {}
+                    }
+                }
                 currentUser = user;
                 if (user && !user.isAnonymous) {
                     activateAuthenticatedUser(user).catch(() => {});
