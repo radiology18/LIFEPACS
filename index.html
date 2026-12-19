@@ -18850,6 +18850,7 @@ ${JSON.stringify(ctx)}`;
 
                 const data = snap?.exists() ? snap.data() : null;
                 let state = null;
+                let localProfileReused = false;
 
                 if (data?.cryptoProfile) {
                     if (!data.encrypted || !data.payload) {
@@ -18880,6 +18881,26 @@ ${JSON.stringify(ctx)}`;
                             throw new Error('Dados antigos da nuvem não puderam ser lidos. Nenhuma alteração foi feita.');
                         }
                     }
+
+                    // Reaproveita o perfil local já configurado se o documento da nuvem estiver ausente
+                    // ou ainda estiver no formato legado. Isso evita gerar uma chave nova e sobrescrever
+                    // um backup local criptografado válido após falha parcial de sincronização.
+                    const encryptedLocal = crypto.readLocalEnvelope(user.uid);
+                    if (encryptedLocal) {
+                        const unlocked = await unlockExistingProfile(encryptedLocal.crypto, user.uid, null);
+                        if (!unlocked) {
+                            await signOut(auth);
+                            if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
+                            return false;
+                        }
+                        const localState = await crypto.decryptLocalEnvelope(encryptedLocal, user.uid);
+                        localProfileReused = true;
+                        activeCryptoProfile = crypto.getProfile();
+                        if (!state || Number(localState._updatedAt || 0) > Number(state._updatedAt || data?.updatedAt || 0)) {
+                            state = localState;
+                        }
+                    }
+
                     const legacyLocal = getLegacyLocalState(user.uid, !data && Boolean(pendingSignupState));
                     if (legacyLocal && (!state || Number(legacyLocal._updatedAt || 0) > Number(state._updatedAt || data?.updatedAt || 0))) {
                         state = legacyLocal;
@@ -18888,21 +18909,25 @@ ${JSON.stringify(ctx)}`;
                         state = JSON.parse(JSON.stringify(pendingSignupState));
                     }
                     if (!state) state = typeof window.createFreshState === 'function' ? window.createFreshState() : {};
-                    const setup = await window.requestAccountCryptoDialog('setup');
-                    if (!setup) {
-                        await signOut(auth);
-                        if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
-                        return false;
+
+                    if (!localProfileReused) {
+                        const setup = await window.requestAccountCryptoDialog('setup');
+                        if (!setup) {
+                            await signOut(auth);
+                            if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
+                            return false;
+                        }
+                        const created = await crypto.create(setup.secret, user.uid);
+                        const savedRecovery = await window.showAccountCryptoRecoveryKey(created.recoveryKey);
+                        if (!savedRecovery) {
+                            crypto.lock();
+                            await signOut(auth);
+                            if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
+                            return false;
+                        }
+                        activeCryptoProfile = created.profile;
                     }
-                    const created = await crypto.create(setup.secret, user.uid);
-                    const savedRecovery = await window.showAccountCryptoRecoveryKey(created.recoveryKey);
-                    if (!savedRecovery) {
-                        crypto.lock();
-                        await signOut(auth);
-                        if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
-                        return false;
-                    }
-                    activeCryptoProfile = created.profile;
+
                     state._ownerUid = user.uid;
                     state._localDirty = false;
                     state._updatedAt = Date.now();
@@ -18911,7 +18936,7 @@ ${JSON.stringify(ctx)}`;
                     await setDoc(ref, {
                         encrypted: true,
                         cryptoVersion: 1,
-                        cryptoProfile: created.profile,
+                        cryptoProfile: crypto.getProfile(),
                         payload: JSON.stringify(encryptedPayload),
                         updatedAt: state._updatedAt,
                         clientSaveId: saveId
