@@ -29,6 +29,14 @@ Perder a frase-senha e o código de recuperação significa perder permanentemen
 - Arquivos antigos sem UID proprietário ou sem referência não são atribuídos automaticamente a uma conta; permanecem no IndexedDB para revisão manual.
 - Evite usar versões antigas e novas simultaneamente durante a migração.
 
+## Implantação coordenada
+
+1. Não mescle esta branch enquanto não estiver pronto para atualizar o site publicado.
+2. Antes da atualização, faça um backup independente de cada conta existente e confirme que ele pode ser restaurado.
+3. Depois da atualização do frontend, cada conta precisa entrar, criar sua frase-senha e guardar o código de recuperação. A primeira entrada migra o JSON legado para um payload cifrado.
+4. O arquivo `firestore.rules` nesta branch passa a exigir o formato criptografado no documento `dashboard/state`. Ele não é implantado pelo GitHub Pages: copie-o para Firebase Console → Firestore Database → Rules (ou publique por Firebase CLI) somente após revisar o rollout. Essas regras bloquearão gravações em texto puro feitas por versões antigas do frontend.
+5. Teste uma conta fictícia primeiro. Não utilize dados identificáveis de pacientes até validar login em outro dispositivo, recuperação, backup e anexos.
+
 ## Limitações ainda existentes
 
 - A CSP atual não é uma política forte contra XSS. O aplicativo contém scripts e handlers inline. Uma política rigorosa exige refatoração dos scripts, remoção de handlers inline e ajuste das dependências externas. Esta branch não declara que isso foi resolvido.
