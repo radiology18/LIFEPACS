@@ -15553,98 +15553,143 @@ ${JSON.stringify(ctx)}`;
                     if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
                     const req = indexedDB.open(DB_NAME, 1);
                     req.onupgradeneeded = () => {
-                        const db = req.result;
-                        if (!db.objectStoreNames.contains(STORE)) {
-                            db.createObjectStore(STORE);
-                        }
+                        if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
                     };
                     req.onsuccess = () => resolve(req.result);
                     req.onerror = () => reject(req.error);
                 });
             }
 
-            function scopedKey(id) {
-                return activeAccountUid ? `${activeAccountUid}:${id}` : String(id);
+            function scopedKey(id, uid = activeAccountUid) {
+                return uid ? `${uid}:${id}` : String(id);
+            }
+
+            function readRecord(db, key) {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE, 'readonly');
+                    const req = tx.objectStore(STORE).get(key);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+            }
+
+            function writeRecord(db, key, record) {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE, 'readwrite');
+                    tx.objectStore(STORE).put(record, key);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
             }
 
             return {
                 async save(id, file) {
                     const db = await openDB();
-                    const key = scopedKey(id);
-                    return new Promise((resolve, reject) => {
-                        const tx = db.transaction(STORE, 'readwrite');
-                        tx.objectStore(STORE).put({
-                            blob: file,
-                            name: file.name,
-                            type: file.type || 'application/octet-stream',
-                            size: file.size,
-                            ownerUid: activeAccountUid || ''
-                        }, key);
-                        tx.oncomplete = () => resolve();
-                        tx.onerror = () => reject(tx.error);
-                    });
+                    const uid = activeAccountUid || '';
+                    let record;
+                    if (uid) {
+                        if (!window.LPAccountCrypto?.isUnlockedFor(uid)) {
+                            throw new Error('Desbloqueie a criptografia da conta antes de anexar arquivos.');
+                        }
+                        const bytes = new Uint8Array(await file.arrayBuffer());
+                        const envelope = await window.LPAccountCrypto.encryptBytes(bytes, uid, `vault-file:${id}`);
+                        bytes.fill(0);
+                        record = {
+                            encrypted: true, envelope, name: file.name,
+                            type: file.type || 'application/octet-stream', size: file.size, ownerUid: uid
+                        };
+                    } else {
+                        record = {
+                            encrypted: false, blob: file, name: file.name,
+                            type: file.type || 'application/octet-stream', size: file.size, ownerUid: ''
+                        };
+                    }
+                    await writeRecord(db, scopedKey(id, uid), record);
                 },
                 async get(id) {
                     const db = await openDB();
-                    const key = scopedKey(id);
-                    const readKey = (k) => new Promise((resolve, reject) => {
-                        const tx = db.transaction(STORE, 'readonly');
-                        const req = tx.objectStore(STORE).get(k);
-                        req.onsuccess = () => resolve(req.result || null);
-                        req.onerror = () => reject(req.error);
-                    });
-                    const rec = await readKey(key);
-                    if (rec) {
-                        if (activeAccountUid && rec.ownerUid && rec.ownerUid !== activeAccountUid) return null;
-                        return rec;
+                    const uid = activeAccountUid || '';
+                    const key = scopedKey(id, uid);
+                    let rec = await readRecord(db, key);
+                    if (!rec && uid) rec = await readRecord(db, String(id));
+                    if (!rec) return null;
+                    if (uid && rec.ownerUid && rec.ownerUid !== uid) return null;
+                    if (rec.encrypted) {
+                        if (!uid || !window.LPAccountCrypto?.isUnlockedFor(uid)) {
+                            throw new Error('Desbloqueie a criptografia da conta para abrir este anexo.');
+                        }
+                        const bytes = await window.LPAccountCrypto.decryptBytes(rec.envelope, uid, `vault-file:${id}`);
+                        return { ...rec, blob: new Blob([bytes], { type: rec.type || 'application/octet-stream' }) };
                     }
-                    if (activeAccountUid && key !== String(id)) {
-                        const legacy = await readKey(String(id));
-                        if (legacy && (!legacy.ownerUid || legacy.ownerUid === activeAccountUid)) return legacy;
+                    // Nunca devolve arquivos antigos em claro enquanto uma conta estiver autenticada.
+                    if (uid) return null;
+                    return rec;
+                },
+                async migrateForAccount(documents, uid) {
+                    if (!uid || !window.LPAccountCrypto?.isUnlockedFor(uid)) return { migrated: 0, skipped: 0 };
+                    const db = await openDB();
+                    let migrated = 0, skipped = 0;
+                    for (const docEntry of (Array.isArray(documents) ? documents : [])) {
+                        if (!docEntry?.id || !docEntry.hasLocalFile) continue;
+                        const targetKey = scopedKey(docEntry.id, uid);
+                        let rec = await readRecord(db, targetKey);
+                        let legacyKey = targetKey;
+                        if (!rec) {
+                            legacyKey = String(docEntry.id);
+                            rec = await readRecord(db, legacyKey);
+                        }
+                        if (!rec || rec.encrypted) continue;
+                        if (rec.ownerUid && rec.ownerUid !== uid) { skipped++; continue; }
+                        const blob = rec.blob instanceof Blob ? rec.blob : null;
+                        if (!blob) { skipped++; continue; }
+                        const bytes = new Uint8Array(await blob.arrayBuffer());
+                        const envelope = await window.LPAccountCrypto.encryptBytes(bytes, uid, `vault-file:${docEntry.id}`);
+                        bytes.fill(0);
+                        await writeRecord(db, targetKey, {
+                            encrypted: true, envelope, name: rec.name || docEntry.fileName || 'documento',
+                            type: rec.type || docEntry.fileType || 'application/octet-stream',
+                            size: rec.size || docEntry.fileSize || blob.size, ownerUid: uid
+                        });
+                        if (legacyKey !== targetKey) {
+                            await new Promise((resolve, reject) => {
+                                const tx = db.transaction(STORE, 'readwrite');
+                                tx.objectStore(STORE).delete(legacyKey);
+                                tx.oncomplete = resolve;
+                                tx.onerror = () => reject(tx.error);
+                            });
+                        }
+                        migrated++;
                     }
-                    return null;
+                    return { migrated, skipped };
                 },
                 async remove(id) {
                     try {
                         const db = await openDB();
-                        const key = scopedKey(id);
-                        const removeKey = (k) => new Promise((resolve, reject) => {
+                        const uid = activeAccountUid || '';
+                        const keys = [scopedKey(id, uid)];
+                        if (uid) keys.push(String(id));
+                        await new Promise((resolve, reject) => {
                             const tx = db.transaction(STORE, 'readwrite');
-                            tx.objectStore(STORE).delete(k);
-                            tx.oncomplete = () => resolve();
+                            keys.forEach(key => tx.objectStore(STORE).delete(key));
+                            tx.oncomplete = resolve;
                             tx.onerror = () => reject(tx.error);
                         });
-                        await removeKey(key);
-                        if (activeAccountUid && key !== String(id)) {
-                            const legacy = await new Promise((resolve) => {
-                                const tx = db.transaction(STORE, 'readonly');
-                                const req = tx.objectStore(STORE).get(String(id));
-                                req.onsuccess = () => resolve(req.result || null);
-                                req.onerror = () => resolve(null);
-                            });
-                            if (legacy && (!legacy.ownerUid || legacy.ownerUid === activeAccountUid)) {
-                                await removeKey(String(id));
-                            }
-                        }
-                    } catch {
-                        return;
-                    }
+                    } catch { return; }
                 },
                 async clearAll() {
                     try {
                         const db = await openDB();
-                        return await new Promise((resolve, reject) => {
+                        await new Promise((resolve, reject) => {
                             const tx = db.transaction(STORE, 'readwrite');
                             tx.objectStore(STORE).clear();
-                            tx.oncomplete = () => resolve();
+                            tx.oncomplete = resolve;
                             tx.onerror = () => reject(tx.error);
                         });
-                    } catch {
-                        return;
-                    }
+                    } catch { return; }
                 }
             };
         })();
+        window.VaultFileStore = VaultFileStore;
 
         function ensureVaultState() {
             if (!appState.vault || typeof appState.vault !== 'object') {
