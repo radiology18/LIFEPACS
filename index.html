@@ -18833,6 +18833,7 @@ ${JSON.stringify(ctx)}`;
                 const crypto = window.LPAccountCrypto;
                 if (!crypto) throw new Error('Módulo de criptografia não carregou. Atualize a página.');
                 const before = pendingSignupState || (typeof window.getAppState === 'function' ? window.getAppState() : null);
+                const clearLegacyPlaintext = Boolean(getLegacyLocalState(user.uid, Boolean(pendingSignupState)));
                 if (before?._ownerUid && before._ownerUid !== user.uid) {
                     if (typeof window.cancelPendingSaves === 'function') window.cancelPendingSaves();
                     if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
@@ -18853,7 +18854,7 @@ ${JSON.stringify(ctx)}`;
                     window.applyLoadedState(localState);
                     cryptoReady = true;
                     activeCryptoProfile = crypto.getProfile();
-                    try { await crypto.persistLocal(window.getAppState(), user.uid); } catch {}
+                    try { await crypto.persistLocal(window.getAppState(), user.uid, clearLegacyPlaintext); } catch {}
                     setCloudUI('offline', 'Dados locais desbloqueados');
                     if (typeof window.VaultFileStore?.migrateForAccount === 'function') {
                         await window.VaultFileStore.migrateForAccount(localState.vault?.documents || [], user.uid);
@@ -18962,7 +18963,7 @@ ${JSON.stringify(ctx)}`;
                 if (typeof window.applyLoadedState === 'function') window.applyLoadedState(state);
                 activeCryptoProfile = crypto.getProfile();
                 cryptoReady = true;
-                try { await crypto.persistLocal(window.getAppState(), user.uid); } catch {}
+                try { await crypto.persistLocal(window.getAppState(), user.uid, clearLegacyPlaintext); } catch {}
                 if (typeof window.VaultFileStore?.migrateForAccount === 'function') {
                     const result = await window.VaultFileStore.migrateForAccount(state.vault?.documents || [], user.uid);
                     if (result.migrated) window.showToast(`${result.migrated} anexo(s) antigo(s) foram criptografados.`, 'success');
