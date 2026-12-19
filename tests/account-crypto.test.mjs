@@ -54,11 +54,23 @@ test('client account crypto setup, UID binding, recovery, rotation and local env
   tampered.ciphertext = changedCiphertext.toString('base64');
   await assert.rejects(api.decryptObject(tampered, uid, 'cloud-payload'));
 
+  const legacyKey = 'lifepacs_local_state_v1';
+  localStorage.setItem(legacyKey, JSON.stringify(payload));
   api.lock();
+  await assert.rejects(api.persistLocal(payload, uid, true));
+  assert.equal(localStorage.getItem(legacyKey), JSON.stringify(payload));
   await assert.rejects(api.unlock('incorrect passphrase', created.profile, uid));
   await api.unlock(passphrase, created.profile, uid);
 
   await api.persistLocal(payload, uid);
+  assert.equal(localStorage.getItem(legacyKey), JSON.stringify(payload), 'default persistence must not discard an unclassified legacy snapshot');
+  await api.persistLocal(payload, uid, true);
+  assert.equal(localStorage.getItem(legacyKey), null, 'an imported guest snapshot is removed after encrypted local persistence');
+
+  localStorage.setItem(legacyKey, JSON.stringify({ ...payload, _ownerUid: 'different-user' }));
+  await api.persistLocal(payload, uid, true);
+  assert.notEqual(localStorage.getItem(legacyKey), null, 'a legacy snapshot owned by another UID must be preserved');
+
   const stored = localStorage.getItem('lifepacs_local_state_v1:' + encodeURIComponent(uid));
   assert.ok(stored);
   assert.equal(stored.includes('PRIVATE_TEST_VALUE'), false);

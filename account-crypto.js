@@ -175,12 +175,12 @@
         return JSON.parse(decoder.decode(await decryptBytes(envelope, uid, purpose)));
     }
 
-    async function persistLocal(state, uid) {
+    async function persistLocal(state, uid, clearLegacyPlaintext = false) {
         requireUnlocked(uid);
         // Serialize local writes so a slower older encryption cannot overwrite a newer snapshot.
         const snapshot = structuredClone(state);
         const ownerUid = String(uid);
-        localWriteQueue = localWriteQueue.then(async () => {
+        localWriteQueue = localWriteQueue.catch(() => {}).then(async () => {
             requireUnlocked(ownerUid);
             const payload = await encryptObject(snapshot, ownerUid, 'local-state');
             const record = {
@@ -191,6 +191,17 @@
                 updatedAt: Date.now()
             };
             localStorage.setItem(localKeyFor(ownerUid), JSON.stringify(record));
+            // The old shared snapshot may contain plaintext. Remove it only after the
+            // encrypted, UID-scoped copy is written, and only when the caller has
+            // established that this legacy snapshot belongs to this account.
+            if (clearLegacyPlaintext) {
+                try {
+                    const legacy = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null');
+                    if (legacy && (!legacy._ownerUid || legacy._ownerUid === ownerUid)) {
+                        localStorage.removeItem(LOCAL_KEY);
+                    }
+                } catch {}
+            }
         });
         await localWriteQueue;
         return true;

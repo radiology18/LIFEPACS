@@ -7,11 +7,20 @@
 - PBKDF2-SHA256 com 600.000 iterações para proteger a chave com frase-senha.
 - Código de recuperação aleatório e independente da senha do Firebase.
 - Espelho local cifrado e separado por UID para cada conta autenticada.
+- Remoção da cópia legada compartilhada em texto puro somente após gravar o espelho cifrado por UID, e apenas quando a cópia foi identificada como pertencente à conta ou importada no cadastro.
 - Criptografia de anexos do Cofre antes do armazenamento no IndexedDB.
 - Migração apenas dos anexos legados cujo ownerUid já corresponde ao usuário autenticado.
 - Bloqueio da sincronização enquanto a chave não estiver desbloqueada.
 - Indicadores sem alegar que CSP/XSS ou regras remotas foram verificadas pelo navegador.
-- Testes automatizados da criptografia e da sintaxe dos scripts inline.
+- Testes automatizados da criptografia, da sintaxe dos scripts inline, dos hashes CSP e de padrões conhecidos de credenciais privadas.
+
+## CSP, scripts e credenciais do repositório
+
+A política usa hashes SHA-256 para os três blocos de script inline revisados e remove `unsafe-inline` de `script-src`. `script-src-attr 'none'` bloqueia todos os atributos executáveis inline. Os handlers existentes foram migrados para um despachante delegado no script principal. Isso reduz a superfície de XSS, mas não substitui a revisão de todos os sinks HTML (`innerHTML` e URLs), nem protege contra script legítimo comprometido.
+
+A configuração web do Firebase (`apiKey`, `authDomain`, `projectId` e `appId`) é configuração cliente pública necessária ao SDK. Ela não substitui uma credencial de servidor e não deve ser tratada como segredo. Restrinja a chave no Google Cloud Console aos domínios e APIs necessários. Não inclua service-account keys, tokens privados ou chaves administrativas no repositório.
+
+O teste de segredos percorre os arquivos atualmente versionados e detecta padrões conhecidos de credenciais privadas. Ele não examina, por si só, o histórico Git completo nem detecta todo tipo de segredo. Se uma credencial privada tiver sido commitada em qualquer momento, revogue/rotacione a credencial e trate a limpeza do histórico como etapa separada.
 - Modelo de regras do Firestore fornecido separadamente para aplicação manual no Firebase Console; as regras não são armazenadas neste repositório.
 
 ## Acesso e recuperação
@@ -40,7 +49,7 @@ As regras não comprovam criptograficamente que payload é ciphertext; elas imp�
 
 ## Limitações ainda existentes
 
-- A CSP atual não é uma política forte contra XSS. O aplicativo contém scripts e handlers inline. Uma política rigorosa exige refatorar esses scripts, remover handlers inline e ajustar dependências externas. Esta branch não declara que isso foi resolvido.
+- A CSP bloqueia blocos de script inline sem hash e atributos de evento inline; a proteção contra XSS ainda depende da revisão dos pontos de inserção HTML, URLs e dependências externas.
 - Chaves de API usadas pelo frontend continuam acessíveis ao JavaScript da aplicação enquanto as integrações são utilizadas. Criptografia em repouso não protege contra XSS ativo, extensões maliciosas, malware ou dispositivo comprometido.
 - Dados de convidado sem conta continuam locais e não possuem o envelope E2EE de conta.
 - Anexos do Cofre continuam locais a cada navegador; esta alteração não sincroniza binários entre dispositivos.
