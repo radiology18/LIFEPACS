@@ -18,6 +18,7 @@
     let accountKey = null;
     let rawAccountKey = null;
     let accountProfile = null;
+    let localWriteQueue = Promise.resolve();
 
     function assertCrypto() {
         if (!globalThis.crypto?.subtle || !globalThis.crypto?.getRandomValues) {
@@ -175,10 +176,22 @@
 
     async function persistLocal(state, uid) {
         requireUnlocked(uid);
-        const payload = await encryptObject(state, uid, 'local-state');
-        localStorage.setItem(LOCAL_KEY, JSON.stringify({
-            format: LOCAL_FORMAT, ownerUid: String(uid), crypto: getProfile(), payload, updatedAt: Date.now()
-        }));
+        // Serialize local writes so a slower older encryption cannot overwrite a newer snapshot.
+        const snapshot = structuredClone(state);
+        const ownerUid = String(uid);
+        localWriteQueue = localWriteQueue.then(async () => {
+            requireUnlocked(ownerUid);
+            const payload = await encryptObject(snapshot, ownerUid, 'local-state');
+            const record = {
+                format: LOCAL_FORMAT,
+                ownerUid,
+                crypto: getProfile(),
+                payload,
+                updatedAt: Date.now()
+            };
+            localStorage.setItem(LOCAL_KEY, JSON.stringify(record));
+        });
+        await localWriteQueue;
         return true;
     }
 
