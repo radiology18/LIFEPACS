@@ -7,6 +7,7 @@
 - PBKDF2-SHA256 com 600.000 iterações para proteger a chave com frase-senha.
 - Código de recuperação aleatório e independente da senha do Firebase.
 - Espelho local cifrado e separado por UID para cada conta autenticada.
+- Remoção da cópia legada compartilhada em texto puro somente após gravar o espelho cifrado por UID, e apenas quando a cópia foi identificada como pertencente à conta ou importada no cadastro.
 - Criptografia de anexos do Cofre antes do armazenamento no IndexedDB.
 - Migração apenas dos anexos legados cujo ownerUid já corresponde ao usuário autenticado.
 - Bloqueio da sincronização enquanto a chave não estiver desbloqueada.
