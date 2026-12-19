@@ -16698,13 +16698,20 @@ ${JSON.stringify(ctx)}`;
             window._healthAutoSyncedOnce = false;
             window._gcalAutoSyncedOnce = false;
             window._fxAutoSyncedOnce = false;
-            // Preserva apenas o envelope local cifrado; nunca mantém espelho antigo em texto puro.
-            let encryptedLocalBackup = null;
+            // Preserva envelopes cifrados separados por UID; remove o espelho convidado em texto puro.
+            const encryptedLocalBackupKeys = new Set();
             try {
-                const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
-                const parsed = raw ? JSON.parse(raw) : null;
-                if (parsed?.format === 'lifepacs-local-encrypted-v1' && parsed.ownerUid && parsed.crypto && parsed.payload) {
-                    encryptedLocalBackup = raw;
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (!key || !key.startsWith(LOCAL_BACKUP_KEY + ':')) continue;
+                    const raw = localStorage.getItem(key);
+                    const parsed = raw ? JSON.parse(raw) : null;
+                    if (parsed?.format === 'lifepacs-local-encrypted-v1'
+                        && parsed.ownerUid
+                        && key === LOCAL_BACKUP_KEY + ':' + encodeURIComponent(parsed.ownerUid)
+                        && parsed.crypto && parsed.payload) {
+                        encryptedLocalBackupKeys.add(key);
+                    }
                 }
             } catch {}
             [
@@ -16718,13 +16725,10 @@ ${JSON.stringify(ctx)}`;
                 if (typeof localStorage !== 'undefined' && typeof localStorage.length === 'number') {
                     for (let i = localStorage.length - 1; i >= 0; i--) {
                         const key = localStorage.key(i);
-                        if (key && key.startsWith('lifepacs_')) localStorage.removeItem(key);
+                        if (key && key.startsWith('lifepacs_') && !encryptedLocalBackupKeys.has(key)) localStorage.removeItem(key);
                     }
                 }
             } catch {}
-            if (encryptedLocalBackup) {
-                try { localStorage.setItem(LOCAL_BACKUP_KEY, encryptedLocalBackup); } catch {}
-            }
             try {
                 if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(PRIVACY_MODE_STORAGE_KEY);
             } catch {}
