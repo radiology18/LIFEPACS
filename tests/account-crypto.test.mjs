@@ -46,7 +46,7 @@ test('client account crypto setup, UID binding, recovery, rotation and local env
   await api.unlock(passphrase, created.profile, uid);
 
   await api.persistLocal(payload, uid);
-  const stored = localStorage.getItem('lifepacs_local_state_v1');
+  const stored = localStorage.getItem('lifepacs_local_state_v1:' + encodeURIComponent(uid));
   assert.ok(stored);
   assert.equal(stored.includes('PRIVATE_TEST_VALUE'), false);
   const record = api.readLocalEnvelope(uid);
