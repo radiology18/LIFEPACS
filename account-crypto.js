@@ -11,6 +11,7 @@
     const FORMAT = 'lifepacs-account-e2ee-v1';
     const LOCAL_FORMAT = 'lifepacs-local-encrypted-v1';
     const LOCAL_KEY = 'lifepacs_local_state_v1';
+    const localKeyFor = uid => LOCAL_KEY + ':' + encodeURIComponent(String(uid));
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
 
@@ -189,7 +190,7 @@
                 payload,
                 updatedAt: Date.now()
             };
-            localStorage.setItem(LOCAL_KEY, JSON.stringify(record));
+            localStorage.setItem(localKeyFor(ownerUid), JSON.stringify(record));
         });
         await localWriteQueue;
         return true;
@@ -197,7 +198,7 @@
 
     function readLocalEnvelope(uid) {
         try {
-            const raw = localStorage.getItem(LOCAL_KEY);
+            const raw = localStorage.getItem(localKeyFor(uid));
             if (!raw) return null;
             const value = JSON.parse(raw);
             if (value?.format !== LOCAL_FORMAT || value.ownerUid !== String(uid) || !value.crypto || !value.payload) return null;
