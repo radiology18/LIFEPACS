@@ -3463,6 +3463,21 @@
     <!-- SCRIPT PRINCIPAL DA APLICAÇÃO (100% IMEDIATO E INDEPENDENTE) -->
     <!-- ============================================================ -->
     <script>
+        // Random session marker prevents injected HTML from spoofing delegated handler IDs.
+        const LP_CSP_EVENT_TOKEN = (() => {
+            const bytes = new Uint8Array(24);
+            if (!globalThis.crypto?.getRandomValues) throw new Error('Web Crypto indisponível para proteger os eventos da interface.');
+            globalThis.crypto.getRandomValues(bytes);
+            return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+        })();
+        const LP_CSP_EVENT_ATTRIBUTES = ['data-lp-click', 'data-lp-submit', 'data-lp-change', 'data-lp-input', 'data-lp-keydown', 'data-lp-mouseenter'];
+        for (const attr of LP_CSP_EVENT_ATTRIBUTES) {
+            document.querySelectorAll('[' + attr + ']').forEach(node => {
+                node.setAttribute('data-lp-token', LP_CSP_EVENT_TOKEN);
+            });
+        }
+
+
         // ============================================================
         // 1. ESTADO PADRÃO LIMPO (SEM DADOS PESSOAIS HARDCODED)
         // ============================================================
@@ -5192,7 +5207,7 @@ ${JSON.stringify(payload)}`;
                             <p class="font-semibold text-violet-200"><i class="fa-solid fa-wand-magic-sparkles text-violet-400 mr-1.5"></i>Dica rápida para ${escapeHtml(city)}</p>
                             <p class="text-slate-300 mt-1">${escapeHtml(weatherHint)} Configure sua chave Gemini em "Perfil &amp; IA" para receber uma curadoria personalizada com base na agenda desta semana.</p>
                         </div>
-                        <button type="button" data-lp-click="h274" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                        <button type="button" data-lp-click="h274" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                 `;
                 return;
@@ -5232,7 +5247,7 @@ Manchetes locais desta semana: ${JSON.stringify(headlines)}`;
                 box.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
                         <p class="font-semibold text-violet-200"><i class="fa-solid fa-wand-magic-sparkles text-violet-400 mr-1.5"></i>Curadoria da Semana em ${escapeHtml(city)} <span class="text-[10px] font-mono text-violet-300/80 ml-1">(${escapeHtml(getGeminiModelDisplayName(model))})</span></p>
-                        <button type="button" data-lp-click="h274" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                        <button type="button" data-lp-click="h274" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                     ${parsed.summary ? `<p class="text-slate-300">${escapeHtml(parsed.summary)}</p>` : ''}
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -5346,7 +5361,7 @@ Manchetes locais desta semana: ${JSON.stringify(headlines)}`;
                     <div class="flex items-start gap-2.5 min-w-0">
                         ${item.isAutoShift
                             ? `<i class="fa-solid fa-stethoscope text-emerald-400 mt-1 text-xs"></i>`
-                            : `<input type="checkbox" ${item.done ? 'checked' : ''} data-lp-change="h275" data-lp-arg="${escapeHtml(item.id)}" class="mt-1 accent-cyan-500 cursor-pointer">`
+                            : `<input type="checkbox" ${item.done ? 'checked' : ''} data-lp-change="h275" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(item.id)}" class="mt-1 accent-cyan-500 cursor-pointer">`
                         }
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
@@ -5357,7 +5372,7 @@ Manchetes locais desta semana: ${JSON.stringify(headlines)}`;
                         </div>
                     </div>
                     ${item.isAutoShift ? '' : `
-                        <button data-lp-click="h276" data-lp-arg="${escapeHtml(item.id)}" class="text-slate-600 hover:text-rose-400 text-xs p-1">
+                        <button data-lp-click="h276" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(item.id)}" class="text-slate-600 hover:text-rose-400 text-xs p-1">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     `}
@@ -6247,11 +6262,11 @@ function doGet(e) {
                 list.innerHTML = appState.habits.map(h => `
                     <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${h.done ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-slate-950/60 border-slate-800 text-slate-200'} transition-colors">
                         <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
-                            <input type="checkbox" ${h.done ? 'checked' : ''} data-lp-change="h277" data-lp-arg="${escapeHtml(h.id)}" class="accent-emerald-500 w-4 h-4 cursor-pointer shrink-0">
+                            <input type="checkbox" ${h.done ? 'checked' : ''} data-lp-change="h277" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(h.id)}" class="accent-emerald-500 w-4 h-4 cursor-pointer shrink-0">
                             <span class="text-xs font-medium ${h.done ? 'line-through opacity-75' : ''} break-words">${escapeHtml(h.label)}</span>
                             ${h.source === 'ai' ? `<span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/35 shrink-0">IA</span>` : ''}
                         </label>
-                        <button data-lp-click="h278" data-lp-arg="${escapeHtml(h.id)}" title="Remover item" class="text-slate-600 hover:text-rose-400 text-[11px] p-1 shrink-0">
+                        <button data-lp-click="h278" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(h.id)}" title="Remover item" class="text-slate-600 hover:text-rose-400 text-[11px] p-1 shrink-0">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -6445,7 +6460,7 @@ function doGet(e) {
                 return `
                     <div class="flex items-start justify-between gap-2 p-3 rounded-xl border ${t.done ? 'bg-slate-950/40 border-slate-800/50 opacity-60' : 'bg-slate-950/75 border-slate-800'}">
                         <div class="flex items-start gap-2.5 min-w-0 flex-1">
-                            <input type="checkbox" ${t.done ? 'checked' : ''} data-lp-change="h279" data-lp-arg="${escapeHtml(t.id)}" class="mt-0.5 accent-cyan-500 w-4 h-4 cursor-pointer shrink-0">
+                            <input type="checkbox" ${t.done ? 'checked' : ''} data-lp-change="h279" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(t.id)}" class="mt-0.5 accent-cyan-500 w-4 h-4 cursor-pointer shrink-0">
                             <div class="min-w-0">
                                 <p class="text-xs font-medium ${t.done ? 'line-through text-slate-500' : 'text-slate-200'} break-words">${escapeHtml(t.title)}</p>
                                 <div class="flex items-center gap-1.5 flex-wrap mt-1">
@@ -6457,11 +6472,11 @@ function doGet(e) {
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                             ${!t.done ? `
-                                <button data-lp-click="h280" data-lp-arg="${escapeHtml(t.id)}" title="Enviar para o Cronograma de hoje" class="text-slate-500 hover:text-cyan-300 text-[11px] p-1">
+                                <button data-lp-click="h280" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(t.id)}" title="Enviar para o Cronograma de hoje" class="text-slate-500 hover:text-cyan-300 text-[11px] p-1">
                                     <i class="fa-solid fa-calendar-plus"></i>
                                 </button>
                             ` : ''}
-                            <button data-lp-click="h281" data-lp-arg="${escapeHtml(t.id)}" title="Remover tarefa" class="text-slate-600 hover:text-rose-400 text-xs p-1">
+                            <button data-lp-click="h281" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(t.id)}" title="Remover tarefa" class="text-slate-600 hover:text-rose-400 text-xs p-1">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </div>
@@ -7179,7 +7194,7 @@ ${JSON.stringify(contextObj)}`;
                             <div class="flex items-center justify-between">
                                 <span class="text-[11px] font-semibold uppercase tracking-wider text-violet-300">Sugestões para o Checklist</span>
                                 ${remainingCount > 0 ? `
-                                    <button data-lp-click="h282" class="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200">
+                                    <button data-lp-click="h282" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200">
                                         + Adicionar todos (${remainingCount})
                                     </button>
                                 ` : `<span class="text-[10px] text-emerald-400">✓ Tudo adicionado</span>`}
@@ -7195,7 +7210,7 @@ ${JSON.stringify(contextObj)}`;
                                             </div>
                                             ${already
                                                 ? `<span class="text-[10px] text-emerald-400 font-semibold shrink-0 px-2">No checklist</span>`
-                                                : `<button data-lp-click="h283" data-lp-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/35 text-[11px] font-semibold shrink-0">+ Checklist</button>`}
+                                                : `<button data-lp-click="h283" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/35 text-[11px] font-semibold shrink-0">+ Checklist</button>`}
                                         </div>
                                     `;
                                 }).join('')}
@@ -7210,7 +7225,7 @@ ${JSON.stringify(contextObj)}`;
                                         <div class="flex items-start justify-between gap-2">
                                             <p class="text-xs font-semibold text-white">${escapeHtml(s.title)}</p>
                                             ${s.actionLabel ? `
-                                                <button data-lp-click="h284" data-lp-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10.5px] font-semibold shrink-0 whitespace-nowrap">
+                                                <button data-lp-click="h284" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10.5px] font-semibold shrink-0 whitespace-nowrap">
                                                     ${escapeHtml(s.actionLabel)}
                                                 </button>
                                             ` : ''}
@@ -7563,13 +7578,13 @@ ${JSON.stringify(contextObj)}`;
                     <a href="${escapeHtml(sanitizeSafeUrl(art.url))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-colors inline-flex items-center gap-1.5">
                         Ler Artigo <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                     </a>
-                    <button data-lp-click="h285" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs font-semibold transition-colors">
+                    <button data-lp-click="h285" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs font-semibold transition-colors">
                         <i class="fa-solid fa-bookmark mr-1"></i> Salvar
                     </button>
-                    <button data-lp-click="h286" class="px-2.5 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/35 text-xs font-semibold transition-colors">
+                    <button data-lp-click="h286" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="px-2.5 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/35 text-xs font-semibold transition-colors">
                         <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Estudar com IA
                     </button>
-                    <button data-lp-click="h287" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium transition-colors">
+                    <button data-lp-click="h287" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium transition-colors">
                         + Tarefa
                     </button>
                 </div>
@@ -7763,7 +7778,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                     <div class="space-y-2.5">
                         <div class="flex items-center justify-between">
                             <span class="text-[11px] text-slate-400">${res.cards.length} flashcards gerados</span>
-                            <button data-lp-click="h288" class="px-3 py-1 rounded-lg bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-[11px] transition-colors">
+                            <button data-lp-click="h288" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="px-3 py-1 rounded-lg bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-[11px] transition-colors">
                                 + Salvar todos no Deck
                             </button>
                         </div>
@@ -7970,7 +7985,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                         <div class="space-y-1.5">
                             <div class="flex items-start justify-between gap-2">
                                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${escapeHtml(t.category)}</span>
-                                <button data-lp-click="h289" data-lp-arg="${escapeHtml(t.id)}" title="Remover" class="text-slate-600 hover:text-rose-400 text-xs p-0.5">
+                                <button data-lp-click="h289" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(t.id)}" title="Remover" class="text-slate-600 hover:text-rose-400 text-xs p-0.5">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </div>
@@ -7984,10 +7999,10 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 pt-2 border-t border-slate-800/80">
-                            <button data-lp-click="h290" data-lp-arg="${escapeHtml(t.id)}" class="flex-1 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[11px] font-semibold transition-colors">
+                            <button data-lp-click="h290" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(t.id)}" class="flex-1 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[11px] font-semibold transition-colors">
                                 <i class="fa-solid fa-check mr-1"></i> Revisado
                             </button>
-                            <button data-lp-click="h291" data-lp-arg="${escapeHtml(t.id)}" title="Gerar Quiz com IA sobre este tópico" class="px-2.5 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/35 text-[11px] font-semibold transition-colors">
+                            <button data-lp-click="h291" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(t.id)}" title="Gerar Quiz com IA sobre este tópico" class="px-2.5 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/35 text-[11px] font-semibold transition-colors">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i> Quiz IA
                             </button>
                         </div>
@@ -8281,11 +8296,11 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                     : ' • Novo';
                 return `
                 <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/70 border ${c.mastered ? 'border-emerald-500/30' : 'border-slate-800'}">
-                    <button data-lp-click="h292" data-lp-idx="${idx}" class="text-left min-w-0 flex-1">
+                    <button data-lp-click="h292" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-idx="${idx}" class="text-left min-w-0 flex-1">
                         <p class="text-xs font-medium text-slate-200 truncate">${escapeHtml(c.front)}</p>
                         <span class="text-[10px] text-slate-500">${escapeHtml(c.tag || 'Geral')} · N${(c.stage || 0) + 1}${srsMeta}${c.mastered ? ' • Dominado ✓' : ''}</span>
                     </button>
-                    <button data-lp-click="h293" data-lp-arg="${escapeHtml(c.id)}" class="text-slate-600 hover:text-rose-400 text-xs p-1 shrink-0">
+                    <button data-lp-click="h293" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(c.id)}" class="text-slate-600 hover:text-rose-400 text-xs p-1 shrink-0">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </div>
@@ -8336,14 +8351,14 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             list.innerHTML = st.library.map(item => `
                 <div class="p-3.5 rounded-xl border ${item.read ? 'bg-slate-950/40 border-slate-800/60 opacity-65' : 'bg-slate-950/75 border-slate-800'} flex items-start justify-between gap-2.5">
                     <div class="flex items-start gap-2.5 min-w-0 flex-1">
-                        <input type="checkbox" ${item.read ? 'checked' : ''} data-lp-change="h294" data-lp-arg="${escapeHtml(item.id)}" class="mt-1 accent-sky-500 w-4 h-4 cursor-pointer shrink-0">
+                        <input type="checkbox" ${item.read ? 'checked' : ''} data-lp-change="h294" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(item.id)}" class="mt-1 accent-sky-500 w-4 h-4 cursor-pointer shrink-0">
                         <div class="min-w-0">
                             <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(item.source)}</span>
                             <p class="text-xs font-semibold mt-1 ${item.read ? 'line-through text-slate-500' : 'text-white'} break-words">${escapeHtml(item.title)}</p>
                             ${item.url ? `<a href="${escapeHtml(sanitizeSafeUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1 mt-1">Abrir leitura <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>` : ''}
                         </div>
                     </div>
-                    <button data-lp-click="h295" data-lp-arg="${escapeHtml(item.id)}" class="text-slate-600 hover:text-rose-400 text-xs p-1 shrink-0">
+                    <button data-lp-click="h295" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(item.id)}" class="text-slate-600 hover:text-rose-400 text-xs p-1 shrink-0">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </div>
@@ -8978,22 +8993,22 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                 return `
                     <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/75 border ${active ? (isOverridden ? 'border-amber-500/35' : 'border-slate-800') : 'border-slate-800/40 opacity-55'} text-xs">
                         <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
-                            <input type="checkbox" ${active ? 'checked' : ''} data-lp-change="h296" data-lp-arg="${escapeHtml(exp.id)}" class="accent-rose-400 w-3.5 h-3.5 rounded shrink-0">
+                            <input type="checkbox" ${active ? 'checked' : ''} data-lp-change="h296" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(exp.id)}" class="accent-rose-400 w-3.5 h-3.5 rounded shrink-0">
                             <span class="font-medium text-slate-200 truncate ${active ? '' : 'line-through'}">${escapeHtml(exp.title)}</span>
                             <span class="text-[9.5px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 shrink-0">${escapeHtml(exp.category || 'Outros')}</span>
                             ${isOverridden ? `<span title="Valor personalizado em ${escapeHtml(targetMonth)} (padrão mensal: ${formatBRL(exp.amount)})" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">${escapeHtml(targetMonth)}</span>` : ''}
                         </label>
                         <div class="flex items-center gap-1 shrink-0">
-                            <input type="number" step="0.01" min="0" value="${monthVal.toFixed(2)}" title="${isOverridden ? `Valor em ${targetMonth} (padrão: ${formatBRL(exp.amount)}). Edite para alterar só neste mês.` : `Valor em ${targetMonth}. Ao editar, altera somente este mês (mantendo o padrão nos outros).`}" data-lp-change="h297" data-lp-arg="${escapeHtml(exp.id)}" class="w-20 text-right bg-slate-900 text-[11px] font-mono ${isOverridden ? 'text-amber-300 border-amber-500/45' : 'text-rose-300 border-slate-800'} px-1.5 py-0.5 rounded border focus:outline-none focus:border-rose-400">
+                            <input type="number" step="0.01" min="0" value="${monthVal.toFixed(2)}" title="${isOverridden ? `Valor em ${targetMonth} (padrão: ${formatBRL(exp.amount)}). Edite para alterar só neste mês.` : `Valor em ${targetMonth}. Ao editar, altera somente este mês (mantendo o padrão nos outros).`}" data-lp-change="h297" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(exp.id)}" class="w-20 text-right bg-slate-900 text-[11px] font-mono ${isOverridden ? 'text-amber-300 border-amber-500/45' : 'text-rose-300 border-slate-800'} px-1.5 py-0.5 rounded border focus:outline-none focus:border-rose-400">
                             ${isOverridden ? `
-                                <button type="button" data-lp-click="h298" data-lp-arg="${escapeHtml(exp.id)}" title="Tornar ${formatBRL(monthVal)} o novo padrão para todos os meses" class="text-slate-500 hover:text-emerald-400 p-0.5 text-[10.5px]">
+                                <button type="button" data-lp-click="h298" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(exp.id)}" title="Tornar ${formatBRL(monthVal)} o novo padrão para todos os meses" class="text-slate-500 hover:text-emerald-400 p-0.5 text-[10.5px]">
                                     <i class="fa-solid fa-check-double"></i>
                                 </button>
-                                <button type="button" data-lp-click="h299" data-lp-arg="${escapeHtml(exp.id)}" title="Restaurar valor padrão (${formatBRL(exp.amount)}) em ${escapeHtml(targetMonth)}" class="text-slate-500 hover:text-cyan-400 p-0.5 text-[10.5px]">
+                                <button type="button" data-lp-click="h299" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(exp.id)}" title="Restaurar valor padrão (${formatBRL(exp.amount)}) em ${escapeHtml(targetMonth)}" class="text-slate-500 hover:text-cyan-400 p-0.5 text-[10.5px]">
                                     <i class="fa-solid fa-rotate-left"></i>
                                 </button>
                             ` : ''}
-                            <button type="button" data-lp-click="h300" data-lp-arg="${escapeHtml(exp.id)}" title="Remover despesa" class="text-slate-600 hover:text-rose-400 p-0.5">
+                            <button type="button" data-lp-click="h300" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(exp.id)}" title="Remover despesa" class="text-slate-600 hover:text-rose-400 p-0.5">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </div>
@@ -9279,7 +9294,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                     ? 'border-cyan-400 ring-1 ring-cyan-400/50 bg-cyan-500/10'
                     : (allPaid ? 'border-emerald-500/40 bg-slate-950/75 hover:bg-slate-900' : (isCurr ? 'border-amber-500/40 bg-amber-500/[0.04] hover:bg-slate-900' : 'border-slate-800 bg-slate-950/75 hover:bg-slate-900'));
                 return `
-                    <button data-lp-click="h301" data-lp-arg="${escapeHtml(m)}" class="text-left p-3 rounded-xl border ${borderCls} transition-all">
+                    <button data-lp-click="h301" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(m)}" class="text-left p-3 rounded-xl border ${borderCls} transition-all">
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-[10px] font-bold uppercase ${isSelected ? 'text-cyan-300' : (isCurr ? 'text-amber-300' : 'text-slate-400')}">${escapeHtml(m)}</span>
                             ${isCurr ? `<span class="text-[9px] font-mono px-1 rounded bg-amber-500/20 text-amber-300">ATUAL</span>` : ''}
@@ -9403,24 +9418,24 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
                     <td class="py-2.5 px-3 text-white font-semibold">${escapeHtml(s.service)}</td>
                     <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-800/90 text-cyan-300 border border-slate-700/80 text-[10px] font-bold">${escapeHtml(s.type)}</span></td>
                     <td class="py-2.5 px-3 text-right">
-                        <input type="number" step="0.01" value="${s.value !== null && !isNaN(s.value) ? s.value : ''}" placeholder="A definir" data-lp-change="h302" data-lp-arg="${escapeHtml(s.id)}" class="w-24 text-right bg-slate-950 text-xs font-mono text-white px-2 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
+                        <input type="number" step="0.01" value="${s.value !== null && !isNaN(s.value) ? s.value : ''}" placeholder="A definir" data-lp-change="h302" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(s.id)}" class="w-24 text-right bg-slate-950 text-xs font-mono text-white px-2 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
                     </td>
                     <td class="py-2.5 px-3 font-mono text-emerald-300 font-medium whitespace-nowrap">${escapeHtml(s.pay)}</td>
                     <td class="py-2.5 px-3 text-slate-400 max-w-[150px] truncate" title="${escapeHtml(s.obs || '')}">${escapeHtml(s.obs || '—')}</td>
                     <td class="py-2.5 px-3 text-center">
-                        <button data-lp-click="h303" data-lp-arg="${escapeHtml(s.id)}" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${s.paid ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-amber-500/15 text-amber-300 border-amber-500/40'}">
+                        <button data-lp-click="h303" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(s.id)}" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${s.paid ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-amber-500/15 text-amber-300 border-amber-500/40'}">
                             ${s.paid ? 'PAGO' : 'PENDENTE'}
                         </button>
                     </td>
                     <td class="py-2.5 px-3 text-right whitespace-nowrap">
                         <div class="inline-flex items-center gap-1">
-                            <button data-lp-click="h304" data-lp-arg="${escapeHtml(s.id)}" title="Editar lançamento" class="text-slate-400 hover:text-cyan-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                            <button data-lp-click="h304" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(s.id)}" title="Editar lançamento" class="text-slate-400 hover:text-cyan-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button data-lp-click="h305" data-lp-arg="${escapeHtml(s.id)}" title="Duplicar lançamento" class="text-slate-400 hover:text-emerald-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                            <button data-lp-click="h305" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(s.id)}" title="Duplicar lançamento" class="text-slate-400 hover:text-emerald-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
                                 <i class="fa-regular fa-copy"></i>
                             </button>
-                            <button data-lp-click="h306" data-lp-arg="${escapeHtml(s.id)}" title="Excluir" class="text-slate-500 hover:text-rose-400 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                            <button data-lp-click="h306" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(s.id)}" title="Excluir" class="text-slate-500 hover:text-rose-400 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </div>
@@ -10459,10 +10474,10 @@ Regras obrigatórias: use EXATAMENTE essas 7 chaves em targets, números inteiro
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" data-lp-click="h307" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-[11px] font-medium">
+                            <button type="button" data-lp-click="h307" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-[11px] font-medium">
                                 <i class="fa-solid fa-rotate-left mr-1"></i>Desfazer
                             </button>
-                            <button type="button" data-lp-click="h308" class="text-slate-400 hover:text-white px-1.5 py-1 text-xs" title="Fechar aviso">
+                            <button type="button" data-lp-click="h308" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="text-slate-400 hover:text-white px-1.5 py-1 text-xs" title="Fechar aviso">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </div>
@@ -10641,7 +10656,7 @@ Regras obrigatórias: use EXATAMENTE essas 7 chaves em targets, números inteiro
                             </div>
                             <div class="flex items-center gap-1">
                                 <span class="text-[10px] text-slate-500">Meta</span>
-                                <input id="target-cls-${idx}" type="number" min="0" max="100" value="${Number(appState.invTargets[meta.key] || 0)}" data-lp-input="h309" data-lp-arg="${escapeHtml(meta.key)}" class="w-14 bg-slate-900 text-xs font-mono text-white px-1.5 py-1 rounded border border-slate-700 focus:outline-none focus:border-violet-500">
+                                <input id="target-cls-${idx}" type="number" min="0" max="100" value="${Number(appState.invTargets[meta.key] || 0)}" data-lp-input="h309" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(meta.key)}" class="w-14 bg-slate-900 text-xs font-mono text-white px-1.5 py-1 rounded border border-slate-700 focus:outline-none focus:border-violet-500">
                                 <span class="text-[11px] text-slate-400">%</span>
                             </div>
                         </div>
@@ -10954,7 +10969,7 @@ ${JSON.stringify(payload)}`;
                                     <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
                                         <span class="text-[10.5px] font-mono text-violet-300">${al.monthlyGain > 0.05 ? `+${formatBRL(al.monthlyGain)}/mês est.` : 'Rebalanceamento'}</span>
                                         ${al.id ? `
-                                            <button data-lp-click="h310" data-lp-arg="${escapeHtml(al.id)}" data-lp-qty="${al.estQty > 0 ? al.estQty : ''}" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[11px] font-semibold transition-colors">
+                                            <button data-lp-click="h310" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(al.id)}" data-lp-qty="${al.estQty > 0 ? al.estQty : ''}" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[11px] font-semibold transition-colors">
                                                 + Registrar Aporte
                                             </button>
                                         ` : ''}
@@ -11054,25 +11069,25 @@ ${JSON.stringify(payload)}`;
                             <span class="inline-flex items-center gap-1.5">
                                 ${!isFixed ? `<span class="w-1.5 h-1.5 rounded-full ${a.quoteOk ? 'bg-emerald-400' : 'bg-slate-600'}" title="${a.quoteOk ? 'Atualizado ao vivo' : 'Preço manual/anterior'}"></span>` : ''}
                                 ${escapeHtml(a.ticker)}
-                                <button type="button" data-lp-click="h311" data-lp-arg="${escapeHtml(a.id)}" title="Moeda da cotação (${cur}). Clique para alternar BRL ↔ USD" class="text-[9px] font-mono px-1 py-0.5 rounded border transition-colors ${isUsd ? 'bg-sky-500/15 text-sky-300 border-sky-500/35 hover:bg-sky-500/25' : 'bg-slate-900 text-slate-500 border-slate-800 hover:text-slate-300'}">${isUsd ? 'US$' : 'R$'}</button>
+                                <button type="button" data-lp-click="h311" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(a.id)}" title="Moeda da cotação (${cur}). Clique para alternar BRL ↔ USD" class="text-[9px] font-mono px-1 py-0.5 rounded border transition-colors ${isUsd ? 'bg-sky-500/15 text-sky-300 border-sky-500/35 hover:bg-sky-500/25' : 'bg-slate-900 text-slate-500 border-slate-800 hover:text-slate-300'}">${isUsd ? 'US$' : 'R$'}</button>
                             </span>
                         </td>
                         <td class="py-2 px-2 whitespace-nowrap">
-                            <select data-lp-change="h312" data-lp-arg="${escapeHtml(a.id)}" title="Alterar natureza econômica do ativo" class="bg-slate-950 ${clsMeta.textCls} text-[11px] font-semibold px-1.5 py-1 rounded-lg border border-slate-800 max-w-[126px] focus:outline-none focus:border-violet-500">
+                            <select data-lp-change="h312" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(a.id)}" title="Alterar natureza econômica do ativo" class="bg-slate-950 ${clsMeta.textCls} text-[11px] font-semibold px-1.5 py-1 rounded-lg border border-slate-800 max-w-[126px] focus:outline-none focus:border-violet-500">
                                 ${INV_ASSET_CLASSES.map(c => `<option value="${escapeHtml(c.key)}" ${a.cls === c.key ? 'selected' : ''} class="bg-slate-900 text-slate-200">${escapeHtml(c.key)}</option>`).join('')}
                             </select>
                         </td>
                         <td class="py-2 px-2 text-right">
-                            <input type="number" step="0.0001" value="${a.qty}" data-lp-change="h313" data-lp-arg="${escapeHtml(a.id)}" class="w-16 text-right bg-slate-950 text-xs font-mono text-slate-200 px-1.5 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
+                            <input type="number" step="0.0001" value="${a.qty}" data-lp-change="h313" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(a.id)}" class="w-16 text-right bg-slate-950 text-xs font-mono text-slate-200 px-1.5 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
                         </td>
                         <td class="py-2 px-2 text-right">
-                            <input type="number" step="0.01" value="${Number(a.avg).toFixed(2)}" title="${isUsd ? `PM em US$ (≈ ${formatBRL(a.avg * fxRate)} a R$ ${fxRate.toFixed(2)})` : 'PM em R$'}" data-lp-change="h314" data-lp-arg="${escapeHtml(a.id)}" class="w-20 text-right bg-slate-950 text-xs font-mono ${isUsd ? 'text-sky-300' : 'text-cyan-300'} px-1.5 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
+                            <input type="number" step="0.01" value="${Number(a.avg).toFixed(2)}" title="${isUsd ? `PM em US$ (≈ ${formatBRL(a.avg * fxRate)} a R$ ${fxRate.toFixed(2)})` : 'PM em R$'}" data-lp-change="h314" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(a.id)}" class="w-20 text-right bg-slate-950 text-xs font-mono ${isUsd ? 'text-sky-300' : 'text-cyan-300'} px-1.5 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500">
                         </td>
                         <td class="py-2 px-2 text-right">
-                            <input type="number" step="0.01" value="${Number(a.live).toFixed(2)}" title="${isUsd ? `Cotação em US$ (≈ ${formatBRL(a.live * fxRate)} a R$ ${fxRate.toFixed(2)})` : 'Cotação em R$'}" data-lp-change="h315" data-lp-arg="${escapeHtml(a.id)}" class="w-20 text-right bg-slate-950 text-xs font-mono text-white px-1.5 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
+                            <input type="number" step="0.01" value="${Number(a.live).toFixed(2)}" title="${isUsd ? `Cotação em US$ (≈ ${formatBRL(a.live * fxRate)} a R$ ${fxRate.toFixed(2)})` : 'Cotação em R$'}" data-lp-change="h315" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(a.id)}" class="w-20 text-right bg-slate-950 text-xs font-mono text-white px-1.5 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
                         </td>
                         <td class="py-2 px-2 text-right">
-                            <input type="number" step="0.1" value="${Number(a.dy || 0).toFixed(1)}" title="${a.dyMeta ? escapeHtml(a.dyMeta) : 'DY anual (%)'}" data-lp-change="h316" data-lp-arg="${escapeHtml(a.id)}" class="w-14 text-right bg-slate-950 text-xs font-mono text-violet-300 px-1.5 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
+                            <input type="number" step="0.1" value="${Number(a.dy || 0).toFixed(1)}" title="${a.dyMeta ? escapeHtml(a.dyMeta) : 'DY anual (%)'}" data-lp-change="h316" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(a.id)}" class="w-14 text-right bg-slate-950 text-xs font-mono text-violet-300 px-1.5 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-violet-500">
                         </td>
                         <td class="py-2 px-2 text-right font-mono font-semibold whitespace-nowrap ${isFixed ? 'text-slate-500' : (diffPct >= 0 ? 'text-emerald-400' : 'text-rose-400')}">
                             ${isFixed ? '—' : `${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(2)}%`}
@@ -11085,15 +11100,15 @@ ${JSON.stringify(payload)}`;
                         <td class="py-2 px-2 text-center whitespace-nowrap">${signal}</td>
                         <td class="py-2 px-2 text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1">
-                                <button data-lp-click="h317" data-lp-arg="${escapeHtml(a.id)}" title="Registrar novo aporte (recalcula PM e proventos)" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[10.5px] font-semibold transition-colors">
+                                <button data-lp-click="h317" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(a.id)}" title="Registrar novo aporte (recalcula PM e proventos)" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[10.5px] font-semibold transition-colors">
                                     + Aporte
                                 </button>
                                 ${!isFixed ? `
-                                    <button id="btn-quote-${a.id}" data-lp-click="h318" data-lp-arg="${escapeHtml(a.id)}" title="Atualizar cotação" class="text-cyan-400 hover:text-cyan-300 p-1">
+                                    <button id="btn-quote-${a.id}" data-lp-click="h318" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(a.id)}" title="Atualizar cotação" class="text-cyan-400 hover:text-cyan-300 p-1">
                                         <i class="fa-solid fa-rotate"></i>
                                     </button>
                                 ` : ''}
-                                <button data-lp-click="h319" data-lp-arg="${escapeHtml(a.id)}" title="Excluir" class="text-slate-500 hover:text-rose-400 p-1">
+                                <button data-lp-click="h319" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(a.id)}" title="Excluir" class="text-slate-500 hover:text-rose-400 p-1">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </div>
@@ -12534,7 +12549,7 @@ ${JSON.stringify(payload)}`;
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <span class="font-mono font-bold text-emerald-400">${formatBRL(d.value)}</span>
-                        <button data-lp-click="h320" data-lp-arg="${escapeHtml(d.id)}" title="Remover" class="text-slate-600 hover:text-rose-400 p-1">
+                        <button data-lp-click="h320" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(d.id)}" title="Remover" class="text-slate-600 hover:text-rose-400 p-1">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -12934,7 +12949,7 @@ ${JSON.stringify(payload)}`;
                                     <td class="py-2.5 px-3 text-right font-mono text-cyan-300 whitespace-nowrap">${formatAssetPrice(b.avg, b.currency)}</td>
                                     <td class="py-2.5 px-3 text-right font-mono font-bold text-white whitespace-nowrap">${formatBRL(b.costBRL)}</td>
                                     <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                                        <button type="button" data-lp-click="h321" data-lp-arg="${escapeHtml(b.ticker)}" title="${escapeHtml(b.discriminacao)}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[10.5px] font-semibold transition-colors">
+                                        <button type="button" data-lp-click="h321" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(b.ticker)}" title="${escapeHtml(b.discriminacao)}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[10.5px] font-semibold transition-colors">
                                             <i class="fa-solid fa-copy mr-1"></i>Copiar texto
                                         </button>
                                     </td>
@@ -14362,7 +14377,7 @@ function jsonOut(obj) {
                                     <span class="font-mono font-bold text-cyan-400 mr-1.5">${formatDateBR(r.date)}</span>
                                     <span class="text-slate-200">${parts.join(' · ') || 'Registro'}</span>
                                 </div>
-                                <button data-lp-click="h322" data-lp-arg="${escapeHtml(r.date)}" title="Remover" class="text-slate-600 hover:text-rose-400 p-1 shrink-0">
+                                <button data-lp-click="h322" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(r.date)}" title="Remover" class="text-slate-600 hover:text-rose-400 p-1 shrink-0">
                                     <i class="fa-solid fa-xmark"></i>
                                 </button>
                             </div>
@@ -14593,10 +14608,10 @@ ${JSON.stringify(ctx)}`;
                                 <i class="fa-solid fa-dumbbell text-emerald-400"></i> ${escapeHtml(plan.workoutName)}
                             </h3>
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <button data-lp-click="h323" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] transition-colors">
+                                <button data-lp-click="h323" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] transition-colors">
                                     + Salvar como Novo Treino
                                 </button>
-                                <button data-lp-click="h324" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 font-semibold text-[11px] transition-colors">
+                                <button data-lp-click="h324" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 font-semibold text-[11px] transition-colors">
                                     + Adicionar ao Treino Atual
                                 </button>
                             </div>
@@ -14797,7 +14812,7 @@ ${JSON.stringify(ctx)}`;
             const tabsEl = document.getElementById('gym-workouts-tabs');
             if (tabsEl) {
                 tabsEl.innerHTML = keys.map(k => `
-                    <button data-lp-click="h325" data-lp-arg="${escapeHtml(k)}" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${k === split ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'}">
+                    <button data-lp-click="h325" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(k)}" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${k === split ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'}">
                         ${escapeHtml(appState.gym.workoutLabels[k] || k)}
                     </button>
                 `).join('');
@@ -14813,18 +14828,18 @@ ${JSON.stringify(ctx)}`;
                 list.innerHTML = exercises.map(ex => `
                     <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${ex.done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-slate-950/70 border-slate-800'}">
                         <div class="flex items-center gap-3 min-w-0">
-                            <input type="checkbox" ${ex.done ? 'checked' : ''} data-lp-change="h326" data-lp-arg="${escapeHtml(ex.id)}" class="accent-emerald-500 w-4 h-4 cursor-pointer shrink-0">
+                            <input type="checkbox" ${ex.done ? 'checked' : ''} data-lp-change="h326" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(ex.id)}" class="accent-emerald-500 w-4 h-4 cursor-pointer shrink-0">
                             <div class="min-w-0">
                                 <p class="text-xs font-semibold ${ex.done ? 'line-through text-emerald-300/70' : 'text-white'} truncate">${escapeHtml(ex.name)}</p>
                                 <span class="text-[10px] font-mono text-slate-400">${escapeHtml(ex.sets)}</span>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <input type="text" value="${escapeHtml(ex.weight)}" placeholder="kg" data-lp-change="h327" data-lp-arg="${escapeHtml(ex.id)}" class="w-16 text-center bg-slate-900 text-xs font-mono text-white px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-emerald-500">
-                            <button type="button" data-lp-click="h328" data-lp-arg="${escapeHtml(ex.name)}" title="Ver progressão de carga deste exercício" class="text-slate-500 hover:text-emerald-400 p-1 text-xs">
+                            <input type="text" value="${escapeHtml(ex.weight)}" placeholder="kg" data-lp-change="h327" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(ex.id)}" class="w-16 text-center bg-slate-900 text-xs font-mono text-white px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-emerald-500">
+                            <button type="button" data-lp-click="h328" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(ex.name)}" title="Ver progressão de carga deste exercício" class="text-slate-500 hover:text-emerald-400 p-1 text-xs">
                                 <i class="fa-solid fa-chart-line"></i>
                             </button>
-                            <button data-lp-click="h329" data-lp-arg="${escapeHtml(ex.id)}" class="text-slate-600 hover:text-rose-400 p-1 text-xs">
+                            <button data-lp-click="h329" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(ex.id)}" class="text-slate-600 hover:text-rose-400 p-1 text-xs">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </div>
@@ -14845,7 +14860,7 @@ ${JSON.stringify(ctx)}`;
 
             const stars = document.getElementById('energy-stars');
             stars.innerHTML = [1, 2, 3, 4, 5].map(n => `
-                <button data-lp-click="h330" data-lp-idx="${n}" class="text-sm ${(appState.wellness.energy || 4) >= n ? 'text-amber-400' : 'text-slate-700'} hover:scale-110 transition-transform">
+                <button data-lp-click="h330" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-idx="${n}" class="text-sm ${(appState.wellness.energy || 4) >= n ? 'text-amber-400' : 'text-slate-700'} hover:scale-110 transition-transform">
                     <i class="fa-solid fa-bolt"></i>
                 </button>
             `).join('');
@@ -15128,7 +15143,7 @@ ${JSON.stringify(ctx)}`;
                         <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/75 border border-slate-800 text-[11px]">
                             <span class="font-mono text-slate-400">${formatDateBR(r.date)}</span>
                             <span class="font-mono font-bold text-white">${r.weightKg} kg × ${r.reps} <span class="text-cyan-400 font-normal">(1RM ${r.est1rm})</span></span>
-                            <button type="button" data-lp-click="h331" data-lp-arg="${escapeHtml(r.id)}" class="text-slate-600 hover:text-rose-400 p-0.5"><i class="fa-solid fa-xmark"></i></button>
+                            <button type="button" data-lp-click="h331" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(r.id)}" class="text-slate-600 hover:text-rose-400 p-0.5"><i class="fa-solid fa-xmark"></i></button>
                         </div>
                     `).join('');
                 }
@@ -15398,7 +15413,7 @@ ${JSON.stringify(ctx)}`;
                                     <span class="font-semibold text-white truncate">${escapeHtml(row.label || 'Exame')}</span>
                                     <div class="flex items-center gap-1.5 shrink-0">
                                         <span class="font-mono text-[10px] text-sky-400">${formatDateBR(row.date)}</span>
-                                        <button type="button" data-lp-click="h332" data-lp-arg="${escapeHtml(row.id)}" class="text-slate-600 hover:text-rose-400"><i class="fa-solid fa-xmark"></i></button>
+                                        <button type="button" data-lp-click="h332" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(row.id)}" class="text-slate-600 hover:text-rose-400"><i class="fa-solid fa-xmark"></i></button>
                                     </div>
                                 </div>
                                 <p class="text-[10.5px] font-mono text-slate-400 truncate">${escapeHtml(chips)}</p>
@@ -15971,7 +15986,7 @@ ${JSON.stringify(ctx)}`;
             const filterEl = document.getElementById('vdoc-cat-filters');
             if (filterEl) {
                 filterEl.innerHTML = cats.map(c => `
-                    <button data-lp-click="h333" data-lp-arg="${escapeHtml(c)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${currentVaultDocCat === c ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'}">
+                    <button data-lp-click="h333" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(c)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${currentVaultDocCat === c ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'}">
                         ${c === 'ALL' ? 'Todos' : escapeHtml(c)}
                     </button>
                 `).join('');
@@ -16008,7 +16023,7 @@ ${JSON.stringify(ctx)}`;
                                     </div>
                                     <h3 class="text-sm font-bold text-white mt-1.5 break-words">${escapeHtml(d.title)}</h3>
                                 </div>
-                                <button data-lp-click="h334" data-lp-arg="${escapeHtml(d.id)}" title="Remover" class="text-slate-600 hover:text-rose-400 p-1 text-xs shrink-0">
+                                <button data-lp-click="h334" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(d.id)}" title="Remover" class="text-slate-600 hover:text-rose-400 p-1 text-xs shrink-0">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </div>
@@ -16016,7 +16031,7 @@ ${JSON.stringify(ctx)}`;
                             ${d.number ? `
                                 <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5">
                                     <span class="text-xs font-mono text-slate-200 truncate">${maskedNum}</span>
-                                    <button data-lp-click="h335" data-lp-arg="${escapeHtml(d.id)}" title="Copiar número" class="text-[11px] text-cyan-400 hover:text-cyan-300 font-semibold shrink-0 flex items-center gap-1">
+                                    <button data-lp-click="h335" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(d.id)}" title="Copiar número" class="text-[11px] text-cyan-400 hover:text-cyan-300 font-semibold shrink-0 flex items-center gap-1">
                                         <i class="fa-regular fa-copy"></i> Copiar
                                     </button>
                                 </div>
@@ -16035,7 +16050,7 @@ ${JSON.stringify(ctx)}`;
                         ${(d.url || d.hasLocalFile) ? `
                             <div class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-800/80">
                                 ${d.hasLocalFile ? `
-                                    <button data-lp-click="h336" data-lp-arg="${escapeHtml(d.id)}" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[11px] font-semibold flex items-center gap-1.5 max-w-full">
+                                    <button data-lp-click="h336" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(d.id)}" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[11px] font-semibold flex items-center gap-1.5 max-w-full">
                                         <i class="fa-solid fa-paperclip shrink-0"></i>
                                         <span class="truncate">${escapeHtml(d.fileName || 'Anexo')} (${formatBytesShort(d.fileSize)})</span>
                                     </button>
@@ -16116,11 +16131,11 @@ ${JSON.stringify(ctx)}`;
             const filterEl = document.getElementById('vlink-cat-filters');
             if (filterEl) {
                 filterEl.innerHTML = `
-                    <button data-lp-click="h337" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${currentVaultLinksFavOnly ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'}">
+                    <button data-lp-click="h337" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${currentVaultLinksFavOnly ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'}">
                         <i class="fa-solid fa-star text-[10px] mr-1"></i> Favoritos
                     </button>
                 ` + cats.map(c => `
-                    <button data-lp-click="h338" data-lp-arg="${escapeHtml(c)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${currentVaultLinkCat === c ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'}">
+                    <button data-lp-click="h338" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(c)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${currentVaultLinkCat === c ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'}">
                         ${c === 'ALL' ? 'Todos' : escapeHtml(c)}
                     </button>
                 `).join('');
@@ -16148,13 +16163,13 @@ ${JSON.stringify(ctx)}`;
                         <div class="flex items-start justify-between gap-2">
                             <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(l.category)}</span>
                             <div class="flex items-center gap-1">
-                                <button data-lp-click="h339" data-lp-arg="${escapeHtml(l.id)}" title="Favoritar" class="p-1 text-xs ${l.favorite ? 'text-amber-400' : 'text-slate-600 hover:text-amber-300'}">
+                                <button data-lp-click="h339" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(l.id)}" title="Favoritar" class="p-1 text-xs ${l.favorite ? 'text-amber-400' : 'text-slate-600 hover:text-amber-300'}">
                                     <i class="fa-${l.favorite ? 'solid' : 'regular'} fa-star"></i>
                                 </button>
-                                <button data-lp-click="h340" data-lp-arg="${escapeHtml(l.id)}" title="Copiar URL" class="p-1 text-xs text-slate-500 hover:text-cyan-300">
+                                <button data-lp-click="h340" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(l.id)}" title="Copiar URL" class="p-1 text-xs text-slate-500 hover:text-cyan-300">
                                     <i class="fa-regular fa-copy"></i>
                                 </button>
-                                <button data-lp-click="h341" data-lp-arg="${escapeHtml(l.id)}" title="Remover" class="p-1 text-xs text-slate-600 hover:text-rose-400">
+                                <button data-lp-click="h341" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(l.id)}" title="Remover" class="p-1 text-xs text-slate-600 hover:text-rose-400">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </div>
@@ -16278,10 +16293,10 @@ ${JSON.stringify(ctx)}`;
                             </div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <button data-lp-click="h342" data-lp-arg="${escapeHtml(r.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                            <button data-lp-click="h342" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(r.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5">
                                 <i class="fa-solid fa-check"></i> ${r.recurrence === 'Único' ? 'Concluir' : 'Renovar'}
                             </button>
-                            <button data-lp-click="h343" data-lp-arg="${escapeHtml(r.id)}" title="Remover" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-500 hover:text-rose-400 border border-slate-800 text-xs">
+                            <button data-lp-click="h343" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(r.id)}" title="Remover" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-500 hover:text-rose-400 border border-slate-800 text-xs">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </div>
@@ -16376,13 +16391,13 @@ ${JSON.stringify(ctx)}`;
                                     </div>
                                     <h3 class="text-sm font-bold text-white mt-1.5">${escapeHtml(s.title)}</h3>
                                 </div>
-                                <button data-lp-click="h344" data-lp-arg="${escapeHtml(s.id)}" title="Remover" class="text-slate-600 hover:text-rose-400 p-1 text-xs shrink-0">
+                                <button data-lp-click="h344" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(s.id)}" title="Remover" class="text-slate-600 hover:text-rose-400 p-1 text-xs shrink-0">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </div>
                             <pre class="text-xs font-mono text-slate-300 bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 whitespace-pre-wrap break-words leading-relaxed">${displayVal}</pre>
                         </div>
-                        <button data-lp-click="h345" data-lp-arg="${escapeHtml(s.id)}" class="w-full py-2 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/35 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                        <button data-lp-click="h345" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(s.id)}" class="w-full py-2 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/35 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
                             <i class="fa-regular fa-copy"></i> Copiar
                         </button>
                     </div>
@@ -17202,7 +17217,7 @@ ${JSON.stringify(ctx)}`;
                     pinActive,
                     pinActive ? 'Cofre Criptografado (AES-256-GCM)' : 'Criptografia do Cofre não ativada',
                     pinActive ? 'PBKDF2 210k; bloqueio local não substitui proteção contra força bruta.' : 'Ative uma senha no Cofre para criptografar campos compatíveis.',
-                    !pinActive ? `<button type="button" data-lp-click="h346" class="shrink-0 px-2 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/35 text-[10px] font-bold">Ativar</button>` : ''
+                    !pinActive ? `<button type="button" data-lp-click="h346" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="shrink-0 px-2 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/35 text-[10px] font-bold">Ativar</button>` : ''
                 ),
                 item(
                     false,
@@ -17851,7 +17866,7 @@ ${JSON.stringify(ctx)}`;
                 const active = idx === cmdPaletteActiveIdx;
                 const icClass = item.icon.includes('fa-brands') ? item.icon : `fa-solid ${item.icon}`;
                 return `
-                    <button type="button" data-cmd-idx="${idx}" data-lp-mouseenter="h347" data-lp-click="h348" class="w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 transition-colors ${active ? 'bg-cyan-500/15 border border-cyan-500/40' : 'hover:bg-slate-900/90 border border-transparent'}">
+                    <button type="button" data-cmd-idx="${idx}" data-lp-mouseenter="h347" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-click="h348" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 transition-colors ${active ? 'bg-cyan-500/15 border border-cyan-500/40' : 'hover:bg-slate-900/90 border border-transparent'}">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0">
                                 <i class="${icClass} ${item.color} text-xs"></i>
@@ -19041,13 +19056,13 @@ ${JSON.stringify(ctx)}`;
                     if (!node) return;
                     const id = node.getAttribute('data-lp-' + eventType);
                     const handler = id && LP_CSP_EVENT_HANDLERS[id];
-                    if (typeof handler === 'function' && handler.call(node, event) === false) event.preventDefault();
+                    if (typeof handler === 'function' && node.getAttribute('data-lp-token') === LP_CSP_EVENT_TOKEN && handler.call(node, event) === false) event.preventDefault();
                     return;
                 }
                 while (node && node !== document) {
                     const id = node.getAttribute?.('data-lp-' + eventType);
                     const handler = id && LP_CSP_EVENT_HANDLERS[id];
-                    if (typeof handler === 'function' && handler.call(node, event) === false) event.preventDefault();
+                    if (typeof handler === 'function' && node.getAttribute('data-lp-token') === LP_CSP_EVENT_TOKEN && handler.call(node, event) === false) event.preventDefault();
                     if (event.cancelBubble) break;
                     node = node.parentElement;
                 }
