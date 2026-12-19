@@ -18777,17 +18777,30 @@ ${JSON.stringify(ctx)}`;
                     if (!recovery) return false;
                     try {
                         await window.LPAccountCrypto.unlockWithRecovery(recovery.secret, profile, uid);
-                        const newPass = await window.requestAccountCryptoDialog('recovery-passphrase');
-                        if (!newPass) { window.LPAccountCrypto.lock(); return false; }
-                        profile = await window.LPAccountCrypto.changePassphrase(newPass.secret);
-                        if (ref) await setDoc(ref, { cryptoProfile: profile, cryptoVersion: 1, encrypted: true }, { merge: true });
-                        activeCryptoProfile = profile;
-                        return true;
                     } catch {
                         window.LPAccountCrypto.lock();
                         message = 'Código de recuperação inválido. Tente novamente.';
                         continue;
                     }
+
+                    // Offline: desbloqueia a cópia local sem alterar uma frase-senha
+                    // que ainda não poderia ser gravada no documento remoto.
+                    if (!ref) {
+                        activeCryptoProfile = window.LPAccountCrypto.getProfile();
+                        return true;
+                    }
+
+                    const newPass = await window.requestAccountCryptoDialog('recovery-passphrase');
+                    if (!newPass) { window.LPAccountCrypto.lock(); return false; }
+                    profile = await window.LPAccountCrypto.changePassphrase(newPass.secret);
+                    try {
+                        await setDoc(ref, { cryptoProfile: profile, cryptoVersion: 1, encrypted: true }, { merge: true });
+                    } catch {
+                        window.LPAccountCrypto.lock();
+                        throw new Error('O código foi aceito, mas não foi possível salvar a nova frase-senha na nuvem. Verifique a conexão e tente novamente usando o código de recuperação.');
+                    }
+                    activeCryptoProfile = profile;
+                    return true;
                 }
                 try {
                     await window.LPAccountCrypto.unlock(choice.secret, profile, uid);
@@ -19064,7 +19077,8 @@ ${JSON.stringify(ctx)}`;
                 login: async (email, pass) => {
                     try {
                         const cred = await signInWithEmailAndPassword(auth, email, pass);
-                        await activateAuthenticatedUser(cred.user);
+                        const activated = await activateAuthenticatedUser(cred.user);
+                        if (!activated) throw new Error('Desbloqueio cancelado. A conta foi desconectada.');
                     } catch (e) {
                         throw new Error(e?.message || mapAuthError(e.code));
                     }
@@ -19074,7 +19088,8 @@ ${JSON.stringify(ctx)}`;
                         pendingSignupState = typeof window.getAppState === 'function'
                             ? JSON.parse(JSON.stringify(window.getAppState())) : null;
                         const cred = await createUserWithEmailAndPassword(auth, email, pass);
-                        await activateAuthenticatedUser(cred.user);
+                        const activated = await activateAuthenticatedUser(cred.user);
+                        if (!activated) throw new Error('Configuração de criptografia cancelada. A conta foi desconectada.');
                     } catch (e) {
                         pendingSignupState = null;
                         throw new Error(e?.message || mapAuthError(e.code));
