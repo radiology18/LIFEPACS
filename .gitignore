@@ -9,15 +9,41 @@ desktop.ini
 *.log
 *.tmp
 
-# Dependências
+# Dependências e caches locais
 node_modules/
+.firebase/
+.npm/
+.cache/
 
-# Configurações locais e credenciais (não versionar)
+# Variáveis de ambiente / credenciais locais
 .env
 .env.*
 !.env.example
+.envrc
+.npmrc
+.netrc
+.aws/
+.gcloud/
+.secrets/
+secrets/
+**/secrets/
+
+# Chaves privadas, certificados e arquivos de assinatura
 *.pem
 *.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+
+# Credenciais de serviços (nunca versionar)
 service-account*.json
+*-service-account*.json
 firebase-adminsdk*.json
-/secrets/
+credentials*.json
+*-credentials.json
+google-credentials*.json
+.runtimeconfig.json
+*.tfstate
+*.tfstate.*
