@@ -12,7 +12,15 @@
 - Migração apenas dos anexos legados cujo ownerUid já corresponde ao usuário autenticado.
 - Bloqueio da sincronização enquanto a chave não estiver desbloqueada.
 - Indicadores sem alegar que CSP/XSS ou regras remotas foram verificadas pelo navegador.
-- Testes automatizados da criptografia e da sintaxe dos scripts inline.
+- Testes automatizados da criptografia, da sintaxe dos scripts inline, dos hashes CSP e de padrões conhecidos de credenciais privadas.
+
+## CSP, scripts e credenciais do repositório
+
+A política usa hashes SHA-256 para os três blocos de script inline revisados e remove `unsafe-inline` de `script-src`. Isso bloqueia blocos `<script>` inline não autorizados. Para manter a interface legada, `script-src-attr 'unsafe-inline'` continua ativo para os handlers inline existentes; portanto, a proteção contra XSS ainda é parcial, não uma mitigação completa.
+
+A configuração web do Firebase (`apiKey`, `authDomain`, `projectId` e `appId`) é configuração cliente pública necessária ao SDK. Ela não substitui uma credencial de servidor e não deve ser tratada como segredo. Restrinja a chave no Google Cloud Console aos domínios e APIs necessários. Não inclua service-account keys, tokens privados ou chaves administrativas no repositório.
+
+O teste de segredos percorre os arquivos atualmente versionados e detecta padrões conhecidos de credenciais privadas. Ele não examina, por si só, o histórico Git completo nem detecta todo tipo de segredo. Se uma credencial privada tiver sido commitada em qualquer momento, revogue/rotacione a credencial e trate a limpeza do histórico como etapa separada.
 - Modelo de regras do Firestore fornecido separadamente para aplicação manual no Firebase Console; as regras não são armazenadas neste repositório.
 
 ## Acesso e recuperação
