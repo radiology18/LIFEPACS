@@ -17,6 +17,7 @@ const detectors = [
 ];
 const findings = [];
 for (const path of tracked) {
+  if (path === 'tests/check-repo-secrets.mjs') continue; // The scanner contains detector patterns, not credentials.
   if (path.startsWith('icons/') || ['.png', '.jpg', '.jpeg', '.webp', '.ico'].includes(extname(path).toLowerCase())) continue;
   let buffer;
   try { buffer = readFileSync(path); } catch { continue; }
