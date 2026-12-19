@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { webcrypto } from 'node:crypto';
+
+function createHarness() {
+  const values = new Map();
+  const localStorage = {
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(String(key), String(value)),
+    removeItem: key => values.delete(String(key))
+  };
+  const sandbox = {
+    crypto: webcrypto, TextEncoder, TextDecoder, structuredClone, localStorage,
+    btoa: value => Buffer.from(value, 'binary').toString('base64'),
+    atob: value => Buffer.from(value, 'base64').toString('binary')
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  const source = readFileSync(new URL('../account-crypto.js', import.meta.url), 'utf8');
+  vm.runInContext(source, sandbox, { filename: 'account-crypto.js' });
+  return { api: sandbox.LPAccountCrypto, localStorage };
+}
+
+test('client account crypto setup, UID binding, recovery, rotation and local envelope', async () => {
+  const { api, localStorage } = createHarness();
+  const uid = 'test-user-uid-001';
+  const passphrase = 'Frase longa e exclusiva de teste 2026';
+  const nextPassphrase = 'Outra frase de teste longa e exclusiva 2026';
+  const created = await api.create(passphrase, uid);
+
+  assert.equal(created.profile.format, 'lifepacs-account-e2ee-v1');
+  assert.equal(created.profile.iterations, 600000);
+  assert.equal(created.profile.cipher, 'AES-256-GCM');
+  assert.equal(created.recoveryKey.length, 43);
+
+  const payload = { amount: 12345, note: 'PRIVATE_TEST_VALUE' };
+  const envelope = await api.encryptObject(payload, uid, 'cloud-payload');
+  assert.equal(JSON.stringify(envelope).includes('PRIVATE_TEST_VALUE'), false);
+  assert.deepEqual(JSON.parse(JSON.stringify(await api.decryptObject(envelope, uid, 'cloud-payload'))), payload);
+  await assert.rejects(api.decryptObject(envelope, 'other-user', 'cloud-payload'));
+
+  api.lock();
+  await assert.rejects(api.unlock('incorrect passphrase', created.profile, uid));
+  await api.unlock(passphrase, created.profile, uid);
+
+  await api.persistLocal(payload, uid);
+  const stored = localStorage.getItem('lifepacs_local_state_v1');
+  assert.ok(stored);
+  assert.equal(stored.includes('PRIVATE_TEST_VALUE'), false);
+  const record = api.readLocalEnvelope(uid);
+  assert.deepEqual(JSON.parse(JSON.stringify(await api.decryptLocalEnvelope(record, uid))), payload);
+  assert.equal(api.readLocalEnvelope('different-user'), null);
+
+  api.lock();
+  await api.unlockWithRecovery(created.recoveryKey, created.profile, uid);
+  const rotated = await api.changePassphrase(nextPassphrase);
+  api.lock();
+  await assert.rejects(api.unlock(passphrase, rotated, uid));
+  await api.unlock(nextPassphrase, rotated, uid);
+  assert.equal(api.isUnlockedFor(uid), true);
+  api.lock();
+  assert.equal(api.isUnlockedFor(uid), false);
+});
