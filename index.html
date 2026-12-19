@@ -2571,7 +2571,7 @@
                         <i class="fa-solid fa-circle-check"></i> Salvamento Automático Ativo na Nuvem
                     </p>
                     <p class="text-slate-300">Conta: <span id="account-email-display" class="font-mono text-white"></span></p>
-                    <p class="text-[11px] text-slate-400">Todas as alterações são salvas automaticamente (local + nuvem). Ao sair, caches locais e chaves em RAM são apagados.</p>
+                    <p class="text-[11px] text-slate-400">As alterações são salvas localmente e na nuvem. Ao sair, chaves em RAM e caches em claro são apagados; cópias locais cifradas permanecem bloqueadas.</p>
                 </div>
                 <div class="flex gap-2">
                     <button onclick="forceCloudSyncNow()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-semibold text-xs transition-colors">
@@ -16673,7 +16673,7 @@ ${JSON.stringify(ctx)}`;
             if (!silent) showToast('Cofre trancado e chave limpa da memória!', 'info');
         }
 
-        // Limpa TODOS os caches sensíveis, anexos locais (IndexedDB), timers e memória RAM ao sair/trocar de conta
+        // Limpa caches em claro e chaves em RAM; envelopes cifrados permanecem separados por UID e inacessíveis sem a frase-senha.
         async function wipeLocalSensitiveSession() {
             cancelPendingSaves();
             clearAllPendingUndos();
@@ -19130,7 +19130,7 @@ ${JSON.stringify(ctx)}`;
                     await signOut(auth);
                     if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
                     window.closeAccountModal();
-                    window.showToast('Sessão encerrada; chaves, caches e anexos locais foram removidos.', 'info');
+                    window.showToast('Sessão encerrada; chaves em RAM e caches em claro foram limpos. Backups e anexos cifrados permanecem bloqueados.', 'info');
                 }
             };
         } catch (err) {
