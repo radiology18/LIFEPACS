@@ -38,9 +38,21 @@ if (/\son[a-z][a-z0-9_-]*\s*=/i.test(markupOnly)) {
   throw new Error('Executable inline event-handler attributes remain in HTML markup.');
 }
 
+const mainScript = inlineBodies.find(body => body.includes('LP_CSP_EVENT_HANDLERS'));
+if (!mainScript || !mainScript.includes('data-lp-token="\${LP_CSP_EVENT_TOKEN}"')) {
+  throw new Error('Dynamic event templates must carry the per-session handler token.');
+}
+if ((mainScript.match(/node\.getAttribute\('data-lp-token'\) === LP_CSP_EVENT_TOKEN/g) || []).length !== 2) {
+  throw new Error('Delegated handlers must validate the per-session token in both dispatch paths.');
+}
+if (!mainScript.includes("document.querySelectorAll('[' + attr + ']')")) {
+  throw new Error('Static handler elements must be tagged with the per-session token before app rendering.');
+}
+
 const expectedHashes = inlineBodies.map(body =>
   "'sha256-" + createHash('sha256').update(body, 'utf8').digest('base64') + "'"
 );
+console.log('Computed CSP hashes: ' + expectedHashes.join(' '));
 for (const hash of expectedHashes) {
   if (!scriptSrc.includes(hash)) throw new Error('CSP hash missing or stale: ' + hash);
 }
