@@ -9,7 +9,15 @@ desktop.ini
 *.log
 *.tmp
 
-# Dependências e variáveis locais (futuras melhorias)
+# Dependências
 node_modules/
+
+# Configurações locais e credenciais (não versionar)
 .env
-.env.local
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+firebase-adminsdk*.json
+/secrets/
