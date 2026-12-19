@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=42">
+    <link rel="manifest" href="./manifest.webmanifest?v=43">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -2599,12 +2599,15 @@
                         <input id="auth-email" type="email" required autocomplete="email" placeholder="seu@email.com" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500">
                     </div>
                     <div>
-                        <label class="text-[11px] text-slate-400 block mb-1">Senha (mín. 6 caracteres)</label>
+                        <label id="auth-pass-label" class="text-[11px] text-slate-400 block mb-1">Senha (mín. 6 caracteres)</label>
                         <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-cyan-500">
                     </div>
                     <p id="auth-error-msg" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg p-2.5"></p>
                     <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition-colors">
                         Entrar na Conta
+                    </button>
+                    <button id="auth-reset-btn" type="button" onclick="handlePasswordReset()" class="w-full py-1 text-[11px] text-slate-400 hover:text-cyan-300 transition-colors">
+                        Esqueci minha senha
                     </button>
                 </form>
             </div>
@@ -2642,17 +2645,6 @@
                     <p class="text-[10px] text-slate-500 leading-relaxed">
                         O <strong>.enc</strong> protege tudo com senha (AES-256-GCM + PBKDF2 250k). O <strong>.json</strong> omite automaticamente chaves de API (Gemini/Brapi) e tokens.
                     </p>
-                </div>
-
-                <!-- Regras Recomendadas do Firestore (Isolamento por UID) -->
-                <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div class="text-[11px] text-slate-400 leading-snug">
-                        <strong class="text-slate-200 block"><i class="fa-solid fa-database text-cyan-400 mr-1"></i>Proteção do Firebase Firestore</strong>
-                        Garanta que apenas o próprio usuário autenticado leia/edite seus dados no banco.
-                    </div>
-                    <button type="button" onclick="copyRecommendedFirestoreRules()" class="shrink-0 px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-[11px] font-semibold transition-colors">
-                        <i class="fa-regular fa-copy mr-1"></i> Copiar Regras
-                    </button>
                 </div>
             </div>
         </div>
@@ -3479,6 +3471,7 @@
 
         function createFreshState() {
             return {
+                _ownerUid: '',
                 lastDate: getTodayISO(),
                 activeTab: 'overview',
                 timer: { blocks: 0, minutes: 0 },
@@ -4026,14 +4019,35 @@
 
         // Desfazer exclusão: janela de 6s; onCommitExpire só roda se o usuário NÃO desfizer
         const pendingUndoCommits = new Set();
+        const pendingUndoCancelers = new Set();
+        function clearAllPendingUndos() {
+            Array.from(pendingUndoCancelers).forEach(fn => {
+                try { fn(); } catch {}
+            });
+            pendingUndoCommits.clear();
+            pendingUndoCancelers.clear();
+            const tc = document.getElementById('toast-container');
+            if (tc) tc.innerHTML = '';
+        }
+        window.clearAllPendingUndos = clearAllPendingUndos;
+
         function scheduleUndoableAction(message, restoreFn, onCommitExpire = null, durationMs = 6000) {
             let settled = false;
             let timer = null;
+            const cleanup = () => {
+                clearTimeout(timer);
+                pendingUndoCommits.delete(commit);
+                pendingUndoCancelers.delete(cancelSilently);
+            };
+            const cancelSilently = () => {
+                if (settled) return;
+                settled = true;
+                cleanup();
+            };
             const commit = () => {
                 if (settled) return;
                 settled = true;
-                clearTimeout(timer);
-                pendingUndoCommits.delete(commit);
+                cleanup();
                 if (typeof onCommitExpire === 'function') {
                     try { onCommitExpire(); } catch (err) { console.warn('Commit pós-desfazer falhou:', err); }
                 }
@@ -4041,12 +4055,12 @@
             const undo = () => {
                 if (settled) return;
                 settled = true;
-                clearTimeout(timer);
-                pendingUndoCommits.delete(commit);
+                cleanup();
                 try { restoreFn(); } catch (err) { console.warn('Desfazer falhou:', err); }
             };
             timer = setTimeout(commit, durationMs);
             pendingUndoCommits.add(commit);
+            pendingUndoCancelers.add(cancelSilently);
             showToast(message, 'info', durationMs, { label: 'Desfazer', onClick: undo });
             return { undo, commit };
         }
@@ -4134,12 +4148,34 @@
             } catch (e) {}
         }
 
-        // Persistência Automática Contínua: espelho local imediato + nuvem Firebase (com flush ao sair)
+        // Persistência Automática Contínua: espelho local imediato + nuvem Firebase (isolado por UID)
         const LOCAL_BACKUP_KEY = 'lifepacs_local_state_v1';
+        let activeAccountUid = '';
+        function setActiveAccountUid(uid) {
+            activeAccountUid = String(uid || '');
+            if (activeAccountUid && appState && !appState._ownerUid) {
+                appState._ownerUid = activeAccountUid;
+            }
+        }
+        function getActiveAccountUid() { return activeAccountUid; }
+        function canSyncStateToUid(stateObj, targetUid) {
+            if (!targetUid || !stateObj || typeof stateObj !== 'object') return false;
+            return !stateObj._ownerUid || stateObj._ownerUid === targetUid;
+        }
+        window.setActiveAccountUid = setActiveAccountUid;
+        window.getActiveAccountUid = getActiveAccountUid;
+        window.canSyncStateToUid = canSyncStateToUid;
         window.getAppState = () => appState;
         let saveDebounce = null;
         let hasPendingCloudSave = false;
         window.hasPendingCloudSave = () => hasPendingCloudSave;
+
+        function cancelPendingSaves() {
+            clearTimeout(saveDebounce);
+            saveDebounce = null;
+            hasPendingCloudSave = false;
+        }
+        window.cancelPendingSaves = cancelPendingSaves;
 
         function flushPendingSave() {
             try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState)); } catch (e) {}
@@ -4153,6 +4189,7 @@
         window.flushPendingSave = flushPendingSave;
 
         function scheduleSaveState() {
+            if (activeAccountUid && !appState._ownerUid) appState._ownerUid = activeAccountUid;
             appState._updatedAt = Date.now();
             appState._localDirty = true;
             try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState)); } catch (e) {}
@@ -15486,36 +15523,79 @@ ${JSON.stringify(ctx)}`;
                 });
             }
 
+            function scopedKey(id) {
+                return activeAccountUid ? `${activeAccountUid}:${id}` : String(id);
+            }
+
             return {
                 async save(id, file) {
                     const db = await openDB();
+                    const key = scopedKey(id);
                     return new Promise((resolve, reject) => {
                         const tx = db.transaction(STORE, 'readwrite');
                         tx.objectStore(STORE).put({
                             blob: file,
                             name: file.name,
                             type: file.type || 'application/octet-stream',
-                            size: file.size
-                        }, id);
+                            size: file.size,
+                            ownerUid: activeAccountUid || ''
+                        }, key);
                         tx.oncomplete = () => resolve();
                         tx.onerror = () => reject(tx.error);
                     });
                 },
                 async get(id) {
                     const db = await openDB();
-                    return new Promise((resolve, reject) => {
+                    const key = scopedKey(id);
+                    const readKey = (k) => new Promise((resolve, reject) => {
                         const tx = db.transaction(STORE, 'readonly');
-                        const req = tx.objectStore(STORE).get(id);
+                        const req = tx.objectStore(STORE).get(k);
                         req.onsuccess = () => resolve(req.result || null);
                         req.onerror = () => reject(req.error);
                     });
+                    const rec = await readKey(key);
+                    if (rec) {
+                        if (activeAccountUid && rec.ownerUid && rec.ownerUid !== activeAccountUid) return null;
+                        return rec;
+                    }
+                    if (activeAccountUid && key !== String(id)) {
+                        const legacy = await readKey(String(id));
+                        if (legacy && (!legacy.ownerUid || legacy.ownerUid === activeAccountUid)) return legacy;
+                    }
+                    return null;
                 },
                 async remove(id) {
                     try {
                         const db = await openDB();
+                        const key = scopedKey(id);
+                        const removeKey = (k) => new Promise((resolve, reject) => {
+                            const tx = db.transaction(STORE, 'readwrite');
+                            tx.objectStore(STORE).delete(k);
+                            tx.oncomplete = () => resolve();
+                            tx.onerror = () => reject(tx.error);
+                        });
+                        await removeKey(key);
+                        if (activeAccountUid && key !== String(id)) {
+                            const legacy = await new Promise((resolve) => {
+                                const tx = db.transaction(STORE, 'readonly');
+                                const req = tx.objectStore(STORE).get(String(id));
+                                req.onsuccess = () => resolve(req.result || null);
+                                req.onerror = () => resolve(null);
+                            });
+                            if (legacy && (!legacy.ownerUid || legacy.ownerUid === activeAccountUid)) {
+                                await removeKey(String(id));
+                            }
+                        }
+                    } catch {
+                        return;
+                    }
+                },
+                async clearAll() {
+                    try {
+                        const db = await openDB();
                         return await new Promise((resolve, reject) => {
                             const tx = db.transaction(STORE, 'readwrite');
-                            tx.objectStore(STORE).delete(id);
+                            tx.objectStore(STORE).clear();
                             tx.oncomplete = () => resolve();
                             tx.onerror = () => reject(tx.error);
                         });
@@ -16506,15 +16586,33 @@ ${JSON.stringify(ctx)}`;
             if (!silent) showToast('Cofre trancado e chave limpa da memória!', 'info');
         }
 
-        // Limpa caches sensíveis e memória RAM ao sair da conta (segurança em dispositivos compartilhados)
-        function wipeLocalSensitiveSession() {
+        // Limpa TODOS os caches sensíveis, anexos locais (IndexedDB), timers e memória RAM ao sair/trocar de conta
+        async function wipeLocalSensitiveSession() {
+            cancelPendingSaves();
+            clearAllPendingUndos();
             vaultAesKey = null;
             vaultDecryptedCache.clear();
             vaultUnlockedUntil = 0;
             manualVaultPrivacyHidden = false;
             vaultPrivacyHidden = false;
+            globalPrivacyMode = false;
+            if (document?.body?.classList) document.body.classList.remove('privacy-mode');
+            if (typeof syncGlobalPrivacyButtons === 'function') {
+                try { syncGlobalPrivacyButtons(); } catch {}
+            }
+            if (typeof pendingEncryptedEnvelope !== 'undefined') pendingEncryptedEnvelope = null;
             if (typeof lastWorkingGeminiModel !== 'undefined') lastWorkingGeminiModel = '';
             if (typeof discoveredGeminiModels !== 'undefined') discoveredGeminiModels = [];
+            if (typeof ovWeatherCache !== 'undefined') ovWeatherCache = { key: '', ts: 0, data: null };
+            if (typeof ovNewsCache !== 'undefined') ovNewsCache = {};
+            if (typeof ovCultureCache !== 'undefined') ovCultureCache = {};
+            if (typeof invBenchCache !== 'undefined') invBenchCache = null;
+            if (typeof invPortfolioBackfillCache !== 'undefined') invPortfolioBackfillCache = null;
+            if (typeof selectedWorkKpiMonth !== 'undefined') selectedWorkKpiMonth = '';
+            if (typeof selectedWorkExpenseMonth !== 'undefined') selectedWorkExpenseMonth = '';
+            window._healthAutoSyncedOnce = false;
+            window._gcalAutoSyncedOnce = false;
+            window._fxAutoSyncedOnce = false;
             [
                 LOCAL_BACKUP_KEY,
                 GEMINI_MODELS_CACHE_KEY,
@@ -16523,8 +16621,23 @@ ${JSON.stringify(ctx)}`;
                 NOTIF_SENT_STORAGE_KEY,
                 VAULT_RL_STORAGE_KEY
             ].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+            try {
+                if (typeof localStorage !== 'undefined' && typeof localStorage.length === 'number') {
+                    for (let i = localStorage.length - 1; i >= 0; i--) {
+                        const key = localStorage.key(i);
+                        if (key && key.startsWith('lifepacs_')) localStorage.removeItem(key);
+                    }
+                }
+            } catch {}
+            try {
+                if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(PRIVACY_MODE_STORAGE_KEY);
+            } catch {}
+            activeAccountUid = '';
             appState = createFreshState();
             renderAllViews();
+            if (typeof VaultFileStore !== 'undefined' && typeof VaultFileStore.clearAll === 'function') {
+                try { await VaultFileStore.clearAll(); } catch {}
+            }
         }
         window.wipeLocalSensitiveSession = wipeLocalSensitiveSession;
 
@@ -16759,20 +16872,6 @@ ${JSON.stringify(ctx)}`;
         let encBackupModalMode = 'export';
         let pendingEncryptedEnvelope = null;
 
-        const RECOMMENDED_FIRESTORE_RULES = `rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    // Cada usuário autenticado acessa exclusivamente sua própria pasta de dados no LIFEPACS
-    match /artifacts/{appId}/users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-    // Bloqueia qualquer leitura ou gravação fora da pasta autenticada do usuário
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}`;
-
         function buildSanitizedBackupState(stateObj) {
             const copy = JSON.parse(JSON.stringify(stateObj || {}));
             if ('geminiApiKey' in copy) copy.geminiApiKey = '';
@@ -16988,12 +17087,13 @@ service cloud.firestore {
                     true,
                     'Proteção XSS, URLs & Clipboard (45s)',
                     'Links maliciosos bloqueados e dados sensíveis copiados limpam em 45s.'
+                ),
+                item(
+                    true,
+                    'Isolamento por Conta (UID) & Limpeza Total',
+                    'Cada conta só lê/grava seu próprio UID; sair limpa caches e anexos IndexedDB.'
                 )
             ].join('');
-        }
-
-        function copyRecommendedFirestoreRules() {
-            copyTextSafe(RECOMMENDED_FIRESTORE_RULES, 'Regras do Firestore copiadas! Cole em Firebase Console → Firestore → Regras.');
         }
 
         function applyLoadedState(loaded) {
@@ -17004,6 +17104,7 @@ service cloud.firestore {
             appState = {
                 ...fresh,
                 ...loaded,
+                _ownerUid: loaded._ownerUid || '',
                 activeTab: currentTab === 'focus' ? 'agenda' : currentTab,
                 scheduleDate: loaded.scheduleDate || '',
                 scheduleDoneKeys: (loaded.scheduleDoneKeys && typeof loaded.scheduleDoneKeys === 'object')
@@ -17102,6 +17203,8 @@ service cloud.firestore {
         }
 
         function closeAccountModal() {
+            const passEl = document.getElementById('auth-password');
+            if (passEl) passEl.value = '';
             document.getElementById('account-modal').classList.add('hidden');
         }
 
@@ -17110,17 +17213,46 @@ service cloud.firestore {
             const lBtn = document.getElementById('auth-tab-login');
             const sBtn = document.getElementById('auth-tab-signup');
             const sub = document.getElementById('auth-submit-btn');
+            const passLbl = document.getElementById('auth-pass-label');
+            const passEl = document.getElementById('auth-password');
+            const resetBtn = document.getElementById('auth-reset-btn');
 
             if (mode === 'login') {
                 lBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
                 sBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
                 sub.textContent = 'Entrar na Conta';
+                if (passLbl) passLbl.textContent = 'Senha (mín. 6 caracteres)';
+                if (passEl) passEl.minLength = 6;
+                if (resetBtn) resetBtn.classList.remove('hidden');
             } else {
                 sBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
                 lBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
                 sub.textContent = 'Criar Nova Conta';
+                if (passLbl) passLbl.textContent = 'Senha forte (mín. 8 caracteres)';
+                if (passEl) passEl.minLength = 8;
+                if (resetBtn) resetBtn.classList.add('hidden');
             }
             document.getElementById('auth-error-msg').classList.add('hidden');
+        }
+
+        async function handlePasswordReset() {
+            const email = (document.getElementById('auth-email')?.value || '').trim();
+            const errEl = document.getElementById('auth-error-msg');
+            if (!email) {
+                if (errEl) { errEl.textContent = 'Digite seu e-mail acima para receber o link de redefinição.'; errEl.classList.remove('hidden'); }
+                return;
+            }
+            if (!window.CloudSync || typeof window.CloudSync.resetPassword !== 'function') {
+                if (errEl) { errEl.textContent = 'Serviço de nuvem ainda está inicializando. Tente em instantes.'; errEl.classList.remove('hidden'); }
+                return;
+            }
+            if (errEl) errEl.classList.add('hidden');
+            try {
+                await window.CloudSync.resetPassword(email);
+                showToast('Se este e-mail estiver cadastrado, você receberá um link para redefinir sua senha.', 'success', 6000);
+            } catch (err) {
+                if (errEl) { errEl.textContent = err.message || 'Não foi possível enviar o e-mail de redefinição.'; errEl.classList.remove('hidden'); }
+            }
         }
 
         async function handleAuthSubmit(e) {
@@ -17132,6 +17264,12 @@ service cloud.firestore {
 
             if (!window.CloudSync || !window.CloudSync.isReady()) {
                 errEl.textContent = 'Serviço de nuvem ainda está inicializando. Tente novamente em 2 segundos.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (authMode === 'signup' && pass.length < 8) {
+                errEl.textContent = 'Para sua segurança, crie uma senha com pelo menos 8 caracteres.';
                 errEl.classList.remove('hidden');
                 return;
             }
@@ -17148,6 +17286,8 @@ service cloud.firestore {
                     await window.CloudSync.signup(email, pass);
                     showToast('Conta criada com sucesso!', 'success');
                 }
+                const passEl = document.getElementById('auth-password');
+                if (passEl) passEl.value = '';
                 closeAccountModal();
             } catch (err) {
                 errEl.textContent = err.message || 'Erro ao autenticar.';
@@ -18306,6 +18446,7 @@ service cloud.firestore {
             createUserWithEmailAndPassword,
             signInWithCustomToken,
             signInAnonymously,
+            sendPasswordResetEmail,
             signOut
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
@@ -18379,7 +18520,11 @@ service cloud.firestore {
                 'auth/wrong-password': 'Senha incorreta.',
                 'auth/user-not-found': 'Nenhuma conta encontrada com este e-mail.',
                 'auth/invalid-credential': 'E-mail ou senha incorretos.',
-                'auth/operation-not-allowed': 'Ative o provedor "E-mail/senha" em Authentication no Console do Firebase.'
+                'auth/operation-not-allowed': 'Ative o provedor "E-mail/senha" em Authentication no Console do Firebase.',
+                'auth/too-many-requests': 'Muitas tentativas em sequência. Aguarde alguns minutos e tente novamente.',
+                'auth/network-request-failed': 'Falha de conexão. Verifique sua internet e tente novamente.',
+                'auth/user-disabled': 'Esta conta foi desativada.',
+                'auth/requires-recent-login': 'Por segurança, entre novamente na conta para concluir esta ação.'
             };
             return map[code] || `Erro de autenticação (${code}).`;
         }
@@ -18393,17 +18538,17 @@ service cloud.firestore {
 
             const ref = doc(db, 'artifacts', appId, 'users', user.uid, 'dashboard', 'state');
             unsubscribeDoc = onSnapshot(ref, (snap) => {
+                const localState = typeof window.getAppState === 'function' ? window.getAppState() : null;
                 if (snap.exists()) {
                     const data = snap.data();
                     // Ignora eco da própria gravação desta aba para nunca sobrescrever edições recém-feitas!
                     if (snap.metadata && snap.metadata.hasPendingWrites) return;
                     if (data && data.clientSaveId && data.clientSaveId === lastClientSaveId) return;
                     if (data && data.payload) {
-                        // Se há uma alteração local ainda não confirmada na nuvem (_localDirty) e mais recente que o servidor,
-                        // preserva o estado local e envia para a nuvem (evita perder um clique antes de um F5 rápido!)
-                        const localState = typeof window.getAppState === 'function' ? window.getAppState() : null;
+                        // Só mantém o estado local se pertencer EXATAMENTE ao mesmo UID da conta autenticada
                         const localIsDirtyAndNewer = Boolean(
                             localState &&
+                            localState._ownerUid === user.uid &&
                             (localState._localDirty || (typeof window.hasPendingCloudSave === 'function' && window.hasPendingCloudSave())) &&
                             localState._updatedAt &&
                             (!data.updatedAt || localState._updatedAt > data.updatedAt)
@@ -18415,12 +18560,17 @@ service cloud.firestore {
                         isApplyingRemote = true;
                         try {
                             const parsed = JSON.parse(data.payload);
+                            parsed._ownerUid = user.uid;
                             parsed._localDirty = false;
                             window.applyLoadedState(parsed);
                             try { localStorage.setItem('lifepacs_local_state_v1', JSON.stringify(window.getAppState())); } catch (e) {}
                         } catch (e) {}
                         setTimeout(() => { isApplyingRemote = false; }, 150);
                     }
+                } else if (localState && localState._ownerUid && localState._ownerUid !== user.uid) {
+                    const clean = window.createFreshState();
+                    clean._ownerUid = user.uid;
+                    window.applyLoadedState(clean);
                 }
             }, (err) => {
                 console.warn('Erro ao ler Firestore:', err.code);
@@ -18440,18 +18590,28 @@ service cloud.firestore {
                 signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
             }
 
-            onAuthStateChanged(auth, (user) => {
+            onAuthStateChanged(auth, async (user) => {
                 currentUser = user;
                 if (user && !user.isAnonymous) {
+                    const localState = typeof window.getAppState === 'function' ? window.getAppState() : null;
+                    if (localState && localState._ownerUid && localState._ownerUid !== user.uid) {
+                        if (typeof window.cancelPendingSaves === 'function') window.cancelPendingSaves();
+                        if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
+                    }
+                    if (typeof window.setActiveAccountUid === 'function') window.setActiveAccountUid(user.uid);
                     setCloudUI('online', 'Nuvem Ativa');
                     attachUserSnapshot(user);
-                    if (typeof window.hasPendingCloudSave === 'function' && window.hasPendingCloudSave() && typeof window.flushPendingSave === 'function') {
+                    const curAfter = typeof window.getAppState === 'function' ? window.getAppState() : null;
+                    const allowed = typeof window.canSyncStateToUid === 'function' ? window.canSyncStateToUid(curAfter, user.uid) : false;
+                    if (allowed && typeof window.hasPendingCloudSave === 'function' && window.hasPendingCloudSave() && typeof window.flushPendingSave === 'function') {
                         setTimeout(() => window.flushPendingSave(), 500);
                     }
                 } else if (user && user.isAnonymous) {
+                    if (typeof window.setActiveAccountUid === 'function') window.setActiveAccountUid(user.uid);
                     setCloudUI('ready', 'Entrar / Salvar');
                     attachUserSnapshot(user);
                 } else {
+                    if (typeof window.setActiveAccountUid === 'function') window.setActiveAccountUid('');
                     setCloudUI('ready', 'Entrar / Criar Conta');
                 }
             });
@@ -18474,9 +18634,18 @@ service cloud.firestore {
                 signup: async (email, pass) => {
                     try {
                         const cred = await createUserWithEmailAndPassword(auth, email, pass);
-                        // Já salva o estado atual na nova conta
+                        const cur = typeof window.getAppState === 'function' ? window.getAppState() : null;
+                        let initialPayload;
+                        if (cur && cur._ownerUid && cur._ownerUid !== cred.user.uid) {
+                            if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
+                            initialPayload = window.createFreshState();
+                        } else {
+                            initialPayload = cur ? JSON.parse(JSON.stringify(cur)) : window.createFreshState();
+                        }
+                        initialPayload._ownerUid = cred.user.uid;
+                        initialPayload._localDirty = false;
+                        if (typeof window.setActiveAccountUid === 'function') window.setActiveAccountUid(cred.user.uid);
                         const ref = doc(db, 'artifacts', appId, 'users', cred.user.uid, 'dashboard', 'state');
-                        const initialPayload = typeof window.getAppState === 'function' ? window.getAppState() : window.createFreshState();
                         const saveId = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
                         lastClientSaveId = saveId;
                         await setDoc(ref, { payload: JSON.stringify(initialPayload), updatedAt: Date.now(), clientSaveId: saveId });
@@ -18484,9 +18653,21 @@ service cloud.firestore {
                         throw new Error(mapAuthError(e.code));
                     }
                 },
+                resetPassword: async (email) => {
+                    try {
+                        await sendPasswordResetEmail(auth, email);
+                    } catch (e) {
+                        if (e.code === 'auth/user-not-found') return; // Evita enumeração de contas
+                        throw new Error(mapAuthError(e.code));
+                    }
+                },
                 save: async (stateObj, notify = false) => {
                     if (!currentUser || !db) {
                         if (notify) window.showToast('Entre na sua conta para sincronizar na nuvem (suas alterações continuam salvas localmente neste aparelho).', 'info');
+                        return;
+                    }
+                    // Bloqueio estrito contra gravação cruzada entre contas
+                    if (stateObj && stateObj._ownerUid && stateObj._ownerUid !== currentUser.uid) {
                         return;
                     }
                     // Se estiver aplicando snapshot remoto no exato milissegundo, reagenda em vez de descartar!
@@ -18505,9 +18686,10 @@ service cloud.firestore {
                         const saveId = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
                         const saveTs = stateObj._updatedAt || Date.now();
                         lastClientSaveId = saveId;
-                        const cleanToSave = { ...stateObj, _localDirty: false, _updatedAt: saveTs };
+                        const cleanToSave = { ...stateObj, _ownerUid: currentUser.uid, _localDirty: false, _updatedAt: saveTs };
                         await setDoc(ref, { payload: JSON.stringify(cleanToSave), updatedAt: saveTs, clientSaveId: saveId });
                         if (stateObj && stateObj._updatedAt === saveTs) {
+                            stateObj._ownerUid = currentUser.uid;
                             stateObj._localDirty = false;
                             try { localStorage.setItem('lifepacs_local_state_v1', JSON.stringify(stateObj)); } catch (e) {}
                         }
@@ -18526,12 +18708,16 @@ service cloud.firestore {
                 },
                 logout: async () => {
                     if (!auth) return;
+                    clearTimeout(retrySaveTimer);
+                    clearTimeout(savedStatusRevertTimer);
+                    if (typeof window.cancelPendingSaves === 'function') window.cancelPendingSaves();
                     if (unsubscribeDoc) { unsubscribeDoc(); unsubscribeDoc = null; }
+                    currentUser = null;
+                    if (typeof window.setActiveAccountUid === 'function') window.setActiveAccountUid('');
                     await signOut(auth);
-                    if (typeof window.wipeLocalSensitiveSession === 'function') window.wipeLocalSensitiveSession();
-                    window.applyLoadedState(window.createFreshState());
+                    if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
                     window.closeAccountModal();
-                    window.showToast('Você saiu da conta e os dados locais foram limpos com segurança.', 'info');
+                    window.showToast('Você saiu da conta e todos os dados locais e anexos foram limpos com segurança.', 'info');
                 }
             };
         } catch (err) {

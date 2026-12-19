@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'lifepacs-cache-';
-const CACHE_NAME = 'lifepacs-cache-v42';
+const CACHE_NAME = 'lifepacs-cache-v43';
 
 const APP_SHELL = [
     './',
@@ -18,6 +18,10 @@ const BYPASS_HOSTS = [
     'securetoken.googleapis.com',
     'firebase.googleapis.com',
     'firebaseinstallations.googleapis.com',
+    'firebaseapp.com',
+    'apis.google.com',
+    'cloudfunctions.net',
+    'web.app',
     'brapi.dev',
     'api.rss2json.com',
     'query1.finance.yahoo.com',
