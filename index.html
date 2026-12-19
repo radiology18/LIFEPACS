@@ -18834,6 +18834,7 @@ ${JSON.stringify(ctx)}`;
                     window.applyLoadedState(localState);
                     cryptoReady = true;
                     activeCryptoProfile = crypto.getProfile();
+                    try { await crypto.persistLocal(window.getAppState(), user.uid); } catch {}
                     setCloudUI('offline', 'Dados locais desbloqueados');
                     if (typeof window.VaultFileStore?.migrateForAccount === 'function') {
                         await window.VaultFileStore.migrateForAccount(localState.vault?.documents || [], user.uid);
