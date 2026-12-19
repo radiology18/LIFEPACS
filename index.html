@@ -16698,8 +16698,16 @@ ${JSON.stringify(ctx)}`;
             window._healthAutoSyncedOnce = false;
             window._gcalAutoSyncedOnce = false;
             window._fxAutoSyncedOnce = false;
+            // Preserva apenas o envelope local cifrado; nunca mantém espelho antigo em texto puro.
+            let encryptedLocalBackup = null;
+            try {
+                const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (parsed?.format === 'lifepacs-local-encrypted-v1' && parsed.ownerUid && parsed.crypto && parsed.payload) {
+                    encryptedLocalBackup = raw;
+                }
+            } catch {}
             [
-                LOCAL_BACKUP_KEY,
                 GEMINI_MODELS_CACHE_KEY,
                 INV_BENCH_STORAGE_KEY,
                 INV_BACKFILL_STORAGE_KEY,
@@ -16714,15 +16722,17 @@ ${JSON.stringify(ctx)}`;
                     }
                 }
             } catch {}
+            if (encryptedLocalBackup) {
+                try { localStorage.setItem(LOCAL_BACKUP_KEY, encryptedLocalBackup); } catch {}
+            }
             try {
                 if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(PRIVACY_MODE_STORAGE_KEY);
             } catch {}
             activeAccountUid = '';
             appState = createFreshState();
             renderAllViews();
-            if (typeof VaultFileStore !== 'undefined' && typeof VaultFileStore.clearAll === 'function') {
-                try { await VaultFileStore.clearAll(); } catch {}
-            }
+            // Anexos cifrados permanecem no IndexedDB por conta; as chaves ficam somente em memória.
+            // Arquivos legados em claro não são servidos a sessões autenticadas e são migrados após desbloqueio.
         }
         window.wipeLocalSensitiveSession = wipeLocalSensitiveSession;
 
@@ -16953,7 +16963,7 @@ ${JSON.stringify(ctx)}`;
         // ============================================================
         // 8. BACKUP CRIPTOGRAFADO (.ENC), JSON SANITIZADO & SEGURANÇA
         // ============================================================
-        const BACKUP_PBKDF2_ITERATIONS = 250000;
+        const BACKUP_PBKDF2_ITERATIONS = 600000;
         let encBackupModalMode = 'export';
         let pendingEncryptedEnvelope = null;
 
@@ -16971,7 +16981,7 @@ ${JSON.stringify(ctx)}`;
 
         async function encryptBackupEnvelope(stateObj, password) {
             if (!isWebCryptoAvailable()) throw new Error('Web Crypto API indisponível neste navegador.');
-            if (!password || String(password).length < 6) throw new Error('Use uma senha com pelo menos 6 caracteres.');
+            if (!password || String(password).length < 14) throw new Error('Use uma frase-senha com pelo menos 14 caracteres.');
             const enc = new TextEncoder();
             const salt = crypto.getRandomValues(new Uint8Array(16));
             const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -17079,7 +17089,7 @@ ${JSON.stringify(ctx)}`;
             const btn = document.getElementById('enc-backup-submit-btn');
             const showErr = (msg) => { if (err) { err.textContent = msg; err.classList.remove('hidden'); } };
 
-            if (pass.length < 6) return showErr('A senha deve ter no mínimo 6 caracteres.');
+            if (pass.length < 14) return showErr('A frase-senha deve ter no mínimo 14 caracteres.');
             if (encBackupModalMode === 'export' && pass !== conf) return showErr('As senhas não conferem.');
 
             if (err) err.classList.add('hidden');
@@ -18753,7 +18763,7 @@ ${JSON.stringify(ctx)}`;
                         const newPass = await window.requestAccountCryptoDialog('recovery-passphrase');
                         if (!newPass) { window.LPAccountCrypto.lock(); return false; }
                         profile = await window.LPAccountCrypto.changePassphrase(newPass.secret);
-                        await setDoc(ref, { cryptoProfile: profile, cryptoVersion: 1, encrypted: true }, { merge: true });
+                        if (ref) await setDoc(ref, { cryptoProfile: profile, cryptoVersion: 1, encrypted: true }, { merge: true });
                         activeCryptoProfile = profile;
                         return true;
                     } catch {
@@ -18856,6 +18866,9 @@ ${JSON.stringify(ctx)}`;
                     if (legacyLocal && (!state || Number(legacyLocal._updatedAt || 0) > Number(state._updatedAt || data?.updatedAt || 0))) {
                         state = legacyLocal;
                     }
+                    if (!state && pendingSignupState && (!pendingSignupState._ownerUid || pendingSignupState._ownerUid === user.uid)) {
+                        state = JSON.parse(JSON.stringify(pendingSignupState));
+                    }
                     if (!state) state = typeof window.createFreshState === 'function' ? window.createFreshState() : {};
                     const setup = await window.requestAccountCryptoDialog('setup');
                     if (!setup) {
@@ -18876,7 +18889,7 @@ ${JSON.stringify(ctx)}`;
                     state._localDirty = false;
                     state._updatedAt = Date.now();
                     const encryptedPayload = await crypto.encryptObject(state, user.uid, 'cloud-payload');
-                    const saveId = 's_' + Date.now() + '_' + crypto.randomUUID?.() || ('s_' + Date.now());
+                    const saveId = 's_' + Date.now() + '_' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
                     await setDoc(ref, {
                         encrypted: true,
                         cryptoVersion: 1,
@@ -19043,7 +19056,8 @@ ${JSON.stringify(ctx)}`;
                         const saveTs = stateObj?._updatedAt || Date.now();
                         const cleanToSave = { ...stateObj, _ownerUid: currentUser.uid, _localDirty: false, _updatedAt: saveTs };
                         const encryptedPayload = await window.LPAccountCrypto.encryptObject(cleanToSave, currentUser.uid, 'cloud-payload');
-                        const saveId = 's_' + Date.now() + '_' + crypto.randomUUID();
+                        const saveId = 's_' + Date.now() + '_' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+                        lastClientSaveId = saveId;
                         await setDoc(ref, {
                             encrypted: true,
                             cryptoVersion: 1,
