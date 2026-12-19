@@ -36,7 +36,6 @@ if (!/'unsafe-inline'/i.test(scriptAttr)) throw new Error('script-src-attr must 
 const expectedHashes = inlineBodies.map(body =>
   "'sha256-" + createHash('sha256').update(body, 'utf8').digest('base64') + "'"
 );
-console.log('Computed CSP hashes: ' + expectedHashes.join(' '));
 for (const hash of expectedHashes) {
   if (!scriptSrc.includes(hash)) throw new Error('CSP hash missing or stale: ' + hash);
 }
