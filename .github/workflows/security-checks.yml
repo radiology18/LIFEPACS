@@ -25,3 +25,5 @@ jobs:
         run: node --test tests/account-crypto.test.mjs
       - name: Check inline application scripts
         run: node tests/check-inline-scripts.mjs
+      - name: Scan tracked files for private credentials
+        run: node tests/check-repo-secrets.mjs
