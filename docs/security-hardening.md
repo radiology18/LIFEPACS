@@ -12,7 +12,7 @@
 - Bloqueio da sincronização enquanto a chave não estiver desbloqueada.
 - Indicadores sem alegar que CSP/XSS ou regras remotas foram verificadas pelo navegador.
 - Testes automatizados da criptografia e da sintaxe dos scripts inline.
-- Regras Firestore em firestore.rules para permitir leitura do estado legado e bloquear novas gravações em texto puro.
+- Modelo de regras do Firestore fornecido separadamente para aplicação manual no Firebase Console; as regras não são armazenadas neste repositório.
 
 ## Acesso e recuperação
 
@@ -24,11 +24,11 @@ Perder a frase-senha e o código de recuperação significa perder permanentemen
 
 ## Regras do Firestore
 
-O arquivo firestore.rules restringe gravações ao documento dashboard/state e exige a estrutura do envelope E2EE v1. A leitura pelo dono continua permitida para que o estado antigo possa ser migrado. Depois da publicação das novas regras, uma versão antiga do frontend não conseguirá sobrescrever o estado cifrado com JSON em claro.
+As regras do Firestore são gerenciadas diretamente no Firebase Console e não são armazenadas neste repositório. O modelo fornecido separadamente restringe gravações ao documento dashboard/state e exige a estrutura do envelope E2EE v1. A leitura pelo dono continua permitida para que o estado antigo possa ser migrado. Depois da publicação das novas regras, uma versão antiga do frontend não conseguirá sobrescrever o estado cifrado com JSON em claro.
 
 As regras não comprovam criptograficamente que payload é ciphertext; elas impõem a estrutura e sinalizadores esperados, além do isolamento por UID. A proteção criptográfica é validada no cliente.
 
-**As regras do arquivo ainda precisam ser publicadas manualmente no Firebase Console.** Não publique regras novas antes de preparar a nova versão do site: isso bloqueará gravações feitas pela versão antiga. Também não deixe versões antigas abertas durante a migração.
+**As regras devem ser publicadas manualmente no Firebase Console.** Não publique regras novas antes de preparar a nova versão do site: isso bloqueará gravações feitas pela versão antiga. Também não deixe versões antigas abertas durante a migração.
 
 ## Migração
 
@@ -52,7 +52,7 @@ As regras não comprovam criptograficamente que payload é ciphertext; elas imp�
 1. Fazer backup criptografado da conta e testar a restauração.
 2. Testar com conta fictícia, sem dados médicos ou financeiros reais.
 3. Salvar e confirmar o código de recuperação.
-4. Coordenar a publicação de firestore.rules com a nova versão do site e pedir que todos fechem/atualizem abas antigas.
+4. Coordenar a publicação das regras no Firebase Console com a nova versão do site e pedir que todos fechem/atualizem abas antigas.
 5. Testar logout/login, redefinição da senha Firebase e acesso em segundo dispositivo.
 6. Testar estado legado e anexos antigos com UID correspondente.
 7. Confirmar no Firestore que o campo payload contém apenas o envelope cifrado.
