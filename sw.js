@@ -1,9 +1,10 @@
 const CACHE_PREFIX = 'lifepacs-cache-';
-const CACHE_NAME = 'lifepacs-cache-v43';
+const CACHE_NAME = 'lifepacs-cache-v44';
 
 const APP_SHELL = [
     './',
     './index.html',
+    './account-crypto.js?v=1',
     './manifest.webmanifest',
     './icons/icon.svg',
     './icons/icon-192.png',

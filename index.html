@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
     <title>LIFEPACS • Estação Pessoal</title>
     <meta name="description" content="LIFEPACS — Estação Pessoal: agenda, estudos, finanças, investimentos e saúde com sincronização em nuvem.">
     <meta name="theme-color" content="#09090b">
@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=43">
+    <link rel="manifest" href="./manifest.webmanifest?v=44">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -195,6 +195,7 @@
             border-color: rgba(255, 255, 255, 0.16);
         }
     </style>
+    <script type="module" src="./account-crypto.js?v=1"></script>
 </head>
 <body class="min-h-screen antialiased selection:bg-white/20 selection:text-white overflow-x-hidden">
 
@@ -2570,7 +2571,7 @@
                         <i class="fa-solid fa-circle-check"></i> Salvamento Automático Ativo na Nuvem
                     </p>
                     <p class="text-slate-300">Conta: <span id="account-email-display" class="font-mono text-white"></span></p>
-                    <p class="text-[11px] text-slate-400">Todas as alterações são salvas automaticamente (local + nuvem). Ao sair, caches locais e chaves em RAM são apagados.</p>
+                    <p class="text-[11px] text-slate-400">As alterações são salvas localmente e na nuvem. Ao sair, chaves em RAM e caches em claro são apagados; cópias locais cifradas permanecem bloqueadas.</p>
                 </div>
                 <div class="flex gap-2">
                     <button onclick="forceCloudSyncNow()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-semibold text-xs transition-colors">
@@ -2639,13 +2640,40 @@
                             <i class="fa-solid fa-lock"></i> Backup Criptografado (.enc)
                         </button>
                         <button type="button" onclick="exportBackupJSON()" title="Remove chaves de API e tokens de sincronização antes de exportar" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold transition-colors flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-download"></i> JSON Sanitizado (sem chaves)
+                            <i class="fa-solid fa-download"></i> JSON sem criptografia
                         </button>
                     </div>
                     <p class="text-[10px] text-slate-500 leading-relaxed">
                         O <strong>.enc</strong> protege tudo com senha (AES-256-GCM + PBKDF2 250k). O <strong>.json</strong> omite automaticamente chaves de API (Gemini/Brapi) e tokens.
                     </p>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: desbloqueio de criptografia ponta a ponta da conta -->
+    <div id="account-crypto-modal" class="fixed inset-0 z-[100] hidden bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="account-crypto-title">
+        <div class="glass-card w-full max-w-md rounded-2xl p-6 space-y-4 border-cyan-500/30 shadow-2xl">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-cyan-500/15 flex items-center justify-center text-cyan-300"><i class="fa-solid fa-shield-halved"></i></div>
+                <div><h3 id="account-crypto-title" class="text-base font-bold text-white">Criptografia da conta</h3><p id="account-crypto-subtitle" class="text-[11px] text-slate-400">Seus dados só serão descriptografados neste dispositivo.</p></div>
+            </div>
+            <form id="account-crypto-form" onsubmit="handleAccountCryptoFormSubmit(event)" class="space-y-3">
+                <div id="account-crypto-pass-wrap"><label for="account-crypto-pass" class="text-[11px] text-slate-400 block mb-1">Frase-senha de criptografia</label><input id="account-crypto-pass" type="password" required minlength="14" autocomplete="off" spellcheck="false" class="w-full bg-slate-900 text-sm text-white px-3 py-3 rounded-xl border border-slate-800" placeholder="Pelo menos 14 caracteres"></div>
+                <div id="account-crypto-confirm-wrap" class="hidden"><label for="account-crypto-confirm" class="text-[11px] text-slate-400 block mb-1">Confirme a frase-senha</label><input id="account-crypto-confirm" type="password" autocomplete="new-password" class="w-full bg-slate-900 text-sm text-white px-3 py-3 rounded-xl border border-slate-800"></div>
+                <div id="account-crypto-recovery-wrap" class="hidden"><label for="account-crypto-recovery" class="text-[11px] text-slate-400 block mb-1">Código de recuperação</label><textarea id="account-crypto-recovery" rows="3" autocomplete="off" spellcheck="false" class="w-full bg-slate-900 text-xs font-mono text-white px-3 py-3 rounded-xl border border-slate-800" placeholder="Cole o código de recuperação"></textarea></div>
+                <p id="account-crypto-error" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-lg p-2.5" role="alert"></p>
+                <button id="account-crypto-submit" type="submit" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">Continuar</button>
+                <button id="account-crypto-recover-toggle" type="button" onclick="switchAccountCryptoToRecovery()" class="hidden w-full py-1 text-xs text-cyan-300 hover:text-cyan-200">Usar código de recuperação</button>
+                <button type="button" onclick="cancelAccountCryptoDialog()" class="w-full py-1 text-xs text-slate-500 hover:text-slate-300">Cancelar e sair da conta</button>
+            </form>
+            <div id="account-crypto-recovery-view" class="hidden space-y-3">
+                <p class="text-sm font-semibold text-amber-300">Guarde este código agora</p>
+                <p class="text-xs text-slate-300">Ele é a única forma de recuperar a chave se você esquecer a frase-senha. Não será exibido novamente. Guarde-o em um gerenciador de senhas ou local offline seguro.</p>
+                <textarea id="account-crypto-recovery-output" rows="3" readonly class="w-full bg-slate-950 text-xs font-mono text-emerald-300 p-3 rounded-xl border border-emerald-500/30 select-all"></textarea>
+                <button type="button" onclick="copyAccountCryptoRecovery()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-bold">Copiar código</button>
+                <label class="flex items-start gap-2 text-xs text-slate-300"><input id="account-crypto-recovery-saved" type="checkbox" onchange="document.getElementById('account-crypto-recovery-continue').disabled = !this.checked" class="mt-0.5"> Salvei o código de recuperação em local seguro.</label>
+                <button id="account-crypto-recovery-continue" type="button" disabled onclick="finishAccountCryptoRecovery()" class="w-full py-3 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 font-bold text-sm">Concluir configuração</button>
             </div>
         </div>
     </div>
@@ -3410,12 +3438,12 @@
             <form onsubmit="handleEncryptedBackupSubmit(event)" class="p-5 space-y-4">
                 <p id="enc-backup-modal-desc" class="text-xs text-slate-300 leading-relaxed"></p>
                 <div class="space-y-1">
-                    <label class="text-[10.5px] uppercase text-slate-400 font-semibold">Senha do Backup (mín. 6 caracteres)</label>
-                    <input id="enc-backup-pass" type="password" minlength="6" autocomplete="off" required placeholder="Digite uma senha forte" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-400">
+                    <label id="enc-backup-pass-label" class="text-[10.5px] uppercase text-slate-400 font-semibold">Frase-senha do backup (mín. 14 caracteres)</label>
+                    <input id="enc-backup-pass" type="password" minlength="14" autocomplete="off" required placeholder="Digite uma frase-senha forte" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-400">
                 </div>
                 <div id="enc-backup-confirm-wrap" class="space-y-1">
                     <label class="text-[10.5px] uppercase text-slate-400 font-semibold">Confirmar Senha</label>
-                    <input id="enc-backup-confirm" type="password" minlength="6" autocomplete="off" placeholder="Repita a senha" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-400">
+                    <input id="enc-backup-confirm" type="password" minlength="14" autocomplete="off" placeholder="Repita a frase-senha" class="w-full bg-slate-900 text-sm text-white px-3 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-400">
                 </div>
                 <p id="enc-backup-error" class="hidden text-xs text-rose-400 font-medium"></p>
                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800/80">
@@ -4178,7 +4206,13 @@
         window.cancelPendingSaves = cancelPendingSaves;
 
         function flushPendingSave() {
-            try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState)); } catch (e) {}
+            try {
+                if (activeAccountUid && window.LPAccountCrypto?.isUnlockedFor(activeAccountUid)) {
+                    window.LPAccountCrypto.persistLocal(appState, activeAccountUid).catch(() => {});
+                } else if (!activeAccountUid) {
+                    localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState));
+                }
+            } catch (e) {}
             clearTimeout(saveDebounce);
             saveDebounce = null;
             if (window.CloudSync && typeof window.CloudSync.save === 'function') {
@@ -4192,7 +4226,13 @@
             if (activeAccountUid && !appState._ownerUid) appState._ownerUid = activeAccountUid;
             appState._updatedAt = Date.now();
             appState._localDirty = true;
-            try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState)); } catch (e) {}
+            try {
+                if (activeAccountUid && window.LPAccountCrypto?.isUnlockedFor(activeAccountUid)) {
+                    window.LPAccountCrypto.persistLocal(appState, activeAccountUid).catch(() => {});
+                } else if (!activeAccountUid) {
+                    localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState));
+                }
+            } catch (e) {}
             hasPendingCloudSave = true;
             if (window.CloudSync && typeof window.CloudSync.markSaving === 'function') {
                 window.CloudSync.markSaving();
@@ -15513,98 +15553,145 @@ ${JSON.stringify(ctx)}`;
                     if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
                     const req = indexedDB.open(DB_NAME, 1);
                     req.onupgradeneeded = () => {
-                        const db = req.result;
-                        if (!db.objectStoreNames.contains(STORE)) {
-                            db.createObjectStore(STORE);
-                        }
+                        if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
                     };
                     req.onsuccess = () => resolve(req.result);
                     req.onerror = () => reject(req.error);
                 });
             }
 
-            function scopedKey(id) {
-                return activeAccountUid ? `${activeAccountUid}:${id}` : String(id);
+            function scopedKey(id, uid = activeAccountUid) {
+                return uid ? `${uid}:${id}` : String(id);
+            }
+
+            function readRecord(db, key) {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE, 'readonly');
+                    const req = tx.objectStore(STORE).get(key);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+            }
+
+            function writeRecord(db, key, record) {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE, 'readwrite');
+                    tx.objectStore(STORE).put(record, key);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
             }
 
             return {
                 async save(id, file) {
                     const db = await openDB();
-                    const key = scopedKey(id);
-                    return new Promise((resolve, reject) => {
-                        const tx = db.transaction(STORE, 'readwrite');
-                        tx.objectStore(STORE).put({
-                            blob: file,
-                            name: file.name,
-                            type: file.type || 'application/octet-stream',
-                            size: file.size,
-                            ownerUid: activeAccountUid || ''
-                        }, key);
-                        tx.oncomplete = () => resolve();
-                        tx.onerror = () => reject(tx.error);
-                    });
+                    const uid = activeAccountUid || '';
+                    let record;
+                    if (uid) {
+                        if (!window.LPAccountCrypto?.isUnlockedFor(uid)) {
+                            throw new Error('Desbloqueie a criptografia da conta antes de anexar arquivos.');
+                        }
+                        const bytes = new Uint8Array(await file.arrayBuffer());
+                        const envelope = await window.LPAccountCrypto.encryptBytes(bytes, uid, `vault-file:${id}`);
+                        bytes.fill(0);
+                        record = {
+                            encrypted: true, envelope, name: file.name,
+                            type: file.type || 'application/octet-stream', size: file.size, ownerUid: uid
+                        };
+                    } else {
+                        record = {
+                            encrypted: false, blob: file, name: file.name,
+                            type: file.type || 'application/octet-stream', size: file.size, ownerUid: ''
+                        };
+                    }
+                    await writeRecord(db, scopedKey(id, uid), record);
                 },
                 async get(id) {
                     const db = await openDB();
-                    const key = scopedKey(id);
-                    const readKey = (k) => new Promise((resolve, reject) => {
-                        const tx = db.transaction(STORE, 'readonly');
-                        const req = tx.objectStore(STORE).get(k);
-                        req.onsuccess = () => resolve(req.result || null);
-                        req.onerror = () => reject(req.error);
-                    });
-                    const rec = await readKey(key);
-                    if (rec) {
-                        if (activeAccountUid && rec.ownerUid && rec.ownerUid !== activeAccountUid) return null;
-                        return rec;
+                    const uid = activeAccountUid || '';
+                    const key = scopedKey(id, uid);
+                    let rec = await readRecord(db, key);
+                    if (!rec && uid) rec = await readRecord(db, String(id));
+                    if (!rec) return null;
+                    if (uid && rec.ownerUid && rec.ownerUid !== uid) return null;
+                    if (rec.encrypted) {
+                        if (!uid || !window.LPAccountCrypto?.isUnlockedFor(uid)) {
+                            throw new Error('Desbloqueie a criptografia da conta para abrir este anexo.');
+                        }
+                        const bytes = await window.LPAccountCrypto.decryptBytes(rec.envelope, uid, `vault-file:${id}`);
+                        return { ...rec, blob: new Blob([bytes], { type: rec.type || 'application/octet-stream' }) };
                     }
-                    if (activeAccountUid && key !== String(id)) {
-                        const legacy = await readKey(String(id));
-                        if (legacy && (!legacy.ownerUid || legacy.ownerUid === activeAccountUid)) return legacy;
+                    // Nunca devolve arquivos antigos em claro enquanto uma conta estiver autenticada.
+                    if (uid) return null;
+                    return rec;
+                },
+                async migrateForAccount(documents, uid) {
+                    if (!uid || !window.LPAccountCrypto?.isUnlockedFor(uid)) return { migrated: 0, skipped: 0 };
+                    const db = await openDB();
+                    let migrated = 0, skipped = 0;
+                    for (const docEntry of (Array.isArray(documents) ? documents : [])) {
+                        if (!docEntry?.id || !docEntry.hasLocalFile) continue;
+                        const targetKey = scopedKey(docEntry.id, uid);
+                        let rec = await readRecord(db, targetKey);
+                        let legacyKey = targetKey;
+                        if (!rec) {
+                            legacyKey = String(docEntry.id);
+                            rec = await readRecord(db, legacyKey);
+                        }
+                        if (!rec || rec.encrypted) continue;
+                        // Nunca atribui automaticamente anexos legados sem UID a uma conta.
+                        // O ownerUid precisa comprovar que o arquivo já pertencia ao usuário atual.
+                        if (!rec.ownerUid || rec.ownerUid !== uid) { skipped++; continue; }
+                        const blob = rec.blob instanceof Blob ? rec.blob : null;
+                        if (!blob) { skipped++; continue; }
+                        const bytes = new Uint8Array(await blob.arrayBuffer());
+                        const envelope = await window.LPAccountCrypto.encryptBytes(bytes, uid, `vault-file:${docEntry.id}`);
+                        bytes.fill(0);
+                        await writeRecord(db, targetKey, {
+                            encrypted: true, envelope, name: rec.name || docEntry.fileName || 'documento',
+                            type: rec.type || docEntry.fileType || 'application/octet-stream',
+                            size: rec.size || docEntry.fileSize || blob.size, ownerUid: uid
+                        });
+                        if (legacyKey !== targetKey) {
+                            await new Promise((resolve, reject) => {
+                                const tx = db.transaction(STORE, 'readwrite');
+                                tx.objectStore(STORE).delete(legacyKey);
+                                tx.oncomplete = resolve;
+                                tx.onerror = () => reject(tx.error);
+                            });
+                        }
+                        migrated++;
                     }
-                    return null;
+                    return { migrated, skipped };
                 },
                 async remove(id) {
                     try {
                         const db = await openDB();
-                        const key = scopedKey(id);
-                        const removeKey = (k) => new Promise((resolve, reject) => {
+                        const uid = activeAccountUid || '';
+                        const keys = [scopedKey(id, uid)];
+                        if (uid) keys.push(String(id));
+                        await new Promise((resolve, reject) => {
                             const tx = db.transaction(STORE, 'readwrite');
-                            tx.objectStore(STORE).delete(k);
-                            tx.oncomplete = () => resolve();
+                            keys.forEach(key => tx.objectStore(STORE).delete(key));
+                            tx.oncomplete = resolve;
                             tx.onerror = () => reject(tx.error);
                         });
-                        await removeKey(key);
-                        if (activeAccountUid && key !== String(id)) {
-                            const legacy = await new Promise((resolve) => {
-                                const tx = db.transaction(STORE, 'readonly');
-                                const req = tx.objectStore(STORE).get(String(id));
-                                req.onsuccess = () => resolve(req.result || null);
-                                req.onerror = () => resolve(null);
-                            });
-                            if (legacy && (!legacy.ownerUid || legacy.ownerUid === activeAccountUid)) {
-                                await removeKey(String(id));
-                            }
-                        }
-                    } catch {
-                        return;
-                    }
+                    } catch { return; }
                 },
                 async clearAll() {
                     try {
                         const db = await openDB();
-                        return await new Promise((resolve, reject) => {
+                        await new Promise((resolve, reject) => {
                             const tx = db.transaction(STORE, 'readwrite');
                             tx.objectStore(STORE).clear();
-                            tx.oncomplete = () => resolve();
+                            tx.oncomplete = resolve;
                             tx.onerror = () => reject(tx.error);
                         });
-                    } catch {
-                        return;
-                    }
+                    } catch { return; }
                 }
             };
         })();
+        window.VaultFileStore = VaultFileStore;
 
         function ensureVaultState() {
             if (!appState.vault || typeof appState.vault !== 'object') {
@@ -16586,7 +16673,7 @@ ${JSON.stringify(ctx)}`;
             if (!silent) showToast('Cofre trancado e chave limpa da memória!', 'info');
         }
 
-        // Limpa TODOS os caches sensíveis, anexos locais (IndexedDB), timers e memória RAM ao sair/trocar de conta
+        // Limpa caches em claro e chaves em RAM; envelopes cifrados permanecem separados por UID e inacessíveis sem a frase-senha.
         async function wipeLocalSensitiveSession() {
             cancelPendingSaves();
             clearAllPendingUndos();
@@ -16613,8 +16700,23 @@ ${JSON.stringify(ctx)}`;
             window._healthAutoSyncedOnce = false;
             window._gcalAutoSyncedOnce = false;
             window._fxAutoSyncedOnce = false;
+            // Preserva envelopes cifrados separados por UID; remove o espelho convidado em texto puro.
+            const encryptedLocalBackupKeys = new Set();
+            try {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (!key || !key.startsWith(LOCAL_BACKUP_KEY + ':')) continue;
+                    const raw = localStorage.getItem(key);
+                    const parsed = raw ? JSON.parse(raw) : null;
+                    if (parsed?.format === 'lifepacs-local-encrypted-v1'
+                        && parsed.ownerUid
+                        && key === LOCAL_BACKUP_KEY + ':' + encodeURIComponent(parsed.ownerUid)
+                        && parsed.crypto && parsed.payload) {
+                        encryptedLocalBackupKeys.add(key);
+                    }
+                }
+            } catch {}
             [
-                LOCAL_BACKUP_KEY,
                 GEMINI_MODELS_CACHE_KEY,
                 INV_BENCH_STORAGE_KEY,
                 INV_BACKFILL_STORAGE_KEY,
@@ -16625,7 +16727,7 @@ ${JSON.stringify(ctx)}`;
                 if (typeof localStorage !== 'undefined' && typeof localStorage.length === 'number') {
                     for (let i = localStorage.length - 1; i >= 0; i--) {
                         const key = localStorage.key(i);
-                        if (key && key.startsWith('lifepacs_')) localStorage.removeItem(key);
+                        if (key && key.startsWith('lifepacs_') && !encryptedLocalBackupKeys.has(key)) localStorage.removeItem(key);
                     }
                 }
             } catch {}
@@ -16635,9 +16737,8 @@ ${JSON.stringify(ctx)}`;
             activeAccountUid = '';
             appState = createFreshState();
             renderAllViews();
-            if (typeof VaultFileStore !== 'undefined' && typeof VaultFileStore.clearAll === 'function') {
-                try { await VaultFileStore.clearAll(); } catch {}
-            }
+            // Anexos cifrados permanecem no IndexedDB por conta; as chaves ficam somente em memória.
+            // Arquivos legados em claro não são servidos a sessões autenticadas e são migrados após desbloqueio.
         }
         window.wipeLocalSensitiveSession = wipeLocalSensitiveSession;
 
@@ -16868,7 +16969,7 @@ ${JSON.stringify(ctx)}`;
         // ============================================================
         // 8. BACKUP CRIPTOGRAFADO (.ENC), JSON SANITIZADO & SEGURANÇA
         // ============================================================
-        const BACKUP_PBKDF2_ITERATIONS = 250000;
+        const BACKUP_PBKDF2_ITERATIONS = 600000;
         let encBackupModalMode = 'export';
         let pendingEncryptedEnvelope = null;
 
@@ -16886,7 +16987,7 @@ ${JSON.stringify(ctx)}`;
 
         async function encryptBackupEnvelope(stateObj, password) {
             if (!isWebCryptoAvailable()) throw new Error('Web Crypto API indisponível neste navegador.');
-            if (!password || String(password).length < 6) throw new Error('Use uma senha com pelo menos 6 caracteres.');
+            if (!password || String(password).length < 14) throw new Error('Use uma frase-senha com pelo menos 14 caracteres.');
             const enc = new TextEncoder();
             const salt = crypto.getRandomValues(new Uint8Array(16));
             const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -16921,7 +17022,11 @@ ${JSON.stringify(ctx)}`;
             const salt = base64ToBytes(envelope.salt);
             const iv = base64ToBytes(envelope.iv);
             const ct = base64ToBytes(envelope.data);
-            const iterations = Number(envelope.iterations) || BACKUP_PBKDF2_ITERATIONS;
+            const iterations = Number(envelope.iterations) || 250000;
+            if (!Number.isSafeInteger(iterations) || iterations < 100000 || iterations > 2000000
+                || salt.length !== 16 || iv.length !== 12 || ct.length < 16) {
+                throw new Error('Parâmetros do backup inválidos.');
+            }
             const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(String(password)), 'PBKDF2', false, ['deriveKey']);
             const aesKey = await crypto.subtle.deriveKey(
                 { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
@@ -16935,6 +17040,8 @@ ${JSON.stringify(ctx)}`;
         }
 
         function exportBackupJSON() {
+            const confirmed = window.confirm('Este arquivo JSON NÃO é criptografado. Ele ainda contém dados pessoais, financeiros e de saúde; apenas algumas chaves/tokens são removidos. Salve-o somente em local privado e protegido. Deseja continuar?');
+            if (!confirmed) return;
             const sanitized = buildSanitizedBackupState(appState);
             const blob = new Blob([JSON.stringify(sanitized, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -16961,9 +17068,13 @@ ${JSON.stringify(ctx)}`;
             if (confEl) confEl.value = '';
             if (err) err.classList.add('hidden');
 
+            if (passEl) passEl.minLength = mode === 'export' ? 14 : 6;
+            const passLabel = document.getElementById('enc-backup-pass-label');
+            if (passLabel) passLabel.textContent = mode === 'export' ? 'Frase-senha do backup (mín. 14 caracteres)' : 'Senha do backup (senha legada aceita)';
+            if (confEl) confEl.minLength = 14;
             if (mode === 'export') {
                 if (title) title.innerHTML = '<i class="fa-solid fa-file-shield text-emerald-400"></i> Exportar Backup Criptografado (.enc)';
-                if (desc) desc.textContent = 'Defina uma senha forte (mín. 6 caracteres) para criptografar TODO o seu LIFEPACS (incluindo chaves de API e Cofre) com AES-256-GCM + PBKDF2 (250k iterações).';
+                if (desc) desc.textContent = 'Defina uma frase-senha forte (mín. 14 caracteres) para criptografar TODO o seu LIFEPACS (incluindo chaves de API e Cofre) com AES-256-GCM + PBKDF2 (600 mil iterações).';
                 if (confWrap) confWrap.classList.remove('hidden');
                 if (submitBtn) submitBtn.textContent = 'Criptografar & Baixar';
             } else {
@@ -16994,7 +17105,8 @@ ${JSON.stringify(ctx)}`;
             const btn = document.getElementById('enc-backup-submit-btn');
             const showErr = (msg) => { if (err) { err.textContent = msg; err.classList.remove('hidden'); } };
 
-            if (pass.length < 6) return showErr('A senha deve ter no mínimo 6 caracteres.');
+            if (encBackupModalMode === 'export' && pass.length < 14) return showErr('A frase-senha deve ter no mínimo 14 caracteres.');
+            if (encBackupModalMode === 'import' && pass.length < 6) return showErr('A senha do backup está incompleta.');
             if (encBackupModalMode === 'export' && pass !== conf) return showErr('As senhas não conferem.');
 
             if (err) err.classList.add('hidden');
@@ -17059,6 +17171,10 @@ ${JSON.stringify(ctx)}`;
             const isSecureOrigin = window.location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(window.location.hostname);
             const pinActive = isVaultPinEnabled();
             const cryptoOk = isWebCryptoAvailable();
+            const cspMeta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+            const cspHasScriptPolicy = Boolean(cspMeta && /script-src/i.test(cspMeta.content));
+            const uid = typeof getActiveAccountUid === 'function' ? getActiveAccountUid() : '';
+            const accountCryptoActive = Boolean(uid && window.LPAccountCrypto?.isUnlockedFor(uid));
             const item = (ok, label, sub, actionHtml = '') => `
                 <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border ${ok ? 'border-emerald-500/25' : 'border-amber-500/30'}">
                     <div class="min-w-0">
@@ -17074,24 +17190,29 @@ ${JSON.stringify(ctx)}`;
             el.innerHTML = [
                 item(
                     isSecureOrigin && cryptoOk,
-                    'Conexão Segura (HTTPS) & Web Crypto',
-                    isSecureOrigin ? 'Tráfego criptografado + política CSP e strict-origin ativos.' : 'Use via HTTPS para habilitar todas as proteções criptográficas.'
+                    'Origem HTTPS & Web Crypto',
+                    isSecureOrigin ? 'Origem segura e API criptográfica disponíveis neste navegador.' : 'Use HTTPS para habilitar a criptografia.'
+                ),
+                item(
+                    accountCryptoActive,
+                    accountCryptoActive ? 'Dados da conta criptografados (AES-256-GCM)' : 'Criptografia da conta bloqueada/inativa',
+                    accountCryptoActive ? 'Chave individual desbloqueada apenas em memória; nuvem e espelho local cifrados.' : 'Entre na conta e desbloqueie a frase-senha de criptografia.'
                 ),
                 item(
                     pinActive,
                     pinActive ? 'Cofre Criptografado (AES-256-GCM)' : 'Criptografia do Cofre não ativada',
-                    pinActive ? 'PBKDF2 210k + anti-força bruta + chave só em RAM.' : 'Ative um PIN ou senha no Cofre para criptografar documentos e dados.',
+                    pinActive ? 'PBKDF2 210k; bloqueio local não substitui proteção contra força bruta.' : 'Ative uma senha no Cofre para criptografar campos compatíveis.',
                     !pinActive ? `<button type="button" onclick="closeAccountModal(); switchMainTab('vault'); openVaultPinModal();" class="shrink-0 px-2 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/35 text-[10px] font-bold">Ativar</button>` : ''
                 ),
                 item(
-                    true,
-                    'Proteção XSS, URLs & Clipboard (45s)',
-                    'Links maliciosos bloqueados e dados sensíveis copiados limpam em 45s.'
+                    false,
+                    'CSP / XSS (proteção parcial)',
+                    cspHasScriptPolicy ? 'Existe script-src; os scripts inline e todos os pontos de inserção HTML ainda precisam de revisão.' : 'A CSP atual não define script-src; proteção XSS não está comprovada.'
                 ),
                 item(
-                    true,
-                    'Isolamento por Conta (UID) & Limpeza Total',
-                    'Cada conta só lê/grava seu próprio UID; sair limpa caches e anexos IndexedDB.'
+                    false,
+                    'Regras de acesso do Firestore',
+                    'As regras precisam ser verificadas no Firebase Console; o navegador não consegue atestar sua configuração.'
                 )
             ].join('');
         }
@@ -17254,6 +17375,129 @@ ${JSON.stringify(ctx)}`;
                 if (errEl) { errEl.textContent = err.message || 'Não foi possível enviar o e-mail de redefinição.'; errEl.classList.remove('hidden'); }
             }
         }
+
+        // Fluxo de frase-senha e recuperação da criptografia de ponta a ponta da conta.
+        let accountCryptoDialogResolver = null;
+        let accountCryptoDialogMode = 'unlock';
+        let accountCryptoRecoveryResolver = null;
+        function requestAccountCryptoDialog(mode, message = '') {
+            return new Promise(resolve => {
+                accountCryptoDialogResolver = resolve;
+                accountCryptoDialogMode = mode;
+                const modal = document.getElementById('account-crypto-modal');
+                const form = document.getElementById('account-crypto-form');
+                const recoveryView = document.getElementById('account-crypto-recovery-view');
+                const passWrap = document.getElementById('account-crypto-pass-wrap');
+                const confirmWrap = document.getElementById('account-crypto-confirm-wrap');
+                const recoveryWrap = document.getElementById('account-crypto-recovery-wrap');
+                const recoverToggle = document.getElementById('account-crypto-recover-toggle');
+                const pass = document.getElementById('account-crypto-pass');
+                const recovery = document.getElementById('account-crypto-recovery');
+                const error = document.getElementById('account-crypto-error');
+                const submit = document.getElementById('account-crypto-submit');
+                form.classList.remove('hidden');
+                recoveryView.classList.add('hidden');
+                passWrap.classList.toggle('hidden', mode === 'recovery');
+                confirmWrap.classList.toggle('hidden', mode !== 'setup' && mode !== 'recovery-passphrase');
+                recoveryWrap.classList.toggle('hidden', mode !== 'recovery');
+                recoverToggle.classList.toggle('hidden', mode !== 'unlock');
+                pass.value = '';
+                document.getElementById('account-crypto-confirm').value = '';
+                recovery.value = '';
+                error.textContent = message;
+                error.classList.toggle('hidden', !message);
+                const title = document.getElementById('account-crypto-title');
+                const subtitle = document.getElementById('account-crypto-subtitle');
+                if (mode === 'setup') {
+                    title.textContent = 'Criar frase-senha de criptografia';
+                    subtitle.textContent = 'Escolha uma frase-senha de pelo menos 14 caracteres. Ela será solicitada em cada novo dispositivo.';
+                    submit.textContent = 'Criar chave criptográfica';
+                    pass.autocomplete = 'new-password';
+                } else if (mode === 'recovery-passphrase') {
+                    title.textContent = 'Definir nova frase-senha';
+                    subtitle.textContent = 'A chave foi recuperada. Defina uma nova frase-senha para os próximos acessos.';
+                    submit.textContent = 'Atualizar frase-senha';
+                    pass.autocomplete = 'new-password';
+                } else if (mode === 'recovery') {
+                    title.textContent = 'Recuperar acesso criptográfico';
+                    subtitle.textContent = 'Digite o código de recuperação salvo quando a criptografia foi configurada.';
+                    submit.textContent = 'Recuperar chave';
+                } else {
+                    title.textContent = 'Desbloquear dados da conta';
+                    subtitle.textContent = 'Digite sua frase-senha de criptografia para desbloquear a sincronização.';
+                    submit.textContent = 'Desbloquear e sincronizar';
+                    pass.autocomplete = 'current-password';
+                }
+                modal.classList.remove('hidden');
+                setTimeout(() => (mode === 'recovery' ? recovery : pass).focus(), 30);
+            });
+        }
+        function handleAccountCryptoFormSubmit(event) {
+            event.preventDefault();
+            const pass = document.getElementById('account-crypto-pass').value;
+            const confirm = document.getElementById('account-crypto-confirm').value;
+            const recovery = document.getElementById('account-crypto-recovery').value.trim();
+            const error = document.getElementById('account-crypto-error');
+            let result;
+            if (accountCryptoDialogMode === 'setup' || accountCryptoDialogMode === 'recovery-passphrase') {
+                if (pass.length < 14) { error.textContent = 'Use uma frase-senha com pelo menos 14 caracteres.'; error.classList.remove('hidden'); return; }
+                if (pass !== confirm) { error.textContent = 'As frases-senha não conferem.'; error.classList.remove('hidden'); return; }
+                result = { secret: pass };
+            } else if (accountCryptoDialogMode === 'recovery') {
+                if (recovery.length < 20) { error.textContent = 'O código de recuperação parece incompleto.'; error.classList.remove('hidden'); return; }
+                result = { secret: recovery };
+            } else {
+                if (!pass) { error.textContent = 'Digite sua frase-senha.'; error.classList.remove('hidden'); return; }
+                result = { secret: pass };
+            }
+            const resolve = accountCryptoDialogResolver;
+            accountCryptoDialogResolver = null;
+            document.getElementById('account-crypto-modal').classList.add('hidden');
+            if (resolve) resolve(result);
+        }
+        function switchAccountCryptoToRecovery() {
+            const resolve = accountCryptoDialogResolver;
+            accountCryptoDialogResolver = null;
+            document.getElementById('account-crypto-modal').classList.add('hidden');
+            if (resolve) resolve({ switchToRecovery: true });
+        }
+        function cancelAccountCryptoDialog() {
+            const resolve = accountCryptoDialogResolver;
+            accountCryptoDialogResolver = null;
+            const recoveryResolve = accountCryptoRecoveryResolver;
+            accountCryptoRecoveryResolver = null;
+            document.getElementById('account-crypto-modal').classList.add('hidden');
+            if (resolve) resolve(null);
+            if (recoveryResolve) recoveryResolve(false);
+        }
+        function showAccountCryptoRecoveryKey(key) {
+            return new Promise(resolve => {
+                accountCryptoRecoveryResolver = resolve;
+                document.getElementById('account-crypto-form').classList.add('hidden');
+                document.getElementById('account-crypto-recovery-view').classList.remove('hidden');
+                document.getElementById('account-crypto-recovery-output').value = key;
+                const checkbox = document.getElementById('account-crypto-recovery-saved');
+                const button = document.getElementById('account-crypto-recovery-continue');
+                checkbox.checked = false;
+                button.disabled = true;
+                document.getElementById('account-crypto-title').textContent = 'Código de recuperação';
+                document.getElementById('account-crypto-subtitle').textContent = 'Essa etapa é obrigatória para evitar perda definitiva dos dados.';
+                document.getElementById('account-crypto-modal').classList.remove('hidden');
+            });
+        }
+        async function copyAccountCryptoRecovery() {
+            const value = document.getElementById('account-crypto-recovery-output').value;
+            try { await navigator.clipboard.writeText(value); showToast('Código de recuperação copiado.', 'success'); }
+            catch { const input = document.getElementById('account-crypto-recovery-output'); input.focus(); input.select(); showToast('Selecione e copie o código manualmente.', 'warning'); }
+        }
+        function finishAccountCryptoRecovery() {
+            const resolve = accountCryptoRecoveryResolver;
+            accountCryptoRecoveryResolver = null;
+            document.getElementById('account-crypto-modal').classList.add('hidden');
+            if (resolve) resolve(true);
+        }
+        window.requestAccountCryptoDialog = requestAccountCryptoDialog;
+        window.showAccountCryptoRecoveryKey = showAccountCryptoRecoveryKey;
 
         async function handleAuthSubmit(e) {
             e.preventDefault();
@@ -17804,7 +18048,10 @@ ${JSON.stringify(ctx)}`;
                 const rawLocal = localStorage.getItem(LOCAL_BACKUP_KEY);
                 if (rawLocal) {
                     const parsedLocal = JSON.parse(rawLocal);
-                    if (parsedLocal && typeof parsedLocal === 'object') applyLoadedState(parsedLocal);
+                    // Estados vinculados a uma conta só são carregados após autenticação e verificação do UID.
+                    if (parsedLocal && typeof parsedLocal === 'object'
+                        && parsedLocal.format !== 'lifepacs-local-encrypted-v1'
+                        && !parsedLocal._ownerUid) applyLoadedState(parsedLocal);
                 }
             } catch (e) {}
 
@@ -18440,23 +18687,14 @@ ${JSON.stringify(ctx)}`;
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import {
-            getAuth,
-            onAuthStateChanged,
-            signInWithEmailAndPassword,
-            createUserWithEmailAndPassword,
-            signInWithCustomToken,
-            signInAnonymously,
-            sendPasswordResetEmail,
-            signOut
+            getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+            createUserWithEmailAndPassword, signInWithCustomToken,
+            sendPasswordResetEmail, signOut
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
-            getFirestore,
-            doc,
-            setDoc,
-            onSnapshot
+            getFirestore, doc, getDoc, setDoc, onSnapshot
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Credenciais do projeto do usuário (fallback externo para Google Sites)
         const USER_FIREBASE_CONFIG = {
             apiKey: "AIzaSyD15VfLMpUCBKlkFYyv6RxYm8AN9qzTCUw",
             authDomain: "autenticador-ad487.firebaseapp.com",
@@ -18469,19 +18707,14 @@ ${JSON.stringify(ctx)}`;
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'produtividade-r3';
         let activeConfig = USER_FIREBASE_CONFIG;
         try {
-            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                activeConfig = JSON.parse(__firebase_config);
-            }
-        } catch (e) {}
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) activeConfig = JSON.parse(__firebase_config);
+        } catch {}
 
-        let auth = null;
-        let db = null;
-        let currentUser = null;
-        let unsubscribeDoc = null;
-        let isApplyingRemote = false;
-        let lastClientSaveId = '';
-        let savedStatusRevertTimer = null;
-        let retrySaveTimer = null;
+        let auth = null, db = null, currentUser = null, unsubscribeDoc = null;
+        let isApplyingRemote = false, lastClientSaveId = '';
+        let savedStatusRevertTimer = null, retrySaveTimer = null;
+        let cryptoReady = false, activeCryptoProfile = null;
+        let activationUid = '', activationPromise = null, pendingSignupState = null;
 
         function setCloudUI(state, labelText) {
             const dotDesk = document.getElementById('cloud-dot-desktop');
@@ -18490,18 +18723,11 @@ ${JSON.stringify(ctx)}`;
             const loggedView = document.getElementById('account-logged-view');
             const authView = document.getElementById('account-auth-view');
             const emailDisp = document.getElementById('account-email-display');
-
-            const dotColors = {
-                online: 'bg-emerald-400',
-                saving: 'bg-cyan-400 animate-pulse',
-                ready: 'bg-cyan-400',
-                offline: 'bg-amber-400'
-            };
+            const dotColors = { online: 'bg-emerald-400', saving: 'bg-cyan-400 animate-pulse', ready: 'bg-cyan-400', offline: 'bg-amber-400' };
             const dotCls = `w-2 h-2 rounded-full ${dotColors[state] || 'bg-amber-400'}`;
             if (dotDesk) dotDesk.className = dotCls;
             if (dotMob) dotMob.className = dotCls;
             if (lbl) lbl.textContent = labelText;
-
             if (currentUser && !currentUser.isAnonymous) {
                 if (loggedView) loggedView.classList.remove('hidden');
                 if (authView) authView.classList.add('hidden');
@@ -18529,53 +18755,281 @@ ${JSON.stringify(ctx)}`;
             return map[code] || `Erro de autenticação (${code}).`;
         }
 
-        function attachUserSnapshot(user) {
-            if (unsubscribeDoc) {
-                unsubscribeDoc();
-                unsubscribeDoc = null;
-            }
-            if (!user || !db) return;
+        function getLegacyLocalState(uid, allowUnowned = false) {
+            try {
+                const raw = localStorage.getItem('lifepacs_local_state_v1');
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object' || parsed.format === 'lifepacs-local-encrypted-v1') return null;
+                if (parsed._ownerUid === uid) return parsed;
+                if (allowUnowned && !parsed._ownerUid) return parsed;
+                return null;
+            } catch { return null; }
+        }
 
-            const ref = doc(db, 'artifacts', appId, 'users', user.uid, 'dashboard', 'state');
-            unsubscribeDoc = onSnapshot(ref, (snap) => {
-                const localState = typeof window.getAppState === 'function' ? window.getAppState() : null;
-                if (snap.exists()) {
-                    const data = snap.data();
-                    // Ignora eco da própria gravação desta aba para nunca sobrescrever edições recém-feitas!
-                    if (snap.metadata && snap.metadata.hasPendingWrites) return;
-                    if (data && data.clientSaveId && data.clientSaveId === lastClientSaveId) return;
-                    if (data && data.payload) {
-                        // Só mantém o estado local se pertencer EXATAMENTE ao mesmo UID da conta autenticada
-                        const localIsDirtyAndNewer = Boolean(
-                            localState &&
-                            localState._ownerUid === user.uid &&
-                            (localState._localDirty || (typeof window.hasPendingCloudSave === 'function' && window.hasPendingCloudSave())) &&
-                            localState._updatedAt &&
-                            (!data.updatedAt || localState._updatedAt > data.updatedAt)
-                        );
-                        if (localIsDirtyAndNewer) {
-                            window.CloudSync.save(localState);
-                            return;
-                        }
-                        isApplyingRemote = true;
-                        try {
-                            const parsed = JSON.parse(data.payload);
-                            parsed._ownerUid = user.uid;
-                            parsed._localDirty = false;
-                            window.applyLoadedState(parsed);
-                            try { localStorage.setItem('lifepacs_local_state_v1', JSON.stringify(window.getAppState())); } catch (e) {}
-                        } catch (e) {}
-                        setTimeout(() => { isApplyingRemote = false; }, 150);
+        async function unlockExistingProfile(profile, uid, ref) {
+            let message = '';
+            for (let attempt = 0; attempt < 8; attempt++) {
+                const choice = await window.requestAccountCryptoDialog('unlock', message);
+                if (!choice) return false;
+                if (choice.switchToRecovery) {
+                    const recovery = await window.requestAccountCryptoDialog('recovery');
+                    if (!recovery) return false;
+                    try {
+                        await window.LPAccountCrypto.unlockWithRecovery(recovery.secret, profile, uid);
+                    } catch {
+                        window.LPAccountCrypto.lock();
+                        message = 'Código de recuperação inválido. Tente novamente.';
+                        continue;
                     }
-                } else if (localState && localState._ownerUid && localState._ownerUid !== user.uid) {
-                    const clean = window.createFreshState();
-                    clean._ownerUid = user.uid;
-                    window.applyLoadedState(clean);
+
+                    // Offline: desbloqueia a cópia local sem alterar uma frase-senha
+                    // que ainda não poderia ser gravada no documento remoto.
+                    if (!ref) {
+                        activeCryptoProfile = window.LPAccountCrypto.getProfile();
+                        return true;
+                    }
+
+                    const newPass = await window.requestAccountCryptoDialog('recovery-passphrase');
+                    if (!newPass) { window.LPAccountCrypto.lock(); return false; }
+                    profile = await window.LPAccountCrypto.changePassphrase(newPass.secret);
+                    try {
+                        await setDoc(ref, { cryptoProfile: profile, cryptoVersion: 1, encrypted: true }, { merge: true });
+                    } catch {
+                        window.LPAccountCrypto.lock();
+                        throw new Error('O código foi aceito, mas não foi possível salvar a nova frase-senha na nuvem. Verifique a conexão e tente novamente usando o código de recuperação.');
+                    }
+                    activeCryptoProfile = profile;
+                    return true;
                 }
-            }, (err) => {
+                try {
+                    await window.LPAccountCrypto.unlock(choice.secret, profile, uid);
+                    activeCryptoProfile = window.LPAccountCrypto.getProfile();
+                    return true;
+                } catch {
+                    window.LPAccountCrypto.lock();
+                    message = 'Frase-senha incorreta. Tente novamente ou use o código de recuperação.';
+                }
+            }
+            return false;
+        }
+
+        async function loadEncryptedLocal(uid) {
+            const local = window.LPAccountCrypto.readLocalEnvelope(uid);
+            if (!local) return null;
+            if (!await unlockExistingProfile(local.crypto, uid, null)) return null;
+            activeCryptoProfile = window.LPAccountCrypto.getProfile();
+            return await window.LPAccountCrypto.decryptLocalEnvelope(local, uid);
+        }
+
+        async function activateAuthenticatedUser(user) {
+            if (!user || user.isAnonymous) return false;
+            if (activationUid === user.uid && activationPromise) return activationPromise;
+            activationUid = user.uid;
+            activationPromise = (async () => {
+                currentUser = user;
+                cryptoReady = false;
+                activeCryptoProfile = null;
+                const crypto = window.LPAccountCrypto;
+                if (!crypto) throw new Error('Módulo de criptografia não carregou. Atualize a página.');
+                const before = pendingSignupState || (typeof window.getAppState === 'function' ? window.getAppState() : null);
+                if (before?._ownerUid && before._ownerUid !== user.uid) {
+                    if (typeof window.cancelPendingSaves === 'function') window.cancelPendingSaves();
+                    if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
+                }
+                if (typeof window.setActiveAccountUid === 'function') window.setActiveAccountUid(user.uid);
+                setCloudUI('ready', 'Desbloqueio necessário');
+
+                const ref = doc(db, 'artifacts', appId, 'users', user.uid, 'dashboard', 'state');
+                let snap = null, snapError = null;
+                try { snap = await getDoc(ref); }
+                catch (err) { snapError = err; }
+
+                if (snapError) {
+                    const localState = await loadEncryptedLocal(user.uid).catch(() => null);
+                    if (!localState) throw new Error('Não foi possível acessar a nuvem e não existe cópia local criptografada recuperável.');
+                    localState._ownerUid = user.uid;
+                    localState._localDirty = true;
+                    window.applyLoadedState(localState);
+                    cryptoReady = true;
+                    activeCryptoProfile = crypto.getProfile();
+                    try { await crypto.persistLocal(window.getAppState(), user.uid); } catch {}
+                    setCloudUI('offline', 'Dados locais desbloqueados');
+                    if (typeof window.VaultFileStore?.migrateForAccount === 'function') {
+                        await window.VaultFileStore.migrateForAccount(localState.vault?.documents || [], user.uid);
+                    }
+                    return true;
+                }
+
+                const data = snap?.exists() ? snap.data() : null;
+                let state = null;
+                let localProfileReused = false;
+
+                if (data?.cryptoProfile) {
+                    if (!data.encrypted || !data.payload) {
+                        throw new Error('Perfil de criptografia encontrado sem payload criptografado. Nenhum dado foi alterado; procure o backup antes de continuar.');
+                    }
+                    const unlocked = await unlockExistingProfile(data.cryptoProfile, user.uid, ref);
+                    if (!unlocked) {
+                        await signOut(auth);
+                        if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
+                        return false;
+                    }
+                    const envelope = JSON.parse(data.payload);
+                    state = await crypto.decryptObject(envelope, user.uid, 'cloud-payload');
+                    const localEnvelope = crypto.readLocalEnvelope(user.uid);
+                    if (localEnvelope) {
+                        try {
+                            const localState = await crypto.decryptLocalEnvelope(localEnvelope, user.uid);
+                            if (Number(localState._updatedAt || 0) > Number(state._updatedAt || data.updatedAt || 0)
+                                && localState._localDirty) state = localState;
+                        } catch {}
+                    }
+                } else {
+                    if (data?.encrypted) throw new Error('Dados criptografados sem perfil de chave. A gravação foi bloqueada para evitar perda de dados.');
+                    if (data?.payload) {
+                        try {
+                            state = typeof data.payload === 'string' ? JSON.parse(data.payload) : data.payload;
+                        } catch {
+                            throw new Error('Dados antigos da nuvem não puderam ser lidos. Nenhuma alteração foi feita.');
+                        }
+                    }
+
+                    // Reaproveita o perfil local já configurado se o documento da nuvem estiver ausente
+                    // ou ainda estiver no formato legado. Isso evita gerar uma chave nova e sobrescrever
+                    // um backup local criptografado válido após falha parcial de sincronização.
+                    const encryptedLocal = crypto.readLocalEnvelope(user.uid);
+                    if (encryptedLocal) {
+                        const unlocked = await unlockExistingProfile(encryptedLocal.crypto, user.uid, null);
+                        if (!unlocked) {
+                            await signOut(auth);
+                            if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
+                            return false;
+                        }
+                        const localState = await crypto.decryptLocalEnvelope(encryptedLocal, user.uid);
+                        localProfileReused = true;
+                        activeCryptoProfile = crypto.getProfile();
+                        if (!state || Number(localState._updatedAt || 0) > Number(state._updatedAt || data?.updatedAt || 0)) {
+                            state = localState;
+                        }
+                    }
+
+                    const legacyLocal = getLegacyLocalState(user.uid, !data && Boolean(pendingSignupState));
+                    if (legacyLocal && (!state || Number(legacyLocal._updatedAt || 0) > Number(state._updatedAt || data?.updatedAt || 0))) {
+                        state = legacyLocal;
+                    }
+                    if (!state && pendingSignupState && (!pendingSignupState._ownerUid || pendingSignupState._ownerUid === user.uid)) {
+                        state = JSON.parse(JSON.stringify(pendingSignupState));
+                    }
+                    if (!state) state = typeof window.createFreshState === 'function' ? window.createFreshState() : {};
+
+                    if (!localProfileReused) {
+                        const setup = await window.requestAccountCryptoDialog('setup');
+                        if (!setup) {
+                            await signOut(auth);
+                            if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
+                            return false;
+                        }
+                        const created = await crypto.create(setup.secret, user.uid);
+                        const savedRecovery = await window.showAccountCryptoRecoveryKey(created.recoveryKey);
+                        if (!savedRecovery) {
+                            crypto.lock();
+                            await signOut(auth);
+                            if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
+                            return false;
+                        }
+                        activeCryptoProfile = created.profile;
+                    }
+
+                    state._ownerUid = user.uid;
+                    state._localDirty = false;
+                    state._updatedAt = Date.now();
+                    const encryptedPayload = await crypto.encryptObject(state, user.uid, 'cloud-payload');
+                    const saveId = 's_' + Date.now() + '_' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+                    await setDoc(ref, {
+                        encrypted: true,
+                        cryptoVersion: 1,
+                        cryptoProfile: crypto.getProfile(),
+                        payload: JSON.stringify(encryptedPayload),
+                        updatedAt: state._updatedAt,
+                        clientSaveId: saveId
+                    });
+                }
+
+                if (!state || typeof state !== 'object') state = window.createFreshState();
+                state._ownerUid = user.uid;
+                state._localDirty = false;
+                if (typeof window.applyLoadedState === 'function') window.applyLoadedState(state);
+                activeCryptoProfile = crypto.getProfile();
+                cryptoReady = true;
+                try { await crypto.persistLocal(window.getAppState(), user.uid); } catch {}
+                if (typeof window.VaultFileStore?.migrateForAccount === 'function') {
+                    const result = await window.VaultFileStore.migrateForAccount(state.vault?.documents || [], user.uid);
+                    if (result.migrated) window.showToast(`${result.migrated} anexo(s) antigo(s) foram criptografados.`, 'success');
+                    if (result.skipped) window.showToast(`${result.skipped} anexo(s) antigo(s) sem propriedade UID comprovada não foram vinculados automaticamente. Revise-os manualmente antes de reutilizar.`, 'warning', 9000);
+                }
+                attachUserSnapshot(user);
+                setCloudUI('online', 'Nuvem criptografada ativa');
+                const localCurrent = typeof window.getAppState === 'function' ? window.getAppState() : null;
+                if (localCurrent?._localDirty) window.CloudSync.save(localCurrent);
+                pendingSignupState = null;
+                return true;
+            })().catch(async err => {
+                cryptoReady = false;
+                window.LPAccountCrypto?.lock();
+                currentUser = user;
+                setCloudUI('offline', 'Criptografia bloqueada');
+                window.showToast(err?.message || 'Não foi possível desbloquear a criptografia da conta.', 'error', 8000);
+                try { await signOut(auth); } catch {}
+                throw err;
+            }).finally(() => {
+                activationUid = '';
+                activationPromise = null;
+            });
+            return activationPromise;
+        }
+
+        function attachUserSnapshot(user) {
+            if (unsubscribeDoc) { unsubscribeDoc(); unsubscribeDoc = null; }
+            if (!user || !db || !cryptoReady) return;
+            const ref = doc(db, 'artifacts', appId, 'users', user.uid, 'dashboard', 'state');
+            unsubscribeDoc = onSnapshot(ref, async snap => {
+                if (!cryptoReady || currentUser?.uid !== user.uid) return;
+                if (!snap.exists()) return;
+                const data = snap.data();
+                if (snap.metadata?.hasPendingWrites) return;
+                if (data?.clientSaveId && data.clientSaveId === lastClientSaveId) return;
+                if (!data?.encrypted || !data?.cryptoProfile || !data?.payload) {
+                    window.showToast('O documento remoto não está criptografado. A sincronização foi pausada.', 'warning');
+                    return;
+                }
+                try {
+                    const localState = typeof window.getAppState === 'function' ? window.getAppState() : null;
+                    const localIsDirtyAndNewer = Boolean(
+                        localState && localState._ownerUid === user.uid
+                        && (localState._localDirty || (typeof window.hasPendingCloudSave === 'function' && window.hasPendingCloudSave()))
+                        && localState._updatedAt && (!data.updatedAt || localState._updatedAt > data.updatedAt)
+                    );
+                    if (localIsDirtyAndNewer) { window.CloudSync.save(localState); return; }
+
+                    const parsed = await window.LPAccountCrypto.decryptObject(JSON.parse(data.payload), user.uid, 'cloud-payload');
+                    if (!cryptoReady || currentUser?.uid !== user.uid) return;
+                    isApplyingRemote = true;
+                    parsed._ownerUid = user.uid;
+                    parsed._localDirty = false;
+                    window.applyLoadedState(parsed);
+                    await window.LPAccountCrypto.persistLocal(window.getAppState(), user.uid).catch(() => {});
+                    setTimeout(() => { isApplyingRemote = false; }, 100);
+                } catch (err) {
+                    isApplyingRemote = false;
+                    console.warn('Falha ao descriptografar snapshot remoto:', err);
+                    window.showToast('Não foi possível validar os dados criptografados recebidos. Nenhum dado foi aplicado.', 'error');
+                }
+            }, err => {
                 console.warn('Erro ao ler Firestore:', err.code);
+                setCloudUI('offline', 'Nuvem indisponível');
                 if (err.code === 'permission-denied') {
-                    window.showToast('Permissão negada no Firestore. Verifique as Regras do banco no Console do Firebase.', 'warning');
+                    window.showToast('Permissão negada no Firestore. Verifique as regras do banco no Console do Firebase.', 'warning');
                 }
             });
         }
@@ -18584,126 +19038,119 @@ ${JSON.stringify(ctx)}`;
             const fbApp = initializeApp(activeConfig);
             auth = getAuth(fbApp);
             db = getFirestore(fbApp);
-
-            // Se existir token do ambiente, autentica primeiro
             if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                 signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
             }
 
-            onAuthStateChanged(auth, async (user) => {
+            onAuthStateChanged(auth, async user => {
+                const previousUser = currentUser;
+                if (previousUser && (!user || previousUser.uid !== user.uid)) {
+                    cryptoReady = false;
+                    activeCryptoProfile = null;
+                    window.LPAccountCrypto?.lock();
+                    if (unsubscribeDoc) { unsubscribeDoc(); unsubscribeDoc = null; }
+                    if (typeof window.wipeLocalSensitiveSession === 'function') {
+                        try { await window.wipeLocalSensitiveSession(); } catch {}
+                    }
+                }
                 currentUser = user;
                 if (user && !user.isAnonymous) {
-                    const localState = typeof window.getAppState === 'function' ? window.getAppState() : null;
-                    if (localState && localState._ownerUid && localState._ownerUid !== user.uid) {
-                        if (typeof window.cancelPendingSaves === 'function') window.cancelPendingSaves();
-                        if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
-                    }
-                    if (typeof window.setActiveAccountUid === 'function') window.setActiveAccountUid(user.uid);
-                    setCloudUI('online', 'Nuvem Ativa');
-                    attachUserSnapshot(user);
-                    const curAfter = typeof window.getAppState === 'function' ? window.getAppState() : null;
-                    const allowed = typeof window.canSyncStateToUid === 'function' ? window.canSyncStateToUid(curAfter, user.uid) : false;
-                    if (allowed && typeof window.hasPendingCloudSave === 'function' && window.hasPendingCloudSave() && typeof window.flushPendingSave === 'function') {
-                        setTimeout(() => window.flushPendingSave(), 500);
-                    }
-                } else if (user && user.isAnonymous) {
-                    if (typeof window.setActiveAccountUid === 'function') window.setActiveAccountUid(user.uid);
-                    setCloudUI('ready', 'Entrar / Salvar');
-                    attachUserSnapshot(user);
+                    activateAuthenticatedUser(user).catch(() => {});
                 } else {
+                    cryptoReady = false;
+                    activeCryptoProfile = null;
+                    window.LPAccountCrypto?.lock();
+                    if (unsubscribeDoc) { unsubscribeDoc(); unsubscribeDoc = null; }
                     if (typeof window.setActiveAccountUid === 'function') window.setActiveAccountUid('');
-                    setCloudUI('ready', 'Entrar / Criar Conta');
+                    setCloudUI('ready', user?.isAnonymous ? 'Modo convidado local' : 'Entrar / Criar Conta');
                 }
             });
 
             window.CloudSync = {
-                isReady: () => Boolean(auth && db),
+                isReady: () => Boolean(auth && db && window.LPAccountCrypto),
                 markSaving: () => {
-                    if (currentUser && !currentUser.isAnonymous) {
+                    if (currentUser && !currentUser.isAnonymous && cryptoReady) {
                         clearTimeout(savedStatusRevertTimer);
-                        setCloudUI('saving', 'Salvando...');
+                        setCloudUI('saving', 'Criptografando e salvando...');
                     }
                 },
                 login: async (email, pass) => {
                     try {
-                        await signInWithEmailAndPassword(auth, email, pass);
+                        const cred = await signInWithEmailAndPassword(auth, email, pass);
+                        const activated = await activateAuthenticatedUser(cred.user);
+                        if (!activated) throw new Error('Desbloqueio cancelado. A conta foi desconectada.');
                     } catch (e) {
-                        throw new Error(mapAuthError(e.code));
+                        throw new Error(e?.message || mapAuthError(e.code));
                     }
                 },
                 signup: async (email, pass) => {
                     try {
+                        pendingSignupState = typeof window.getAppState === 'function'
+                            ? JSON.parse(JSON.stringify(window.getAppState())) : null;
                         const cred = await createUserWithEmailAndPassword(auth, email, pass);
-                        const cur = typeof window.getAppState === 'function' ? window.getAppState() : null;
-                        let initialPayload;
-                        if (cur && cur._ownerUid && cur._ownerUid !== cred.user.uid) {
-                            if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
-                            initialPayload = window.createFreshState();
-                        } else {
-                            initialPayload = cur ? JSON.parse(JSON.stringify(cur)) : window.createFreshState();
-                        }
-                        initialPayload._ownerUid = cred.user.uid;
-                        initialPayload._localDirty = false;
-                        if (typeof window.setActiveAccountUid === 'function') window.setActiveAccountUid(cred.user.uid);
-                        const ref = doc(db, 'artifacts', appId, 'users', cred.user.uid, 'dashboard', 'state');
-                        const saveId = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-                        lastClientSaveId = saveId;
-                        await setDoc(ref, { payload: JSON.stringify(initialPayload), updatedAt: Date.now(), clientSaveId: saveId });
+                        const activated = await activateAuthenticatedUser(cred.user);
+                        if (!activated) throw new Error('Configuração de criptografia cancelada. A conta foi desconectada.');
                     } catch (e) {
-                        throw new Error(mapAuthError(e.code));
+                        pendingSignupState = null;
+                        throw new Error(e?.message || mapAuthError(e.code));
                     }
                 },
-                resetPassword: async (email) => {
-                    try {
-                        await sendPasswordResetEmail(auth, email);
-                    } catch (e) {
-                        if (e.code === 'auth/user-not-found') return; // Evita enumeração de contas
+                resetPassword: async email => {
+                    try { await sendPasswordResetEmail(auth, email); }
+                    catch (e) {
+                        if (e.code === 'auth/user-not-found') return;
                         throw new Error(mapAuthError(e.code));
                     }
                 },
                 save: async (stateObj, notify = false) => {
-                    if (!currentUser || !db) {
-                        if (notify) window.showToast('Entre na sua conta para sincronizar na nuvem (suas alterações continuam salvas localmente neste aparelho).', 'info');
+                    if (!currentUser || !db || currentUser.isAnonymous) {
+                        if (notify) window.showToast('Entre na conta para sincronizar. Dados de convidados ficam apenas neste navegador.', 'info');
                         return;
                     }
-                    // Bloqueio estrito contra gravação cruzada entre contas
-                    if (stateObj && stateObj._ownerUid && stateObj._ownerUid !== currentUser.uid) {
+                    if (!cryptoReady || !window.LPAccountCrypto?.isUnlockedFor(currentUser.uid)) {
+                        if (notify) window.showToast('Desbloqueie a criptografia da conta antes de sincronizar.', 'warning');
                         return;
                     }
-                    // Se estiver aplicando snapshot remoto no exato milissegundo, reagenda em vez de descartar!
+                    if (stateObj && stateObj._ownerUid && stateObj._ownerUid !== currentUser.uid) return;
                     if (isApplyingRemote) {
                         clearTimeout(retrySaveTimer);
                         retrySaveTimer = setTimeout(() => {
-                            if (window.CloudSync && typeof window.getAppState === 'function') {
-                                window.CloudSync.save(window.getAppState(), notify);
-                            }
+                            if (window.CloudSync && typeof window.getAppState === 'function') window.CloudSync.save(window.getAppState(), notify);
                         }, 250);
                         return;
                     }
                     try {
-                        if (!currentUser.isAnonymous) setCloudUI('saving', 'Salvando...');
+                        setCloudUI('saving', 'Criptografando e salvando...');
                         const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'dashboard', 'state');
-                        const saveId = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-                        const saveTs = stateObj._updatedAt || Date.now();
-                        lastClientSaveId = saveId;
+                        const saveTs = stateObj?._updatedAt || Date.now();
                         const cleanToSave = { ...stateObj, _ownerUid: currentUser.uid, _localDirty: false, _updatedAt: saveTs };
-                        await setDoc(ref, { payload: JSON.stringify(cleanToSave), updatedAt: saveTs, clientSaveId: saveId });
+                        const encryptedPayload = await window.LPAccountCrypto.encryptObject(cleanToSave, currentUser.uid, 'cloud-payload');
+                        const saveId = 's_' + Date.now() + '_' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+                        lastClientSaveId = saveId;
+                        await setDoc(ref, {
+                            encrypted: true,
+                            cryptoVersion: 1,
+                            cryptoProfile: window.LPAccountCrypto.getProfile(),
+                            payload: JSON.stringify(encryptedPayload),
+                            updatedAt: saveTs,
+                            clientSaveId: saveId
+                        });
+                        await window.LPAccountCrypto.persistLocal(cleanToSave, currentUser.uid);
                         if (stateObj && stateObj._updatedAt === saveTs) {
                             stateObj._ownerUid = currentUser.uid;
                             stateObj._localDirty = false;
-                            try { localStorage.setItem('lifepacs_local_state_v1', JSON.stringify(stateObj)); } catch (e) {}
                         }
-                        if (!currentUser.isAnonymous) {
-                            setCloudUI('online', 'Salvo ✓');
-                            clearTimeout(savedStatusRevertTimer);
-                            savedStatusRevertTimer = setTimeout(() => {
-                                if (currentUser && !currentUser.isAnonymous) setCloudUI('online', 'Nuvem Ativa');
-                            }, 2200);
-                        }
-                        if (notify) window.showToast('Dados sincronizados na nuvem!', 'success');
+                        lastClientSaveId = saveId;
+                        setCloudUI('online', 'Nuvem criptografada ativa');
+                        clearTimeout(savedStatusRevertTimer);
+                        savedStatusRevertTimer = setTimeout(() => {
+                            if (currentUser && !currentUser.isAnonymous && cryptoReady) setCloudUI('online', 'Nuvem criptografada ativa');
+                        }, 2200);
+                        if (notify) window.showToast('Dados criptografados e sincronizados na nuvem!', 'success');
                     } catch (e) {
-                        if (!currentUser.isAnonymous) setCloudUI('offline', 'Salvo local');
-                        if (notify) window.showToast('Erro ao salvar na nuvem. Verifique as regras do Firestore.', 'error');
+                        setCloudUI('offline', 'Falha na sincronização');
+                        if (notify) window.showToast('Falha ao criptografar ou sincronizar. A cópia local, se disponível, permanece criptografada.', 'error');
+                        console.warn('Falha ao salvar LIFEPACS:', e);
                     }
                 },
                 logout: async () => {
@@ -18712,16 +19159,23 @@ ${JSON.stringify(ctx)}`;
                     clearTimeout(savedStatusRevertTimer);
                     if (typeof window.cancelPendingSaves === 'function') window.cancelPendingSaves();
                     if (unsubscribeDoc) { unsubscribeDoc(); unsubscribeDoc = null; }
+                    if (currentUser && cryptoReady && typeof window.getAppState === 'function') {
+                        await window.CloudSync.save(window.getAppState());
+                    }
+                    cryptoReady = false;
+                    activeCryptoProfile = null;
+                    window.LPAccountCrypto?.lock();
                     currentUser = null;
                     if (typeof window.setActiveAccountUid === 'function') window.setActiveAccountUid('');
                     await signOut(auth);
                     if (typeof window.wipeLocalSensitiveSession === 'function') await window.wipeLocalSensitiveSession();
                     window.closeAccountModal();
-                    window.showToast('Você saiu da conta e todos os dados locais e anexos foram limpos com segurança.', 'info');
+                    window.showToast('Sessão encerrada; chaves em RAM e caches em claro foram limpos. Backups e anexos cifrados permanecem bloqueados.', 'info');
                 }
             };
         } catch (err) {
             setCloudUI('offline', 'Modo Offline');
+            console.error('Firebase não inicializado:', err);
         }
     </script>
 </body>
