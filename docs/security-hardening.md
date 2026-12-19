@@ -25,8 +25,8 @@ Perder a frase-senha e o código de recuperação significa perder permanentemen
 
 - A primeira sessão com esta versão detecta o documento legado sem perfil criptográfico e grava um novo payload cifrado.
 - Antes de publicar, faça um backup independente e confirme que a restauração funciona.
-- A migração de anexos alcança apenas arquivos referenciados por documentos do Cofre.
-- Arquivos antigos sem UID ou sem referência não são atribuídos automaticamente a uma conta.
+- A migração de anexos alcança apenas arquivos referenciados por documentos do Cofre cujo `ownerUid` já corresponde exatamente ao UID autenticado.
+- Arquivos antigos sem UID proprietário ou sem referência não são atribuídos automaticamente a uma conta; permanecem no IndexedDB para revisão manual.
 - Evite usar versões antigas e novas simultaneamente durante a migração.
 
 ## Limitações ainda existentes
