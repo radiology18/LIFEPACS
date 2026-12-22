@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com 'sha256-61672fdra2dSXpi4Ceq4svn4oU4tWgYyolxa+IwlPO4=' 'sha256-oTI7ee/x2MiEr8wQ79vS7CBGesFPT4bZSHraNO7VoAc=' 'sha256-XXMTQPMCmTtUlac0SkqfngNCGCOJDbNTAe3/MCL+hTM='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com 'sha256-61672fdra2dSXpi4Ceq4svn4oU4tWgYyolxa+IwlPO4=' 'sha256-5zYHHjJBhGLylWUfempKfPUxI6cvqBOEyPfwlw2HFwA=' 'sha256-XXMTQPMCmTtUlac0SkqfngNCGCOJDbNTAe3/MCL+hTM='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
     <title>LIFEPACS • Estação Pessoal</title>
     <meta name="description" content="LIFEPACS — Estação Pessoal: agenda, estudos, finanças, investimentos e saúde com sincronização em nuvem.">
     <meta name="theme-color" content="#09090b">
@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=50">
+    <link rel="manifest" href="./manifest.webmanifest?v=51">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -177,6 +177,7 @@
         body.privacy-mode :is(#work-kpi-total, #work-kpi-paid, #work-kpi-pending, #work-kpi-goal-val, #work-cf-net, #work-cf-aporte-val, #work-exp-total-badge,
             #work-bridge-suggested, #work-bridge-invested, #work-exp-total, #work-net-paid, #work-net-projected, #work-tax-provision-sub, #work-savings-badge,
             #inv-kpi-total, #inv-kpi-cost, #inv-kpi-pnl, #inv-kpi-div-month, #inv-kpi-div-year, #inv-div-total-badge, #inv-fire-current, #inv-fire-target-label, #inv-fire-eta,
+            #ov-w-fin-paid, #ov-w-fin-pending, #ov-w-fin-exp, #ov-w-fin-net, #ov-w-mkt-patrimony, #ov-w-mkt-div,
             #work-table-body td:nth-child(5), #inv-table-body td:nth-child(4), #inv-table-body td:nth-child(5), #inv-table-body td:nth-child(8), #inv-table-body td:nth-child(9)) {
             filter: blur(7px);
             user-select: none;
@@ -185,6 +186,7 @@
         body.privacy-mode :is(#work-kpi-total, #work-kpi-paid, #work-kpi-pending, #work-kpi-goal-val, #work-cf-net, #work-cf-aporte-val, #work-exp-total-badge,
             #work-bridge-suggested, #work-bridge-invested, #work-exp-total, #work-net-paid, #work-net-projected, #work-tax-provision-sub, #work-savings-badge,
             #inv-kpi-total, #inv-kpi-cost, #inv-kpi-pnl, #inv-kpi-div-month, #inv-kpi-div-year, #inv-div-total-badge, #inv-fire-current, #inv-fire-target-label, #inv-fire-eta,
+            #ov-w-fin-paid, #ov-w-fin-pending, #ov-w-fin-exp, #ov-w-fin-net, #ov-w-mkt-patrimony, #ov-w-mkt-div,
             #work-table-body td:nth-child(5), #inv-table-body td:nth-child(4), #inv-table-body td:nth-child(5), #inv-table-body td:nth-child(8), #inv-table-body td:nth-child(9)):hover {
             filter: blur(0);
         }
@@ -367,6 +369,27 @@
                     </button>
                 </div>
                 <div id="ov-briefing-body" class="space-y-2 text-xs text-slate-300"></div>
+            </section>
+
+            <!-- 1B. Central de Widgets Interativos (Personalizável) -->
+            <section id="ov-widgets-section" class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-table-cells-large text-cyan-400"></i> Widgets Interativos
+                        </h3>
+                        <span id="ov-widgets-count" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.04] text-slate-400 border border-white/[0.07]">6 ativos</span>
+                    </div>
+                    <button id="ov-widgets-toggle-btn" type="button" data-lp-click="h358" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-[11px] font-medium transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders text-[10px] text-cyan-400"></i> Personalizar
+                    </button>
+                </div>
+
+                <!-- Seletor de Widgets (oculto até clicar em Personalizar) -->
+                <div id="ov-widgets-picker" class="hidden glass-card rounded-2xl p-3.5 border-cyan-500/20 flex flex-wrap items-center gap-2"></div>
+
+                <!-- Grade Bento 3x2 de Widgets Interativos -->
+                <div id="ov-widgets-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </section>
 
             <!-- 2 & 3. Clima Local & Notícias Relevantes do Dia -->
@@ -4479,7 +4502,19 @@
         let ovWeatherCache = { key: '', ts: 0, data: null };
         let ovNewsCache = {};
         let ovCultureCache = {};
+        let ovMarketCache = { ts: 0, data: null };
+        let ovClockInterval = null;
         let ovResolvedCityLabel = '';
+
+        const OV_WIDGET_DEFS = [
+            { id: 'clock', label: 'Relógio & Agenda', icon: 'fa-clock', color: 'text-cyan-400' },
+            { id: 'focus', label: 'Foco & Hábitos', icon: 'fa-bolt', color: 'text-amber-400' },
+            { id: 'health', label: 'Hidratação & Treino', icon: 'fa-droplet', color: 'text-emerald-400' },
+            { id: 'market', label: 'Câmbio & Carteira', icon: 'fa-coins', color: 'text-violet-400' },
+            { id: 'finance', label: 'Pulso Financeiro', icon: 'fa-wallet', color: 'text-emerald-400' },
+            { id: 'notes', label: 'Post-it Rápido', icon: 'fa-note-sticky', color: 'text-sky-400' }
+        ];
+        const OV_DEFAULT_WIDGETS = OV_WIDGET_DEFS.map(w => w.id);
 
         const WMO_WEATHER_MAP = {
             0:  { label: 'Céu limpo', icon: 'fa-sun', color: 'text-amber-300' },
@@ -4509,11 +4544,386 @@
 
         function ensureOverviewState() {
             if (!appState.overview || typeof appState.overview !== 'object') {
-                appState.overview = { weatherCity: '', weatherLat: null, weatherLon: null, newsCategory: 'top', cultureCategory: 'destaques' };
+                appState.overview = { weatherCity: '', weatherLat: null, weatherLon: null, newsCategory: 'top', cultureCategory: 'destaques', enabledWidgets: [...OV_DEFAULT_WIDGETS] };
             }
             if (!appState.overview.newsCategory) appState.overview.newsCategory = 'top';
             if (!appState.overview.cultureCategory) appState.overview.cultureCategory = 'destaques';
+            if (!Array.isArray(appState.overview.enabledWidgets)) {
+                appState.overview.enabledWidgets = [...OV_DEFAULT_WIDGETS];
+            }
             return appState.overview;
+        }
+
+        function toggleOverviewWidgetPicker() {
+            const picker = document.getElementById('ov-widgets-picker');
+            if (!picker) return;
+            picker.classList.toggle('hidden');
+            renderOverviewWidgetPicker();
+        }
+
+        function toggleOverviewWidget(widgetId) {
+            const ov = ensureOverviewState();
+            const validIds = new Set(OV_DEFAULT_WIDGETS);
+            if (!validIds.has(widgetId)) return;
+            const set = new Set(ov.enabledWidgets);
+            if (set.has(widgetId)) set.delete(widgetId);
+            else set.add(widgetId);
+            ov.enabledWidgets = OV_DEFAULT_WIDGETS.filter(id => set.has(id));
+            renderOverviewWidgetPicker();
+            renderOverviewWidgetGrid();
+            scheduleSaveState();
+        }
+
+        function renderOverviewWidgetPicker() {
+            const picker = document.getElementById('ov-widgets-picker');
+            if (!picker) return;
+            const ov = ensureOverviewState();
+            const enabled = new Set(ov.enabledWidgets);
+            picker.innerHTML = `<span class="text-[11px] text-slate-400 mr-1">Exibir no Início:</span>` + OV_WIDGET_DEFS.map(w => {
+                const on = enabled.has(w.id);
+                return `
+                    <button type="button" data-lp-click="h359" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(w.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors flex items-center gap-1.5 ${on ? 'bg-cyan-500/15 text-cyan-200 border-cyan-500/40' : 'bg-slate-950/70 text-slate-500 border-slate-800 hover:text-slate-200'}">
+                        <i class="fa-solid ${w.icon} text-[10px] ${on ? w.color : 'text-slate-600'}"></i>
+                        <span>${escapeHtml(w.label)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function startQuickFocusFromWidget(modeKey) {
+            if (typeof setTimerMode === 'function' && TIMER_MODES[modeKey]) {
+                setTimerMode(modeKey);
+            }
+            if (!timerRunning && typeof toggleTimer === 'function') {
+                toggleTimer();
+            }
+            renderOverviewWidgetGrid();
+            showToast(`Foco ${modeKey === 'hubrad' ? '25m' : '50m'} iniciado!`, 'success');
+        }
+
+        function syncScratchpadFromWidget(val) {
+            appState.scratchpad = String(val || '');
+            const mainTa = document.getElementById('scratchpad-textarea');
+            if (mainTa && document.activeElement !== mainTa) mainTa.value = appState.scratchpad;
+            const st = document.getElementById('ov-widget-note-status');
+            if (st) st.textContent = 'Salvando...';
+            scheduleSaveState();
+            setTimeout(() => {
+                const st2 = document.getElementById('ov-widget-note-status');
+                if (st2) st2.textContent = 'Sincronizado';
+            }, 650);
+        }
+
+        async function loadOverviewMarketWidget(force = false) {
+            if (!force && ovMarketCache.data && (Date.now() - ovMarketCache.ts) < 5 * 60000) {
+                return ovMarketCache.data;
+            }
+            const ctl = new AbortController();
+            const t = setTimeout(() => ctl.abort(), 6000);
+            try {
+                const res = await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL', { signal: ctl.signal });
+                if (!res.ok) return null;
+                const d = await res.json();
+                ovMarketCache = {
+                    ts: Date.now(),
+                    data: {
+                        usd: { bid: parseFloat(d?.USDBRL?.bid) || 0, pct: parseFloat(d?.USDBRL?.pctChange) || 0 },
+                        eur: { bid: parseFloat(d?.EURBRL?.bid) || 0, pct: parseFloat(d?.EURBRL?.pctChange) || 0 },
+                        btc: { bid: parseFloat(d?.BTCBRL?.bid) || 0, pct: parseFloat(d?.BTCBRL?.pctChange) || 0 }
+                    }
+                };
+                if (isTabVisible('overview')) renderOverviewWidgetGrid();
+                if (force) showToast('Cotações de câmbio atualizadas!', 'success');
+                return ovMarketCache.data;
+            } catch {
+                return null;
+            } finally {
+                clearTimeout(t);
+            }
+        }
+
+        function startOverviewClockTicker() {
+            if (ovClockInterval) return;
+            ovClockInterval = setInterval(() => {
+                if (!isTabVisible('overview')) return;
+                const clk = document.getElementById('ov-widget-clock-time');
+                if (clk) {
+                    const n = new Date();
+                    clk.textContent = n.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                }
+            }, 1000);
+        }
+
+        function renderOverviewWidgetGrid() {
+            const grid = document.getElementById('ov-widgets-grid');
+            const countBadge = document.getElementById('ov-widgets-count');
+            if (!grid) return;
+
+            const ov = ensureOverviewState();
+            const enabled = ov.enabledWidgets || [];
+            if (countBadge) countBadge.textContent = `${enabled.length} ativo${enabled.length === 1 ? '' : 's'}`;
+
+            if (enabled.length === 0) {
+                grid.innerHTML = `<div class="md:col-span-2 lg:col-span-3 glass-card rounded-2xl p-4 text-center text-xs text-slate-500">Todos os widgets estão ocultos. Clique em <strong class="text-slate-300">Personalizar</strong> acima para ativá-los.</div>`;
+                return;
+            }
+
+            // Se o usuário estiver digitando no Post-it, preserva o foco e evita re-renderizar o card de notas
+            const activeNoteFocus = document.activeElement?.id === 'ov-widget-note-input';
+            const noteValCache = activeNoteFocus ? document.activeElement.value : (appState.scratchpad || '');
+            const noteSelStart = activeNoteFocus ? document.activeElement.selectionStart : null;
+            const noteSelEnd = activeNoteFocus ? document.activeElement.selectionEnd : null;
+
+            const now = new Date();
+            const clockStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const cards = [];
+
+            if (enabled.includes('clock')) {
+                const sortedSched = typeof sortScheduleItems === 'function' ? sortScheduleItems(appState.schedule || []) : (appState.schedule || []);
+                const pendingBlocks = sortedSched.filter(s => !s.done).slice(0, 3);
+                const doneTotal = sortedSched.filter(s => s.done).length;
+                const blocksHtml = pendingBlocks.length === 0
+                    ? `<p class="text-[11px] text-emerald-300/90 py-2">Todos os blocos de hoje concluídos!</p>`
+                    : pendingBlocks.map(b => `
+                        <label class="flex items-center gap-2 py-1 px-2 rounded-lg bg-slate-950/60 border border-slate-800/80 cursor-pointer hover:border-cyan-500/35 transition-colors">
+                            <input type="checkbox" data-lp-change="h275" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(b.id)}" class="accent-cyan-400 w-3.5 h-3.5 shrink-0 cursor-pointer">
+                            <span class="font-mono text-[10.5px] text-cyan-300 shrink-0">${escapeHtml(b.time || '--:--')}</span>
+                            <span class="text-[11.5px] text-slate-200 truncate flex-1">${escapeHtml(b.title)}</span>
+                        </label>
+                    `).join('');
+                cards.push(`
+                    <article class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 border-cyan-500/15">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[10.5px] uppercase tracking-wider font-semibold text-cyan-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-clock"></i> Agora &amp; Agenda
+                                </span>
+                                <div id="ov-widget-clock-time" class="text-2xl font-mono font-bold text-white tracking-tight tabular-nums mt-0.5">${clockStr}</div>
+                            </div>
+                            <button type="button" data-lp-click="h6" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="text-[10.5px] text-slate-400 hover:text-cyan-300 transition-colors">Agenda →</button>
+                        </div>
+                        <div class="space-y-1.5">${blocksHtml}</div>
+                        <div class="text-[10px] font-mono text-slate-500 flex items-center justify-between pt-1 border-t border-white/[0.05]">
+                            <span>Concluídos hoje: ${doneTotal}/${sortedSched.length}</span>
+                            <span>${Math.round(sortedSched.length ? (doneTotal / sortedSched.length) * 100 : 0)}%</span>
+                        </div>
+                    </article>
+                `);
+            }
+
+            if (enabled.includes('focus')) {
+                const studyMins = Number(appState.timer?.minutes || 0);
+                const studyGoal = Number(appState.study?.dailyGoalMinutes || 60);
+                const studyPct = Math.min(100, Math.round((studyMins / Math.max(1, studyGoal)) * 100));
+                const habitsTop = (appState.habits || []).slice(0, 3);
+                const habitsHtml = habitsTop.length === 0
+                    ? `<p class="text-[11px] text-slate-500">Sem hábitos no checklist.</p>`
+                    : habitsTop.map(h => {
+                        const streak = typeof getHabitStreak === 'function' ? getHabitStreak(h) : 0;
+                        return `
+                            <label class="flex items-center justify-between gap-2 py-1 px-2 rounded-lg bg-slate-950/60 border ${h.done ? 'border-emerald-500/30 text-emerald-300' : 'border-slate-800/80 text-slate-200'} cursor-pointer">
+                                <span class="flex items-center gap-2 min-w-0">
+                                    <input type="checkbox" ${h.done ? 'checked' : ''} data-lp-change="h277" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(h.id)}" class="accent-emerald-500 w-3.5 h-3.5 shrink-0 cursor-pointer">
+                                    <span class="text-[11.5px] truncate ${h.done ? 'line-through opacity-75' : ''}">${escapeHtml(h.label)}</span>
+                                </span>
+                                ${streak >= 1 ? `<span class="text-[9.5px] font-mono text-amber-300 shrink-0">🔥${streak}d</span>` : ''}
+                            </label>
+                        `;
+                    }).join('');
+                const timerCtrl = timerRunning
+                    ? `<button id="ov-widget-focus-btn" type="button" data-lp-click="h57" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/35 text-[10.5px] font-mono font-bold">Pausar ${String(Math.floor(timerSeconds / 60)).padStart(2, '0')}:${String(timerSeconds % 60).padStart(2, '0')}</button>`
+                    : `<div class="flex items-center gap-1">
+                        <button type="button" data-lp-click="h360" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="hubrad" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10.5px] font-mono font-bold">25m</button>
+                        <button type="button" data-lp-click="h360" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="laudos" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[10.5px] font-mono font-bold">50m</button>
+                        <button type="button" data-lp-click="h356" data-lp-token="${LP_CSP_EVENT_TOKEN}" title="Registrar +15m" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 text-[10.5px] font-mono">+15m</button>
+                      </div>`;
+                cards.push(`
+                    <article class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 border-amber-500/15">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10.5px] uppercase tracking-wider font-semibold text-amber-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bolt"></i> Foco &amp; Hábitos
+                            </span>
+                            ${timerCtrl}
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[10.5px] font-mono">
+                                <span class="text-slate-400">Meta estudo</span>
+                                <span class="text-cyan-300">${studyMins} / ${studyGoal}m (${studyPct}%)</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all" style="width:${studyPct}%"></div>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">${habitsHtml}</div>
+                    </article>
+                `);
+            }
+
+            if (enabled.includes('health')) {
+                const water = Number(appState.wellness?.waterMl || 0);
+                const waterGoal = typeof getDynamicWaterGoalMl === 'function' ? getDynamicWaterGoalMl() : 3000;
+                const waterPct = Math.min(100, Math.round((water / Math.max(1, waterGoal)) * 100));
+                const splitKey = appState.gym?.currentSplit || 'A';
+                const splitName = appState.gym?.workoutLabels?.[splitKey] || `Treino ${splitKey}`;
+                const splitEx = appState.gym?.splits?.[splitKey] || [];
+                const exDone = splitEx.filter(e => e.done).length;
+                cards.push(`
+                    <article class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 border-emerald-500/15">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10.5px] uppercase tracking-wider font-semibold text-emerald-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-droplet"></i> Hidratação &amp; Treino
+                            </span>
+                            <span class="text-[10.5px] font-mono text-cyan-300">${waterPct}%</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-lg font-mono font-bold text-white">${water} <span class="text-xs font-normal text-slate-400">/ ${waterGoal} ml</span></span>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" data-lp-click="h166" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10.5px] font-mono font-bold">+250</button>
+                                    <button type="button" data-lp-click="h167" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10.5px] font-mono font-bold">+500</button>
+                                </div>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                <div class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all" style="width:${waterPct}%"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
+                            <div class="min-w-0">
+                                <p class="text-[11.5px] font-semibold text-white truncate">${escapeHtml(splitName)}</p>
+                                <p class="text-[10px] font-mono text-slate-400">${exDone}/${splitEx.length} exercícios feitos</p>
+                            </div>
+                            <button type="button" data-lp-click="h10" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[10.5px] font-semibold shrink-0">Treinar</button>
+                        </div>
+                    </article>
+                `);
+            }
+
+            if (enabled.includes('market')) {
+                const mkt = ovMarketCache.data;
+                const fallbackUsd = appState.invFx?.usdBrl || 0;
+                const fmtQuote = (label, item, isBtc = false) => {
+                    const val = item?.bid || 0;
+                    const pct = item?.pct || 0;
+                    const valTxt = val > 0 ? (isBtc ? `R$ ${Math.round(val / 1000)}k` : `R$ ${val.toFixed(2).replace('.', ',')}`) : '—';
+                    const pctCls = pct > 0 ? 'text-emerald-400' : (pct < 0 ? 'text-rose-400' : 'text-slate-500');
+                    const pctTxt = val > 0 ? `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%` : '';
+                    return `
+                        <div class="p-2 rounded-xl bg-slate-950/65 border border-slate-800/80 text-center">
+                            <span class="text-[9.5px] uppercase text-slate-400 block">${label}</span>
+                            <span class="text-xs font-mono font-bold text-white">${valTxt}</span>
+                            <span class="text-[9.5px] font-mono ${pctCls} block">${pctTxt || '&nbsp;'}</span>
+                        </div>
+                    `;
+                };
+                let invTotal = 0, invAnnualDiv = 0;
+                (appState.investments || []).forEach(a => {
+                    const pos = getAssetPositionBRL(a);
+                    invTotal += pos;
+                    invAnnualDiv += pos * ((Number(a.dy) || 0) / 100);
+                });
+                const fireGoal = Math.max(100, Number(appState.invPassiveGoal || 5000));
+                const firePct = Math.min(999, ((invAnnualDiv / 12) / fireGoal) * 100);
+                cards.push(`
+                    <article class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 border-violet-500/15">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10.5px] uppercase tracking-wider font-semibold text-violet-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-coins"></i> Câmbio &amp; Carteira
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-lp-click="h361" data-lp-token="${LP_CSP_EVENT_TOKEN}" title="Atualizar câmbio" class="text-slate-400 hover:text-violet-300 text-[10.5px] p-1"><i class="fa-solid fa-rotate"></i></button>
+                                <button type="button" data-lp-click="h9" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="text-[10.5px] text-slate-400 hover:text-violet-300">Carteira →</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${fmtQuote('USD', mkt?.usd || (fallbackUsd ? { bid: fallbackUsd, pct: 0 } : null))}
+                            ${fmtQuote('EUR', mkt?.eur)}
+                            ${fmtQuote('BTC', mkt?.btc, true)}
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06] text-[11px]">
+                            <span class="text-slate-400">Patrimônio: <strong id="ov-w-mkt-patrimony" class="font-mono text-white">${formatBRL(invTotal)}</strong></span>
+                            <span id="ov-w-mkt-div" class="font-mono text-emerald-300">FIRE ${firePct.toFixed(1)}%</span>
+                        </div>
+                    </article>
+                `);
+            }
+
+            if (enabled.includes('finance')) {
+                const curMonth = typeof getCurrentMonthLabel === 'function' ? getCurrentMonthLabel() : '';
+                const curItems = (appState.workServices || []).filter(s => s.pay === curMonth || s.comp === curMonth);
+                let paidM = 0, pendM = 0;
+                curItems.forEach(s => {
+                    const v = Number(s.value);
+                    if (!isFinite(v) || v <= 0) return;
+                    if (s.paid) paidM += v;
+                    else pendM += v;
+                });
+                const expTotal = typeof getMonthlyExpensesTotal === 'function' ? getMonthlyExpensesTotal(curMonth) : 0;
+                const netM = paidM - expTotal;
+                const totalM = paidM + pendM;
+                const recPct = totalM > 0 ? Math.min(100, Math.round((paidM / totalM) * 100)) : 0;
+                cards.push(`
+                    <article class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 border-emerald-500/15">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10.5px] uppercase tracking-wider font-semibold text-emerald-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-wallet"></i> Finanças • ${escapeHtml(curMonth || 'Mês')}
+                            </span>
+                            <button type="button" data-lp-click="h8" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="text-[10.5px] text-slate-400 hover:text-emerald-300">Abrir →</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[11px]">
+                            <div class="p-2 rounded-xl bg-slate-950/65 border border-slate-800/80">
+                                <span class="text-[9.5px] text-slate-400 block">Recebido</span>
+                                <span id="ov-w-fin-paid" class="font-mono font-bold text-emerald-400">${formatBRL(paidM)}</span>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-950/65 border border-slate-800/80">
+                                <span class="text-[9.5px] text-slate-400 block">A Receber</span>
+                                <span id="ov-w-fin-pending" class="font-mono font-bold text-amber-300">${formatBRL(pendM)}</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                                <span>Fixas: <span id="ov-w-fin-exp" class="text-rose-300">${formatBRL(expTotal)}</span></span>
+                                <span>Saldo: <span id="ov-w-fin-net" class="${netM >= 0 ? 'text-emerald-300' : 'text-rose-400'} font-bold">${formatBRL(netM)}</span></span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                <div class="h-full bg-emerald-400 transition-all" style="width:${recPct}%"></div>
+                            </div>
+                        </div>
+                    </article>
+                `);
+            }
+
+            if (enabled.includes('notes')) {
+                cards.push(`
+                    <article class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-2.5 border-sky-500/15">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10.5px] uppercase tracking-wider font-semibold text-sky-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-note-sticky"></i> Post-it Rápido
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span id="ov-widget-note-status" class="text-[10px] text-slate-500">Sincronizado</span>
+                                <button type="button" data-lp-click="h49" data-lp-token="${LP_CSP_EVENT_TOKEN}" title="Copiar nota" class="text-slate-400 hover:text-white text-[11px]"><i class="fa-regular fa-copy"></i></button>
+                            </div>
+                        </div>
+                        <textarea id="ov-widget-note-input" rows="4" data-lp-input="h362" data-lp-token="${LP_CSP_EVENT_TOKEN}" placeholder="Anote algo rápido aqui (sincronizado com a Agenda e nuvem)..." class="w-full flex-1 bg-slate-950/75 text-xs text-slate-200 p-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-sky-500 resize-none leading-relaxed">${escapeHtml(noteValCache)}</textarea>
+                    </article>
+                `);
+            }
+
+            grid.innerHTML = cards.join('');
+
+            if (activeNoteFocus) {
+                const ta = document.getElementById('ov-widget-note-input');
+                if (ta) {
+                    ta.focus();
+                    if (noteSelStart !== null && noteSelEnd !== null) {
+                        try { ta.setSelectionRange(noteSelStart, noteSelEnd); } catch {}
+                    }
+                }
+            }
+            startOverviewClockTicker();
+            if (enabled.includes('market') && (!ovMarketCache.data || (Date.now() - ovMarketCache.ts) > 5 * 60000)) {
+                loadOverviewMarketWidget(false);
+            }
         }
 
         function renderOverviewWidgetsState() {
@@ -4533,6 +4943,7 @@
                     : 'px-2.5 py-1 rounded-md text-[10.5px] font-medium text-slate-400 hover:text-slate-100';
             });
             renderOverviewBriefingCard();
+            renderOverviewWidgetGrid();
         }
 
         function collectOverviewBriefingContext() {
@@ -6338,6 +6749,9 @@ function doGet(e) {
             const flLbl = document.getElementById('floating-focus-label');
             if (flDisp) flDisp.textContent = clockTxt;
             if (flLbl) flLbl.textContent = timerIsBreak ? 'Pausa' : 'Foco';
+            const ovFocusBtn = document.getElementById('ov-widget-focus-btn');
+            if (ovFocusBtn && timerRunning) ovFocusBtn.textContent = `Pausar ${clockTxt}`;
+            else if (ovFocusBtn && !timerRunning && isTabVisible('overview')) renderOverviewWidgetGrid();
             syncFloatingFocusPill();
             document.title = timerRunning ? `${clockTxt} • ${timerIsBreak ? 'Pausa' : 'Foco'} — LIFEPACS` : 'LIFEPACS • Estação Pessoal';
         }
@@ -17171,6 +17585,7 @@ ${JSON.stringify(ctx)}`;
             if (typeof ovWeatherCache !== 'undefined') ovWeatherCache = { key: '', ts: 0, data: null };
             if (typeof ovNewsCache !== 'undefined') ovNewsCache = {};
             if (typeof ovCultureCache !== 'undefined') ovCultureCache = {};
+            if (typeof ovMarketCache !== 'undefined') ovMarketCache = { ts: 0, data: null };
             if (typeof invBenchCache !== 'undefined') invBenchCache = null;
             if (typeof invPortfolioBackfillCache !== 'undefined') invPortfolioBackfillCache = null;
             if (typeof selectedWorkKpiMonth !== 'undefined') selectedWorkKpiMonth = '';
@@ -18091,6 +18506,7 @@ ${JSON.stringify(ctx)}`;
                 { title: 'Central de Segurança & Backup Criptografado (.enc)', sub: 'Checklist AES-256-GCM, backup com senha e regras Firestore', badge: 'Segurança', icon: 'fa-shield-halved', color: 'text-emerald-400', action: () => openAccountModal() },
                 { title: 'Exportar Carteira de Investimentos (.csv)', sub: 'Planilha Excel PT-BR com ativos, PM, posição, DY% e renda mensal', badge: 'Investimentos', icon: 'fa-file-csv', color: 'text-cyan-400', action: () => exportInvestmentsCSV() },
                 { title: 'Ver Atalhos de Teclado (?)', sub: 'Ctrl+K, Ctrl+Shift+P, Alt+1..7, Pomodoro e Flashcards SRS', badge: 'Ajuda', icon: 'fa-keyboard', color: 'text-cyan-300', action: () => openShortcutsModal() },
+                { title: 'Personalizar Widgets do Início', sub: 'Ativar ou ocultar Relógio, Foco, Hidratação, Câmbio, Finanças e Post-it', badge: 'Widgets', icon: 'fa-sliders', color: 'text-cyan-400', action: () => { switchMainTab('overview'); toggleOverviewWidgetPicker(); } },
                 { title: 'Exportar Backup Sanitizado (.json)', sub: 'Baixar cópia local sem chaves de API ou tokens', badge: 'Backup', icon: 'fa-download', color: 'text-slate-300', action: () => exportBackupJSON() }
             ];
 
@@ -19563,7 +19979,12 @@ ${JSON.stringify(ctx)}`;
   "h354": function(event) { closeShortcutsModal() },
   "h355": function(event) { if(event.target===this) closeShortcutsModal() },
   "h356": function(event) { logQuickStudyMinutes(15) },
-  "h357": function(event) { switchMainTab('study') }
+  "h357": function(event) { switchMainTab('study') },
+  "h358": function(event) { toggleOverviewWidgetPicker() },
+  "h359": function(event) { toggleOverviewWidget(this.dataset.lpArg) },
+  "h360": function(event) { startQuickFocusFromWidget(this.dataset.lpArg) },
+  "h361": function(event) { loadOverviewMarketWidget(true) },
+  "h362": function(event) { syncScratchpadFromWidget(this.value) }
         });
         const LP_CSP_EVENT_TYPES = ["click","submit","change","input","keydown","mouseenter"];
         for (const eventType of LP_CSP_EVENT_TYPES) {
