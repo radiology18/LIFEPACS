@@ -1,8 +1,8 @@
 /* LIFEPACS account-level client-side encryption.
  * A random per-account DEK is wrapped by a user passphrase and a
  * high-entropy recovery code. The DEK is non-exportable in Web Crypto
- * after import; a short-lived byte copy is held only while unlocked so
- * the passphrase wrapper can be rotated after recovery.
+ * after import; a short-lived byte copy is held ONLY during recovery
+ * passphrase rotation and immediately zeroed once re-wrapped.
  */
 (() => {
     'use strict';
@@ -86,8 +86,8 @@
         ));
     }
 
-    async function installRawKey(rawKey, uid, profile) {
-        const keyCopy = rawKey.slice();
+    async function installRawKey(rawKey, uid, profile, retainRaw = false) {
+        const keyCopy = retainRaw ? rawKey.slice() : null;
         const imported = await crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
         lock();
         accountKey = imported;
@@ -114,7 +114,7 @@
                 recoveryWrap: await wrapRawKey(rawKey, recoveryKey, uid, 'recovery'),
                 createdAt: new Date().toISOString()
             };
-            await installRawKey(rawKey, uid, profile);
+            await installRawKey(rawKey, uid, profile, false);
             return { profile: structuredClone(profile), recoveryKey };
         } finally { rawKey.fill(0); }
     }
@@ -124,27 +124,36 @@
         if (!profile || profile.format !== FORMAT || Number(profile.version) !== 1) throw new Error('Formato de criptografia da conta não reconhecido.');
         lock();
         const rawKey = await unwrapRawKey(profile.passphraseWrap, passphrase, uid, 'passphrase');
-        try { await installRawKey(rawKey, uid, profile); }
+        try { await installRawKey(rawKey, uid, profile, false); }
         finally { rawKey.fill(0); }
         return true;
     }
 
-    async function unlockWithRecovery(recoveryKey, profile, uid) {
+    async function unlockWithRecovery(recoveryKey, profile, uid, allowPassphraseRotation = true) {
         assertCrypto();
         if (!profile || profile.format !== FORMAT || Number(profile.version) !== 1) throw new Error('Formato de criptografia da conta não reconhecido.');
         lock();
         const rawKey = await unwrapRawKey(profile.recoveryWrap, recoveryKey, uid, 'recovery');
-        try { await installRawKey(rawKey, uid, profile); }
+        try { await installRawKey(rawKey, uid, profile, Boolean(allowPassphraseRotation)); }
         finally { rawKey.fill(0); }
         return true;
     }
 
+    function clearRawKey() {
+        if (rawAccountKey) rawAccountKey.fill(0);
+        rawAccountKey = null;
+    }
+
     async function changePassphrase(passphrase) {
-        if (!accountKey || !rawAccountKey || !activeUid || !accountProfile) throw new Error('Desbloqueie a conta antes de trocar a frase-senha.');
+        if (!accountKey || !rawAccountKey || !activeUid || !accountProfile) throw new Error('Use o código de recuperação antes de trocar a frase-senha.');
         if (typeof passphrase !== 'string' || passphrase.length < 14) throw new Error('Use uma frase-senha de pelo menos 14 caracteres.');
-        accountProfile.passphraseWrap = await wrapRawKey(rawAccountKey, passphrase, activeUid, 'passphrase');
-        accountProfile.iterations = ITERATIONS;
-        return getProfile();
+        try {
+            accountProfile.passphraseWrap = await wrapRawKey(rawAccountKey, passphrase, activeUid, 'passphrase');
+            accountProfile.iterations = ITERATIONS;
+            return getProfile();
+        } finally {
+            clearRawKey();
+        }
     }
 
     async function encryptBytes(bytes, uid, purpose) {
@@ -232,7 +241,7 @@
 
     window.LPAccountCrypto = Object.freeze({
         format: FORMAT, localFormat: LOCAL_FORMAT, iterations: ITERATIONS,
-        create, unlock, unlockWithRecovery, changePassphrase,
+        create, unlock, unlockWithRecovery, changePassphrase, clearRawKey,
         encryptObject, decryptObject, encryptBytes, decryptBytes,
         persistLocal, readLocalEnvelope, decryptLocalEnvelope,
         getProfile, isUnlockedFor, lock

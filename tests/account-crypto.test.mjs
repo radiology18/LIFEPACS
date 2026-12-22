@@ -34,6 +34,7 @@ test('client account crypto setup, UID binding, recovery, rotation and local env
   assert.equal(created.profile.iterations, 600000);
   assert.equal(created.profile.cipher, 'AES-256-GCM');
   assert.equal(created.recoveryKey.length, 43);
+  await assert.rejects(api.changePassphrase(nextPassphrase), 'normal create() must not retain raw DEK bytes in RAM');
 
   const payload = { amount: 12345, note: 'PRIVATE_TEST_VALUE' };
   const envelope = await api.encryptObject(payload, uid, 'cloud-payload');
@@ -61,6 +62,7 @@ test('client account crypto setup, UID binding, recovery, rotation and local env
   assert.equal(localStorage.getItem(legacyKey), JSON.stringify(payload));
   await assert.rejects(api.unlock('incorrect passphrase', created.profile, uid));
   await api.unlock(passphrase, created.profile, uid);
+  await assert.rejects(api.changePassphrase(nextPassphrase), 'normal unlock() must not retain raw DEK bytes in RAM');
 
   await api.persistLocal(payload, uid);
   assert.equal(localStorage.getItem(legacyKey), JSON.stringify(payload), 'default persistence must not discard an unclassified legacy snapshot');
@@ -79,8 +81,12 @@ test('client account crypto setup, UID binding, recovery, rotation and local env
   assert.equal(api.readLocalEnvelope('different-user'), null);
 
   api.lock();
+  await api.unlockWithRecovery(created.recoveryKey, created.profile, uid, false);
+  await assert.rejects(api.changePassphrase(nextPassphrase), 'offline recovery must not retain raw DEK bytes in RAM');
+  api.lock();
   await api.unlockWithRecovery(created.recoveryKey, created.profile, uid);
   const rotated = await api.changePassphrase(nextPassphrase);
+  await assert.rejects(api.changePassphrase(nextPassphrase + '!'), 'raw DEK bytes must be zeroed immediately after changePassphrase()');
   api.lock();
   await assert.rejects(api.unlock(passphrase, rotated, uid));
   await api.unlock(nextPassphrase, rotated, uid);

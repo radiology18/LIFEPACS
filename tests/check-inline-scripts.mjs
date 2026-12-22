@@ -62,7 +62,7 @@ for (const id of declaredHandlerIds) {
 
 const unsafeDynamicArgs = [...html.matchAll(/data-lp-arg="\$\{([^}]+)\}"/g)]
   .map(match => match[1])
-  .filter(expression => !/^(?:escapeHtml|escapeJsStringAttr)\(/.test(expression));
+  .filter(expression => !/^escapeHtml\(/.test(expression));
 if (unsafeDynamicArgs.length) {
   throw new Error('Dynamic delegated-handler arguments must be HTML-escaped: ' + unsafeDynamicArgs.join(', '));
 }
