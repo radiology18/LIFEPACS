@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com 'sha256-61672fdra2dSXpi4Ceq4svn4oU4tWgYyolxa+IwlPO4=' 'sha256-IvTWlkycecI5/Hqzh6Ayan7MIbMtIkLWzbwYkRkHkNQ=' 'sha256-XXMTQPMCmTtUlac0SkqfngNCGCOJDbNTAe3/MCL+hTM='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com 'sha256-61672fdra2dSXpi4Ceq4svn4oU4tWgYyolxa+IwlPO4=' 'sha256-i+dGiWB5yat0U5qp3RXmTk4j2qss1FiczfVM49pYOz4=' 'sha256-XXMTQPMCmTtUlac0SkqfngNCGCOJDbNTAe3/MCL+hTM='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
     <title>LIFEPACS • Estação Pessoal</title>
     <meta name="description" content="LIFEPACS — Estação Pessoal: agenda, estudos, finanças, investimentos e saúde com sincronização em nuvem.">
     <meta name="theme-color" content="#09090b">
@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=48">
+    <link rel="manifest" href="./manifest.webmanifest?v=49">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -176,7 +176,7 @@
         /* Modo Privacidade Global (Ctrl+Shift+P): desfoca valores monetários; passe o mouse para espiar */
         body.privacy-mode :is(#work-kpi-total, #work-kpi-paid, #work-kpi-pending, #work-kpi-goal-val, #work-cf-net, #work-cf-aporte-val, #work-exp-total-badge,
             #work-bridge-suggested, #work-bridge-invested, #work-exp-total, #work-net-paid, #work-net-projected, #work-tax-provision-sub, #work-savings-badge,
-            #inv-kpi-total, #inv-kpi-cost, #inv-kpi-pnl, #inv-kpi-div-month, #inv-kpi-div-year, #inv-div-total-badge,
+            #inv-kpi-total, #inv-kpi-cost, #inv-kpi-pnl, #inv-kpi-div-month, #inv-kpi-div-year, #inv-div-total-badge, #inv-fire-current, #inv-fire-target-label, #inv-fire-eta,
             #work-table-body td:nth-child(5), #inv-table-body td:nth-child(4), #inv-table-body td:nth-child(5), #inv-table-body td:nth-child(8), #inv-table-body td:nth-child(9)) {
             filter: blur(7px);
             user-select: none;
@@ -184,7 +184,7 @@
         }
         body.privacy-mode :is(#work-kpi-total, #work-kpi-paid, #work-kpi-pending, #work-kpi-goal-val, #work-cf-net, #work-cf-aporte-val, #work-exp-total-badge,
             #work-bridge-suggested, #work-bridge-invested, #work-exp-total, #work-net-paid, #work-net-projected, #work-tax-provision-sub, #work-savings-badge,
-            #inv-kpi-total, #inv-kpi-cost, #inv-kpi-pnl, #inv-kpi-div-month, #inv-kpi-div-year, #inv-div-total-badge,
+            #inv-kpi-total, #inv-kpi-cost, #inv-kpi-pnl, #inv-kpi-div-month, #inv-kpi-div-year, #inv-div-total-badge, #inv-fire-current, #inv-fire-target-label, #inv-fire-eta,
             #work-table-body td:nth-child(5), #inv-table-body td:nth-child(4), #inv-table-body td:nth-child(5), #inv-table-body td:nth-child(8), #inv-table-body td:nth-child(9)):hover {
             filter: blur(0);
         }
@@ -1440,6 +1440,37 @@
                 </div>
             </div>
 
+            <!-- Meta de Renda Passiva (Independência Financeira / FIRE) -->
+            <section id="inv-fire-strip" class="glass-card rounded-2xl px-4 py-3.5 border-emerald-500/20 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-300 shrink-0">
+                        <i class="fa-solid fa-seedling text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-semibold text-white">Meta de Renda Passiva</span>
+                            <span id="inv-fire-pct" class="text-[10.5px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0,0%</span>
+                        </div>
+                        <p id="inv-fire-eta" class="text-[11px] text-slate-400 truncate mt-0.5">Defina sua meta mensal de proventos para acompanhar a evolução rumo à independência financeira</p>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 lg:w-[46%]">
+                    <div class="flex-1 space-y-1">
+                        <div class="flex items-center justify-between text-[10.5px] font-mono">
+                            <span id="inv-fire-current" class="text-emerald-300">R$ 0,00/mês</span>
+                            <span id="inv-fire-target-label" class="text-slate-400">Meta: R$ 5.000,00/mês</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                            <div id="inv-fire-bar" class="h-full bg-gradient-to-r from-violet-500 via-cyan-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-slate-950/80 px-2.5 py-1.5 rounded-xl border border-slate-800 shrink-0">
+                        <label for="inv-passive-goal-input" class="text-[10.5px] text-slate-400 whitespace-nowrap">Meta R$/mês:</label>
+                        <input id="inv-passive-goal-input" type="number" min="100" step="250" value="5000" data-lp-input="h349" class="w-20 bg-slate-900 text-xs font-mono text-emerald-300 font-bold px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+            </section>
+
             <!-- Balanceamento Inteligente & Simulador de Aporte -->
             <section class="glass-card rounded-2xl p-5 space-y-4 border-violet-500/20">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -1627,6 +1658,9 @@
                         </button>
                         <button type="button" data-lp-click="h146" title="Resumo Anual para Imposto de Renda (Bens e Direitos, PM, Aportes e Proventos)" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 font-semibold text-xs transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-file-invoice-dollar"></i> Resumo IRPF
+                        </button>
+                        <button type="button" data-lp-click="h350" title="Exportar carteira completa em CSV (Excel PT-BR)" class="px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-slate-300 border border-white/[0.08] font-medium text-xs transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-csv text-cyan-400"></i> CSV
                         </button>
                         <button id="btn-fetch-all-dy" type="button" data-lp-click="h147" title="Calcula automaticamente o Dividend Yield real pago nos últimos 12 meses (Yahoo Finance / Brapi) para ações, FIIs e ETFs" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 font-semibold text-xs transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-percent"></i> Puxar DY% (12m)
@@ -2725,6 +2759,64 @@
                 <button data-lp-click="h225" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">
                     Salvar Token
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra Flutuante de Descanso entre Séries (exibida apenas com timer ativo) -->
+    <div id="floating-rest-pill" class="hidden fixed bottom-5 right-5 z-40 glass-card rounded-2xl px-3.5 py-2.5 border-emerald-500/40 bg-slate-950/95 shadow-2xl flex items-center gap-3">
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-[11px] font-semibold text-emerald-300">Descanso</span>
+            <span id="floating-rest-display" class="font-mono text-base font-bold text-white tabular-nums">01:30</span>
+        </div>
+        <div class="flex items-center gap-1">
+            <button type="button" data-lp-click="h353" data-lp-idx="-15" title="Reduzir 15s" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[10.5px] font-mono">-15s</button>
+            <button type="button" data-lp-click="h353" data-lp-idx="15" title="Adicionar 15s" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[10.5px] font-mono">+15s</button>
+            <button type="button" data-lp-click="h173" title="Parar descanso" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 text-[10.5px] font-semibold">Parar</button>
+        </div>
+    </div>
+
+    <!-- Modal: Atalhos de Teclado (Shift + ?) -->
+    <div id="shortcuts-modal" data-lp-click="h355" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title">
+        <div class="glass-card w-full max-w-md rounded-2xl p-6 space-y-4 border-slate-700 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="shortcuts-modal-title" class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-keyboard text-cyan-400"></i> Atalhos de Teclado
+                </h3>
+                <button type="button" data-lp-click="h354" class="text-slate-400 hover:text-white p-1" aria-label="Fechar">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="space-y-2 text-xs">
+                <div class="flex items-center justify-between py-1.5 border-b border-slate-800/80">
+                    <span class="text-slate-300">Paleta de Comandos / Busca Global</span>
+                    <kbd class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-[11px] text-cyan-300">Ctrl + K</kbd>
+                </div>
+                <div class="flex items-center justify-between py-1.5 border-b border-slate-800/80">
+                    <span class="text-slate-300">Alternar Modo Privacidade (ocultar valores)</span>
+                    <kbd class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-[11px] text-cyan-300">Ctrl + Shift + P</kbd>
+                </div>
+                <div class="flex items-center justify-between py-1.5 border-b border-slate-800/80">
+                    <span class="text-slate-300">Trocar entre as 7 abas principais</span>
+                    <kbd class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-[11px] text-cyan-300">Alt + 1 .. 7</kbd>
+                </div>
+                <div class="flex items-center justify-between py-1.5 border-b border-slate-800/80">
+                    <span class="text-slate-300">Iniciar / Pausar Pomodoro (aba Estudo)</span>
+                    <kbd class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-[11px] text-cyan-300">Espaço</kbd>
+                </div>
+                <div class="flex items-center justify-between py-1.5 border-b border-slate-800/80">
+                    <span class="text-slate-300">Flashcards SRS: Errei / Virar / Acertei</span>
+                    <kbd class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-[11px] text-cyan-300">1 / 2 ou F / 3</kbd>
+                </div>
+                <div class="flex items-center justify-between py-1.5 border-b border-slate-800/80">
+                    <span class="text-slate-300">Abrir ou fechar esta tela de atalhos</span>
+                    <kbd class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-[11px] text-cyan-300">?</kbd>
+                </div>
+                <div class="flex items-center justify-between py-1.5">
+                    <span class="text-slate-300">Fechar modal ativo</span>
+                    <kbd class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-[11px] text-cyan-300">Esc</kbd>
+                </div>
             </div>
         </div>
     </div>
@@ -5775,10 +5867,16 @@ Manchetes locais desta semana: ${JSON.stringify(headlines)}`;
             // Remove eventos antigos vindos de .ics (preservando blocos manuais do usuário)
             appState.schedule = (appState.schedule || []).filter(s => s.source !== 'ics' && !String(s.id || '').startsWith('ics_'));
 
-            // Na virada do dia, desmarca checkboxes dos blocos manuais/rotina e zera chaves riscadas para o novo dia
+            // Na virada do dia, desmarca checkboxes dos blocos manuais/rotina, sincroniza hábitos diários preservando histórico e zera chaves riscadas
             if (isNewDay) {
                 appState.schedule.forEach(s => { s.done = false; });
                 appState.scheduleDoneKeys = { date: today, keys: [] };
+                (appState.habits || []).forEach(h => {
+                    if (!h || typeof h !== 'object') return;
+                    if (!h.history || typeof h.history !== 'object') h.history = {};
+                    if (h.done && appState.scheduleDate) h.history[appState.scheduleDate] = true;
+                    h.done = Boolean(h.history[today]);
+                });
             } else {
                 appState.scheduleDoneKeys = { date: today, keys: Array.from(preservedDoneKeys) };
             }
@@ -6249,7 +6347,33 @@ function doGet(e) {
             }
         }
 
-        // --- Hábitos / Checklist Editável & Contador ---
+        // --- Hábitos / Checklist Editável, Histórico 7d, Streak & Contador ---
+        function getLast7DaysISOs() {
+            const days = [];
+            const base = new Date();
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
+                days.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+            }
+            return days;
+        }
+
+        function getHabitStreak(h) {
+            const hist = (h && h.history && typeof h.history === 'object') ? h.history : {};
+            const today = getTodayISO();
+            const base = new Date();
+            let streak = 0;
+            const startOffset = (h?.done || hist[today]) ? 0 : 1;
+            for (let i = startOffset; i < 365; i++) {
+                const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
+                const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const marked = (i === 0 && h?.done) || Boolean(hist[iso]);
+                if (marked) streak++;
+                else break;
+            }
+            return streak;
+        }
+
         function renderHabits() {
             const list = document.getElementById('habits-list');
             const doneCount = appState.habits.filter(h => h.done).length;
@@ -6259,18 +6383,35 @@ function doGet(e) {
             if (appState.habits.length === 0) {
                 list.innerHTML = `<div class="text-center py-4 text-xs text-slate-500">Nenhum item no checklist. Adicione acima ou gere com o Agente IA.</div>`;
             } else {
-                list.innerHTML = appState.habits.map(h => `
-                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${h.done ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-slate-950/60 border-slate-800 text-slate-200'} transition-colors">
-                        <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
-                            <input type="checkbox" ${h.done ? 'checked' : ''} data-lp-change="h277" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(h.id)}" class="accent-emerald-500 w-4 h-4 cursor-pointer shrink-0">
-                            <span class="text-xs font-medium ${h.done ? 'line-through opacity-75' : ''} break-words">${escapeHtml(h.label)}</span>
-                            ${h.source === 'ai' ? `<span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/35 shrink-0">IA</span>` : ''}
+                const last7 = getLast7DaysISOs();
+                const today = last7[last7.length - 1];
+                list.innerHTML = appState.habits.map(h => {
+                    const hist = (h.history && typeof h.history === 'object') ? h.history : {};
+                    const streak = getHabitStreak(h);
+                    const dotsHtml = last7.map(iso => {
+                        const hit = (iso === today && h.done) || Boolean(hist[iso]);
+                        const dayLbl = `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+                        return `<span title="${dayLbl}${hit ? ' ✓' : ''}" class="w-1.5 h-1.5 rounded-full ${hit ? 'bg-emerald-400' : (iso === today ? 'bg-slate-600' : 'bg-slate-800')}"></span>`;
+                    }).join('');
+                    return `
+                    <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl border ${h.done ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-slate-950/60 border-slate-800 text-slate-200'} transition-colors">
+                        <label class="flex items-start gap-2.5 min-w-0 flex-1 cursor-pointer">
+                            <input type="checkbox" ${h.done ? 'checked' : ''} data-lp-change="h277" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(h.id)}" class="accent-emerald-500 w-4 h-4 cursor-pointer shrink-0 mt-0.5">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-xs font-medium ${h.done ? 'line-through opacity-75' : ''} break-words">${escapeHtml(h.label)}</span>
+                                    ${h.source === 'ai' ? `<span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/35 shrink-0">IA</span>` : ''}
+                                    ${streak >= 1 ? `<span title="Sequência atual: ${streak} dia(s)" class="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">🔥 ${streak}d</span>` : ''}
+                                </div>
+                                <div class="flex items-center gap-1 mt-1.5" aria-label="Últimos 7 dias">${dotsHtml}</div>
+                            </div>
                         </label>
                         <button data-lp-click="h278" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(h.id)}" title="Remover item" class="text-slate-600 hover:text-rose-400 text-[11px] p-1 shrink-0">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             }
             document.getElementById('quick-counter-val').textContent = appState.quickCounter;
             updateDailyProgress();
@@ -6281,7 +6422,7 @@ function doGet(e) {
             const input = document.getElementById('habit-new-input');
             const label = input.value.trim();
             if (!label) return;
-            appState.habits.push({ id: 'h_' + Date.now(), label, done: false });
+            appState.habits.push({ id: 'h_' + Date.now(), label, done: false, history: {} });
             input.value = '';
             renderHabits();
             scheduleSaveState();
@@ -6297,6 +6438,10 @@ function doGet(e) {
             const h = appState.habits.find(item => item.id === id);
             if (h) {
                 h.done = !h.done;
+                if (!h.history || typeof h.history !== 'object') h.history = {};
+                const today = getTodayISO();
+                if (h.done) h.history[today] = true;
+                else delete h.history[today];
                 renderHabits();
                 scheduleSaveState();
             }
@@ -10041,7 +10186,121 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             if (!Array.isArray(appState.invHistory)) appState.invHistory = [];
             if (!Array.isArray(appState.invDailyHistory)) appState.invDailyHistory = [];
             if (!appState.invStrategy) appState.invStrategy = 'equilibrado';
+            const goalNum = Number(appState.invPassiveGoal);
+            if (!isFinite(goalNum) || goalNum <= 0) appState.invPassiveGoal = 5000;
             migrateLegacyInvestmentClasses();
+        }
+
+        function updateInvPassiveGoal(rawVal) {
+            const v = parseFloat(rawVal);
+            if (!isFinite(v) || v <= 0) return;
+            appState.invPassiveGoal = Math.min(10000000, Math.round(v));
+            renderPassiveIncomeGoal();
+            scheduleSaveState();
+        }
+
+        function renderPassiveIncomeGoal(totalLiveOverride = null, annualDivOverride = null) {
+            ensureInvExtras();
+            const goalMonthly = Math.max(100, Number(appState.invPassiveGoal || 5000));
+            const inputEl = document.getElementById('inv-passive-goal-input');
+            if (inputEl && document.activeElement !== inputEl) inputEl.value = goalMonthly;
+
+            let totalLive = totalLiveOverride;
+            let annualDiv = annualDivOverride;
+            if (totalLive === null || annualDiv === null) {
+                totalLive = 0;
+                annualDiv = 0;
+                (appState.investments || []).forEach(a => {
+                    const pos = getAssetPositionBRL(a);
+                    totalLive += pos;
+                    annualDiv += pos * ((Number(a.dy) || 0) / 100);
+                });
+            }
+
+            const monthlyDiv = annualDiv / 12;
+            const pctRaw = goalMonthly > 0 ? (monthlyDiv / goalMonthly) * 100 : 0;
+            const pctBar = Math.min(100, Math.max(0, pctRaw));
+
+            const pctEl = document.getElementById('inv-fire-pct');
+            const curEl = document.getElementById('inv-fire-current');
+            const tgtEl = document.getElementById('inv-fire-target-label');
+            const barEl = document.getElementById('inv-fire-bar');
+            const etaEl = document.getElementById('inv-fire-eta');
+
+            if (pctEl) pctEl.textContent = `${pctRaw.toFixed(1)}%`;
+            if (curEl) curEl.textContent = `${formatBRL(monthlyDiv)}/mês`;
+            if (tgtEl) tgtEl.textContent = `Meta: ${formatBRL(goalMonthly)}/mês`;
+            if (barEl) barEl.style.width = `${pctBar.toFixed(1)}%`;
+
+            if (etaEl) {
+                if (monthlyDiv >= goalMonthly) {
+                    etaEl.textContent = `Meta atingida! Sua carteira já gera ${formatBRL(monthlyDiv)}/mês em proventos estimados.`;
+                } else {
+                    const effDyPct = totalLive > 0 && annualDiv > 0 ? (annualDiv / totalLive) * 100 : 8.5;
+                    const safeDy = Math.max(4, Math.min(16, effDyPct));
+                    const targetPatrimony = (goalMonthly * 12) / (safeDy / 100);
+                    const aporteVal = Math.max(0, parseFloat(document.getElementById('inv-aporte-input')?.value || 2000) || 0);
+                    const monthlyRate = Math.pow(1 + (Math.max(safeDy, 8.5) / 100), 1 / 12) - 1;
+
+                    let simPat = totalLive;
+                    let months = 0;
+                    const maxMonths = 600;
+                    while (simPat < targetPatrimony && months < maxMonths) {
+                        simPat = simPat * (1 + monthlyRate) + aporteVal;
+                        months++;
+                    }
+                    if (months >= maxMonths || (aporteVal <= 0 && totalLive <= 0)) {
+                        etaEl.textContent = `Patrimônio-alvo estimado: ${formatBRL(targetPatrimony)} (DY ${safeDy.toFixed(1)}% a.a.). Informe um aporte mensal para estimar o prazo.`;
+                    } else {
+                        const yrs = Math.floor(months / 12);
+                        const remM = months % 12;
+                        const timeTxt = yrs > 0 ? (remM > 0 ? `${yrs}a ${remM}m` : `${yrs} ano(s)`) : `${remM} mês(es)`;
+                        etaEl.textContent = `Alvo ~${formatBRL(targetPatrimony)} (DY ${safeDy.toFixed(1)}%) • Com aporte ${formatBRL(aporteVal)}/mês: ~${timeTxt}`;
+                    }
+                }
+            }
+        }
+
+        function exportInvestmentsCSV() {
+            const list = appState.investments || [];
+            if (list.length === 0) {
+                showToast('Cadastre ao menos um ativo para exportar a carteira.', 'warning');
+                return;
+            }
+            const fx = getUsdBrlRate();
+            const header = ['Ativo', 'Natureza', 'Moeda', 'Quantidade', 'PM', 'Preco Atual', 'DY %', 'Posicao BRL', 'Custo BRL', 'Lucro/Prej BRL', 'Renda Mensal Est. BRL'];
+            const rows = list.map(a => {
+                const cur = getAssetCurrency(a);
+                const pos = getAssetPositionBRL(a);
+                const cost = getAssetCostBRL(a);
+                const pnl = pos - cost;
+                const monthly = (pos * ((Number(a.dy) || 0) / 100)) / 12;
+                return [
+                    a.ticker || '',
+                    a.cls || '',
+                    cur,
+                    Number(a.qty || 0).toString().replace('.', ','),
+                    Number(a.avg || 0).toFixed(2).replace('.', ','),
+                    Number(a.live || a.avg || 0).toFixed(2).replace('.', ','),
+                    Number(a.dy || 0).toFixed(2).replace('.', ','),
+                    pos.toFixed(2).replace('.', ','),
+                    cost.toFixed(2).replace('.', ','),
+                    pnl.toFixed(2).replace('.', ','),
+                    monthly.toFixed(2).replace('.', ',')
+                ].map(csvSafeCell).join(';');
+            });
+            const metaLine = ['# Cambio USD/BRL referencia: ' + fx.toFixed(4)].map(csvSafeCell).join(';');
+            const csv = '\uFEFF' + [header.map(csvSafeCell).join(';'), ...rows, metaLine].join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `LIFEPACS_Carteira_${getTodayISO()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(`Carteira (${list.length} ativos) exportada em CSV!`, 'success');
         }
 
         function syncAutoCurrentMonthDividends() {
@@ -10604,6 +10863,7 @@ Regras obrigatórias: use EXATAMENTE essas 7 chaves em targets, números inteiro
             if (dyEl) dyEl.textContent = `DY médio atual: ${dyAvg.toFixed(2)}%`;
 
             renderInvFxWidget();
+            renderPassiveIncomeGoal(totalLive, annualDiv);
             renderInvAiBadge();
             try { renderRebalancePanel(); } catch (e) { console.warn('Erro rebalanceamento:', e); }
             renderInvestmentsTable();
@@ -10615,6 +10875,7 @@ Regras obrigatórias: use EXATAMENTE essas 7 chaves em targets, números inteiro
 
         function renderRebalancePanel() {
             ensureInvExtras();
+            if (typeof renderPassiveIncomeGoal === 'function') renderPassiveIncomeGoal();
             const classes = INV_CLASS_KEYS;
             const byClass = {};
             const dyByClass = {};
@@ -11702,11 +11963,49 @@ ${JSON.stringify(payload)}`;
             renderInvestmentReturnBenchmarkChart();
         }
 
+        const yahooFailCache = new Map();
+
+        async function fetchBrapiDailyCloseMap(ticker, range = '3mo') {
+            const clean = String(ticker || '').trim().toUpperCase();
+            if (!clean) return null;
+            const ctl = new AbortController();
+            const timer = setTimeout(() => ctl.abort(), 7000);
+            try {
+                const tokenParam = appState.brapiToken ? `&token=${encodeURIComponent(appState.brapiToken)}` : '';
+                const url = `https://brapi.dev/api/quote/${encodeURIComponent(clean)}?range=${encodeURIComponent(range)}&interval=1d${tokenParam}`;
+                const r = await fetch(url, { signal: ctl.signal });
+                if (!r.ok) return null;
+                const data = await r.json();
+                const hist = data?.results?.[0]?.historicalDataPrice;
+                if (!Array.isArray(hist) || hist.length < 5) return null;
+                const map = {};
+                for (let i = 0; i < hist.length; i++) {
+                    const row = hist[i];
+                    const c = Number(row?.close ?? row?.adjustedClose);
+                    const ts = Number(row?.date);
+                    if (!isFinite(c) || c <= 0 || !isFinite(ts) || ts <= 0) continue;
+                    const dt = new Date(ts * 1000);
+                    const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+                    map[iso] = Number(c.toFixed(4));
+                }
+                return Object.keys(map).length >= 5 ? map : null;
+            } catch {
+                return null;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
         async function fetchYahooDailyCloseMap(symbol, range = '1y') {
+            const cacheKey = `${symbol}|${range}`;
+            const failedAt = yahooFailCache.get(cacheKey);
+            if (failedAt && (Date.now() - failedAt) < 10 * 60000) return null;
+            const ctl = new AbortController();
+            const timer = setTimeout(() => ctl.abort(), 6500);
             try {
                 const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=${range}`;
-                const r = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(yUrl)}`);
-                if (!r.ok) return null;
+                const r = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(yUrl)}`, { signal: ctl.signal });
+                if (!r.ok) { yahooFailCache.set(cacheKey, Date.now()); return null; }
                 const wrap = await r.json();
                 const parsed = JSON.parse(wrap.contents);
                 const res0 = parsed?.chart?.result?.[0];
@@ -11720,9 +12019,14 @@ ${JSON.stringify(payload)}`;
                     const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
                     map[iso] = Number(c.toFixed(4));
                 }
-                return Object.keys(map).length >= 5 ? map : null;
-            } catch {
+                if (Object.keys(map).length >= 5) return map;
+                yahooFailCache.set(cacheKey, Date.now());
                 return null;
+            } catch {
+                yahooFailCache.set(cacheKey, Date.now());
+                return null;
+            } finally {
+                clearTimeout(timer);
             }
         }
 
@@ -11809,13 +12113,13 @@ ${JSON.stringify(payload)}`;
             }
 
             try {
-                // Busca benchmarks em paralelo (BCB CDI, BCB IPCA, Ibovespa, S&P 500, IFIX)
+                // Busca benchmarks em paralelo (BCB CDI, BCB IPCA, Ibovespa, S&P 500, IFIX via Brapi direto sem proxy 500)
                 const [cdiRaw, ipcaRaw, ibovMap, sp500Map, ifixRaw] = await Promise.all([
                     fetchBcbSgsSeries(12, 390),
                     fetchBcbSgsSeries(433, 420),
-                    fetchYahooDailyCloseMap('^BVSP', '1y'),
-                    fetchYahooDailyCloseMap('^GSPC', '1y'),
-                    fetchYahooDailyCloseMap('IFIX.SA', '1y').then(r => r || fetchYahooDailyCloseMap('XFIX11.SA', '1y'))
+                    fetchBrapiDailyCloseMap('BOVA11', '3mo').then(r => r || fetchYahooDailyCloseMap('^BVSP', '1y')),
+                    fetchBrapiDailyCloseMap('IVVB11', '3mo').then(r => r || fetchYahooDailyCloseMap('^GSPC', '1y')),
+                    fetchBrapiDailyCloseMap('XFIX11', '3mo').then(r => r || fetchYahooDailyCloseMap('XFIX11.SA', '1y'))
                 ]);
 
                 const ipcaMonthly = {};
@@ -11848,8 +12152,9 @@ ${JSON.stringify(payload)}`;
                         hasUsd ? fetchYahooDailyCloseMap('USDBRL=X', '1y') : Promise.resolve(null),
                         ...marketAssets.map(a => {
                             const clean = String(a.ticker || '').trim().toUpperCase();
-                            const sym = /^[A-Z]{4}\d{1,2}$/.test(clean) ? `${clean}.SA` : clean;
-                            return fetchYahooDailyCloseMap(sym, '1y');
+                            const isB3 = /^[A-Z]{4}\d{1,2}$/.test(clean);
+                            if (isB3) return fetchBrapiDailyCloseMap(clean, '3mo').then(r => r || fetchYahooDailyCloseMap(`${clean}.SA`, '1y'));
+                            return fetchYahooDailyCloseMap(clean, '1y');
                         })
                     ]);
 
@@ -11948,6 +12253,7 @@ ${JSON.stringify(payload)}`;
                 if (bench.cdiReal) liveSources.push('CDI BCB');
                 if (Object.keys(bench.ibov || {}).length) liveSources.push('Ibov');
                 if (Object.keys(bench.sp500 || {}).length) liveSources.push('S&P 500');
+                if (Object.keys(bench.ifix || {}).length) liveSources.push('IFIX');
                 badge.textContent = liveSources.length ? `Ao vivo: ${liveSources.join(' · ')}` : 'Referência CDI / Local';
             }
 
@@ -14818,23 +15124,42 @@ ${JSON.stringify(ctx)}`;
                 `).join('');
             }
 
-            document.getElementById('gym-week-summary').textContent = `Treinos concluídos: ${appState.gym.weeklyCompleted || 0} • ${keys.length} ficha(s) personalizada(s)`;
+            const exercises = appState.gym.splits[split] || [];
+            const sessionVol = computeWorkoutSessionVolumeKg(exercises);
+            const volSuffix = sessionVol > 0 ? ` • Volume: ${sessionVol.toLocaleString('pt-BR')} kg` : '';
+            document.getElementById('gym-week-summary').textContent = `Treinos concluídos: ${appState.gym.weeklyCompleted || 0} • ${keys.length} ficha(s)${volSuffix}`;
 
             const list = document.getElementById('gym-exercises-list');
-            const exercises = appState.gym.splits[split] || [];
             if (exercises.length === 0) {
                 list.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Esta ficha está vazia. Adicione exercícios abaixo ou clique em "Sugerir Treino" no Agente IA acima.</div>`;
             } else {
-                list.innerHTML = exercises.map(ex => `
-                    <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${ex.done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-slate-950/70 border-slate-800'}">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <input type="checkbox" ${ex.done ? 'checked' : ''} data-lp-change="h326" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(ex.id)}" class="accent-emerald-500 w-4 h-4 cursor-pointer shrink-0">
-                            <div class="min-w-0">
-                                <p class="text-xs font-semibold ${ex.done ? 'line-through text-emerald-300/70' : 'text-white'} truncate">${escapeHtml(ex.name)}</p>
-                                <span class="text-[10px] font-mono text-slate-400">${escapeHtml(ex.sets)}</span>
+                list.innerHTML = exercises.map(ex => {
+                    const targetSets = parseSetsCount(ex.sets);
+                    const doneSets = ex.done ? targetSets : Math.min(targetSets, Math.max(0, Number(ex.completedSets || 0)));
+                    const setPills = Array.from({ length: targetSets }, (_, i) => {
+                        const sNum = i + 1;
+                        const active = sNum <= doneSets;
+                        return `<button type="button" data-lp-click="h351" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(ex.id)}" data-lp-idx="${sNum}" title="Marcar série ${sNum}/${targetSets}" class="w-5 h-5 rounded-md text-[10px] font-mono font-bold transition-colors ${active ? 'bg-emerald-500 text-slate-950 border border-emerald-400' : 'bg-slate-900 text-slate-400 border border-slate-700 hover:border-emerald-500/60 hover:text-white'}">${sNum}</button>`;
+                    }).join('');
+                    return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border ${ex.done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-slate-950/70 border-slate-800'}">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <input type="checkbox" ${ex.done ? 'checked' : ''} data-lp-change="h326" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(ex.id)}" class="accent-emerald-500 w-4 h-4 cursor-pointer shrink-0 mt-0.5">
+                            <div class="min-w-0 space-y-1.5">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <p class="text-xs font-semibold ${ex.done ? 'line-through text-emerald-300/70' : 'text-white'} truncate">${escapeHtml(ex.name)}</p>
+                                    <span class="text-[10px] font-mono text-slate-400">${escapeHtml(ex.sets)}</span>
+                                </div>
+                                <div class="flex items-center gap-1 flex-wrap">
+                                    <span class="text-[9.5px] uppercase tracking-wider text-slate-500 mr-0.5">Séries:</span>
+                                    ${setPills}
+                                    <button type="button" data-lp-click="h352" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-idx="90" title="Iniciar descanso de 90s" class="ml-1 px-1.5 h-5 rounded-md bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 text-[10px] font-mono flex items-center gap-1">
+                                        <i class="fa-solid fa-stopwatch text-[9px]"></i>90s
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
                             <input type="text" value="${escapeHtml(ex.weight)}" placeholder="kg" data-lp-change="h327" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(ex.id)}" class="w-16 text-center bg-slate-900 text-xs font-mono text-white px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-emerald-500">
                             <button type="button" data-lp-click="h328" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(ex.name)}" title="Ver progressão de carga deste exercício" class="text-slate-500 hover:text-emerald-400 p-1 text-xs">
                                 <i class="fa-solid fa-chart-line"></i>
@@ -14844,7 +15169,8 @@ ${JSON.stringify(ctx)}`;
                             </button>
                         </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             }
 
             // Hidratação (com meta dinâmica baseada no peso)
@@ -14871,11 +15197,43 @@ ${JSON.stringify(ctx)}`;
             renderOverview();
         }
 
+        function parseSetsCount(setsStr) {
+            const m = String(setsStr || '').match(/(\d+)\s*[x×]/i);
+            if (!m) return 3;
+            return Math.max(1, Math.min(8, Number(m[1]) || 3));
+        }
+
+        function computeWorkoutSessionVolumeKg(exercises) {
+            let total = 0;
+            (exercises || []).forEach(ex => {
+                const kg = parseWeightKg(ex.weight);
+                if (kg <= 0) return;
+                const sets = parseSetsCount(ex.sets);
+                const reps = parseRepsFromSets(ex.sets);
+                total += Math.round(kg * sets * reps);
+            });
+            return total;
+        }
+
+        function toggleGymExerciseSet(id, setNum) {
+            const list = appState.gym.splits[appState.gym.currentSplit] || [];
+            const ex = list.find(e => e.id === id);
+            if (!ex) return;
+            const targetSets = parseSetsCount(ex.sets);
+            const current = ex.done ? targetSets : Math.max(0, Number(ex.completedSets || 0));
+            const next = (current === setNum) ? Math.max(0, setNum - 1) : Math.min(targetSets, setNum);
+            ex.completedSets = next;
+            ex.done = next >= targetSets;
+            renderGymAll();
+            scheduleSaveState();
+        }
+
         function toggleGymExercise(id) {
             const list = appState.gym.splits[appState.gym.currentSplit] || [];
             const ex = list.find(e => e.id === id);
             if (ex) {
                 ex.done = !ex.done;
+                ex.completedSets = ex.done ? parseSetsCount(ex.sets) : 0;
                 renderGymAll();
                 scheduleSaveState();
             }
@@ -14932,13 +15290,18 @@ ${JSON.stringify(ctx)}`;
                     loggedCount++;
                 }
                 e.done = false;
+                e.completedSets = 0;
             });
             appState.gym.weeklyCompleted = (appState.gym.weeklyCompleted || 0) + 1;
             const idx = keys.indexOf(current);
             appState.gym.currentSplit = keys[(idx + 1) % keys.length];
 
             const trainHabit = appState.habits.find(h => h.id === 'h1');
-            if (trainHabit) trainHabit.done = true;
+            if (trainHabit) {
+                trainHabit.done = true;
+                if (!trainHabit.history || typeof trainHabit.history !== 'object') trainHabit.history = {};
+                trainHabit.history[today] = true;
+            }
 
             renderGymAll();
             renderHabits();
@@ -15500,10 +15863,12 @@ ${JSON.stringify(ctx)}`;
             scheduleSaveState();
         }
 
-        // Timer de Descanso
+        // Timer de Descanso (com barra flutuante no rodapé para uso na academia)
+        let restTimerActive = false;
         function startRestTimer(sec) {
             clearInterval(restInterval);
-            restSeconds = sec;
+            restSeconds = Math.max(5, Number(sec) || 90);
+            restTimerActive = true;
             updateRestDisplay();
             restInterval = setInterval(() => {
                 if (restSeconds > 0) {
@@ -15511,14 +15876,26 @@ ${JSON.stringify(ctx)}`;
                     updateRestDisplay();
                 } else {
                     clearInterval(restInterval);
+                    restTimerActive = false;
+                    updateRestDisplay();
                     playAlertBeep();
                     showToast('Descanso finalizado! Próxima série.', 'info');
                 }
             }, 1000);
         }
 
+        function adjustRestTimer(deltaSec) {
+            if (!restTimerActive) {
+                startRestTimer(Math.max(15, 90 + Number(deltaSec || 0)));
+                return;
+            }
+            restSeconds = Math.max(5, Math.min(600, restSeconds + Number(deltaSec || 0)));
+            updateRestDisplay();
+        }
+
         function stopRestTimer() {
             clearInterval(restInterval);
+            restTimerActive = false;
             restSeconds = 90;
             updateRestDisplay();
         }
@@ -15526,7 +15903,13 @@ ${JSON.stringify(ctx)}`;
         function updateRestDisplay() {
             const m = String(Math.floor(restSeconds / 60)).padStart(2, '0');
             const s = String(restSeconds % 60).padStart(2, '0');
-            document.getElementById('rest-timer-display').textContent = `${m}:${s}`;
+            const txt = `${m}:${s}`;
+            const mainDisp = document.getElementById('rest-timer-display');
+            if (mainDisp) mainDisp.textContent = txt;
+            const floatPill = document.getElementById('floating-rest-pill');
+            const floatDisp = document.getElementById('floating-rest-display');
+            if (floatDisp) floatDisp.textContent = txt;
+            if (floatPill) floatPill.classList.toggle('hidden', !restTimerActive);
         }
 
         // Respiração Guiada
@@ -17637,6 +18020,8 @@ ${JSON.stringify(ctx)}`;
                 { title: 'Configurar Perfil & Chave Gemini IA', sub: 'Testar chave, escolher modelo Gemini 3.8 / 3.1 / 3 / 2.5', badge: 'IA', icon: 'fa-sliders', color: 'text-violet-400', action: () => openAiAgentModal() },
                 { title: 'Configurar Lembretes & Notificações', sub: 'Avisos da agenda (15 min), hidratação e vencimentos do Cofre', badge: 'Alertas', icon: 'fa-bell', color: 'text-amber-300', action: () => openNotificationsModal() },
                 { title: 'Central de Segurança & Backup Criptografado (.enc)', sub: 'Checklist AES-256-GCM, backup com senha e regras Firestore', badge: 'Segurança', icon: 'fa-shield-halved', color: 'text-emerald-400', action: () => openAccountModal() },
+                { title: 'Exportar Carteira de Investimentos (.csv)', sub: 'Planilha Excel PT-BR com ativos, PM, posição, DY% e renda mensal', badge: 'Investimentos', icon: 'fa-file-csv', color: 'text-cyan-400', action: () => exportInvestmentsCSV() },
+                { title: 'Ver Atalhos de Teclado (?)', sub: 'Ctrl+K, Ctrl+Shift+P, Alt+1..7, Pomodoro e Flashcards SRS', badge: 'Ajuda', icon: 'fa-keyboard', color: 'text-cyan-300', action: () => openShortcutsModal() },
                 { title: 'Exportar Backup Sanitizado (.json)', sub: 'Baixar cópia local sem chaves de API ou tokens', badge: 'Backup', icon: 'fa-download', color: 'text-slate-300', action: () => exportBackupJSON() }
             ];
 
@@ -17862,6 +18247,13 @@ ${JSON.stringify(ctx)}`;
             return results;
         }
 
+        function openShortcutsModal() {
+            document.getElementById('shortcuts-modal')?.classList.remove('hidden');
+        }
+        function closeShortcutsModal() {
+            document.getElementById('shortcuts-modal')?.classList.add('hidden');
+        }
+
         function openCommandPalette() {
             const modal = document.getElementById('command-palette-modal');
             const inp = document.getElementById('cmd-palette-input');
@@ -18062,6 +18454,22 @@ ${JSON.stringify(ctx)}`;
                     const encModal = document.getElementById('enc-backup-modal');
                     if (encModal && !encModal.classList.contains('hidden')) {
                         closeEncryptedBackupModal();
+                        return;
+                    }
+                    const scModal = document.getElementById('shortcuts-modal');
+                    if (scModal && !scModal.classList.contains('hidden')) {
+                        closeShortcutsModal();
+                        return;
+                    }
+                }
+                if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                    const ae = document.activeElement;
+                    const typing = ae && (['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName) || ae.isContentEditable);
+                    if (!typing) {
+                        e.preventDefault();
+                        const scModal = document.getElementById('shortcuts-modal');
+                        if (scModal && !scModal.classList.contains('hidden')) closeShortcutsModal();
+                        else openShortcutsModal();
                         return;
                     }
                 }
@@ -19077,7 +19485,14 @@ ${JSON.stringify(ctx)}`;
   "h345": function(event) { copyVaultSnippet(this.dataset.lpArg) },
   "h346": function(event) { closeAccountModal(); switchMainTab('vault'); openVaultPinModal(); },
   "h347": function(event) { cmdPaletteActiveIdx=Number(this.dataset.cmdIdx); highlightCommandPaletteRow() },
-  "h348": function(event) { executeCommandPaletteItem(Number(this.dataset.cmdIdx)) }
+  "h348": function(event) { executeCommandPaletteItem(Number(this.dataset.cmdIdx)) },
+  "h349": function(event) { updateInvPassiveGoal(this.value) },
+  "h350": function(event) { exportInvestmentsCSV() },
+  "h351": function(event) { toggleGymExerciseSet(this.dataset.lpArg, Number(this.dataset.lpIdx)) },
+  "h352": function(event) { startRestTimer(Number(this.dataset.lpIdx || 90)) },
+  "h353": function(event) { adjustRestTimer(Number(this.dataset.lpIdx || 0)) },
+  "h354": function(event) { closeShortcutsModal() },
+  "h355": function(event) { if(event.target===this) closeShortcutsModal() }
         });
         const LP_CSP_EVENT_TYPES = ["click","submit","change","input","keydown","mouseenter"];
         for (const eventType of LP_CSP_EVENT_TYPES) {
