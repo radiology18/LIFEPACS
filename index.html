@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com 'sha256-61672fdra2dSXpi4Ceq4svn4oU4tWgYyolxa+IwlPO4=' 'sha256-5zYHHjJBhGLylWUfempKfPUxI6cvqBOEyPfwlw2HFwA=' 'sha256-XXMTQPMCmTtUlac0SkqfngNCGCOJDbNTAe3/MCL+hTM='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com 'sha256-61672fdra2dSXpi4Ceq4svn4oU4tWgYyolxa+IwlPO4=' 'sha256-joQLPooNfWtDrC5wukpwlaIOw8Ant3sbDnhgeE+5bn0=' 'sha256-XXMTQPMCmTtUlac0SkqfngNCGCOJDbNTAe3/MCL+hTM='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
     <title>LIFEPACS • Estação Pessoal</title>
     <meta name="description" content="LIFEPACS — Estação Pessoal: agenda, estudos, finanças, investimentos e saúde com sincronização em nuvem.">
     <meta name="theme-color" content="#09090b">
@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=51">
+    <link rel="manifest" href="./manifest.webmanifest?v=52">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -196,6 +196,22 @@
             color: #f4f4f5;
             border-color: rgba(255, 255, 255, 0.16);
         }
+        /* Modo Mini-Widget Standalone (?widget=hub) para celular, janela pop-up ou desktop */
+        body.widget-standalone-mode header,
+        body.widget-standalone-mode #ov-greeting-row,
+        body.widget-standalone-mode #ov-briefing-card,
+        body.widget-standalone-mode #ov-weather-news-row,
+        body.widget-standalone-mode #ov-culture-section {
+            display: none !important;
+        }
+        body.widget-standalone-mode main {
+            padding-top: 0.75rem !important;
+            padding-bottom: 1.5rem !important;
+            max-width: 1080px !important;
+        }
+        body.widget-standalone-mode #widget-standalone-bar {
+            display: flex !important;
+        }
     </style>
     <script type="module" src="./account-crypto.js?v=2"></script>
 </head>
@@ -334,8 +350,30 @@
         <!-- ABA 0: INÍCIO (BRIEFING, CLIMA, NOTÍCIAS & CULTURA LOCAL)    -->
         <!-- ============================================================ -->
         <div id="view-overview" class="space-y-6">
+            <!-- Barra Compacta do Modo Mini-Widget (?widget=hub) -->
+            <div id="widget-standalone-bar" class="hidden glass-card rounded-2xl px-3.5 py-2.5 border-white/[0.08] items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <img src="./icons/icon.svg?v=4" alt="LIFEPACS" class="w-6 h-6 rounded-lg shrink-0">
+                    <div class="min-w-0">
+                        <span class="text-xs font-display font-bold text-white tracking-tight">LIFEPACS</span>
+                        <span class="text-[10px] font-mono text-cyan-400 ml-1.5">Modo Widget</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-lp-click="h2" title="Alternar Modo Privacidade" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[11px]">
+                        <i class="fa-solid fa-eye-slash"></i>
+                    </button>
+                    <button type="button" data-lp-click="h363" title="Flutuar sempre no topo (Desktop)" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-[11px] font-semibold">
+                        <i class="fa-solid fa-up-right-from-square text-[9.5px]"></i> Flutuar
+                    </button>
+                    <button type="button" data-lp-click="h366" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-[11px] transition-colors">
+                        App Completo
+                    </button>
+                </div>
+            </div>
+
             <!-- Saudação Compacta do Dia -->
-            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div id="ov-greeting-row" class="flex flex-wrap items-center justify-between gap-2 px-1">
                 <div class="flex flex-wrap items-center gap-2.5">
                     <h2 id="ov-greeting" class="text-lg sm:text-xl font-display font-bold text-white tracking-tight">Bom dia</h2>
                     <span class="text-slate-700" aria-hidden="true">·</span>
@@ -380,9 +418,20 @@
                         </h3>
                         <span id="ov-widgets-count" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.04] text-slate-400 border border-white/[0.07]">6 ativos</span>
                     </div>
-                    <button id="ov-widgets-toggle-btn" type="button" data-lp-click="h358" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-[11px] font-medium transition-colors flex items-center gap-1.5">
-                        <i class="fa-solid fa-sliders text-[10px] text-cyan-400"></i> Personalizar
-                    </button>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button id="ov-widgets-pip-btn" type="button" data-lp-click="h363" title="Abrir mini-widget flutuante sempre no topo sobre a área de trabalho (Chrome / Edge)" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-[11px] font-semibold transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-up-right-from-square text-[10px]"></i> Flutuar no PC
+                        </button>
+                        <button type="button" data-lp-click="h365" title="Abrir somente os widgets em tela compacta (ideal para celular ou janela pop-up)" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-[11px] font-medium transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-mobile-screen-button text-[10px] text-emerald-400"></i> Modo Compacto
+                        </button>
+                        <button type="button" data-lp-click="h367" title="Como fixar na área de trabalho ou tela do celular" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 text-[11px] font-medium transition-colors flex items-center gap-1">
+                            <i class="fa-solid fa-thumbtack text-[10px] text-amber-400"></i> Fixar
+                        </button>
+                        <button id="ov-widgets-toggle-btn" type="button" data-lp-click="h358" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-[11px] font-medium transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-sliders text-[10px] text-cyan-400"></i> Personalizar
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Seletor de Widgets (oculto até clicar em Personalizar) -->
@@ -393,7 +442,7 @@
             </section>
 
             <!-- 2 & 3. Clima Local & Notícias Relevantes do Dia -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div id="ov-weather-news-row" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 <!-- Clima Local (5 cols) -->
                 <section class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 border-sky-500/20">
                     <div class="space-y-3">
@@ -2816,6 +2865,55 @@
         </div>
     </div>
 
+    <!-- Modal: Como Fixar Widgets na Área de Trabalho e no Celular -->
+    <div id="widget-pin-help-modal" data-lp-click="h369" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="widget-pin-help-title">
+        <div class="glass-card w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl p-6 space-y-4 border-cyan-500/30 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="widget-pin-help-title" class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-thumbtack text-amber-400"></i> Fixar Widgets no PC e Celular
+                </h3>
+                <button type="button" data-lp-click="h368" class="text-slate-400 hover:text-white p-1" aria-label="Fechar">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs text-slate-300">
+                <div class="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/25 space-y-2">
+                    <p class="font-semibold text-cyan-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-desktop"></i> Windows / PC (Sempre no Topo da Área de Trabalho)
+                    </p>
+                    <p class="text-[11.5px] leading-relaxed text-slate-300">
+                        Clique em <strong>Flutuar no PC</strong> (ou no ícone <i class="fa-solid fa-up-right-from-square text-[10px]"></i> de qualquer widget individual). No Chrome e Edge, isso abre um <strong>mini-widget flutuante real sempre por cima de qualquer janela</strong>, 100% interativo e sincronizado com sua criptografia E2EE.
+                    </p>
+                    <button type="button" data-lp-click="h363" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-colors inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-up-right-from-square"></i> Abrir Widget Flutuante Agora
+                    </button>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-2">
+                    <p class="font-semibold text-emerald-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-mobile-screen-button"></i> Celular (Android / Samsung / iPhone)
+                    </p>
+                    <ul class="space-y-1.5 text-[11.5px] list-disc pl-4 text-slate-300">
+                        <li><strong>Atalho rápido no ícone:</strong> segure o ícone instalado do <strong>LIFEPACS</strong> na tela inicial e toque em <strong>Widgets Interativos</strong> para abrir direto no painel compacto.</li>
+                        <li><strong>Janela flutuante no Android (Samsung One UI / Android):</strong> abra o modo <strong>Widgets</strong>, acesse os apps recentes e escolha <em>"Abrir em exibição pop-up"</em> para manter o widget flutuando sobre outros apps.</li>
+                        <li><strong>Ícone exclusivo de Widgets:</strong> abra o link do Modo Widget abaixo no navegador do celular e toque em <em>Adicionar à tela inicial</em>.</li>
+                    </ul>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Link direto do Modo Widget</span>
+                        <code id="widget-standalone-url-preview" class="text-[11px] font-mono text-cyan-300 break-all">./?widget=hub</code>
+                    </div>
+                    <button type="button" data-lp-click="h370" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-xs font-semibold shrink-0">
+                        <i class="fa-regular fa-copy mr-1"></i> Copiar Link
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal: Atalhos de Teclado (Shift + ?) -->
     <div id="shortcuts-modal" data-lp-click="h355" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title">
         <div class="glass-card w-full max-w-md rounded-2xl p-6 space-y-4 border-slate-700 shadow-2xl">
@@ -4275,6 +4373,7 @@
             const next = typeof forceState === 'boolean' ? forceState : !globalPrivacyMode;
             globalPrivacyMode = next;
             if (document.body && document.body.classList) document.body.classList.toggle('privacy-mode', next);
+            if (typeof syncDesktopPipWidget === 'function') syncDesktopPipWidget();
             try { sessionStorage.setItem(PRIVACY_MODE_STORAGE_KEY, next ? '1' : '0'); } catch (e) {}
             ['desktop', 'mobile'].forEach(kind => {
                 const btn = document.getElementById(`privacy-toggle-${kind}`);
@@ -4700,7 +4799,10 @@
                                 </span>
                                 <div id="ov-widget-clock-time" class="text-2xl font-mono font-bold text-white tracking-tight tabular-nums mt-0.5">${clockStr}</div>
                             </div>
-                            <button type="button" data-lp-click="h6" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="text-[10.5px] text-slate-400 hover:text-cyan-300 transition-colors">Agenda →</button>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-lp-click="h364" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="clock" title="Destacar este widget na área de trabalho" class="text-slate-500 hover:text-cyan-300 text-[10.5px] p-1"><i class="fa-solid fa-up-right-from-square"></i></button>
+                                <button type="button" data-lp-click="h6" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="text-[10.5px] text-slate-400 hover:text-cyan-300 transition-colors">Agenda →</button>
+                            </div>
                         </div>
                         <div class="space-y-1.5">${blocksHtml}</div>
                         <div class="text-[10px] font-mono text-slate-500 flex items-center justify-between pt-1 border-t border-white/[0.05]">
@@ -4743,7 +4845,10 @@
                             <span class="text-[10.5px] uppercase tracking-wider font-semibold text-amber-400 flex items-center gap-1.5">
                                 <i class="fa-solid fa-bolt"></i> Foco &amp; Hábitos
                             </span>
-                            ${timerCtrl}
+                            <div class="flex items-center gap-1.5">
+                                ${timerCtrl}
+                                <button type="button" data-lp-click="h364" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="focus" title="Destacar este widget na área de trabalho" class="text-slate-500 hover:text-amber-300 text-[10.5px] p-1"><i class="fa-solid fa-up-right-from-square"></i></button>
+                            </div>
                         </div>
                         <div class="space-y-1">
                             <div class="flex items-center justify-between text-[10.5px] font-mono">
@@ -4773,7 +4878,10 @@
                             <span class="text-[10.5px] uppercase tracking-wider font-semibold text-emerald-400 flex items-center gap-1.5">
                                 <i class="fa-solid fa-droplet"></i> Hidratação &amp; Treino
                             </span>
-                            <span class="text-[10.5px] font-mono text-cyan-300">${waterPct}%</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10.5px] font-mono text-cyan-300">${waterPct}%</span>
+                                <button type="button" data-lp-click="h364" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="health" title="Destacar este widget na área de trabalho" class="text-slate-500 hover:text-emerald-300 text-[10.5px] p-1"><i class="fa-solid fa-up-right-from-square"></i></button>
+                            </div>
                         </div>
                         <div class="space-y-2">
                             <div class="flex items-baseline justify-between">
@@ -4831,6 +4939,7 @@
                             </span>
                             <div class="flex items-center gap-1.5">
                                 <button type="button" data-lp-click="h361" data-lp-token="${LP_CSP_EVENT_TOKEN}" title="Atualizar câmbio" class="text-slate-400 hover:text-violet-300 text-[10.5px] p-1"><i class="fa-solid fa-rotate"></i></button>
+                                <button type="button" data-lp-click="h364" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="market" title="Destacar este widget na área de trabalho" class="text-slate-500 hover:text-violet-300 text-[10.5px] p-1"><i class="fa-solid fa-up-right-from-square"></i></button>
                                 <button type="button" data-lp-click="h9" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="text-[10.5px] text-slate-400 hover:text-violet-300">Carteira →</button>
                             </div>
                         </div>
@@ -4867,7 +4976,10 @@
                             <span class="text-[10.5px] uppercase tracking-wider font-semibold text-emerald-400 flex items-center gap-1.5">
                                 <i class="fa-solid fa-wallet"></i> Finanças • ${escapeHtml(curMonth || 'Mês')}
                             </span>
-                            <button type="button" data-lp-click="h8" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="text-[10.5px] text-slate-400 hover:text-emerald-300">Abrir →</button>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-lp-click="h364" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="finance" title="Destacar este widget na área de trabalho" class="text-slate-500 hover:text-emerald-300 text-[10.5px] p-1"><i class="fa-solid fa-up-right-from-square"></i></button>
+                                <button type="button" data-lp-click="h8" data-lp-token="${LP_CSP_EVENT_TOKEN}" class="text-[10.5px] text-slate-400 hover:text-emerald-300">Abrir →</button>
+                            </div>
                         </div>
                         <div class="grid grid-cols-2 gap-2 text-[11px]">
                             <div class="p-2 rounded-xl bg-slate-950/65 border border-slate-800/80">
@@ -4899,9 +5011,10 @@
                             <span class="text-[10.5px] uppercase tracking-wider font-semibold text-sky-400 flex items-center gap-1.5">
                                 <i class="fa-solid fa-note-sticky"></i> Post-it Rápido
                             </span>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1.5">
                                 <span id="ov-widget-note-status" class="text-[10px] text-slate-500">Sincronizado</span>
                                 <button type="button" data-lp-click="h49" data-lp-token="${LP_CSP_EVENT_TOKEN}" title="Copiar nota" class="text-slate-400 hover:text-white text-[11px]"><i class="fa-regular fa-copy"></i></button>
+                                <button type="button" data-lp-click="h364" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="notes" title="Destacar este widget na área de trabalho" class="text-slate-500 hover:text-sky-300 text-[10.5px] p-1"><i class="fa-solid fa-up-right-from-square"></i></button>
                             </div>
                         </div>
                         <textarea id="ov-widget-note-input" rows="4" data-lp-input="h362" data-lp-token="${LP_CSP_EVENT_TOKEN}" placeholder="Anote algo rápido aqui (sincronizado com a Agenda e nuvem)..." class="w-full flex-1 bg-slate-950/75 text-xs text-slate-200 p-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-sky-500 resize-none leading-relaxed">${escapeHtml(noteValCache)}</textarea>
@@ -4923,6 +5036,424 @@
             startOverviewClockTicker();
             if (enabled.includes('market') && (!ovMarketCache.data || (Date.now() - ovMarketCache.ts) > 5 * 60000)) {
                 loadOverviewMarketWidget(false);
+            }
+            if (typeof syncDesktopPipWidget === 'function') syncDesktopPipWidget();
+        }
+
+        // ============================================================
+        // 3B2. WIDGET FLUTUANTE NA ÁREA DE TRABALHO (PiP) & MODO COMPACTO
+        // ============================================================
+        let desktopPipWin = null;
+        let desktopPipTab = 'all';
+        let desktopPipTickInterval = null;
+
+        function getStandaloneWidgetUrl() {
+            const base = window.location.origin + window.location.pathname;
+            return `${base}?widget=hub`;
+        }
+
+        function toggleStandaloneWidgetMode(enable, filterWidgetId = '') {
+            const on = Boolean(enable);
+            document.body.classList.toggle('widget-standalone-mode', on);
+            if (on) {
+                switchMainTab('overview');
+                if (filterWidgetId && OV_DEFAULT_WIDGETS.includes(filterWidgetId)) {
+                    const ov = ensureOverviewState();
+                    if (!ov.enabledWidgets.includes(filterWidgetId)) {
+                        ov.enabledWidgets = [filterWidgetId, ...ov.enabledWidgets];
+                    }
+                }
+                renderOverviewWidgetGrid();
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('widget', filterWidgetId || 'hub');
+                    url.searchParams.delete('tab');
+                    window.history.replaceState({}, '', url.toString());
+                } catch {}
+            } else {
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('widget');
+                    window.history.replaceState({}, '', url.toString());
+                } catch {}
+                renderOverview();
+            }
+        }
+
+        function openWidgetPinHelpModal() {
+            const preview = document.getElementById('widget-standalone-url-preview');
+            if (preview) preview.textContent = getStandaloneWidgetUrl();
+            document.getElementById('widget-pin-help-modal')?.classList.remove('hidden');
+        }
+
+        function closeWidgetPinHelpModal() {
+            document.getElementById('widget-pin-help-modal')?.classList.add('hidden');
+        }
+
+        function copyStandaloneWidgetUrl() {
+            copyTextSafe(getStandaloneWidgetUrl(), 'Link do Modo Widget copiado! Abra no celular ou PC para fixar.');
+        }
+
+        function closeDesktopPipWidget() {
+            if (desktopPipTickInterval) {
+                clearInterval(desktopPipTickInterval);
+                desktopPipTickInterval = null;
+            }
+            if (desktopPipWin && !desktopPipWin.closed) {
+                try { desktopPipWin.close(); } catch {}
+            }
+            desktopPipWin = null;
+        }
+
+        function getDesktopPipCss() {
+            return `
+                * { box-sizing: border-box; margin: 0; padding: 0; }
+                body {
+                    background: #09090b; color: #f4f4f5;
+                    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                    font-size: 12px; line-height: 1.4; padding: 10px;
+                    -webkit-font-smoothing: antialiased;
+                }
+                .pip-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+                .pip-brand { font-weight: 700; font-size: 12px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; }
+                .pip-dot { width: 7px; height: 7px; border-radius: 999px; background: #22d3ee; }
+                .pip-tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+                .pip-tabs::-webkit-scrollbar { display: none; }
+                .pip-tab { background: #111114; color: #a1a1aa; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 4px 8px; font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+                .pip-tab.active { background: rgba(34,211,238,0.16); color: #67e8f9; border-color: rgba(34,211,238,0.4); }
+                .pip-stack { display: flex; flex-direction: column; gap: 8px; }
+                .pip-card { background: #111114; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+                .pip-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #a1a1aa; font-weight: 700; }
+                .pip-clock { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; color: #ffffff; }
+                .pip-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+                .pip-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 7px; border-radius: 8px; background: #0b0b0e; border: 1px solid rgba(255,255,255,0.06); }
+                .pip-check { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; cursor: pointer; }
+                .pip-check input { accent-color: #22d3ee; width: 13px; height: 13px; cursor: pointer; }
+                .pip-trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+                .pip-done { text-decoration: line-through; opacity: 0.55; }
+                .pip-btn { background: #18181c; color: #e4e4e7; border: 1px solid rgba(255,255,255,0.1); border-radius: 7px; padding: 4px 8px; font-size: 10.5px; font-weight: 600; cursor: pointer; }
+                .pip-btn:hover { background: #27272b; color: #ffffff; }
+                .pip-btn-accent { background: rgba(34,211,238,0.16); color: #67e8f9; border-color: rgba(34,211,238,0.35); }
+                .pip-btn-warn { background: rgba(245,158,11,0.18); color: #fcd34d; border-color: rgba(245,158,11,0.4); }
+                .pip-bar-bg { width: 100%; height: 6px; border-radius: 999px; background: #18181c; overflow: hidden; }
+                .pip-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22d3ee, #34d399); }
+                .pip-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+                .pip-grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+                .pip-kpi { background: #0b0b0e; border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px; text-align: center; }
+                .pip-kpi-lbl { font-size: 9.5px; color: #71717a; display: block; text-transform: uppercase; }
+                .pip-kpi-val { font-size: 12px; font-weight: 700; color: #ffffff; display: block; margin-top: 2px; }
+                .pip-pos { color: #34d399; } .pip-neg { color: #fb7185; } .pip-amber { color: #fbbf24; } .pip-cyan { color: #67e8f9; }
+                .pip-note { width: 100%; min-height: 92px; background: #0b0b0e; color: #e4e4e7; border: 1px solid rgba(255,255,255,0.09); border-radius: 8px; padding: 8px; font-family: inherit; font-size: 11.5px; resize: vertical; outline: none; }
+                .pip-note:focus { border-color: #38bdf8; }
+                body.pip-privacy .pip-money { filter: blur(6px); user-select: none; }
+                body.pip-privacy .pip-money:hover { filter: blur(0); }
+            `;
+        }
+
+        function buildDesktopPipContentHtml() {
+            const tab = desktopPipTab || 'all';
+            const ov = ensureOverviewState();
+            const activeList = tab === 'all' ? (ov.enabledWidgets.length ? ov.enabledWidgets : OV_DEFAULT_WIDGETS) : [tab];
+            const now = new Date();
+            const clockTxt = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const timerTxt = `${String(Math.floor(timerSeconds / 60)).padStart(2, '0')}:${String(timerSeconds % 60).padStart(2, '0')}`;
+            const cards = [];
+
+            if (activeList.includes('clock')) {
+                const sorted = typeof sortScheduleItems === 'function' ? sortScheduleItems(appState.schedule || []) : (appState.schedule || []);
+                const pending = sorted.filter(s => !s.done).slice(0, 4);
+                const rows = pending.length === 0
+                    ? `<div style="color:#34d399;font-size:11px;">Todos os blocos de hoje concluídos!</div>`
+                    : pending.map(b => `
+                        <div class="pip-row">
+                            <label class="pip-check">
+                                <input type="checkbox" data-pip-change="sched" data-pip-arg="${escapeHtml(b.id)}">
+                                <span class="pip-mono pip-cyan" style="font-size:10.5px;">${escapeHtml(b.time || '--:--')}</span>
+                                <span class="pip-trunc">${escapeHtml(b.title)}</span>
+                            </label>
+                        </div>
+                    `).join('');
+                cards.push(`
+                    <section class="pip-card">
+                        <div class="pip-head"><span>Agora &amp; Agenda</span><span class="pip-mono">${sorted.filter(s => s.done).length}/${sorted.length}</span></div>
+                        <div id="pip-clock-val" class="pip-clock">${clockTxt}</div>
+                        <div class="pip-stack">${rows}</div>
+                    </section>
+                `);
+            }
+
+            if (activeList.includes('focus')) {
+                const mins = Number(appState.timer?.minutes || 0);
+                const goal = Number(appState.study?.dailyGoalMinutes || 60);
+                const pct = Math.min(100, Math.round((mins / Math.max(1, goal)) * 100));
+                const habits = (appState.habits || []).slice(0, 4);
+                const hRows = habits.map(h => {
+                    const st = typeof getHabitStreak === 'function' ? getHabitStreak(h) : 0;
+                    return `
+                        <div class="pip-row">
+                            <label class="pip-check">
+                                <input type="checkbox" ${h.done ? 'checked' : ''} data-pip-change="habit" data-pip-arg="${escapeHtml(h.id)}">
+                                <span class="pip-trunc ${h.done ? 'pip-done' : ''}">${escapeHtml(h.label)}</span>
+                            </label>
+                            ${st >= 1 ? `<span class="pip-mono pip-amber" style="font-size:10px;">🔥${st}d</span>` : ''}
+                        </div>
+                    `;
+                }).join('');
+                const timerBtns = timerRunning
+                    ? `<button type="button" id="pip-focus-btn" class="pip-btn pip-btn-warn pip-mono" data-pip-act="toggle-timer">Pausar ${timerTxt}</button>`
+                    : `<div style="display:flex;gap:4px;">
+                        <button type="button" class="pip-btn pip-btn-accent pip-mono" data-pip-act="start-25">25m</button>
+                        <button type="button" class="pip-btn pip-mono" data-pip-act="start-50">50m</button>
+                        <button type="button" class="pip-btn pip-mono pip-pos" data-pip-act="add-15m">+15m</button>
+                      </div>`;
+                cards.push(`
+                    <section class="pip-card">
+                        <div class="pip-head"><span>Foco &amp; Hábitos</span>${timerBtns}</div>
+                        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#a1a1aa;">
+                            <span>Meta estudo</span><span class="pip-mono pip-cyan">${mins}/${goal}m (${pct}%)</span>
+                        </div>
+                        <div class="pip-bar-bg"><div class="pip-bar-fill" style="width:${pct}%"></div></div>
+                        <div class="pip-stack">${hRows || '<span style="color:#71717a;font-size:11px;">Sem hábitos cadastrados.</span>'}</div>
+                    </section>
+                `);
+            }
+
+            if (activeList.includes('health')) {
+                const water = Number(appState.wellness?.waterMl || 0);
+                const goal = typeof getDynamicWaterGoalMl === 'function' ? getDynamicWaterGoalMl() : 3000;
+                const pct = Math.min(100, Math.round((water / Math.max(1, goal)) * 100));
+                const sk = appState.gym?.currentSplit || 'A';
+                const sName = appState.gym?.workoutLabels?.[sk] || `Treino ${sk}`;
+                const sEx = appState.gym?.splits?.[sk] || [];
+                cards.push(`
+                    <section class="pip-card">
+                        <div class="pip-head"><span>Hidratação &amp; Treino</span><span class="pip-mono pip-cyan">${pct}%</span></div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                            <span class="pip-mono" style="font-size:15px;font-weight:700;">${water} <span style="font-size:10.5px;color:#71717a;font-weight:400;">/ ${goal} ml</span></span>
+                            <div style="display:flex;gap:4px;">
+                                <button type="button" class="pip-btn pip-btn-accent pip-mono" data-pip-act="water-250">+250</button>
+                                <button type="button" class="pip-btn pip-btn-accent pip-mono" data-pip-act="water-500">+500</button>
+                            </div>
+                        </div>
+                        <div class="pip-bar-bg"><div class="pip-bar-fill" style="width:${pct}%"></div></div>
+                        <div class="pip-row">
+                            <span class="pip-trunc" style="font-weight:600;">${escapeHtml(sName)}</span>
+                            <span class="pip-mono" style="font-size:10px;color:#a1a1aa;">${sEx.filter(e => e.done).length}/${sEx.length}</span>
+                        </div>
+                    </section>
+                `);
+            }
+
+            if (activeList.includes('market')) {
+                const m = ovMarketCache.data;
+                const fxFallback = appState.invFx?.usdBrl || 0;
+                const qCell = (lbl, item, btc = false) => {
+                    const v = item?.bid || 0;
+                    const p = item?.pct || 0;
+                    const vTxt = v > 0 ? (btc ? `R$ ${Math.round(v / 1000)}k` : `R$ ${v.toFixed(2).replace('.', ',')}`) : '—';
+                    const pCls = p > 0 ? 'pip-pos' : (p < 0 ? 'pip-neg' : '');
+                    return `<div class="pip-kpi"><span class="pip-kpi-lbl">${lbl}</span><span class="pip-kpi-val pip-mono">${vTxt}</span><span class="pip-mono ${pCls}" style="font-size:9.5px;">${v > 0 ? `${p >= 0 ? '+' : ''}${p.toFixed(1)}%` : '&nbsp;'}</span></div>`;
+                };
+                let tot = 0, divY = 0;
+                (appState.investments || []).forEach(a => { const p = getAssetPositionBRL(a); tot += p; divY += p * ((Number(a.dy) || 0) / 100); });
+                const firePct = Math.min(999, ((divY / 12) / Math.max(100, Number(appState.invPassiveGoal || 5000))) * 100);
+                cards.push(`
+                    <section class="pip-card">
+                        <div class="pip-head"><span>Câmbio &amp; Carteira</span><button type="button" class="pip-btn" data-pip-act="refresh-mkt">↻</button></div>
+                        <div class="pip-grid3">
+                            ${qCell('USD', m?.usd || (fxFallback ? { bid: fxFallback, pct: 0 } : null))}
+                            ${qCell('EUR', m?.eur)}
+                            ${qCell('BTC', m?.btc, true)}
+                        </div>
+                        <div class="pip-row">
+                            <span style="color:#a1a1aa;">Patrimônio: <strong class="pip-mono pip-money" style="color:#fff;">${formatBRL(tot)}</strong></span>
+                            <span class="pip-mono pip-pos pip-money">FIRE ${firePct.toFixed(1)}%</span>
+                        </div>
+                    </section>
+                `);
+            }
+
+            if (activeList.includes('finance')) {
+                const cm = typeof getCurrentMonthLabel === 'function' ? getCurrentMonthLabel() : '';
+                let paidM = 0, pendM = 0;
+                (appState.workServices || []).filter(s => s.pay === cm || s.comp === cm).forEach(s => {
+                    const v = Number(s.value);
+                    if (!isFinite(v) || v <= 0) return;
+                    if (s.paid) paidM += v; else pendM += v;
+                });
+                const expM = typeof getMonthlyExpensesTotal === 'function' ? getMonthlyExpensesTotal(cm) : 0;
+                const netM = paidM - expM;
+                cards.push(`
+                    <section class="pip-card">
+                        <div class="pip-head"><span>Finanças • ${escapeHtml(cm || 'Mês')}</span></div>
+                        <div class="pip-grid2">
+                            <div class="pip-kpi"><span class="pip-kpi-lbl">Recebido</span><span class="pip-kpi-val pip-mono pip-pos pip-money">${formatBRL(paidM)}</span></div>
+                            <div class="pip-kpi"><span class="pip-kpi-lbl">A Receber</span><span class="pip-kpi-val pip-mono pip-amber pip-money">${formatBRL(pendM)}</span></div>
+                        </div>
+                        <div class="pip-row" style="font-size:10.5px;">
+                            <span style="color:#a1a1aa;">Fixas: <span class="pip-mono pip-neg pip-money">${formatBRL(expM)}</span></span>
+                            <span style="color:#a1a1aa;">Saldo: <strong class="pip-mono ${netM >= 0 ? 'pip-pos' : 'pip-neg'} pip-money">${formatBRL(netM)}</strong></span>
+                        </div>
+                    </section>
+                `);
+            }
+
+            if (activeList.includes('notes')) {
+                cards.push(`
+                    <section class="pip-card">
+                        <div class="pip-head"><span>Post-it Rápido</span><span style="color:#71717a;">Auto-salvo</span></div>
+                        <textarea id="pip-note-ta" class="pip-note" data-pip-input="note" placeholder="Anote algo rápido aqui...">${escapeHtml(appState.scratchpad || '')}</textarea>
+                    </section>
+                `);
+            }
+
+            return cards.join('');
+        }
+
+        function syncDesktopPipWidget() {
+            if (!desktopPipWin || desktopPipWin.closed) return;
+            const doc = desktopPipWin.document;
+            if (!doc) return;
+            doc.body.classList.toggle('pip-privacy', Boolean(globalPrivacyMode));
+            const activeNote = doc.activeElement?.id === 'pip-note-ta';
+            const selS = activeNote ? doc.activeElement.selectionStart : null;
+            const selE = activeNote ? doc.activeElement.selectionEnd : null;
+
+            const tabsWrap = doc.getElementById('pip-tabs-bar');
+            if (tabsWrap) {
+                const tabItems = [{ id: 'all', label: 'Todos' }, ...OV_WIDGET_DEFS.map(w => ({ id: w.id, label: w.label.split(' ')[0] }))];
+                tabsWrap.innerHTML = tabItems.map(t =>
+                    `<button type="button" class="pip-tab ${desktopPipTab === t.id ? 'active' : ''}" data-pip-tab="${escapeHtml(t.id)}">${escapeHtml(t.label)}</button>`
+                ).join('');
+            }
+            const container = doc.getElementById('pip-body-stack');
+            if (container) {
+                container.innerHTML = buildDesktopPipContentHtml();
+                if (activeNote) {
+                    const ta = doc.getElementById('pip-note-ta');
+                    if (ta) {
+                        ta.focus();
+                        if (selS !== null && selE !== null) {
+                            try { ta.setSelectionRange(selS, selE); } catch {}
+                        }
+                    }
+                }
+            }
+        }
+
+        async function openDesktopFloatingWidget(focusWidgetId = 'all') {
+            closeWidgetPinHelpModal();
+            desktopPipTab = (focusWidgetId && OV_DEFAULT_WIDGETS.includes(focusWidgetId)) ? focusWidgetId : 'all';
+
+            if (!('documentPictureInPicture' in window) || typeof window.documentPictureInPicture?.requestWindow !== 'function') {
+                const isMobile = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent || '');
+                if (isMobile) {
+                    toggleStandaloneWidgetMode(true, desktopPipTab === 'all' ? '' : desktopPipTab);
+                    showToast('Modo Widget Compacto ativado! No Android você pode abrir em janela pop-up nos apps recentes.', 'info');
+                } else {
+                    const targetUrl = desktopPipTab === 'all' ? getStandaloneWidgetUrl() : `${window.location.origin + window.location.pathname}?widget=${encodeURIComponent(desktopPipTab)}`;
+                    const pop = window.open(targetUrl, 'lifepacs_widget_popup', 'popup=yes,width=390,height=560,resizable=yes');
+                    if (!pop) {
+                        toggleStandaloneWidgetMode(true, desktopPipTab === 'all' ? '' : desktopPipTab);
+                        showToast('Pop-up bloqueado — Modo Widget Compacto ativado nesta janela.', 'warning');
+                    }
+                }
+                return;
+            }
+
+            if (desktopPipWin && !desktopPipWin.closed) {
+                syncDesktopPipWidget();
+                try { desktopPipWin.focus(); } catch {}
+                return;
+            }
+
+            try {
+                const w = desktopPipTab === 'all' ? 370 : 340;
+                const h = desktopPipTab === 'all' ? 540 : 285;
+                const pip = await window.documentPictureInPicture.requestWindow({ width: w, height: h });
+                desktopPipWin = pip;
+                const doc = pip.document;
+                doc.title = 'LIFEPACS • Widgets';
+
+                const styleEl = doc.createElement('style');
+                styleEl.textContent = getDesktopPipCss();
+                doc.head.appendChild(styleEl);
+
+                doc.body.innerHTML = `
+                    <div class="pip-top">
+                        <div class="pip-brand"><span class="pip-dot"></span>LIFEPACS Widgets</div>
+                        <div style="display:flex;gap:4px;">
+                            <button type="button" class="pip-btn" data-pip-act="privacy" title="Modo Privacidade">👁</button>
+                            <button type="button" class="pip-btn" data-pip-act="focus-app" title="Voltar ao app principal">App ↗</button>
+                        </div>
+                    </div>
+                    <div id="pip-tabs-bar" class="pip-tabs"></div>
+                    <div id="pip-body-stack" class="pip-stack"></div>
+                `;
+
+                doc.addEventListener('click', (ev) => {
+                    const tabBtn = ev.target.closest('[data-pip-tab]');
+                    if (tabBtn) {
+                        desktopPipTab = tabBtn.getAttribute('data-pip-tab') || 'all';
+                        syncDesktopPipWidget();
+                        return;
+                    }
+                    const actBtn = ev.target.closest('[data-pip-act]');
+                    if (!actBtn) return;
+                    const act = actBtn.getAttribute('data-pip-act');
+                    if (act === 'privacy') { toggleGlobalPrivacyMode(); syncDesktopPipWidget(); }
+                    else if (act === 'focus-app') { try { window.focus(); } catch {} }
+                    else if (act === 'toggle-timer') { toggleTimer(); syncDesktopPipWidget(); }
+                    else if (act === 'start-25') { startQuickFocusFromWidget('hubrad'); syncDesktopPipWidget(); }
+                    else if (act === 'start-50') { startQuickFocusFromWidget('laudos'); syncDesktopPipWidget(); }
+                    else if (act === 'add-15m') { logQuickStudyMinutes(15); syncDesktopPipWidget(); }
+                    else if (act === 'water-250') { addWater(250); syncDesktopPipWidget(); }
+                    else if (act === 'water-500') { addWater(500); syncDesktopPipWidget(); }
+                    else if (act === 'refresh-mkt') { loadOverviewMarketWidget(true).then(() => syncDesktopPipWidget()); }
+                });
+
+                doc.addEventListener('change', (ev) => {
+                    const el = ev.target.closest('[data-pip-change]');
+                    if (!el) return;
+                    const kind = el.getAttribute('data-pip-change');
+                    const arg = el.getAttribute('data-pip-arg') || '';
+                    if (kind === 'sched') { toggleScheduleItem(arg); syncDesktopPipWidget(); }
+                    else if (kind === 'habit') { toggleHabit(arg); syncDesktopPipWidget(); }
+                });
+
+                doc.addEventListener('input', (ev) => {
+                    const el = ev.target.closest('[data-pip-input="note"]');
+                    if (!el) return;
+                    syncScratchpadFromWidget(el.value);
+                });
+
+                pip.addEventListener('pagehide', () => {
+                    if (desktopPipTickInterval) { clearInterval(desktopPipTickInterval); desktopPipTickInterval = null; }
+                    desktopPipWin = null;
+                });
+
+                syncDesktopPipWidget();
+                if (!ovMarketCache.data) loadOverviewMarketWidget(false).then(() => syncDesktopPipWidget());
+
+                if (desktopPipTickInterval) clearInterval(desktopPipTickInterval);
+                desktopPipTickInterval = setInterval(() => {
+                    if (!desktopPipWin || desktopPipWin.closed) {
+                        clearInterval(desktopPipTickInterval);
+                        desktopPipTickInterval = null;
+                        desktopPipWin = null;
+                        return;
+                    }
+                    const clk = desktopPipWin.document.getElementById('pip-clock-val');
+                    if (clk) clk.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    const fBtn = desktopPipWin.document.getElementById('pip-focus-btn');
+                    if (fBtn && timerRunning) {
+                        fBtn.textContent = `Pausar ${String(Math.floor(timerSeconds / 60)).padStart(2, '0')}:${String(timerSeconds % 60).padStart(2, '0')}`;
+                    }
+                }, 1000);
+            } catch (err) {
+                console.warn('Falha ao abrir PiP:', err);
+                showToast('Não foi possível abrir a janela flutuante. Abrindo Modo Compacto.', 'warning');
+                toggleStandaloneWidgetMode(true, desktopPipTab === 'all' ? '' : desktopPipTab);
             }
         }
 
@@ -17586,6 +18117,7 @@ ${JSON.stringify(ctx)}`;
             if (typeof ovNewsCache !== 'undefined') ovNewsCache = {};
             if (typeof ovCultureCache !== 'undefined') ovCultureCache = {};
             if (typeof ovMarketCache !== 'undefined') ovMarketCache = { ts: 0, data: null };
+            if (typeof closeDesktopPipWidget === 'function') closeDesktopPipWidget();
             if (typeof invBenchCache !== 'undefined') invBenchCache = null;
             if (typeof invPortfolioBackfillCache !== 'undefined') invPortfolioBackfillCache = null;
             if (typeof selectedWorkKpiMonth !== 'undefined') selectedWorkKpiMonth = '';
@@ -18507,6 +19039,8 @@ ${JSON.stringify(ctx)}`;
                 { title: 'Exportar Carteira de Investimentos (.csv)', sub: 'Planilha Excel PT-BR com ativos, PM, posição, DY% e renda mensal', badge: 'Investimentos', icon: 'fa-file-csv', color: 'text-cyan-400', action: () => exportInvestmentsCSV() },
                 { title: 'Ver Atalhos de Teclado (?)', sub: 'Ctrl+K, Ctrl+Shift+P, Alt+1..7, Pomodoro e Flashcards SRS', badge: 'Ajuda', icon: 'fa-keyboard', color: 'text-cyan-300', action: () => openShortcutsModal() },
                 { title: 'Personalizar Widgets do Início', sub: 'Ativar ou ocultar Relógio, Foco, Hidratação, Câmbio, Finanças e Post-it', badge: 'Widgets', icon: 'fa-sliders', color: 'text-cyan-400', action: () => { switchMainTab('overview'); toggleOverviewWidgetPicker(); } },
+                { title: 'Abrir Widget Flutuante na Área de Trabalho (PiP)', sub: 'Mini-janela sempre no topo (Chrome / Edge) com relógio, agenda, foco e água', badge: 'Widgets', icon: 'fa-up-right-from-square', color: 'text-cyan-300', action: () => openDesktopFloatingWidget('all') },
+                { title: 'Como Fixar Widgets no PC e Celular', sub: 'Atalho de tela inicial, janela pop-up no Android e link direto ?widget=hub', badge: 'Widgets', icon: 'fa-thumbtack', color: 'text-amber-400', action: () => openWidgetPinHelpModal() },
                 { title: 'Exportar Backup Sanitizado (.json)', sub: 'Baixar cópia local sem chaves de API ou tokens', badge: 'Backup', icon: 'fa-download', color: 'text-slate-300', action: () => exportBackupJSON() }
             ];
 
@@ -18946,6 +19480,11 @@ ${JSON.stringify(ctx)}`;
                         closeShortcutsModal();
                         return;
                     }
+                    const pinHelp = document.getElementById('widget-pin-help-modal');
+                    if (pinHelp && !pinHelp.classList.contains('hidden')) {
+                        closeWidgetPinHelpModal();
+                        return;
+                    }
                 }
                 if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
                     const ae = document.activeElement;
@@ -19042,9 +19581,13 @@ ${JSON.stringify(ctx)}`;
                 if (document.visibilityState === 'visible') checkDayRollover();
             });
 
-            // Atalhos PWA (?tab=overview|agenda|study|work|investments|gym|vault)
-            const tabParam = new URLSearchParams(window.location.search).get('tab');
-            if (tabParam && ['overview', 'agenda', 'study', 'focus', 'work', 'investments', 'gym', 'vault'].includes(tabParam)) {
+            // Atalhos PWA (?tab=overview|agenda|study|work|investments|gym|vault e ?widget=hub|clock|focus|health|market|finance|notes)
+            const urlParams = new URLSearchParams(window.location.search);
+            const widgetParam = urlParams.get('widget');
+            const tabParam = urlParams.get('tab');
+            if (widgetParam) {
+                toggleStandaloneWidgetMode(true, widgetParam === 'hub' ? '' : widgetParam);
+            } else if (tabParam && ['overview', 'agenda', 'study', 'focus', 'work', 'investments', 'gym', 'vault'].includes(tabParam)) {
                 switchMainTab(tabParam);
             }
 
@@ -19984,7 +20527,15 @@ ${JSON.stringify(ctx)}`;
   "h359": function(event) { toggleOverviewWidget(this.dataset.lpArg) },
   "h360": function(event) { startQuickFocusFromWidget(this.dataset.lpArg) },
   "h361": function(event) { loadOverviewMarketWidget(true) },
-  "h362": function(event) { syncScratchpadFromWidget(this.value) }
+  "h362": function(event) { syncScratchpadFromWidget(this.value) },
+  "h363": function(event) { openDesktopFloatingWidget('all') },
+  "h364": function(event) { openDesktopFloatingWidget(this.dataset.lpArg) },
+  "h365": function(event) { toggleStandaloneWidgetMode(true) },
+  "h366": function(event) { toggleStandaloneWidgetMode(false) },
+  "h367": function(event) { openWidgetPinHelpModal() },
+  "h368": function(event) { closeWidgetPinHelpModal() },
+  "h369": function(event) { if (event.target === this) closeWidgetPinHelpModal() },
+  "h370": function(event) { copyStandaloneWidgetUrl() }
         });
         const LP_CSP_EVENT_TYPES = ["click","submit","change","input","keydown","mouseenter"];
         for (const eventType of LP_CSP_EVENT_TYPES) {

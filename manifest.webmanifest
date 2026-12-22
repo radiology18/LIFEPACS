@@ -41,17 +41,17 @@
   ],
   "shortcuts": [
     {
+      "name": "Widgets Interativos",
+      "short_name": "Widgets",
+      "description": "Abrir painel compacto de widgets (relógio, agenda, foco, hidratação, câmbio e finanças)",
+      "url": "./index.html?widget=hub",
+      "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
       "name": "Agenda",
       "short_name": "Agenda",
       "description": "Abrir cronograma diário, hábitos e tarefas",
       "url": "./index.html?tab=agenda",
-      "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
-    },
-    {
-      "name": "Estudo",
-      "short_name": "Estudo",
-      "description": "Abrir timer de foco, áudio ambiente e artigo RSNA",
-      "url": "./index.html?tab=study",
       "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
     },
     {
@@ -62,9 +62,9 @@
       "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Saúde",
+      "name": "Saúde & Treino",
       "short_name": "Saúde",
-      "description": "Abrir treinos, descanso e rotina de saúde",
+      "description": "Abrir treinos, séries, descanso e rotina de saúde",
       "url": "./index.html?tab=gym",
       "icons": [{ "src": "./icons/icon-192.png?v=4", "sizes": "192x192", "type": "image/png" }]
     }
