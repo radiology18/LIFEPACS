@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com 'sha256-61672fdra2dSXpi4Ceq4svn4oU4tWgYyolxa+IwlPO4=' 'sha256-i+dGiWB5yat0U5qp3RXmTk4j2qss1FiczfVM49pYOz4=' 'sha256-XXMTQPMCmTtUlac0SkqfngNCGCOJDbNTAe3/MCL+hTM='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com 'sha256-61672fdra2dSXpi4Ceq4svn4oU4tWgYyolxa+IwlPO4=' 'sha256-oTI7ee/x2MiEr8wQ79vS7CBGesFPT4bZSHraNO7VoAc=' 'sha256-XXMTQPMCmTtUlac0SkqfngNCGCOJDbNTAe3/MCL+hTM='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
     <title>LIFEPACS • Estação Pessoal</title>
     <meta name="description" content="LIFEPACS — Estação Pessoal: agenda, estudos, finanças, investimentos e saúde com sincronização em nuvem.">
     <meta name="theme-color" content="#09090b">
@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=49">
+    <link rel="manifest" href="./manifest.webmanifest?v=50">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -732,13 +732,16 @@
                         <span class="text-[11px] text-cyan-400 uppercase font-semibold flex items-center gap-1.5">
                             <i class="fa-solid fa-bullseye"></i> Meta Diária
                         </span>
-                        <select id="study-goal-select" data-lp-change="h52" title="Meta diária de estudo" class="bg-slate-900 text-[10px] font-mono text-slate-300 px-1.5 py-0.5 rounded border border-slate-800 focus:outline-none">
-                            <option value="30">30m</option>
-                            <option value="60" selected>60m</option>
-                            <option value="90">90m</option>
-                            <option value="120">120m</option>
-                            <option value="180">180m</option>
-                        </select>
+                        <div class="flex items-center gap-1">
+                            <button type="button" data-lp-click="h356" title="Registrar +15 min de estudo rápido (leitura/offline)" class="px-1.5 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10px] font-mono font-bold transition-colors">+15m</button>
+                            <select id="study-goal-select" data-lp-change="h52" title="Meta diária de estudo" class="bg-slate-900 text-[10px] font-mono text-slate-300 px-1.5 py-0.5 rounded border border-slate-800 focus:outline-none">
+                                <option value="30">30m</option>
+                                <option value="60" selected>60m</option>
+                                <option value="90">90m</option>
+                                <option value="120">120m</option>
+                                <option value="180">180m</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="flex items-baseline justify-between">
                         <span id="study-kpi-goal-text" class="text-lg font-mono font-bold text-white">0 / 60m</span>
@@ -2763,6 +2766,19 @@
         </div>
     </div>
 
+    <!-- Barra Flutuante de Pomodoro / Foco (exibida ao navegar para outra aba com timer ativo) -->
+    <div id="floating-focus-pill" class="hidden fixed bottom-5 left-5 z-40 glass-card rounded-2xl px-3.5 py-2.5 border-cyan-500/40 bg-slate-950/95 shadow-2xl flex items-center gap-3">
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            <span id="floating-focus-label" class="text-[11px] font-semibold text-cyan-300">Foco</span>
+            <span id="floating-focus-display" class="font-mono text-base font-bold text-white tabular-nums">50:00</span>
+        </div>
+        <div class="flex items-center gap-1">
+            <button type="button" data-lp-click="h57" title="Pausar timer" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[10.5px] font-semibold">Pausar</button>
+            <button type="button" data-lp-click="h357" title="Ir para a aba Estudo" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 text-[10.5px] font-semibold">Estudo</button>
+        </div>
+    </div>
+
     <!-- Barra Flutuante de Descanso entre Séries (exibida apenas com timer ativo) -->
     <div id="floating-rest-pill" class="hidden fixed bottom-5 right-5 z-40 glass-card rounded-2xl px-3.5 py-2.5 border-emerald-500/40 bg-slate-950/95 shadow-2xl flex items-center gap-3">
         <div class="flex items-center gap-2">
@@ -4403,6 +4419,7 @@
                     setTimeout(() => document.getElementById('vault-unlock-pin-input')?.focus(), 40);
                 }
             }
+            if (typeof syncFloatingFocusPill === 'function') syncFloatingFocusPill();
         }
 
         function formatMinutesHuman(mins) {
@@ -4643,8 +4660,29 @@
                     : `Resumo Instantâneo · ${b.generatedAt || ''}`;
             }
 
+            const ovChips = [];
+            const bestStreak = (appState.habits || []).reduce((mx, h) => Math.max(mx, typeof getHabitStreak === 'function' ? getHabitStreak(h) : 0), 0);
+            if (bestStreak >= 1) {
+                ovChips.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-[10.5px] font-mono text-amber-300">🔥 Sequência: ${bestStreak}d</span>`);
+            }
+            const invAssets = appState.investments || [];
+            if (invAssets.length > 0) {
+                let annualDivOv = 0;
+                invAssets.forEach(a => { annualDivOv += getAssetPositionBRL(a) * ((Number(a.dy) || 0) / 100); });
+                const goalM = Math.max(100, Number(appState.invPassiveGoal || 5000));
+                const firePct = ((annualDivOv / 12) / goalM) * 100;
+                if (isFinite(firePct) && firePct > 0) {
+                    ovChips.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[10.5px] font-mono text-emerald-300"><i class="fa-solid fa-seedling text-[9.5px]"></i> Renda Passiva: ${firePct.toFixed(1)}% da meta</span>`);
+                }
+            }
+            const dueStudyOv = (appState.study?.topics || []).filter(t => t.nextReviewISO && t.nextReviewISO <= getTodayISO()).length;
+            if (dueStudyOv > 0) {
+                ovChips.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/10 border border-sky-500/25 text-[10.5px] font-mono text-sky-300"><i class="fa-solid fa-rotate text-[9.5px]"></i> ${dueStudyOv} revisão(ões) SRS hoje</span>`);
+            }
+
             body.innerHTML = `
                 <p class="text-xs sm:text-[13px] font-medium text-slate-100 leading-relaxed">${escapeHtml(b.headline)}</p>
+                ${ovChips.length ? `<div class="flex flex-wrap items-center gap-1.5">${ovChips.join('')}</div>` : ''}
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
                     ${(b.bullets || []).slice(0, 3).map((txt, i) => {
                         const icons = ['fa-cloud-sun text-sky-400', 'fa-calendar-check text-cyan-400', 'fa-heart-pulse text-emerald-400'];
@@ -6253,10 +6291,34 @@ function doGet(e) {
             updateTimerUI();
         }
 
+        function logQuickStudyMinutes(mins = 15) {
+            const add = Math.max(1, Math.min(240, Number(mins) || 15));
+            if (!appState.timer || typeof appState.timer !== 'object') appState.timer = { blocks: 0, minutes: 0 };
+            appState.timer.minutes = (Number(appState.timer.minutes) || 0) + add;
+            const activeTopicId = document.getElementById('study-active-topic-select')?.value;
+            if (activeTopicId && typeof ensureStudyState === 'function') {
+                const topic = ensureStudyState().topics.find(t => t.id === activeTopicId);
+                if (topic) topic.minutesStudied = (topic.minutesStudied || 0) + add;
+            }
+            updateTimerUI();
+            if (typeof renderStudyAll === 'function') renderStudyAll();
+            renderOverview();
+            scheduleSaveState();
+            showToast(`+${add} min de estudo registrados!`, 'success');
+        }
+
+        function syncFloatingFocusPill() {
+            const pill = document.getElementById('floating-focus-pill');
+            if (!pill) return;
+            const show = Boolean(timerRunning && appState.activeTab !== 'study');
+            pill.classList.toggle('hidden', !show);
+        }
+
         function updateTimerUI() {
             const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
             const s = String(timerSeconds % 60).padStart(2, '0');
-            document.getElementById('timer-display').textContent = `${m}:${s}`;
+            const clockTxt = `${m}:${s}`;
+            document.getElementById('timer-display').textContent = clockTxt;
             const badge = document.getElementById('timer-phase-badge');
             badge.textContent = timerIsBreak ? 'Pausa / Recuperação' : 'Sessão de Foco';
             badge.className = timerIsBreak
@@ -6271,6 +6333,13 @@ function doGet(e) {
 
             document.getElementById('stat-blocks').textContent = appState.timer.blocks;
             document.getElementById('stat-minutes').textContent = `${appState.timer.minutes}m`;
+
+            const flDisp = document.getElementById('floating-focus-display');
+            const flLbl = document.getElementById('floating-focus-label');
+            if (flDisp) flDisp.textContent = clockTxt;
+            if (flLbl) flLbl.textContent = timerIsBreak ? 'Pausa' : 'Foco';
+            syncFloatingFocusPill();
+            document.title = timerRunning ? `${clockTxt} • ${timerIsBreak ? 'Pausa' : 'Foco'} — LIFEPACS` : 'LIFEPACS • Estação Pessoal';
         }
 
         function toggleSound() {
@@ -9873,21 +9942,21 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
         }
 
         function exportWorkCSV() {
-            if (appState.workServices.length === 0) {
+            const list = appState.workServices || [];
+            if (list.length === 0) {
                 showToast('Não há serviços cadastrados para exportar.', 'info');
                 return;
             }
-            const header = 'Data;Mes Referencia;Servico;Tipo;Valor;Mes Recebimento;Status;Observacao';
-            const rows = appState.workServices.map(s =>
-                `${s.date};${s.comp};${s.service};${s.type};${s.value ?? ''};${s.pay};${s.paid ? 'PAGO' : 'PENDENTE'};${(s.obs || '').replace(/;/g, ',')}`
-            );
-            const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob([buildWorkServicesCsv(list)], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `servicos-${getTodayISO()}.csv`;
+            a.download = `LIFEPACS_Financas_Completo_${getTodayISO()}.csv`;
+            document.body.appendChild(a);
             a.click();
-            URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(`${list.length} lançamento(s) exportado(s) em CSV seguro.`, 'success');
         }
 
         // ============================================================
@@ -19492,7 +19561,9 @@ ${JSON.stringify(ctx)}`;
   "h352": function(event) { startRestTimer(Number(this.dataset.lpIdx || 90)) },
   "h353": function(event) { adjustRestTimer(Number(this.dataset.lpIdx || 0)) },
   "h354": function(event) { closeShortcutsModal() },
-  "h355": function(event) { if(event.target===this) closeShortcutsModal() }
+  "h355": function(event) { if(event.target===this) closeShortcutsModal() },
+  "h356": function(event) { logQuickStudyMinutes(15) },
+  "h357": function(event) { switchMainTab('study') }
         });
         const LP_CSP_EVENT_TYPES = ["click","submit","change","input","keydown","mouseenter"];
         for (const eventType of LP_CSP_EVENT_TYPES) {
