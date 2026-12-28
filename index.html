@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com 'sha256-61672fdra2dSXpi4Ceq4svn4oU4tWgYyolxa+IwlPO4=' 'sha256-Y8d4EdPsQCghNRlSuhhTd0eSpvPozyx1R9wX0b82i4k=' 'sha256-F7h/qz6IxIgHfHDeifqfkQVJpRyWwRzLR1+iMJm5a3M='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com 'sha256-61672fdra2dSXpi4Ceq4svn4oU4tWgYyolxa+IwlPO4=' 'sha256-9RxOuzGmbbPomFD8zbwgGEc0hoZ6SXu74Y5Dsa9FoIY=' 'sha256-F7h/qz6IxIgHfHDeifqfkQVJpRyWwRzLR1+iMJm5a3M='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
     <title>LIFEPACS • Estação Pessoal</title>
     <meta name="description" content="LIFEPACS — Estação Pessoal: agenda, estudos, finanças, investimentos e saúde com sincronização em nuvem.">
     <meta name="theme-color" content="#09090b">
@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=53">
+    <link rel="manifest" href="./manifest.webmanifest?v=54">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -176,6 +176,7 @@
         /* Modo Privacidade Global (Ctrl+Shift+P): desfoca valores monetários; passe o mouse para espiar */
         body.privacy-mode :is(#work-kpi-total, #work-kpi-paid, #work-kpi-pending, #work-kpi-goal-val, #work-cf-net, #work-cf-aporte-val, #work-exp-total-badge,
             #work-bridge-suggested, #work-bridge-invested, #work-exp-total, #work-net-paid, #work-net-projected, #work-tax-provision-sub, #work-savings-badge,
+            #pj-tax-rev, #pj-tax-das, #pj-tax-darf, #pj-tax-total, #pj-tax-forecast-body,
             #inv-kpi-total, #inv-kpi-cost, #inv-kpi-pnl, #inv-kpi-div-month, #inv-kpi-div-year, #inv-div-total-badge, #inv-fire-current, #inv-fire-target-label, #inv-fire-eta,
             #ov-w-fin-paid, #ov-w-fin-pending, #ov-w-fin-exp, #ov-w-fin-net, #ov-w-mkt-patrimony, #ov-w-mkt-div,
             #work-table-body td:nth-child(5), #inv-table-body td:nth-child(4), #inv-table-body td:nth-child(5), #inv-table-body td:nth-child(8), #inv-table-body td:nth-child(9)) {
@@ -185,6 +186,7 @@
         }
         body.privacy-mode :is(#work-kpi-total, #work-kpi-paid, #work-kpi-pending, #work-kpi-goal-val, #work-cf-net, #work-cf-aporte-val, #work-exp-total-badge,
             #work-bridge-suggested, #work-bridge-invested, #work-exp-total, #work-net-paid, #work-net-projected, #work-tax-provision-sub, #work-savings-badge,
+            #pj-tax-rev, #pj-tax-das, #pj-tax-darf, #pj-tax-total, #pj-tax-forecast-body,
             #inv-kpi-total, #inv-kpi-cost, #inv-kpi-pnl, #inv-kpi-div-month, #inv-kpi-div-year, #inv-div-total-badge, #inv-fire-current, #inv-fire-target-label, #inv-fire-eta,
             #ov-w-fin-paid, #ov-w-fin-pending, #ov-w-fin-exp, #ov-w-fin-net, #ov-w-mkt-patrimony, #ov-w-mkt-div,
             #work-table-body td:nth-child(5), #inv-table-body td:nth-child(4), #inv-table-body td:nth-child(5), #inv-table-body td:nth-child(8), #inv-table-body td:nth-child(9)):hover {
@@ -1327,6 +1329,166 @@
                     <div id="work-expenses-list" class="max-h-40 overflow-y-auto space-y-1.5 pr-1"></div>
                 </section>
             </div>
+
+            <!-- Preditor de Impostos PJ (Simples Nacional DAS + DARF Pró-Labore) -->
+            <section id="work-pj-tax-section" class="glass-card rounded-2xl p-5 border-amber-500/25 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2 flex-wrap">
+                            <i class="fa-solid fa-landmark text-amber-400"></i>
+                            Preditor de Impostos PJ <span class="text-xs font-normal text-amber-300/90">• Simples (DAS) &amp; DARF</span>
+                            <span id="pj-tax-cycle-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Venc. MÊS ← Fat. MÊS-1</span>
+                        </h2>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Estima o DAS (Anexo III / V) e o DARF do Pró-Labore (INSS + IRRF) com vencimento no mês selecionado a partir do faturamento do mês anterior</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <button id="pj-tax-config-toggle" type="button" data-lp-click="h371" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-sliders text-amber-400 text-[10.5px]"></i> Configurar PJ
+                        </button>
+                        <button id="pj-tax-apply-rate-btn" type="button" data-lp-click="h374" title="Copiar a carga tributária efetiva estimada para o campo Imposto % das Despesas" class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-slate-300 border border-white/[0.08] text-xs font-medium transition-colors">
+                            <i class="fa-solid fa-percent mr-1 text-cyan-400 text-[10px]"></i>Usar na Provisão %
+                        </button>
+                        <button id="pj-tax-apply-exp-btn" type="button" data-lp-click="h372" title="Lançar ou atualizar DAS e DARF nas Despesas Fixas do mês de vencimento" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-calendar-plus"></i> <span id="pj-tax-apply-exp-label">Lançar nas Despesas</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Painel de Configuração da PJ (recolhido por padrão para manter o visual limpo) -->
+                <div id="pj-tax-config-panel" class="hidden rounded-xl bg-slate-950/75 border border-slate-800 p-3.5 space-y-3 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        <div class="flex flex-col gap-1">
+                            <label for="pj-cfg-regime" class="text-[10px] uppercase text-slate-400">Regime Simples (DAS)</label>
+                            <select id="pj-cfg-regime" data-lp-change="h375" class="bg-slate-900 text-xs text-slate-100 px-2.5 py-2 rounded-lg border border-slate-800">
+                                <option value="anexo3">Anexo III (Fator R ≥ 28%)</option>
+                                <option value="anexo5">Anexo V (sem Fator R)</option>
+                                <option value="manual">Alíquota DAS Fixa Manual</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="pj-cfg-axis" class="text-[10px] uppercase text-slate-400">Base do Faturamento (M-1)</label>
+                            <select id="pj-cfg-axis" data-lp-change="h375" class="bg-slate-900 text-xs text-slate-100 px-2.5 py-2 rounded-lg border border-slate-800">
+                                <option value="pay">Mês de Recebimento (Caixa)</option>
+                                <option value="comp">Mês de Referência (Competência)</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="pj-cfg-prolabore-mode" class="text-[10px] uppercase text-slate-400">Modo do Pró-Labore (DARF)</label>
+                            <select id="pj-cfg-prolabore-mode" data-lp-change="h375" class="bg-slate-900 text-xs text-slate-100 px-2.5 py-2 rounded-lg border border-slate-800">
+                                <option value="fator_r">Fator R Automático (28% • mín. 1 SM)</option>
+                                <option value="fixed">Valor Fixo Mensal</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="pj-cfg-prolabore-fixed" class="text-[10px] uppercase text-slate-400">Pró-Labore Fixo / Piso SM (R$)</label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <input id="pj-cfg-prolabore-fixed" type="number" step="50" min="0" value="1518" data-lp-change="h375" title="Valor fixo do pró-labore (usado no modo Fixo)" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
+                                <input id="pj-cfg-min-wage" type="number" step="1" min="0" value="1518" data-lp-change="h375" title="Salário mínimo vigente (piso do Fator R)" class="bg-slate-900 text-xs font-mono text-slate-300 px-2 py-2 rounded-lg border border-slate-800">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
+                        <div class="flex flex-col gap-1">
+                            <label for="pj-cfg-rbt12-manual" class="text-[10px] uppercase text-slate-400">RBT12 Manual (opc.)</label>
+                            <input id="pj-cfg-rbt12-manual" type="number" step="1000" min="0" placeholder="Auto (12m)" data-lp-change="h375" title="Deixe vazio/0 para calcular automaticamente pelos lançamentos ou anualizar" class="bg-slate-900 text-xs font-mono text-white px-2 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="pj-cfg-manual-das" class="text-[10px] uppercase text-slate-400">DAS Manual (%)</label>
+                            <input id="pj-cfg-manual-das" type="number" step="0.1" min="0" max="40" value="6.0" data-lp-change="h375" class="bg-slate-900 text-xs font-mono text-white px-2 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="pj-cfg-inss-ceiling" class="text-[10px] uppercase text-slate-400">Teto INSS (R$)</label>
+                            <input id="pj-cfg-inss-ceiling" type="number" step="0.01" min="0" value="8157.41" data-lp-change="h375" class="bg-slate-900 text-xs font-mono text-white px-2 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="pj-cfg-dependents" class="text-[10px] uppercase text-slate-400">Dependentes IR</label>
+                            <input id="pj-cfg-dependents" type="number" step="1" min="0" max="15" value="0" data-lp-change="h375" class="bg-slate-900 text-xs font-mono text-white px-2 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="pj-cfg-extra-darf" class="text-[10px] uppercase text-slate-400">DARF Extra / ISS (R$)</label>
+                            <input id="pj-cfg-extra-darf" type="number" step="10" min="0" value="0" data-lp-change="h375" class="bg-slate-900 text-xs font-mono text-white px-2 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="pj-cfg-due-day" class="text-[10px] uppercase text-slate-400">Dia Vencimento</label>
+                            <input id="pj-cfg-due-day" type="number" step="1" min="1" max="28" value="20" data-lp-change="h375" class="bg-slate-900 text-xs font-mono text-white px-2 py-1.5 rounded-lg border border-slate-800">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-300">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                            <input id="pj-cfg-exclude-bolsa" type="checkbox" checked data-lp-change="h375" class="accent-amber-400 w-3.5 h-3.5">
+                            <span>Excluir tipo <strong>BOLSA</strong> da base PJ (isento PF)</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                            <input id="pj-cfg-include-pending" type="checkbox" checked data-lp-change="h375" class="accent-amber-400 w-3.5 h-3.5">
+                            <span>Incluir valores pendentes de M-1 na previsão</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                            <input id="pj-cfg-irrf2026" type="checkbox" checked data-lp-change="h375" class="accent-amber-400 w-3.5 h-3.5">
+                            <span>Regra IRRF 2026 (Lei 15.270/25: isenção até R$ 5 mil)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 4 KPIs Principais do Preditor -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-1.5">
+                        <div class="flex items-center justify-between gap-1">
+                            <span id="pj-tax-rev-label" class="text-[10px] uppercase text-slate-400 font-semibold">Faturamento Base (M-1)</span>
+                            <span id="pj-tax-rev-src" class="text-[9.5px] font-mono text-slate-500">Auto</span>
+                        </div>
+                        <div id="pj-tax-rev" class="text-lg font-mono font-bold text-white">R$ 0,00</div>
+                        <div class="flex items-center gap-1.5 pt-0.5">
+                            <input id="pj-tax-sim-rev" type="number" step="500" min="0" placeholder="Simular faturamento R$..." data-lp-input="h373" class="w-full bg-slate-900 text-[11px] font-mono text-amber-200 px-2 py-1 rounded-lg border border-slate-800 focus:outline-none focus:border-amber-400 placeholder-slate-500">
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-slate-950/75 border border-cyan-500/20 space-y-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] uppercase text-cyan-300 font-semibold">Simples Nacional (DAS)</span>
+                            <span id="pj-tax-das-rate" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">6,00%</span>
+                        </div>
+                        <div id="pj-tax-das" class="text-lg font-mono font-bold text-cyan-300">R$ 0,00</div>
+                        <p id="pj-tax-das-sub" class="text-[10.5px] text-slate-400 truncate">Anexo III • RBT12 estimado</p>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-slate-950/75 border border-violet-500/20 space-y-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] uppercase text-violet-300 font-semibold">DARF (INSS + IRRF)</span>
+                            <span id="pj-tax-fator-r-badge" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Fator R 28%</span>
+                        </div>
+                        <div id="pj-tax-darf" class="text-lg font-mono font-bold text-violet-300">R$ 0,00</div>
+                        <p id="pj-tax-darf-sub" class="text-[10.5px] text-slate-400 truncate">INSS: R$ 0,00 • IRRF: R$ 0,00</p>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-amber-500/[0.06] border border-amber-500/30 space-y-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span id="pj-tax-total-label" class="text-[10px] uppercase text-amber-300 font-semibold">Total Impostos em MÊS</span>
+                            <span id="pj-tax-eff-rate" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">0,0%</span>
+                        </div>
+                        <div id="pj-tax-total" class="text-lg font-mono font-bold text-amber-300">R$ 0,00</div>
+                        <p id="pj-tax-total-sub" class="text-[10.5px] text-slate-400 truncate">Vencimento previsto: dia 20</p>
+                    </div>
+                </div>
+
+                <!-- Projeção dos Próximos 3 Meses de Vencimento -->
+                <div class="overflow-x-auto rounded-xl border border-slate-800/80">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-950/80 border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400">
+                                <th class="py-2 px-3">Vencimento (Mês M)</th>
+                                <th class="py-2 px-3">Faturamento Base (M-1)</th>
+                                <th class="py-2 px-3 text-right">DAS (Simples)</th>
+                                <th class="py-2 px-3 text-right">DARF (INSS+IRRF)</th>
+                                <th class="py-2 px-3 text-right">Total a Pagar</th>
+                                <th class="py-2 px-3 text-right">Carga</th>
+                                <th class="py-2 px-3 text-right">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pj-tax-forecast-body" class="divide-y divide-slate-800/60"></tbody>
+                    </table>
+                </div>
+                <p class="text-[10px] text-slate-500">Estimativa gerencial baseada nas tabelas do Simples Nacional (LC 123/2006), INSS (11% até o teto) e IRRF progressivo. Confirme sempre as guias finais com sua contabilidade.</p>
+            </section>
 
             <!-- Fluxo de Caixa por Mês de Recebimento -->
             <section class="glass-card rounded-2xl p-5 space-y-3">
@@ -9884,6 +10046,7 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             populateWorkFilterDropdowns();
             renderWorkKPIsAndCards();
             renderWorkCashflowAndExpenses();
+            renderWorkPjTaxPredictor();
             renderWorkTable();
             try { renderWorkCharts(); } catch (e) { console.warn('Erro gráfico Finanças:', e); }
             renderOverview();
@@ -10480,11 +10643,396 @@ Para quiz/flashcards gere 4 itens de alta qualidade.`;
             const label = `${months[newMonth]}/${String(newYear).slice(-2)}`;
             selectedWorkKpiMonth = label === getCurrentMonthLabel() ? '' : label;
             renderWorkKPIsAndCards();
+            renderWorkPjTaxPredictor();
         }
 
         function resetWorkKpiMonthToCurrent() {
             selectedWorkKpiMonth = '';
             renderWorkKPIsAndCards();
+            renderWorkPjTaxPredictor();
+        }
+
+        // ============================================================
+        // 5B. PREDITOR DE IMPOSTOS PJ (SIMPLES NACIONAL DAS + DARF)
+        // Impostos com vencimento no mês M são calculados sobre o faturamento de M-1
+        // ============================================================
+        const PJ_SIMPLES_TABLES = {
+            anexo3: [
+                { limit: 180000, rate: 0.06, deduction: 0, faixa: '1ª Faixa' },
+                { limit: 360000, rate: 0.112, deduction: 9360, faixa: '2ª Faixa' },
+                { limit: 720000, rate: 0.135, deduction: 17640, faixa: '3ª Faixa' },
+                { limit: 1800000, rate: 0.16, deduction: 35640, faixa: '4ª Faixa' },
+                { limit: 3600000, rate: 0.21, deduction: 125640, faixa: '5ª Faixa' },
+                { limit: 4800000, rate: 0.33, deduction: 648000, faixa: '6ª Faixa' }
+            ],
+            anexo5: [
+                { limit: 180000, rate: 0.155, deduction: 0, faixa: '1ª Faixa' },
+                { limit: 360000, rate: 0.18, deduction: 4500, faixa: '2ª Faixa' },
+                { limit: 720000, rate: 0.195, deduction: 9900, faixa: '3ª Faixa' },
+                { limit: 1800000, rate: 0.205, deduction: 17100, faixa: '4ª Faixa' },
+                { limit: 3600000, rate: 0.23, deduction: 62100, faixa: '5ª Faixa' },
+                { limit: 4800000, rate: 0.305, deduction: 540000, faixa: '6ª Faixa' }
+            ]
+        };
+
+        let pjTaxSimRevenueOverride = null;
+
+        function ensurePjTaxConfig() {
+            const defaults = {
+                regime: 'anexo3',
+                manualDasRate: 6.0,
+                revenueAxis: 'pay',
+                includePending: true,
+                excludeBolsa: true,
+                rbt12Manual: 0,
+                proLaboreMode: 'fator_r',
+                proLaboreFixed: 1518,
+                minWage: 1518,
+                inssCeiling: 8157.41,
+                dependents: 0,
+                irrf2026Rule: true,
+                dueDay: 20,
+                extraDarf: 0
+            };
+            if (!appState.workPjTax || typeof appState.workPjTax !== 'object') {
+                appState.workPjTax = { ...defaults };
+            } else {
+                appState.workPjTax = { ...defaults, ...appState.workPjTax };
+            }
+            const c = appState.workPjTax;
+            if (!['anexo3', 'anexo5', 'manual'].includes(c.regime)) c.regime = 'anexo3';
+            if (!['pay', 'comp'].includes(c.revenueAxis)) c.revenueAxis = 'pay';
+            if (!['fator_r', 'fixed'].includes(c.proLaboreMode)) c.proLaboreMode = 'fator_r';
+            c.manualDasRate = Math.min(40, Math.max(0, Number(c.manualDasRate) || 6.0));
+            c.rbt12Manual = Math.max(0, Number(c.rbt12Manual) || 0);
+            c.proLaboreFixed = Math.max(0, Number(c.proLaboreFixed) || 0);
+            c.minWage = Math.max(0, Number(c.minWage) || 1518);
+            c.inssCeiling = Math.max(0, Number(c.inssCeiling) || 8157.41);
+            c.dependents = Math.min(15, Math.max(0, Math.trunc(Number(c.dependents) || 0)));
+            c.dueDay = Math.min(28, Math.max(1, Math.trunc(Number(c.dueDay) || 20)));
+            c.extraDarf = Math.max(0, Number(c.extraDarf) || 0);
+            return c;
+        }
+
+        function shiftMonthLabel(monthLabel, deltaMonths) {
+            const months = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+            const base = String(monthLabel || getCurrentMonthLabel()).trim().toUpperCase();
+            let score = getMonthSortScore(base, getTodayISO(), 'general');
+            if (score >= 999999) score = getMonthSortScore(getCurrentMonthLabel(), getTodayISO(), 'general');
+            const totalMonths = (Math.floor(score / 100) * 12) + ((score % 100) - 1) + (Math.trunc(Number(deltaMonths)) || 0);
+            const y = Math.floor(totalMonths / 12);
+            const mIdx = ((totalMonths % 12) + 12) % 12;
+            return `${months[mIdx]}/${String(y).slice(-2)}`;
+        }
+
+        function getPjRevenueForMonth(monthLabel, cfg) {
+            const targetScore = getMonthSortScore(monthLabel, getTodayISO(), 'general');
+            if (targetScore >= 999999) return { total: 0, count: 0, paidTotal: 0, pendingTotal: 0 };
+            const axis = cfg.revenueAxis === 'comp' ? 'comp' : 'pay';
+            const role = axis === 'comp' ? 'competence' : 'payment';
+            let paidTotal = 0, pendingTotal = 0, count = 0;
+            (appState.workServices || []).forEach(s => {
+                if (s.value === null || s.value === undefined || s.value === '' || isNaN(s.value)) return;
+                if (cfg.excludeBolsa && String(s.type || '').trim().toUpperCase() === 'BOLSA') return;
+                const sc = getMonthSortScore(axis === 'comp' ? s.comp : s.pay, s.date, role);
+                if (sc !== targetScore) return;
+                const v = Number(s.value);
+                if (!isFinite(v) || v <= 0) return;
+                if (s.paid) { paidTotal += v; count++; }
+                else if (cfg.includePending) { pendingTotal += v; count++; }
+            });
+            return {
+                total: Number((paidTotal + pendingTotal).toFixed(2)),
+                paidTotal: Number(paidTotal.toFixed(2)),
+                pendingTotal: Number(pendingTotal.toFixed(2)),
+                count
+            };
+        }
+
+        function getAutoRbt12BeforeMonth(revenueMonthLabel, cfg) {
+            // RBT12 considera os 12 meses anteriores ao período de apuração (revenueMonthLabel)
+            let sum = 0;
+            let activeMonths = 0;
+            for (let off = -12; off <= -1; off++) {
+                const lbl = shiftMonthLabel(revenueMonthLabel, off);
+                const r = getPjRevenueForMonth(lbl, cfg).total;
+                if (r > 0) { sum += r; activeMonths++; }
+            }
+            return { sum: Number(sum.toFixed(2)), activeMonths };
+        }
+
+        function calculatePjTaxPrediction(revenue, cfg, autoRbt12Info = { sum: 0, activeMonths: 0 }) {
+            const rev = Math.max(0, Number(revenue) || 0);
+            // 1. Simples Nacional (DAS)
+            let rbt12Used = 0;
+            let rbt12Source = 'Anualizado (×12)';
+            if (cfg.rbt12Manual > 0) {
+                rbt12Used = cfg.rbt12Manual;
+                rbt12Source = 'RBT12 manual';
+            } else if (autoRbt12Info.activeMonths >= 6 && autoRbt12Info.sum > 0) {
+                rbt12Used = autoRbt12Info.activeMonths >= 12
+                    ? autoRbt12Info.sum
+                    : Number(((autoRbt12Info.sum / autoRbt12Info.activeMonths) * 12).toFixed(2));
+                rbt12Source = autoRbt12Info.activeMonths >= 12 ? 'RBT12 real (12m)' : `Anualizado (${autoRbt12Info.activeMonths}m)`;
+            } else {
+                rbt12Used = Number((rev * 12).toFixed(2));
+                rbt12Source = 'Anualizado (×12)';
+            }
+
+            let dasRate = 0;
+            let dasBracketLabel = 'Alíquota Manual';
+            if (cfg.regime === 'manual') {
+                dasRate = cfg.manualDasRate / 100;
+            } else {
+                const table = PJ_SIMPLES_TABLES[cfg.regime] || PJ_SIMPLES_TABLES.anexo3;
+                const refRbt = Math.max(1, rbt12Used);
+                const bracket = table.find(b => refRbt <= b.limit) || table[table.length - 1];
+                dasRate = Math.max(0, ((refRbt * bracket.rate) - bracket.deduction) / refRbt);
+                dasBracketLabel = `${cfg.regime === 'anexo3' ? 'Anexo III' : 'Anexo V'} • ${bracket.faixa}`;
+            }
+            const das = Number((rev * dasRate).toFixed(2));
+
+            // 2. Pró-Labore & DARF (INSS 11% até teto + IRRF progressivo)
+            let proLabore = 0;
+            if (cfg.proLaboreMode === 'fator_r') {
+                proLabore = rev > 0 ? Math.max(cfg.minWage, Number((rev * 0.28).toFixed(2))) : 0;
+            } else {
+                proLabore = Math.max(0, cfg.proLaboreFixed);
+            }
+            const fatorRPct = rev > 0 ? Number(((proLabore / rev) * 100).toFixed(1)) : 0;
+
+            const inssBase = Math.min(proLabore, cfg.inssCeiling);
+            const inss = Number((inssBase * 0.11).toFixed(2));
+
+            const legalDed = inss + (cfg.dependents * 189.59);
+            const simpDed = 607.20;
+            const irBase = Math.max(0, proLabore - Math.max(legalDed, simpDed));
+            let irTable = 0;
+            if (irBase > 4664.68) irTable = irBase * 0.275 - 908.73;
+            else if (irBase > 3751.05) irTable = irBase * 0.225 - 675.49;
+            else if (irBase > 2826.65) irTable = irBase * 0.15 - 394.16;
+            else if (irBase > 2428.80) irTable = irBase * 0.075 - 182.16;
+            irTable = Math.max(0, irTable);
+
+            let irrf = irTable;
+            if (cfg.irrf2026Rule) {
+                if (proLabore <= 5000) {
+                    irrf = 0;
+                } else if (proLabore <= 7350) {
+                    const redutor = Math.max(0, 978.62 - (0.133145 * proLabore));
+                    irrf = Math.max(0, irTable - redutor);
+                }
+            }
+            irrf = Number(irrf.toFixed(2));
+
+            const darf = Number((inss + irrf + cfg.extraDarf).toFixed(2));
+            const totalTax = Number((das + darf).toFixed(2));
+            const effTotalPct = rev > 0 ? Number(((totalTax / rev) * 100).toFixed(2)) : 0;
+
+            return {
+                revenue: rev,
+                rbt12Used,
+                rbt12Source,
+                dasRatePct: Number((dasRate * 100).toFixed(2)),
+                dasBracketLabel,
+                das,
+                proLabore: Number(proLabore.toFixed(2)),
+                fatorRPct,
+                inss,
+                irrf,
+                extraDarf: cfg.extraDarf,
+                darf,
+                totalTax,
+                effTotalPct
+            };
+        }
+
+        function togglePjTaxConfigPanel() {
+            const panel = document.getElementById('pj-tax-config-panel');
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function updatePjTaxConfig() {
+            const c = ensurePjTaxConfig();
+            const v = (id) => document.getElementById(id)?.value;
+            const chk = (id) => Boolean(document.getElementById(id)?.checked);
+            c.regime = v('pj-cfg-regime') || c.regime;
+            c.revenueAxis = v('pj-cfg-axis') || c.revenueAxis;
+            c.proLaboreMode = v('pj-cfg-prolabore-mode') || c.proLaboreMode;
+            c.proLaboreFixed = Math.max(0, parseFloat(v('pj-cfg-prolabore-fixed')) || 0);
+            c.minWage = Math.max(0, parseFloat(v('pj-cfg-min-wage')) || 1518);
+            c.rbt12Manual = Math.max(0, parseFloat(v('pj-cfg-rbt12-manual')) || 0);
+            c.manualDasRate = Math.min(40, Math.max(0, parseFloat(v('pj-cfg-manual-das')) || 0));
+            c.inssCeiling = Math.max(0, parseFloat(v('pj-cfg-inss-ceiling')) || 8157.41);
+            c.dependents = Math.min(15, Math.max(0, parseInt(v('pj-cfg-dependents'), 10) || 0));
+            c.extraDarf = Math.max(0, parseFloat(v('pj-cfg-extra-darf')) || 0);
+            c.dueDay = Math.min(28, Math.max(1, parseInt(v('pj-cfg-due-day'), 10) || 20));
+            c.excludeBolsa = chk('pj-cfg-exclude-bolsa');
+            c.includePending = chk('pj-cfg-include-pending');
+            c.irrf2026Rule = chk('pj-cfg-irrf2026');
+            renderWorkPjTaxPredictor();
+            scheduleSaveState();
+        }
+
+        function updatePjTaxSimRevenue(rawVal) {
+            const trimmed = String(rawVal || '').trim();
+            if (!trimmed) {
+                pjTaxSimRevenueOverride = null;
+            } else {
+                const n = parseFloat(trimmed);
+                pjTaxSimRevenueOverride = isFinite(n) && n >= 0 ? n : null;
+            }
+            renderWorkPjTaxPredictor();
+        }
+
+        function getPjPredictionForDueMonth(dueMonthLabel, useSimOverride = false) {
+            const cfg = ensurePjTaxConfig();
+            const revMonth = shiftMonthLabel(dueMonthLabel, -1);
+            const revInfo = getPjRevenueForMonth(revMonth, cfg);
+            const rbtInfo = getAutoRbt12BeforeMonth(revMonth, cfg);
+            const isSim = Boolean(useSimOverride && pjTaxSimRevenueOverride !== null);
+            const revValue = isSim ? pjTaxSimRevenueOverride : revInfo.total;
+            const calc = calculatePjTaxPrediction(revValue, cfg, rbtInfo);
+            return { dueMonthLabel, revMonth, revInfo, isSim, cfg, calc };
+        }
+
+        function renderWorkPjTaxPredictor() {
+            const cfg = ensurePjTaxConfig();
+            const dueMonth = selectedWorkKpiMonth || getCurrentMonthLabel();
+
+            // Sincroniza controles do painel de configuração
+            const setVal = (id, val) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = val; };
+            const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
+            setVal('pj-cfg-regime', cfg.regime);
+            setVal('pj-cfg-axis', cfg.revenueAxis);
+            setVal('pj-cfg-prolabore-mode', cfg.proLaboreMode);
+            setVal('pj-cfg-prolabore-fixed', cfg.proLaboreFixed);
+            setVal('pj-cfg-min-wage', cfg.minWage);
+            setVal('pj-cfg-rbt12-manual', cfg.rbt12Manual > 0 ? cfg.rbt12Manual : '');
+            setVal('pj-cfg-manual-das', cfg.manualDasRate);
+            setVal('pj-cfg-inss-ceiling', cfg.inssCeiling);
+            setVal('pj-cfg-dependents', cfg.dependents);
+            setVal('pj-cfg-extra-darf', cfg.extraDarf);
+            setVal('pj-cfg-due-day', cfg.dueDay);
+            setChk('pj-cfg-exclude-bolsa', cfg.excludeBolsa);
+            setChk('pj-cfg-include-pending', cfg.includePending);
+            setChk('pj-cfg-irrf2026', cfg.irrf2026Rule);
+
+            const pred = getPjPredictionForDueMonth(dueMonth, true);
+            const c = pred.calc;
+            const dueStr = `${String(cfg.dueDay).padStart(2, '0')}/${dueMonth}`;
+
+            const badge = document.getElementById('pj-tax-cycle-badge');
+            if (badge) badge.textContent = `Venc. ${dueStr} ← Fat. ${pred.revMonth}`;
+            const applyLbl = document.getElementById('pj-tax-apply-exp-label');
+            if (applyLbl) applyLbl.textContent = `Lançar em ${dueMonth}`;
+
+            const revLbl = document.getElementById('pj-tax-rev-label');
+            if (revLbl) revLbl.textContent = `Faturamento Base (${pred.revMonth})`;
+            const revSrc = document.getElementById('pj-tax-rev-src');
+            if (revSrc) revSrc.textContent = pred.isSim ? 'Simulação' : `${pred.revInfo.count} serv. (${cfg.revenueAxis === 'comp' ? 'Ref.' : 'Caixa'})`;
+            const revEl = document.getElementById('pj-tax-rev');
+            if (revEl) revEl.textContent = formatBRL(c.revenue);
+
+            const dasRateEl = document.getElementById('pj-tax-das-rate');
+            if (dasRateEl) dasRateEl.textContent = `${c.dasRatePct.toFixed(2).replace('.', ',')}%`;
+            const dasEl = document.getElementById('pj-tax-das');
+            if (dasEl) dasEl.textContent = formatBRL(c.das);
+            const dasSub = document.getElementById('pj-tax-das-sub');
+            if (dasSub) dasSub.textContent = `${c.dasBracketLabel} • ${c.rbt12Source}: ${formatBRL(c.rbt12Used)}`;
+
+            const frBadge = document.getElementById('pj-tax-fator-r-badge');
+            if (frBadge) {
+                const okFr = c.fatorRPct >= 28 || c.revenue === 0;
+                frBadge.textContent = c.revenue > 0 ? `Fator R ${c.fatorRPct.toFixed(1)}%` : 'Pró-Labore';
+                frBadge.className = `text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${okFr ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`;
+            }
+            const darfEl = document.getElementById('pj-tax-darf');
+            if (darfEl) darfEl.textContent = formatBRL(c.darf);
+            const darfSub = document.getElementById('pj-tax-darf-sub');
+            if (darfSub) darfSub.textContent = `Pró-labore ${formatBRL(c.proLabore)} • INSS ${formatBRL(c.inss)} • IRRF ${formatBRL(c.irrf)}${c.extraDarf > 0 ? ` • Extra ${formatBRL(c.extraDarf)}` : ''}`;
+
+            const totLbl = document.getElementById('pj-tax-total-label');
+            if (totLbl) totLbl.textContent = `Total Impostos (${dueMonth})`;
+            const effEl = document.getElementById('pj-tax-eff-rate');
+            if (effEl) effEl.textContent = `${c.effTotalPct.toFixed(1).replace('.', ',')}%`;
+            const totEl = document.getElementById('pj-tax-total');
+            if (totEl) totEl.textContent = formatBRL(c.totalTax);
+            const totSub = document.getElementById('pj-tax-total-sub');
+            if (totSub) {
+                const warnFr = (cfg.regime === 'anexo3' && c.revenue > 0 && c.fatorRPct < 28)
+                    ? ' • Atenção: Fator R < 28%'
+                    : ` • Venc. ${dueStr}`;
+                totSub.textContent = `DAS + DARF sobre ${pred.revMonth}${warnFr}`;
+            }
+
+            // Tabela de Projeção: M, M+1, M+2
+            const tbody = document.getElementById('pj-tax-forecast-body');
+            if (tbody) {
+                const rows = [0, 1, 2].map(off => {
+                    const mDue = shiftMonthLabel(dueMonth, off);
+                    const p = getPjPredictionForDueMonth(mDue, off === 0);
+                    const pc = p.calc;
+                    const isCurrentRow = off === 0;
+                    return `
+                        <tr class="${isCurrentRow ? 'bg-amber-500/[0.04]' : 'hover:bg-white/[0.02]'}">
+                            <td class="py-2 px-3 font-mono font-semibold text-white whitespace-nowrap">${String(cfg.dueDay).padStart(2, '0')}/${escapeHtml(mDue)}${isCurrentRow ? ' <span class="text-[9px] px-1 py-0.5 rounded bg-amber-500/20 text-amber-300 ml-1">FOCO</span>' : ''}</td>
+                            <td class="py-2 px-3 whitespace-nowrap"><span class="font-mono text-slate-400">${escapeHtml(p.revMonth)}</span> <span class="font-mono text-slate-200 ml-1">${formatBRL(pc.revenue)}</span>${p.isSim ? ' <span class="text-[9px] text-amber-300">(sim.)</span>' : ''}</td>
+                            <td class="py-2 px-3 text-right font-mono text-cyan-300 whitespace-nowrap">${formatBRL(pc.das)}</td>
+                            <td class="py-2 px-3 text-right font-mono text-violet-300 whitespace-nowrap">${formatBRL(pc.darf)}</td>
+                            <td class="py-2 px-3 text-right font-mono font-bold text-amber-300 whitespace-nowrap">${formatBRL(pc.totalTax)}</td>
+                            <td class="py-2 px-3 text-right font-mono text-slate-300 whitespace-nowrap">${pc.effTotalPct.toFixed(1).replace('.', ',')}%</td>
+                            <td class="py-2 px-3 text-right whitespace-nowrap">
+                                <button type="button" data-lp-click="h376" data-lp-token="${LP_CSP_EVENT_TOKEN}" data-lp-arg="${escapeHtml(mDue)}" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-amber-500/20 text-amber-300 border border-slate-700 hover:border-amber-500/40 text-[10.5px] font-semibold transition-colors">
+                                    Lançar
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = rows.join('');
+            }
+        }
+
+        function applyPjTaxToMonthlyExpenses(targetDueMonthArg = '') {
+            ensureWorkCashflowState();
+            const dueMonth = String(targetDueMonthArg || selectedWorkKpiMonth || getCurrentMonthLabel()).trim().toUpperCase();
+            const useSim = !targetDueMonthArg || dueMonth === (selectedWorkKpiMonth || getCurrentMonthLabel());
+            const pred = getPjPredictionForDueMonth(dueMonth, useSim);
+            const c = pred.calc;
+            if (c.totalTax <= 0) {
+                showToast(`Sem imposto previsto para ${dueMonth} (faturamento de ${pred.revMonth} está zerado).`, 'warning');
+                return;
+            }
+            const upsertTaxExpense = (idKey, title, value) => {
+                let exp = appState.workExpenses.find(e => e.id === idKey || String(e.title || '').toLowerCase() === title.toLowerCase());
+                if (!exp) {
+                    exp = { id: idKey, title, category: 'Impostos', amount: value, active: true, monthlyOverrides: {} };
+                    appState.workExpenses.unshift(exp);
+                }
+                if (!exp.monthlyOverrides || typeof exp.monthlyOverrides !== 'object') exp.monthlyOverrides = {};
+                exp.active = true;
+                exp.monthlyOverrides[dueMonth] = Number(value.toFixed(2));
+            };
+            upsertTaxExpense('exp_pj_das', 'DAS Simples Nacional (PJ)', c.das);
+            upsertTaxExpense('exp_pj_darf', 'DARF Pró-Labore (INSS/IRRF)', c.darf);
+            selectedWorkExpenseMonth = dueMonth;
+            renderWorkCashflowAndExpenses();
+            renderOverview();
+            scheduleSaveState();
+            showToast(`DAS (${formatBRL(c.das)}) e DARF (${formatBRL(c.darf)}) lançados nas Despesas de ${dueMonth}!`, 'success');
+        }
+
+        function applyPjTaxRateToProvision() {
+            const dueMonth = selectedWorkKpiMonth || getCurrentMonthLabel();
+            const pred = getPjPredictionForDueMonth(dueMonth, true);
+            const pct = pred.calc.effTotalPct;
+            if (!isFinite(pct) || pct <= 0) {
+                showToast('Informe ou lance faturamento no mês anterior para calcular a carga efetiva.', 'warning');
+                return;
+            }
+            updateWorkTaxRate(pct);
+            showToast(`Provisão de imposto atualizada para ${pct.toFixed(1)}% (carga efetiva estimada).`, 'success');
         }
 
         // --- Exportação CSV segura (Excel PT-BR: BOM UTF-8, delimitador ';', anti-injeção de fórmulas) ---
@@ -18122,6 +18670,7 @@ ${JSON.stringify(ctx)}`;
             if (typeof invPortfolioBackfillCache !== 'undefined') invPortfolioBackfillCache = null;
             if (typeof selectedWorkKpiMonth !== 'undefined') selectedWorkKpiMonth = '';
             if (typeof selectedWorkExpenseMonth !== 'undefined') selectedWorkExpenseMonth = '';
+            if (typeof pjTaxSimRevenueOverride !== 'undefined') pjTaxSimRevenueOverride = null;
             window._healthAutoSyncedOnce = false;
             window._gcalAutoSyncedOnce = false;
             window._fxAutoSyncedOnce = false;
@@ -19023,6 +19572,7 @@ ${JSON.stringify(ctx)}`;
                 { title: 'Ir para Agenda & Rotina', sub: 'Cronograma, Google Agenda, tarefas e IA', badge: 'Navegação', icon: 'fa-calendar-day', color: 'text-cyan-400', action: () => switchMainTab('agenda') },
                 { title: 'Ir para Estudo & Aprendizado', sub: 'Timer, artigos, Tutor IA, SRS e flashcards', badge: 'Navegação', icon: 'fa-book-open', color: 'text-sky-400', action: () => switchMainTab('study') },
                 { title: 'Ir para Finanças', sub: 'Receitas, serviços, despesas fixas, caixa do mês e gráficos', badge: 'Navegação', icon: 'fa-coins', color: 'text-emerald-400', action: () => switchMainTab('work') },
+                { title: 'Preditor de Impostos PJ (Simples & DARF)', sub: 'Calcular DAS e DARF do mês com base no faturamento do mês anterior', badge: 'Finanças', icon: 'fa-landmark', color: 'text-amber-400', action: () => { switchMainTab('work'); setTimeout(() => document.getElementById('work-pj-tax-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); } },
                 { title: 'Ir para Investimentos', sub: 'Carteira por natureza, IA de aportes e proventos', badge: 'Navegação', icon: 'fa-chart-line', color: 'text-violet-400', action: () => switchMainTab('investments') },
                 { title: 'Ir para Saúde & Treinos', sub: 'Biometria, Health Sync, treinos livres e Coach IA', badge: 'Navegação', icon: 'fa-heart-pulse', color: 'text-emerald-400', action: () => switchMainTab('gym') },
                 { title: 'Ir para Cofre Pessoal', sub: 'Documentos, links rápidos, vencimentos e snippets', badge: 'Navegação', icon: 'fa-vault', color: 'text-amber-400', action: () => switchMainTab('vault') },
@@ -20535,7 +21085,13 @@ ${JSON.stringify(ctx)}`;
   "h367": function(event) { openWidgetPinHelpModal() },
   "h368": function(event) { closeWidgetPinHelpModal() },
   "h369": function(event) { if (event.target === this) closeWidgetPinHelpModal() },
-  "h370": function(event) { copyStandaloneWidgetUrl() }
+  "h370": function(event) { copyStandaloneWidgetUrl() },
+  "h371": function(event) { togglePjTaxConfigPanel() },
+  "h372": function(event) { applyPjTaxToMonthlyExpenses() },
+  "h373": function(event) { updatePjTaxSimRevenue(this.value) },
+  "h374": function(event) { applyPjTaxRateToProvision() },
+  "h375": function(event) { updatePjTaxConfig() },
+  "h376": function(event) { applyPjTaxToMonthlyExpenses(this.dataset.lpArg) }
         });
         const LP_CSP_EVENT_TYPES = ["click","submit","change","input","keydown","mouseenter"];
         for (const eventType of LP_CSP_EVENT_TYPES) {
