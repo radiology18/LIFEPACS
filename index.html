@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com 'sha256-61672fdra2dSXpi4Ceq4svn4oU4tWgYyolxa+IwlPO4=' 'sha256-vExusdpvxsFqp+qeDFDa+byO313YzHRfPJEg7HjpqWo=' 'sha256-F7h/qz6IxIgHfHDeifqfkQVJpRyWwRzLR1+iMJm5a3M='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com 'sha256-61672fdra2dSXpi4Ceq4svn4oU4tWgYyolxa+IwlPO4=' 'sha256-BPTv0qpr361SJQASzu2UEhqfZFTqJvu80uwVSue2gPs=' 'sha256-F7h/qz6IxIgHfHDeifqfkQVJpRyWwRzLR1+iMJm5a3M='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
     <title>LIFEPACS • Estação Pessoal</title>
     <meta name="description" content="LIFEPACS — Estação Pessoal: agenda, estudos, finanças, investimentos e saúde com sincronização em nuvem.">
     <meta name="theme-color" content="#09090b">
@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LIFEPACS">
-    <link rel="manifest" href="./manifest.webmanifest?v=57">
+    <link rel="manifest" href="./manifest.webmanifest?v=58">
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
@@ -1997,498 +1997,517 @@
 
         <!-- ============================================================ -->
         <!-- ============================================================ -->
-        <!-- ABA 4: SAÚDE, BIOMETRIA, TREINOS LIVRES & IA                 -->
+        <!-- ABA 4: SAÚDE — TREINOS, BIOMETRIA, EXAMES & COACH IA       -->
         <!-- ============================================================ -->
-        <div id="view-gym" class="hidden space-y-6">
-            <!-- KPIs Biométricos & Sinais Vitais (6 cards) -->
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div id="view-gym" class="hidden space-y-5">
+            <!-- Header Compacto + Sub-abas de Navegação -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-base font-semibold text-white tracking-tight flex items-center gap-2">
+                        <i class="fa-solid fa-heart-pulse text-emerald-400"></i> Saúde &amp; Performance
+                    </h1>
+                    <p class="text-[11px] text-slate-400">Treinos livres, evolução de cargas, composição corporal, exames e Coach IA</p>
+                </div>
+                <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900/90 border border-slate-800 self-start sm:self-auto overflow-x-auto no-scrollbar max-w-full">
+                    <button id="gym-subtab-workouts" type="button" data-lp-click="h378" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                        <i class="fa-solid fa-dumbbell text-[11px]"></i> Treinos &amp; Força
+                    </button>
+                    <button id="gym-subtab-body" type="button" data-lp-click="h379" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white border border-transparent">
+                        <i class="fa-solid fa-weight-scale text-[11px]"></i> Corpo &amp; Biometria
+                    </button>
+                    <button id="gym-subtab-labs" type="button" data-lp-click="h380" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white border border-transparent">
+                        <i class="fa-solid fa-flask-vial text-[11px]"></i> Exames &amp; Coach IA
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 KPIs Essenciais -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="glass-card rounded-2xl p-3.5 border-emerald-500/20">
+                    <span class="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-dumbbell text-emerald-400"></i> Treinos Concluídos
+                    </span>
+                    <div id="health-kpi-workouts" class="text-xl font-mono font-bold text-white mt-1">0</div>
+                    <p id="health-kpi-workouts-sub" class="text-[10.5px] text-slate-400 mt-0.5 truncate">Pronto para treinar</p>
+                </div>
                 <div class="glass-card rounded-2xl p-3.5">
                     <span class="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
-                        <i class="fa-solid fa-weight-scale text-cyan-400"></i> Peso & IMC
+                        <i class="fa-solid fa-weight-scale text-cyan-400"></i> Peso &amp; IMC
                     </span>
                     <div id="health-kpi-bmi" class="text-xl font-mono font-bold text-white mt-1">—</div>
                     <p id="health-kpi-bmi-sub" class="text-[10.5px] text-slate-400 mt-0.5 truncate">Informe peso e altura</p>
                 </div>
                 <div class="glass-card rounded-2xl p-3.5">
                     <span class="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
-                        <i class="fa-solid fa-person text-emerald-400"></i> Gordura & Magra
+                        <i class="fa-solid fa-person text-emerald-400"></i> Gordura &amp; Magra
                     </span>
                     <div id="health-kpi-bf" class="text-xl font-mono font-bold text-emerald-400 mt-1">—</div>
                     <p id="health-kpi-bf-sub" class="text-[10.5px] text-slate-400 mt-0.5 truncate">Massa magra: —</p>
                 </div>
-                <div class="glass-card rounded-2xl p-3.5">
-                    <span class="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
-                        <i class="fa-solid fa-heart-pulse text-rose-400"></i> FC Repouso
-                    </span>
-                    <div id="health-kpi-hr" class="text-xl font-mono font-bold text-white mt-1">—</div>
-                    <p id="health-kpi-hr-sub" class="text-[10.5px] text-slate-400 mt-0.5 truncate">Sem leitura</p>
-                </div>
-                <div class="glass-card rounded-2xl p-3.5">
-                    <span class="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
-                        <i class="fa-solid fa-stethoscope text-amber-400"></i> Pressão Arterial
-                    </span>
-                    <div id="health-kpi-bp" class="text-xl font-mono font-bold text-white mt-1">—</div>
-                    <p id="health-kpi-bp-sub" class="text-[10.5px] text-slate-400 mt-0.5 truncate">mmHg</p>
-                </div>
-                <div class="glass-card rounded-2xl p-3.5">
-                    <span class="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
-                        <i class="fa-solid fa-shoe-prints text-sky-400"></i> Passos & SpO2
-                    </span>
-                    <div id="health-kpi-steps" class="text-xl font-mono font-bold text-sky-300 mt-1">—</div>
-                    <p id="health-kpi-spo2-sub" class="text-[10.5px] text-slate-400 mt-0.5 truncate">SpO2: —</p>
-                </div>
                 <div class="glass-card rounded-2xl p-3.5 border-violet-500/20">
                     <span class="text-[10px] text-violet-300 uppercase font-semibold flex items-center gap-1.5">
-                        <i class="fa-solid fa-fire-flame-curved"></i> Metas Auto
+                        <i class="fa-solid fa-moon"></i> Sono &amp; Proteína
                     </span>
-                    <div id="health-kpi-protein" class="text-base font-mono font-bold text-violet-300 mt-1">— g prot</div>
-                    <p id="health-kpi-water-goal" class="text-[10.5px] text-slate-400 mt-0.5 truncate">Água: 3.000 ml</p>
+                    <div id="health-kpi-protein" class="text-lg font-mono font-bold text-violet-300 mt-1">— g prot</div>
+                    <p id="health-kpi-sleep-sub" class="text-[10.5px] text-slate-400 mt-0.5 truncate">Sono: 7.0h</p>
                 </div>
             </div>
 
-            <!-- Painel Biométrico + Integração Samsung Health / Health Connect / Apple Health + Gráficos -->
-            <section class="min-w-0 glass-card rounded-2xl p-5 space-y-4 border-cyan-500/20">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-notes-medical text-cyan-400"></i> Biometria, Sinais Vitais & Integração de Apps
-                        </h2>
-                        <p id="health-sync-status" class="text-[11px] text-slate-400">Importe arquivos do Samsung Health, Health Connect / Google Fit ou Apple Health, ou registre suas medidas abaixo</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button id="health-sync-now-btn" data-lp-click="h156" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-xs transition-colors flex items-center gap-1.5">
-                            <i class="fa-solid fa-rotate"></i> Sincronizar Agora
-                        </button>
-                        <button data-lp-click="h157" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5">
-                            <i class="fa-solid fa-plug"></i> Configurar Sync
-                        </button>
-                        <label title="Importar arquivos .csv, .json ou .xml do Samsung Health, Health Connect, Google Fit ou Apple Health" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium cursor-pointer transition-colors flex items-center gap-1.5">
-                            <i class="fa-solid fa-file-import text-slate-400"></i> Importar Arquivo
-                            <input type="file" accept=".csv,.json,.xml,.txt" multiple data-lp-change="h158" class="hidden">
-                        </label>
-                    </div>
+            <!-- ======================================================== -->
+            <!-- SUB-ABA 1: TREINOS & FORÇA (Padrão)                      -->
+            <!-- ======================================================== -->
+            <div id="gym-panel-workouts" class="space-y-5">
+                <!-- Barra Diária: Sono & Recuperação + Descanso entre Séries -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <section class="glass-card rounded-2xl p-4 space-y-3 border-violet-500/20">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-violet-300 flex items-center gap-2">
+                                <i class="fa-solid fa-moon text-violet-400"></i> Sono &amp; Recuperação
+                            </span>
+                            <span id="sleep-status-badge" class="text-[11px] font-mono text-slate-300">7.0h</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input id="sleep-hours-input" type="range" min="3" max="11" step="0.5" value="7" data-lp-input="h169" class="flex-1 accent-violet-500 cursor-pointer">
+                        </div>
+                        <p id="sleep-quality-hint" class="text-[11px] text-slate-400">Recomendação geral: 7h a 9h por noite para recuperação muscular.</p>
+                    </section>
+
+                    <section class="glass-card rounded-2xl p-4 space-y-3 border-emerald-500/20">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-emerald-300 flex items-center gap-2">
+                                <i class="fa-solid fa-stopwatch text-emerald-400"></i> Descanso entre Séries
+                            </span>
+                            <span id="rest-timer-display" class="font-mono text-lg font-bold text-white">01:30</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button data-lp-click="h170" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-mono">60s</button>
+                            <button data-lp-click="h171" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-mono">90s</button>
+                            <button data-lp-click="h172" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-mono">120s</button>
+                            <button data-lp-click="h173" class="py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs">Parar</button>
+                        </div>
+                    </section>
                 </div>
 
-                <!-- Formulário de Registro Biométrico Completo -->
-                <form data-lp-submit="h159" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-11 gap-2 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-                    <div class="flex flex-col gap-1 lg:col-span-2">
-                        <label class="text-[10px] text-slate-400 uppercase">Data</label>
-                        <input id="h-date" type="date" required class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <label class="text-[10px] text-slate-400 uppercase">Altura (cm)</label>
-                        <input id="h-height" type="number" step="0.5" placeholder="178" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <label class="text-[10px] text-slate-400 uppercase">Peso (kg)</label>
-                        <input id="h-weight" type="number" step="0.1" placeholder="78.5" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <label class="text-[10px] text-slate-400 uppercase">Gordura %</label>
-                        <input id="h-bf" type="number" step="0.1" placeholder="16.5" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <label class="text-[10px] text-slate-400 uppercase">Cintura cm</label>
-                        <input id="h-waist" type="number" step="0.5" placeholder="84" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <label class="text-[10px] text-slate-400 uppercase">FC (bpm)</label>
-                        <input id="h-hr" type="number" placeholder="60" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <label class="text-[10px] text-slate-400 uppercase">PA Sis</label>
-                        <input id="h-sys" type="number" placeholder="120" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <label class="text-[10px] text-slate-400 uppercase">PA Dia</label>
-                        <input id="h-dia" type="number" placeholder="80" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <label class="text-[10px] text-slate-400 uppercase">Passos / SpO2</label>
-                        <div class="grid grid-cols-2 gap-1">
-                            <input id="h-steps" type="number" placeholder="8000" title="Passos no dia" class="bg-slate-900 text-[11px] font-mono text-white px-1.5 py-2 rounded-lg border border-slate-800">
-                            <input id="h-spo2" type="number" step="0.1" placeholder="98" title="SpO2 (%)" class="bg-slate-900 text-[11px] font-mono text-white px-1.5 py-2 rounded-lg border border-slate-800">
+                <!-- Grid Principal: Meus Treinos (8 cols) | Respiração & Referências (4 cols) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    <section class="lg:col-span-8 glass-card rounded-2xl p-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-dumbbell text-emerald-400"></i> Meus Treinos
+                                </h2>
+                                <p id="gym-week-summary" class="text-xs text-slate-400">Crie suas divisões, marque séries e acompanhe o volume</p>
+                            </div>
+                            <button data-lp-click="h174" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors flex items-center gap-1.5 shrink-0">
+                                <i class="fa-solid fa-circle-check"></i> Concluir Treino
+                            </button>
                         </div>
-                    </div>
-                    <div class="flex flex-col justify-end col-span-2 sm:col-span-4 lg:col-span-1">
-                        <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
-                            + Salvar
-                        </button>
-                    </div>
-                </form>
 
-                <!-- Gráfico de Evolução Biométrica (4 Modos) + Histórico Recente -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                    <div class="lg:col-span-8 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 id="health-chart-title" class="text-xs font-semibold text-slate-200">Evolução: Peso (kg) & % Gordura</h3>
-                            <div class="inline-flex flex-wrap rounded-lg bg-slate-900 p-0.5 border border-slate-800 gap-0.5">
-                                <button id="hchart-body" data-lp-click="h160" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-cyan-500 text-slate-950">Peso & BF%</button>
-                                <button id="hchart-bp" data-lp-click="h161" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">Pressão</button>
-                                <button id="hchart-cardio" data-lp-click="h162" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">FC & Passos</button>
-                                <button id="hchart-bmi" data-lp-click="h163" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">IMC & Magra</button>
+                        <!-- Criar Novo Treino ou Aplicar Modelo Pronto -->
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                            <form data-lp-submit="h175" class="sm:col-span-7 flex items-center gap-1.5">
+                                <input id="new-workout-name" type="text" placeholder="Novo treino (ex: Upper, Full Body, Corrida)..." required class="flex-1 min-w-0 bg-slate-900 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500 placeholder-slate-500">
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35 text-xs font-semibold shrink-0">
+                                    + Criar
+                                </button>
+                            </form>
+                            <div class="sm:col-span-5 flex items-center gap-1.5">
+                                <select id="workout-template-select" class="flex-1 min-w-0 bg-slate-900 text-xs text-slate-200 px-2 py-1.5 rounded-lg border border-slate-800">
+                                    <option value="">Carregar modelo pronto...</option>
+                                    <option value="fullbody">Full Body (Corpo Todo)</option>
+                                    <option value="upper_lower">Upper / Lower (AB)</option>
+                                    <option value="ppl">Push / Pull / Legs (PPL)</option>
+                                    <option value="abc">ABC Clássico</option>
+                                    <option value="home">Em Casa (Peso Corporal)</option>
+                                    <option value="cardio_mob">Cardio &amp; Mobilidade</option>
+                                </select>
+                                <button type="button" data-lp-click="h176" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-semibold shrink-0">
+                                    Aplicar
+                                </button>
                             </div>
                         </div>
-                        <div class="h-52 relative">
-                            <canvas id="health-metrics-chart"></canvas>
+
+                        <!-- Seletor Dinâmico de Treinos do Usuário -->
+                        <div class="flex items-center justify-between gap-2">
+                            <div id="gym-workouts-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 flex-1"></div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button data-lp-click="h177" title="Renomear treino atual" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-cyan-300 border border-slate-800 text-xs">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button data-lp-click="h178" title="Excluir treino atual" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-rose-400 border border-slate-800 text-xs">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="lg:col-span-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs font-semibold text-slate-300">Histórico de Medições</h3>
-                            <span id="health-history-count" class="text-[10.5px] font-mono text-slate-500">0 registros</span>
-                        </div>
-                        <div id="health-history-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+                        <!-- Lista de Exercícios -->
+                        <div id="gym-exercises-list" class="space-y-2"></div>
+
+                        <!-- Adicionar Exercício Personalizado -->
+                        <form data-lp-submit="h179" class="grid grid-cols-12 gap-2 pt-3 border-t border-slate-800">
+                            <input id="gym-ex-name" type="text" placeholder="Novo exercício (ex: Remada Curvada, Corrida 5km)" required class="col-span-6 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500">
+                            <input id="gym-ex-sets" type="text" placeholder="Séries/Tempo" value="3x10" required class="col-span-3 bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500">
+                            <button type="submit" class="col-span-3 bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 font-semibold text-xs rounded-lg transition-colors">
+                                + Exercício
+                            </button>
+                        </form>
+                    </section>
+
+                    <div class="lg:col-span-4 space-y-5">
+                        <!-- Respiração Guiada Anti-Estresse -->
+                        <section class="min-w-0 glass-card rounded-2xl p-5 space-y-4 border-cyan-500/20">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                                        <i class="fa-solid fa-wind text-cyan-400"></i> Pausa Respiratória (4-4-4)
+                                    </h3>
+                                    <p class="text-[11px] text-slate-400">1 minuto para regular foco e FC</p>
+                                </div>
+                                <button id="breath-toggle-btn" data-lp-click="h180" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-colors shrink-0">
+                                    Iniciar
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-center py-2">
+                                <div id="breath-circle" class="w-24 h-24 rounded-full bg-gradient-to-br from-cyan-500/30 to-blue-600/30 border-2 border-cyan-400/60 flex items-center justify-center text-center p-2 transition-all">
+                                    <span id="breath-phase-text" class="text-xs font-bold text-cyan-200">Pronto</span>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Referências Rápidas -->
+                        <section class="glass-card rounded-2xl p-5 space-y-3">
+                            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-heart-circle-check text-emerald-400"></i> Referências Rápidas
+                            </h3>
+                            <div id="health-physiology-panel" class="space-y-2.5 text-xs"></div>
+                        </section>
                     </div>
                 </div>
-            </section>
 
-            <!-- Agente IA de Saúde & Prescrição de Treinos -->
-            <section class="glass-card rounded-2xl p-5 space-y-4 border-emerald-500/25">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-heart-circle-bolt text-emerald-400"></i>
-                            Agente IA de Saúde & Treinos
-                            <span id="health-ai-mode-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Coach Local</span>
-                        </h2>
-                        <p class="text-[11px] text-slate-400">Usa seus dados de IMC, % gordura, FC, pressão arterial, sono e objetivo para gerar treinos e recomendações sob medida</p>
-                    </div>
-                    <button data-lp-click="h38" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5 self-start lg:self-auto">
-                        <i class="fa-solid fa-sliders text-violet-400"></i> Perfil & Chave IA
-                    </button>
-                </div>
-
-                <form data-lp-submit="h164" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                    <select id="health-ai-goal" data-lp-change="h165" class="sm:col-span-3 bg-slate-900 text-xs text-slate-200 px-2.5 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500">
-                        <option value="hipertrofia">Objetivo: Hipertrofia</option>
-                        <option value="recomposicao">Objetivo: Emagrecimento / Recomposição</option>
-                        <option value="condicionamento">Objetivo: Condicionamento & Cardio</option>
-                        <option value="forca">Objetivo: Força</option>
-                        <option value="longevidade">Objetivo: Mobilidade & Longevidade</option>
-                        <option value="recuperacao">Objetivo: Recuperação Ativa</option>
-                    </select>
-                    <select id="health-ai-equip" data-lp-change="h165" class="sm:col-span-3 bg-slate-900 text-xs text-slate-200 px-2.5 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500">
-                        <option value="academia">Local: Academia Completa</option>
-                        <option value="halteres">Local: Halteres / Casa</option>
-                        <option value="peso_corporal">Local: Peso Corporal</option>
-                        <option value="ar_livre">Local: Corrida / Ao Ar Livre</option>
-                    </select>
-                    <input id="health-ai-prompt" type="text" placeholder="Pedido específico (opc., ex: treino 40 min costas/core, sem impacto joelho)..." class="sm:col-span-4 bg-slate-950/80 text-xs text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 placeholder-slate-500">
-                    <button id="health-ai-run-btn" type="submit" class="sm:col-span-2 px-3 py-2.5 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> Sugerir Treino
-                    </button>
-                </form>
-
-                <div id="health-ai-output" class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-4 text-xs text-slate-400">
-                    Escolha seu objetivo e equipamento acima e clique em <strong class="text-emerald-300">Sugerir Treino</strong> — a IA analisa automaticamente seu IMC, % gordura, FC, PA e sono para montar uma ficha importável em 1 clique.
-                </div>
-            </section>
-
-            <!-- Barra Diária: Sono & Recuperação, Descanso entre Séries -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Sono & Recuperação -->
-                <section class="glass-card rounded-2xl p-4 space-y-3 border-violet-500/20">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-violet-300 flex items-center gap-2">
-                            <i class="fa-solid fa-moon text-violet-400"></i> Sono &amp; Recuperação
-                        </span>
-                        <span id="sleep-status-badge" class="text-[11px] font-mono text-slate-300">7.0h</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <input id="sleep-hours-input" type="range" min="3" max="11" step="0.5" value="7" data-lp-input="h169" class="flex-1 accent-violet-500 cursor-pointer">
-                    </div>
-                    <p id="sleep-quality-hint" class="text-[11px] text-slate-400">Recomendação geral: 7h a 9h por noite para recuperação muscular.</p>
-                </section>
-
-                <!-- Cronômetro de Descanso -->
-                <section class="glass-card rounded-2xl p-4 space-y-3 border-emerald-500/20">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-emerald-300 flex items-center gap-2">
-                            <i class="fa-solid fa-stopwatch text-emerald-400"></i> Descanso entre Séries
-                        </span>
-                        <span id="rest-timer-display" class="font-mono text-lg font-bold text-white">01:30</span>
-                    </div>
-                    <div class="grid grid-cols-4 gap-1.5">
-                        <button data-lp-click="h170" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-mono">60s</button>
-                        <button data-lp-click="h171" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-mono">90s</button>
-                        <button data-lp-click="h172" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-mono">120s</button>
-                        <button data-lp-click="h173" class="py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs">Parar</button>
-                    </div>
-                </section>
-            </div>
-
-            <!-- Grid Inferior: Treinos 100% Livres & Personalizáveis (7 cols) | Respiração & Zonas/Bem-Estar (5 cols) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- COLUNA ESQUERDA (7 cols): Fichas Livres de Treino & Cargas -->
-                <section class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
+                <!-- Histórico de Progressão de Cargas por Exercício -->
+                <section id="gym-progression-section" class="glass-card rounded-2xl p-5 space-y-4 border-emerald-500/20">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-dumbbell text-emerald-400"></i> Meus Treinos (Personalizável)
+                                <i class="fa-solid fa-chart-line text-emerald-400"></i>
+                                Progressão de Cargas &amp; Força
                             </h2>
-                            <p id="gym-week-summary" class="text-xs text-slate-400">Crie suas próprias divisões, importe da IA ou escolha um modelo pronto</p>
+                            <p class="text-[11px] text-slate-400">Salva automaticamente ao atualizar o peso ou concluir o treino — estima 1RM (Epley) e sugere próxima progressão</p>
                         </div>
-                        <button data-lp-click="h174" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors flex items-center gap-1.5 shrink-0">
-                            <i class="fa-solid fa-circle-check"></i> Concluir Treino
-                        </button>
-                    </div>
-
-                    <!-- Criar Novo Treino ou Aplicar Modelo Pronto -->
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
-                        <form data-lp-submit="h175" class="sm:col-span-7 flex items-center gap-1.5">
-                            <input id="new-workout-name" type="text" placeholder="Novo treino (ex: Upper, Full Body, Corrida)..." required class="flex-1 min-w-0 bg-slate-900 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500 placeholder-slate-500">
-                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35 text-xs font-semibold shrink-0">
-                                + Criar
-                            </button>
-                        </form>
-                        <div class="sm:col-span-5 flex items-center gap-1.5">
-                            <select id="workout-template-select" class="flex-1 min-w-0 bg-slate-900 text-xs text-slate-200 px-2 py-1.5 rounded-lg border border-slate-800">
-                                <option value="">Carregar modelo pronto...</option>
-                                <option value="fullbody">Full Body (Corpo Todo)</option>
-                                <option value="upper_lower">Upper / Lower (AB)</option>
-                                <option value="ppl">Push / Pull / Legs (PPL)</option>
-                                <option value="abc">ABC Clássico</option>
-                                <option value="home">Em Casa (Peso Corporal)</option>
-                                <option value="cardio_mob">Cardio & Mobilidade</option>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="gym-prog-exercise-select" data-lp-change="h181" class="bg-slate-950 text-xs text-emerald-300 font-semibold px-3 py-1.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-500 max-w-[240px]">
+                                <option value="">Selecione um exercício...</option>
                             </select>
-                            <button type="button" data-lp-click="h176" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-semibold shrink-0">
-                                Aplicar
-                            </button>
                         </div>
                     </div>
 
-                    <!-- Seletor Dinâmico de Treinos do Usuário -->
-                    <div class="flex items-center justify-between gap-2">
-                        <div id="gym-workouts-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 flex-1"></div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button data-lp-click="h177" title="Renomear treino atual" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-cyan-300 border border-slate-800 text-xs">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                            <button data-lp-click="h178" title="Excluir treino atual" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-rose-400 border border-slate-800 text-xs">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
+                    <div id="gym-prog-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                            <span class="text-[10px] uppercase text-slate-400 font-semibold">Recorde (PR)</span>
+                            <div id="gym-prog-pr" class="text-base font-mono font-bold text-amber-300 mt-0.5">—</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                            <span class="text-[10px] uppercase text-slate-400 font-semibold">Última Carga</span>
+                            <div id="gym-prog-latest" class="text-base font-mono font-bold text-white mt-0.5">—</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                            <span class="text-[10px] uppercase text-slate-400 font-semibold">1RM Estimado</span>
+                            <div id="gym-prog-1rm" class="text-base font-mono font-bold text-cyan-300 mt-0.5">—</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950/70 border border-emerald-500/25">
+                            <span class="text-[10px] uppercase text-emerald-300 font-semibold">Próxima Meta</span>
+                            <div id="gym-prog-next" class="text-base font-mono font-bold text-emerald-400 mt-0.5">—</div>
                         </div>
                     </div>
 
-                    <!-- Lista de Exercícios -->
-                    <div id="gym-exercises-list" class="space-y-2"></div>
-
-                    <!-- Adicionar Exercício Personalizado -->
-                    <form data-lp-submit="h179" class="grid grid-cols-12 gap-2 pt-3 border-t border-slate-800">
-                        <input id="gym-ex-name" type="text" placeholder="Novo exercício (ex: Remada Curvada, Corrida 5km)" required class="col-span-6 bg-slate-900 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500">
-                        <input id="gym-ex-sets" type="text" placeholder="Séries/Tempo" value="3x10" required class="col-span-3 bg-slate-900 text-xs text-white px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500">
-                        <button type="submit" class="col-span-3 bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 font-semibold text-xs rounded-lg transition-colors">
-                            + Exercício
-                        </button>
-                    </form>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                        <div class="lg:col-span-8 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                            <div class="h-52 relative">
+                                <canvas id="gym-load-chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-4 space-y-3">
+                            <datalist id="gym-exercises-datalist"></datalist>
+                            <form data-lp-submit="h182" class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+                                <p class="text-[11px] font-semibold text-slate-300">Registrar Carga Manualmente</p>
+                                <input id="gym-load-ex-input" type="text" list="gym-exercises-datalist" placeholder="Exercício (ex: Supino Reto)" required class="w-full bg-slate-900 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500">
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    <input id="gym-load-kg-input" type="number" step="0.5" min="0.5" placeholder="kg" required class="bg-slate-900 text-xs font-mono text-white px-2 py-1.5 rounded-lg border border-slate-800">
+                                    <input id="gym-load-reps-input" type="number" min="1" max="50" value="10" placeholder="reps" class="bg-slate-900 text-xs font-mono text-white px-2 py-1.5 rounded-lg border border-slate-800">
+                                    <input id="gym-load-date-input" type="date" class="bg-slate-900 text-[11px] font-mono text-white px-1.5 py-1.5 rounded-lg border border-slate-800">
+                                </div>
+                                <button type="submit" class="w-full py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35 text-xs font-bold transition-colors">
+                                    + Salvar Marca
+                                </button>
+                            </form>
+                            <div id="gym-prog-history-list" class="max-h-36 overflow-y-auto space-y-1 pr-1"></div>
+                        </div>
+                    </div>
                 </section>
-
-                <!-- COLUNA DIREITA (5 cols): Respiração Guiada & Metas Fisiológicas -->
-                <div class="lg:col-span-5 space-y-6">
-                    <!-- Respiração Guiada Anti-Estresse -->
-                    <section class="min-w-0 glass-card rounded-2xl p-5 space-y-4 border-cyan-500/20">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-wind text-cyan-400"></i> Pausa Respiratória (4-4-4)
-                                </h3>
-                                <p class="text-[11px] text-slate-400">1 minuto para regular foco e frequência cardíaca</p>
-                            </div>
-                            <button id="breath-toggle-btn" data-lp-click="h180" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-colors">
-                                Iniciar
-                            </button>
-                        </div>
-                        <div class="flex items-center justify-center py-3">
-                            <div id="breath-circle" class="w-24 h-24 rounded-full bg-gradient-to-br from-cyan-500/30 to-blue-600/30 border-2 border-cyan-400/60 flex items-center justify-center text-center p-2 transition-all">
-                                <span id="breath-phase-text" class="text-xs font-bold text-cyan-200">Pronto</span>
-                            </div>
-                        </div>
-                    </section>
-
-                    <!-- Resumo Fisiológico Dinâmico -->
-                    <section class="glass-card rounded-2xl p-5 space-y-3">
-                        <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-heart-circle-check text-emerald-400"></i> Painel Fisiológico & Referências
-                        </h3>
-                        <div id="health-physiology-panel" class="space-y-2.5 text-xs"></div>
-                    </section>
-                </div>
             </div>
 
-            <!-- #9 Histórico de Progressão de Cargas por Exercício -->
-            <section id="gym-progression-section" class="glass-card rounded-2xl p-5 space-y-4 border-emerald-500/20">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-chart-line text-emerald-400"></i>
-                            Progressão de Cargas &amp; Força por Exercício
-                        </h2>
-                        <p class="text-[11px] text-slate-400">Salva automaticamente suas cargas ao atualizar o peso ou clicar em "Concluir Treino" — estima 1RM (Epley) e sugere próxima progressão</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <select id="gym-prog-exercise-select" data-lp-change="h181" class="bg-slate-950 text-xs text-emerald-300 font-semibold px-3 py-1.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-500 max-w-[240px]">
-                            <option value="">Selecione um exercício...</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- KPIs do Exercício Selecionado -->
-                <div id="gym-prog-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                        <span class="text-[10px] uppercase text-slate-400 font-semibold">Recorde (PR)</span>
-                        <div id="gym-prog-pr" class="text-base font-mono font-bold text-amber-300 mt-0.5">—</div>
-                    </div>
-                    <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                        <span class="text-[10px] uppercase text-slate-400 font-semibold">Última Carga</span>
-                        <div id="gym-prog-latest" class="text-base font-mono font-bold text-white mt-0.5">—</div>
-                    </div>
-                    <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                        <span class="text-[10px] uppercase text-slate-400 font-semibold">1RM Estimado</span>
-                        <div id="gym-prog-1rm" class="text-base font-mono font-bold text-cyan-300 mt-0.5">—</div>
-                    </div>
-                    <div class="p-3 rounded-xl bg-slate-950/70 border border-emerald-500/25">
-                        <span class="text-[10px] uppercase text-emerald-300 font-semibold">Próxima Meta Sugerida</span>
-                        <div id="gym-prog-next" class="text-base font-mono font-bold text-emerald-400 mt-0.5">—</div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                    <div class="lg:col-span-8 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
-                        <div class="h-52 relative">
-                            <canvas id="gym-load-chart"></canvas>
+            <!-- ======================================================== -->
+            <!-- SUB-ABA 2: CORPO & BIOMETRIA                             -->
+            <!-- ======================================================== -->
+            <div id="gym-panel-body" class="hidden space-y-5">
+                <!-- Sinais Vitais Rápidos (FC & Pressão) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-heart-pulse text-rose-400"></i> FC de Repouso
+                            </span>
+                            <div id="health-kpi-hr" class="text-xl font-mono font-bold text-white mt-1">—</div>
+                            <p id="health-kpi-hr-sub" class="text-[11px] text-slate-400 mt-0.5 truncate">Sem leitura</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400 shrink-0">
+                            <i class="fa-solid fa-heart-pulse"></i>
                         </div>
                     </div>
-                    <div class="lg:col-span-4 space-y-3">
-                        <datalist id="gym-exercises-datalist"></datalist>
-                        <form data-lp-submit="h182" class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
-                            <p class="text-[11px] font-semibold text-slate-300">Registrar Carga Manualmente</p>
-                            <input id="gym-load-ex-input" type="text" list="gym-exercises-datalist" placeholder="Exercício (ex: Supino Reto)" required class="w-full bg-slate-900 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500">
-                            <div class="grid grid-cols-3 gap-1.5">
-                                <input id="gym-load-kg-input" type="number" step="0.5" min="0.5" placeholder="kg" required class="bg-slate-900 text-xs font-mono text-white px-2 py-1.5 rounded-lg border border-slate-800">
-                                <input id="gym-load-reps-input" type="number" min="1" max="50" value="10" placeholder="reps" class="bg-slate-900 text-xs font-mono text-white px-2 py-1.5 rounded-lg border border-slate-800">
-                                <input id="gym-load-date-input" type="date" class="bg-slate-900 text-[11px] font-mono text-white px-1.5 py-1.5 rounded-lg border border-slate-800">
-                            </div>
-                            <button type="submit" class="w-full py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35 text-xs font-bold transition-colors">
-                                + Salvar Marca
-                            </button>
-                        </form>
-                        <div id="gym-prog-history-list" class="max-h-36 overflow-y-auto space-y-1 pr-1"></div>
+                    <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-stethoscope text-amber-400"></i> Pressão Arterial
+                            </span>
+                            <div id="health-kpi-bp" class="text-xl font-mono font-bold text-white mt-1">—</div>
+                            <p id="health-kpi-bp-sub" class="text-[11px] text-slate-400 mt-0.5 truncate">mmHg</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400 shrink-0">
+                            <i class="fa-solid fa-stethoscope"></i>
+                        </div>
                     </div>
                 </div>
-            </section>
 
-            <!-- #10 Registro de Exames Laboratoriais (Integrado ao Coach IA) -->
-            <section id="health-labs-section" class="glass-card rounded-2xl p-5 space-y-4 border-sky-500/20">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <!-- Registro Biométrico Simplificado + Gráfico + Histórico -->
+                <section class="min-w-0 glass-card rounded-2xl p-5 space-y-4 border-cyan-500/20">
                     <div>
                         <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-flask-vial text-sky-400"></i>
-                            Exames Laboratoriais &amp; Perfil Metabólico
+                            <i class="fa-solid fa-notes-medical text-cyan-400"></i> Registro Biométrico
                         </h2>
-                        <p class="text-[11px] text-slate-400">Acompanhe glicemia, HbA1c, perfil lipídico, vitamina D, TSH, testosterona e marcadores inflamatórios — integrados ao Coach IA</p>
+                        <p class="text-[11px] text-slate-400">Preencha apenas os campos que quiser acompanhar — o restante é opcional</p>
                     </div>
-                    <button type="button" data-lp-click="h183" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5 self-start sm:self-auto">
-                        <i class="fa-solid fa-plus"></i> Novo Exame
-                    </button>
-                </div>
 
-                <!-- Formulário de Novo Exame (expansível) -->
-                <form id="health-lab-form" data-lp-submit="h184" class="hidden p-4 rounded-xl bg-slate-950/80 border border-sky-500/30 space-y-3">
-                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
-                        <div class="flex flex-col gap-1">
+                    <form data-lp-submit="h159" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-2 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                        <div class="flex flex-col gap-1 lg:col-span-2">
                             <label class="text-[10px] text-slate-400 uppercase">Data</label>
-                            <input id="lab-date" type="date" required class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
-                        </div>
-                        <div class="flex flex-col gap-1 sm:col-span-2">
-                            <label class="text-[10px] text-slate-400 uppercase">Descrição / Lab</label>
-                            <input id="lab-label" type="text" placeholder="Ex: Check-up Anual" class="bg-slate-900 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            <input id="h-date" type="date" required class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
                         </div>
                         <div class="flex flex-col gap-1">
-                            <label class="text-[10px] text-slate-400 uppercase">Glicemia (mg/dL)</label>
-                            <input id="lab-glucose" type="number" step="0.1" placeholder="Ex: 88" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            <label class="text-[10px] text-slate-400 uppercase">Altura (cm)</label>
+                            <input id="h-height" type="number" step="0.5" placeholder="178" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
                         </div>
                         <div class="flex flex-col gap-1">
-                            <label class="text-[10px] text-slate-400 uppercase">HbA1c (%)</label>
-                            <input id="lab-hba1c" type="number" step="0.1" placeholder="Ex: 5.2" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            <label class="text-[10px] text-slate-400 uppercase">Peso (kg)</label>
+                            <input id="h-weight" type="number" step="0.1" placeholder="78.5" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
                         </div>
                         <div class="flex flex-col gap-1">
-                            <label class="text-[10px] text-slate-400 uppercase">LDL (mg/dL)</label>
-                            <input id="lab-ldl" type="number" step="1" placeholder="Ex: 95" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            <label class="text-[10px] text-slate-400 uppercase">Gordura %</label>
+                            <input id="h-bf" type="number" step="0.1" placeholder="16.5" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
                         </div>
                         <div class="flex flex-col gap-1">
-                            <label class="text-[10px] text-slate-400 uppercase">HDL (mg/dL)</label>
-                            <input id="lab-hdl" type="number" step="1" placeholder="Ex: 58" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            <label class="text-[10px] text-slate-400 uppercase">Cintura cm</label>
+                            <input id="h-waist" type="number" step="0.5" placeholder="84" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
                         </div>
                         <div class="flex flex-col gap-1">
-                            <label class="text-[10px] text-slate-400 uppercase">Triglic. (mg/dL)</label>
-                            <input id="lab-trig" type="number" step="1" placeholder="Ex: 90" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            <label class="text-[10px] text-slate-400 uppercase">FC (bpm)</label>
+                            <input id="h-hr" type="number" placeholder="60" class="bg-slate-900 text-xs font-mono text-white px-2 py-2 rounded-lg border border-slate-800">
                         </div>
                         <div class="flex flex-col gap-1">
-                            <label class="text-[10px] text-slate-400 uppercase">Vit. D (ng/mL)</label>
-                            <input id="lab-vitd" type="number" step="0.1" placeholder="Ex: 42" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            <label class="text-[10px] text-slate-400 uppercase">PA (Sis/Dia)</label>
+                            <div class="grid grid-cols-2 gap-1">
+                                <input id="h-sys" type="number" placeholder="120" title="Pressão Sistólica" class="bg-slate-900 text-[11px] font-mono text-white px-1.5 py-2 rounded-lg border border-slate-800">
+                                <input id="h-dia" type="number" placeholder="80" title="Pressão Diastólica" class="bg-slate-900 text-[11px] font-mono text-white px-1.5 py-2 rounded-lg border border-slate-800">
+                            </div>
                         </div>
-                        <div class="flex flex-col gap-1">
-                            <label class="text-[10px] text-slate-400 uppercase">TSH (mUI/L)</label>
-                            <input id="lab-tsh" type="number" step="0.01" placeholder="Ex: 1.85" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        <div class="flex flex-col justify-end col-span-2 sm:col-span-4 lg:col-span-1">
+                            <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-lg py-2 transition-colors">
+                                + Salvar
+                            </button>
                         </div>
-                        <div class="flex flex-col gap-1">
-                            <label class="text-[10px] text-slate-400 uppercase">Testo (ng/dL)</label>
-                            <input id="lab-testo" type="number" step="1" placeholder="Ex: 620" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                    </form>
+
+                    <!-- Gráfico de Evolução Biométrica (4 Modos) + Histórico -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                        <div class="lg:col-span-8 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 id="health-chart-title" class="text-xs font-semibold text-slate-200">Evolução: Peso (kg) &amp; % Gordura</h3>
+                                <div class="inline-flex flex-wrap rounded-lg bg-slate-900 p-0.5 border border-slate-800 gap-0.5">
+                                    <button id="hchart-body" data-lp-click="h160" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-cyan-500 text-slate-950">Peso &amp; BF%</button>
+                                    <button id="hchart-bp" data-lp-click="h161" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">Pressão</button>
+                                    <button id="hchart-cardio" data-lp-click="h162" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">FC Repouso</button>
+                                    <button id="hchart-bmi" data-lp-click="h163" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">IMC &amp; Magra</button>
+                                </div>
+                            </div>
+                            <div class="h-56 relative">
+                                <canvas id="health-metrics-chart"></canvas>
+                            </div>
                         </div>
-                        <div class="flex flex-col gap-1">
-                            <label class="text-[10px] text-slate-400 uppercase">Ferritina (ng/mL)</label>
-                            <input id="lab-ferritin" type="number" step="1" placeholder="Ex: 110" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
-                        </div>
-                        <div class="flex flex-col gap-1">
-                            <label class="text-[10px] text-slate-400 uppercase">PCR-us (mg/L)</label>
-                            <input id="lab-crp" type="number" step="0.01" placeholder="Ex: 0.5" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
-                        </div>
-                        <div class="flex flex-col gap-1">
-                            <label class="text-[10px] text-slate-400 uppercase">Creatinina</label>
-                            <input id="lab-creatinine" type="number" step="0.01" placeholder="Ex: 0.95" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
-                        </div>
-                        <div class="flex flex-col gap-1 sm:col-span-2 lg:col-span-4">
-                            <label class="text-[10px] text-slate-400 uppercase">Observações</label>
-                            <input id="lab-notes" type="text" placeholder="Ex: Jejum 12h, suplementando Vit D 2000 UI..." class="bg-slate-900 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+
+                        <div class="lg:col-span-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xs font-semibold text-slate-300">Histórico de Medições</h3>
+                                <span id="health-history-count" class="text-[10.5px] font-mono text-slate-500">0 registros</span>
+                            </div>
+                            <div id="health-history-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
                         </div>
                     </div>
-                    <div class="flex items-center justify-end gap-2">
-                        <button type="button" data-lp-click="h183" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white">Cancelar</button>
-                        <button type="submit" class="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition-colors">
-                            Salvar Exame
+                </section>
+            </div>
+
+            <!-- ======================================================== -->
+            <!-- SUB-ABA 3: EXAMES & COACH IA                             -->
+            <!-- ======================================================== -->
+            <div id="gym-panel-labs" class="hidden space-y-5">
+                <!-- Coach IA de Saúde & Treinos -->
+                <section class="glass-card rounded-2xl p-5 space-y-4 border-emerald-500/25">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-heart-circle-bolt text-emerald-400"></i>
+                                Coach IA de Saúde &amp; Treinos
+                                <span id="health-ai-mode-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Coach Local</span>
+                            </h2>
+                            <p class="text-[11px] text-slate-400">Cruza sua biometria, exames laboratoriais, sono e objetivo para montar fichas importáveis em 1 clique</p>
+                        </div>
+                        <button data-lp-click="h38" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5 self-start lg:self-auto">
+                            <i class="fa-solid fa-sliders text-violet-400"></i> Perfil &amp; Chave IA
                         </button>
                     </div>
-                </form>
 
-                <!-- Resumo dos Últimos Marcadores -->
-                <div id="health-labs-badges" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+                    <form data-lp-submit="h164" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <select id="health-ai-goal" data-lp-change="h165" class="sm:col-span-3 bg-slate-900 text-xs text-slate-200 px-2.5 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500">
+                            <option value="hipertrofia">Objetivo: Hipertrofia</option>
+                            <option value="recomposicao">Objetivo: Emagrecimento / Recomposição</option>
+                            <option value="condicionamento">Objetivo: Condicionamento &amp; Cardio</option>
+                            <option value="forca">Objetivo: Força</option>
+                            <option value="longevidade">Objetivo: Mobilidade &amp; Longevidade</option>
+                            <option value="recuperacao">Objetivo: Recuperação Ativa</option>
+                        </select>
+                        <select id="health-ai-equip" data-lp-change="h165" class="sm:col-span-3 bg-slate-900 text-xs text-slate-200 px-2.5 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500">
+                            <option value="academia">Local: Academia Completa</option>
+                            <option value="halteres">Local: Halteres / Casa</option>
+                            <option value="peso_corporal">Local: Peso Corporal</option>
+                            <option value="ar_livre">Local: Corrida / Ao Ar Livre</option>
+                        </select>
+                        <input id="health-ai-prompt" type="text" placeholder="Pedido específico (opc., ex: treino 40 min costas/core, sem impacto joelho)..." class="sm:col-span-4 bg-slate-950/80 text-xs text-white px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 placeholder-slate-500">
+                        <button id="health-ai-run-btn" type="submit" class="sm:col-span-2 px-3 py-2.5 rounded-lg bg-slate-100 hover:bg-white text-slate-950 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Sugerir Treino
+                        </button>
+                    </form>
 
-                <!-- Gráfico Temporal + Histórico -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                    <div class="lg:col-span-8 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-2.5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span id="health-lab-chart-title" class="text-xs font-semibold text-slate-300">Evolução Metabólica</span>
-                            <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 gap-0.5">
-                                <button id="lchart-gly" type="button" data-lp-click="h185" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500 text-slate-950">Glicemia/HbA1c</button>
-                                <button id="lchart-lipids" type="button" data-lp-click="h186" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">Lipídios</button>
-                                <button id="lchart-horm" type="button" data-lp-click="h187" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">Vit D / TSH / Testo</button>
+                    <div id="health-ai-output" class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-4 text-xs text-slate-400">
+                        Escolha seu objetivo e local acima e clique em <strong class="text-emerald-300">Sugerir Treino</strong> — a IA considera sua biometria, exames e sono para criar uma ficha pronta para importar.
+                    </div>
+                </section>
+
+                <!-- Exames Laboratoriais & Perfil Metabólico -->
+                <section id="health-labs-section" class="glass-card rounded-2xl p-5 space-y-4 border-sky-500/20">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-flask-vial text-sky-400"></i>
+                                Exames Laboratoriais &amp; Perfil Metabólico
+                            </h2>
+                            <p class="text-[11px] text-slate-400">Acompanhe glicemia, HbA1c, perfil lipídico, vitamina D, TSH, testosterona e marcadores inflamatórios</p>
+                        </div>
+                        <button type="button" data-lp-click="h183" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs font-semibold transition-colors flex items-center gap-1.5 self-start sm:self-auto">
+                            <i class="fa-solid fa-plus"></i> Novo Exame
+                        </button>
+                    </div>
+
+                    <form id="health-lab-form" data-lp-submit="h184" class="hidden p-4 rounded-xl bg-slate-950/80 border border-sky-500/30 space-y-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[10px] text-slate-400 uppercase">Data</label>
+                                <input id="lab-date" type="date" required class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            </div>
+                            <div class="flex flex-col gap-1 sm:col-span-2">
+                                <label class="text-[10px] text-slate-400 uppercase">Descrição / Lab</label>
+                                <input id="lab-label" type="text" placeholder="Ex: Check-up Anual" class="bg-slate-900 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[10px] text-slate-400 uppercase">Glicemia (mg/dL)</label>
+                                <input id="lab-glucose" type="number" step="0.1" placeholder="Ex: 88" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[10px] text-slate-400 uppercase">HbA1c (%)</label>
+                                <input id="lab-hba1c" type="number" step="0.1" placeholder="Ex: 5.2" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[10px] text-slate-400 uppercase">LDL (mg/dL)</label>
+                                <input id="lab-ldl" type="number" step="1" placeholder="Ex: 95" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[10px] text-slate-400 uppercase">HDL (mg/dL)</label>
+                                <input id="lab-hdl" type="number" step="1" placeholder="Ex: 58" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[10px] text-slate-400 uppercase">Triglic. (mg/dL)</label>
+                                <input id="lab-trig" type="number" step="1" placeholder="Ex: 90" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[10px] text-slate-400 uppercase">Vit. D (ng/mL)</label>
+                                <input id="lab-vitd" type="number" step="0.1" placeholder="Ex: 42" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[10px] text-slate-400 uppercase">TSH (mUI/L)</label>
+                                <input id="lab-tsh" type="number" step="0.01" placeholder="Ex: 1.85" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[10px] text-slate-400 uppercase">Testo (ng/dL)</label>
+                                <input id="lab-testo" type="number" step="1" placeholder="Ex: 620" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[10px] text-slate-400 uppercase">Ferritina (ng/mL)</label>
+                                <input id="lab-ferritin" type="number" step="1" placeholder="Ex: 110" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[10px] text-slate-400 uppercase">PCR-us (mg/L)</label>
+                                <input id="lab-crp" type="number" step="0.01" placeholder="Ex: 0.5" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[10px] text-slate-400 uppercase">Creatinina</label>
+                                <input id="lab-creatinine" type="number" step="0.01" placeholder="Ex: 0.95" class="bg-slate-900 text-xs font-mono text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            </div>
+                            <div class="flex flex-col gap-1 sm:col-span-2 lg:col-span-4">
+                                <label class="text-[10px] text-slate-400 uppercase">Observações</label>
+                                <input id="lab-notes" type="text" placeholder="Ex: Jejum 12h, suplementando Vit D 2000 UI..." class="bg-slate-900 text-xs text-white px-2.5 py-1.5 rounded-lg border border-slate-800">
                             </div>
                         </div>
-                        <div class="h-48 relative">
-                            <canvas id="health-labs-chart"></canvas>
+                        <div class="flex items-center justify-end gap-2">
+                            <button type="button" data-lp-click="h183" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white">Cancelar</button>
+                            <button type="submit" class="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition-colors">
+                                Salvar Exame
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="health-labs-badges" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                        <div class="lg:col-span-8 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="health-lab-chart-title" class="text-xs font-semibold text-slate-300">Evolução Metabólica</span>
+                                <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 gap-0.5">
+                                    <button id="lchart-gly" type="button" data-lp-click="h185" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500 text-slate-950">Glicemia/HbA1c</button>
+                                    <button id="lchart-lipids" type="button" data-lp-click="h186" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">Lipídios</button>
+                                    <button id="lchart-horm" type="button" data-lp-click="h187" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white">Vit D / TSH / Testo</button>
+                                </div>
+                            </div>
+                            <div class="h-48 relative">
+                                <canvas id="health-labs-chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xs font-semibold text-slate-300">Histórico de Exames</h3>
+                                <span id="health-labs-count" class="text-[10.5px] font-mono text-slate-500">0 registros</span>
+                            </div>
+                            <div id="health-labs-list" class="max-h-48 overflow-y-auto space-y-2 pr-1"></div>
                         </div>
                     </div>
-                    <div class="lg:col-span-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs font-semibold text-slate-300">Histórico de Exames</h3>
-                            <span id="health-labs-count" class="text-[10.5px] font-mono text-slate-500">0 registros</span>
-                        </div>
-                        <div id="health-labs-list" class="max-h-48 overflow-y-auto space-y-2 pr-1"></div>
-                    </div>
-                </div>
-            </section>
+                </section>
+            </div>
         </div>
         <!-- ============================================================ -->
         <!-- ABA 6: COFRE (DOCUMENTOS, LINKS, VENCIMENTOS E SNIPPETS)     -->
@@ -3103,120 +3122,6 @@
 
             <div class="flex justify-end">
                 <button data-lp-click="h228" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs">Fechar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal: Sincronização Automática Google Drive / Health Sync -->
-    <div id="health-export-help-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="glass-card w-full max-w-2xl rounded-2xl p-5 sm:p-6 space-y-4 border-cyan-500/35 shadow-2xl my-auto">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <i class="fa-brands fa-google-drive text-emerald-400"></i> Conectar Health Sync / Google Drive
-                </h3>
-                <button data-lp-click="h233" class="text-slate-400 hover:text-white p-1">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <!-- CAMINHO 1: PONTE AUTOMÁTICA GOOGLE DRIVE (FUNCIONA NO CELULAR E NO PC) -->
-            <div class="space-y-3 p-4 rounded-xl bg-slate-900/95 border border-emerald-500/30">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <p class="text-xs font-bold text-white flex items-center gap-1.5">
-                        <i class="fa-solid fa-cloud-arrow-down text-emerald-400"></i>
-                        Opção 1 (Recomendada — PC &amp; Celular): Conectar Pasta do Google Drive
-                    </p>
-                    <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">100% Automático</span>
-                </div>
-                <p class="text-[11px] text-slate-400 leading-relaxed">
-                    Como o Google Drive bloqueia a leitura direta de pastas por sites, criamos um <strong class="text-slate-200">conector pronto de 1 minuto</strong> na sua própria conta Google (Google Apps Script) que lê automaticamente todos os CSVs e planilhas que o <strong class="text-cyan-300">Health Sync</strong> salva na sua pasta do Drive (inclusive subpastas).
-                </p>
-
-                <!-- Passo A: Pasta do Drive + Chave Secreta -->
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                    <div class="sm:col-span-7 space-y-1">
-                        <label class="text-[10.5px] font-semibold text-slate-300 block">Passo 1 — Link ou nome da pasta do Health Sync no Drive:</label>
-                        <input id="health-drive-folder-input" type="text" placeholder="Ex: link https://drive.google.com/drive/folders/... ou Health Sync" class="w-full bg-slate-950 text-xs font-mono text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500 placeholder-slate-500">
-                    </div>
-                    <div class="sm:col-span-5 space-y-1">
-                        <label class="text-[10.5px] font-semibold text-slate-300 block">Chave Secreta <span class="text-emerald-400">(Proteção)</span>:</label>
-                        <div class="flex items-center gap-1">
-                            <input id="health-sync-token-input" type="password" placeholder="Gerada automaticamente..." class="flex-1 min-w-0 bg-slate-950 text-xs font-mono text-emerald-300 px-2.5 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-emerald-500">
-                            <button type="button" data-lp-click="h234" title="Gerar nova chave secreta" class="px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 text-xs shrink-0">
-                                <i class="fa-solid fa-key"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <p class="text-[10px] text-emerald-300/80"><i class="fa-solid fa-shield-halved mr-1"></i>A chave secreta já vai embutida no script abaixo — quem abrir a URL sem ela recebe acesso negado.</p>
-
-                <!-- Passo B: Copiar Script + Abrir Apps Script -->
-                <div class="space-y-1.5">
-                    <label class="text-[10.5px] font-semibold text-slate-300 block">Passo 2 — Copie o script pronto e cole em um Novo Projeto no Google Apps Script:</label>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" data-lp-click="h235" class="px-3.5 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/40 text-xs font-bold transition-colors flex items-center gap-1.5">
-                            <i class="fa-solid fa-copy"></i> Copiar Script Pronto (Google Drive)
-                        </button>
-                        <a href="https://script.google.com/home/start" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5">
-                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Abrir Google Apps Script
-                        </a>
-                    </div>
-                    <p class="text-[10.5px] text-slate-400 leading-relaxed">
-                        No Apps Script: clique em <strong class="text-slate-200">Novo projeto</strong> → apague o texto inicial e <strong class="text-slate-200">cole o script</strong> → clique em <strong class="text-slate-200">Implantar → Nova implantação → App da Web</strong> → em <em>Quem pode acessar</em> escolha <strong class="text-emerald-300">Qualquer pessoa</strong> → clique em <strong class="text-slate-200">Implantar</strong> e copie a URL (<code>https://script.google.com/macros/s/.../exec</code>).
-                    </p>
-                </div>
-
-                <!-- Passo C: Colar URL gerada e sincronizar -->
-                <div class="space-y-2 pt-1 border-t border-slate-800/90">
-                    <div>
-                        <label class="text-[10.5px] font-semibold text-slate-300 block mb-1">Passo 3 — Cole aqui a URL gerada (<code>/exec</code>, Google Sheets CSV ou JSON):</label>
-                        <input id="health-sync-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-950 text-xs font-mono text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
-                    </div>
-                    <details class="text-[11px]">
-                        <summary class="text-slate-500 hover:text-slate-300 cursor-pointer select-none">Opções avançadas (Header Authorization para servidor privado)</summary>
-                        <div class="mt-1.5">
-                            <input id="health-sync-auth-input" type="password" placeholder="Opcional — deixe vazio para Apps Script ou Google Sheets" class="w-full bg-slate-950 text-xs font-mono text-white px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-cyan-500 placeholder-slate-500">
-                        </div>
-                    </details>
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input id="health-auto-sync-input" type="checkbox" class="accent-emerald-500 w-4 h-4">
-                        <span class="text-xs text-slate-200">Sincronizar automaticamente sempre que abrir o LIFEPACS</span>
-                    </label>
-                    <div class="flex flex-wrap items-center gap-2 pt-1">
-                        <button type="button" data-lp-click="h236" class="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5">
-                            <i class="fa-solid fa-rotate"></i> Salvar &amp; Sincronizar Agora
-                        </button>
-                        <button type="button" data-lp-click="h237" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">
-                            Apenas Salvar
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- CAMINHO 2: PASTA DO GOOGLE DRIVE PARA DESKTOP NO PC (RECURSIVA + SALVA NO NAVEGADOR) -->
-            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-white flex items-center gap-1.5">
-                            <i class="fa-solid fa-folder-tree text-amber-400"></i> Opção 2 (Se usa Google Drive no PC): Vincular Pasta Local
-                        </p>
-                        <p id="health-folder-status" class="text-[11px] text-slate-400 mt-0.5">Lê automaticamente a pasta e todas as subpastas do Health Sync (salva no navegador).</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                        <button type="button" data-lp-click="h238" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-xs font-semibold transition-colors">
-                            <i class="fa-solid fa-folder-open mr-1"></i> Vincular Pasta
-                        </button>
-                        <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium cursor-pointer transition-colors">
-                            <i class="fa-solid fa-upload mr-1 text-cyan-400"></i> Enviar Pasta
-                            <input type="file" webkitdirectory directory multiple data-lp-change="h239" class="hidden">
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-[10.5px] text-slate-500">Compatível com Health Sync, Samsung Health, Health Connect, Google Fit e Apple Health.</span>
-                <button data-lp-click="h233" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs shrink-0">Fechar</button>
             </div>
         </div>
     </div>
@@ -15227,8 +15132,31 @@ function jsonOut(obj) {
             renderHealthChart();
         }
 
+        let activeGymSubtab = 'workouts';
+
+        function switchGymSubtab(subtab) {
+            const subs = ['workouts', 'body', 'labs'];
+            if (!subs.includes(subtab)) subtab = 'workouts';
+            activeGymSubtab = subtab;
+            subs.forEach(s => {
+                const panel = document.getElementById(`gym-panel-${s}`);
+                const btn = document.getElementById(`gym-subtab-${s}`);
+                if (!panel || !btn) return;
+                if (s === subtab) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white border border-transparent';
+                }
+            });
+            if (subtab === 'workouts') renderGymLoadProgression();
+            if (subtab === 'body') renderHealthChart();
+            if (subtab === 'labs') renderHealthLabs();
+        }
+
         function renderHealthChart() {
-            if (!isTabVisible('gym')) return;
+            if (!isTabVisible('gym') || activeGymSubtab !== 'body') return;
             ensureGymAndHealthState();
             const canvas = document.getElementById('health-metrics-chart');
             const titleEl = document.getElementById('health-chart-title');
@@ -15256,14 +15184,13 @@ function jsonOut(obj) {
                     }
                 });
             } else if (currentHealthChartMode === 'cardio') {
-                if (titleEl) titleEl.textContent = 'FC de Repouso (bpm) & Passos/dia';
+                if (titleEl) titleEl.textContent = 'Frequência Cardíaca de Repouso (bpm)';
                 healthMetricsChart = mountChart('health-metrics-chart', healthMetricsChart, {
-                    type: 'bar',
+                    type: 'line',
                     data: {
                         labels,
                         datasets: [
-                            { type: 'bar', label: 'Passos', data: hist.length ? hist.map(r => r.steps ?? 0) : [0], backgroundColor: 'rgba(56,189,248,0.45)', borderRadius: 5, yAxisID: 'y1' },
-                            { type: 'line', label: 'FC (bpm)', data: hist.length ? hist.map(r => r.hr ?? null) : [null], borderColor: '#f43f5e', spanGaps: true, tension: 0.3, yAxisID: 'y' }
+                            { label: 'FC Repouso (bpm)', data: hist.length ? hist.map(r => r.hr ?? null) : [null], borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,0.14)', fill: true, spanGaps: true, tension: 0.35 }
                         ]
                     },
                     options: {
@@ -15271,8 +15198,7 @@ function jsonOut(obj) {
                         plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10.5 }, boxWidth: 10 } } },
                         scales: {
                             x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
-                            y: { position: 'left', ticks: { color: '#fb7185', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } },
-                            y1: { position: 'right', ticks: { color: '#38bdf8', font: { size: 10 } }, grid: { drawOnChartArea: false } }
+                            y: { ticks: { color: '#fb7185', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } }
                         }
                     }
                 });
@@ -15343,6 +15269,13 @@ function jsonOut(obj) {
             const statusEl = document.getElementById('health-sync-status');
             if (statusEl && appState.health.lastImportLabel) statusEl.textContent = appState.health.lastImportLabel;
 
+            const wkEl = document.getElementById('health-kpi-workouts');
+            const wkSub = document.getElementById('health-kpi-workouts-sub');
+            const splitCount = Object.keys(appState.gym.splits || {}).length;
+            const curLabel = appState.gym.workoutLabels?.[appState.gym.currentSplit] || appState.gym.currentSplit || '—';
+            if (wkEl) wkEl.textContent = String(appState.gym.weeklyCompleted || 0);
+            if (wkSub) wkSub.textContent = `${splitCount} ficha(s) • Atual: ${curLabel}`;
+
             const bmiEl = document.getElementById('health-kpi-bmi');
             const bmiSub = document.getElementById('health-kpi-bmi-sub');
             if (bmiEl) bmiEl.textContent = snap.bmi ? `${snap.weight}kg · ${snap.bmi}` : (snap.weight ? `${snap.weight} kg` : '—');
@@ -15361,17 +15294,13 @@ function jsonOut(obj) {
             const bpEl = document.getElementById('health-kpi-bp');
             const bpSub = document.getElementById('health-kpi-bp-sub');
             if (bpEl) bpEl.textContent = (snap.sys && snap.dia) ? `${snap.sys}/${snap.dia}` : '—';
-            if (bpSub) { bpSub.textContent = bpInfo.label; bpSub.className = `text-[10.5px] mt-0.5 truncate ${bpInfo.cls}`; }
-
-            const stEl = document.getElementById('health-kpi-steps');
-            const spEl = document.getElementById('health-kpi-spo2-sub');
-            if (stEl) stEl.textContent = snap.steps ? snap.steps.toLocaleString('pt-BR') : '—';
-            if (spEl) spEl.textContent = snap.spo2 ? `SpO2: ${snap.spo2}%` : 'SpO2: —';
+            if (bpSub) { bpSub.textContent = bpInfo.label; bpSub.className = `text-[11px] mt-0.5 truncate ${bpInfo.cls}`; }
 
             const prEl = document.getElementById('health-kpi-protein');
-            const wgEl = document.getElementById('health-kpi-water-goal');
+            const slSub = document.getElementById('health-kpi-sleep-sub');
+            const sleepNow = Number(appState.wellness?.sleepHours || 7);
             if (prEl) prEl.textContent = proteinGrams ? `${proteinGrams}g prot/dia` : '— g prot';
-            if (wgEl) wgEl.textContent = `Água: ${waterGoal.toLocaleString('pt-BR')} ml`;
+            if (slSub) slSub.textContent = `Sono: ${sleepNow.toFixed(1)}h • ${sleepNow < 6 ? 'Curto' : (sleepNow < 7 ? 'Moderado' : 'Ideal')}`;
 
             // Histórico recente
             const histList = document.getElementById('health-history-list');
@@ -15380,16 +15309,15 @@ function jsonOut(obj) {
             if (histCount) histCount.textContent = `${sorted.length} registro${sorted.length === 1 ? '' : 's'}`;
             if (histList) {
                 if (sorted.length === 0) {
-                    histList.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Nenhuma medição ainda. Registre acima ou importe do Samsung Health / Health Connect / Apple Health.</div>`;
+                    histList.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Nenhuma medição ainda. Registre peso, gordura, FC ou pressão acima.</div>`;
                 } else {
                     histList.innerHTML = sorted.slice(0, 20).map(r => {
                         const parts = [];
                         if (r.weight) parts.push(`${r.weight}kg`);
                         if (r.bodyFat) parts.push(`BF ${r.bodyFat}%`);
+                        if (r.waist) parts.push(`Cint ${r.waist}cm`);
                         if (r.hr) parts.push(`FC ${r.hr}`);
                         if (r.sys && r.dia) parts.push(`PA ${r.sys}/${r.dia}`);
-                        if (r.steps) parts.push(`${r.steps} passos`);
-                        if (r.spo2) parts.push(`SpO2 ${r.spo2}%`);
                         return `
                             <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px]">
                                 <div class="min-w-0">
@@ -15412,8 +15340,8 @@ function jsonOut(obj) {
                 const sleepH = appState.wellness?.sleepHours || 7;
                 physPanel.innerHTML = `
                     <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
-                        <p class="font-semibold text-emerald-300 mb-0.5"><i class="fa-solid fa-drumstick-bite mr-1.5"></i> Proteína & Hidratação Calculadas</p>
-                        <p class="text-slate-400 leading-relaxed">${snap.weight ? `Para <strong>${snap.weight} kg</strong> (${appState.health.goal}), mire em <strong>${proteinGrams} g/dia</strong> de proteína e <strong>${waterGoal.toLocaleString('pt-BR')} ml</strong> de água (35 ml/kg).` : 'Cadastre seu peso para calcular automaticamente suas metas diárias de proteína e hidratação.'}</p>
+                        <p class="font-semibold text-emerald-300 mb-0.5"><i class="fa-solid fa-drumstick-bite mr-1.5"></i> Meta de Proteína</p>
+                        <p class="text-slate-400 leading-relaxed">${snap.weight ? `Para <strong>${snap.weight} kg</strong> (${appState.health.goal}), mire em <strong>${proteinGrams} g/dia</strong> de proteína.` : 'Cadastre seu peso em Corpo &amp; Biometria para calcular sua meta diária de proteína.'}</p>
                     </div>
                     ${whr ? `
                         <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
@@ -15422,7 +15350,7 @@ function jsonOut(obj) {
                         </div>
                     ` : ''}
                     <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
-                        <p class="font-semibold text-violet-300 mb-0.5"><i class="fa-solid fa-bed mr-1.5"></i> Recuperação & Sono (${Number(sleepH).toFixed(1)}h)</p>
+                        <p class="font-semibold text-violet-300 mb-0.5"><i class="fa-solid fa-bed mr-1.5"></i> Recuperação &amp; Sono (${Number(sleepH).toFixed(1)}h)</p>
                         <p class="text-slate-400 leading-relaxed">${sleepH < 6 ? 'Sono curto detectado: prefira treino técnico/moderado hoje e evite cafeína após 14h.' : 'Boa janela de recuperação! Aproveite para progredir cargas com técnica limpa.'}</p>
                     </div>
                 `;
@@ -15707,6 +15635,7 @@ ${JSON.stringify(ctx)}`;
                 done: false
             }));
             appState.gym.currentSplit = id;
+            switchGymSubtab('workouts');
             renderGymAll();
             scheduleSaveState();
             showToast(`"${label}" criado e selecionado nos seus treinos!`, 'success');
@@ -15726,6 +15655,7 @@ ${JSON.stringify(ctx)}`;
                     done: false
                 });
             });
+            switchGymSubtab('workouts');
             renderGymAll();
             scheduleSaveState();
             showToast(`${lastHealthAiPlan.exercises.length} exercício(s) adicionados ao treino atual!`, 'success');
@@ -15843,7 +15773,7 @@ ${JSON.stringify(ctx)}`;
 
             const list = document.getElementById('gym-exercises-list');
             if (exercises.length === 0) {
-                list.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Esta ficha está vazia. Adicione exercícios abaixo ou clique em "Sugerir Treino" no Agente IA acima.</div>`;
+                list.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Esta ficha está vazia. Adicione exercícios abaixo ou use o Coach IA na aba Exames &amp; Coach IA.</div>`;
             } else {
                 list.innerHTML = exercises.map(ex => {
                     const targetSets = parseSetsCount(ex.sets);
@@ -16223,7 +16153,7 @@ ${JSON.stringify(ctx)}`;
 
             // Gráfico Chart.js
             const canvas = document.getElementById('gym-load-chart');
-            if (!canvas || !isTabVisible('gym')) return;
+            if (!canvas || !isTabVisible('gym') || activeGymSubtab !== 'workouts') return;
             const rows = summary ? summary.rows : [];
             gymLoadChart = mountChart('gym-load-chart', gymLoadChart, {
                 type: 'line',
@@ -16499,7 +16429,7 @@ ${JSON.stringify(ctx)}`;
             // Gráfico Temporal
             const canvas = document.getElementById('health-labs-chart');
             const titleEl = document.getElementById('health-lab-chart-title');
-            if (!canvas || !isTabVisible('gym')) return;
+            if (!canvas || !isTabVisible('gym') || activeGymSubtab !== 'labs') return;
 
             const chrono = [...labs].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
             const labels = chrono.length ? chrono.map(r => formatDateBR(r.date).slice(0, 5) + '/' + String(r.date || '').slice(2, 4)) : ['Sem dados'];
@@ -18410,10 +18340,6 @@ ${JSON.stringify(ctx)}`;
             renderAllViews();
             loadOverviewWeather(false);
             loadOverviewNews(false);
-            if (appState.health?.autoSyncOnOpen && appState.health?.syncUrl && !window._healthAutoSyncedOnce) {
-                window._healthAutoSyncedOnce = true;
-                setTimeout(() => syncHealthNow(true), 1200);
-            }
             if (appState.calendarAutoSync && appState.calendarSyncUrl && !window._gcalAutoSyncedOnce) {
                 window._gcalAutoSyncedOnce = true;
                 setTimeout(() => syncGoogleCalendarNow(true), 1000);
@@ -18707,11 +18633,10 @@ ${JSON.stringify(ctx)}`;
                 { title: 'Ir para Finanças', sub: 'Receitas, serviços, despesas fixas, caixa do mês e gráficos', badge: 'Navegação', icon: 'fa-coins', color: 'text-emerald-400', action: () => switchMainTab('work') },
                 { title: 'Preditor de Impostos PJ (Simples & DARF)', sub: 'Calcular DAS e DARF do mês com base no faturamento do mês anterior', badge: 'Finanças', icon: 'fa-landmark', color: 'text-amber-400', action: () => { switchMainTab('work'); setTimeout(() => document.getElementById('work-pj-tax-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); } },
                 { title: 'Ir para Investimentos', sub: 'Carteira por natureza, IA de aportes e proventos', badge: 'Navegação', icon: 'fa-chart-line', color: 'text-violet-400', action: () => switchMainTab('investments') },
-                { title: 'Ir para Saúde & Treinos', sub: 'Biometria, Health Sync, treinos livres e Coach IA', badge: 'Navegação', icon: 'fa-heart-pulse', color: 'text-emerald-400', action: () => switchMainTab('gym') },
+                { title: 'Ir para Saúde & Treinos', sub: 'Treinos livres, evolução de cargas, biometria, exames e Coach IA', badge: 'Navegação', icon: 'fa-heart-pulse', color: 'text-emerald-400', action: () => switchMainTab('gym') },
                 { title: 'Ir para Cofre Pessoal', sub: 'Documentos, links rápidos, vencimentos e snippets', badge: 'Navegação', icon: 'fa-vault', color: 'text-amber-400', action: () => switchMainTab('vault') },
                 { title: 'Alternar Modo Privacidade Global (Ctrl+Shift+P)', sub: 'Desfoca valores monetários em Finanças e Investimentos; passe o mouse para espiar', badge: 'Privacidade', icon: 'fa-eye-slash', color: 'text-slate-300', action: () => toggleGlobalPrivacyMode() },
                 { title: 'Sincronizar Google Agenda agora', sub: 'Puxar eventos atualizados do Google Agenda', badge: 'Ação', icon: 'fa-brands fa-google', color: 'text-cyan-400', action: () => { switchMainTab('agenda'); syncGoogleCalendarNow(false); } },
-                { title: 'Sincronizar Saúde (Health Sync / Drive)', sub: 'Atualizar passos, FC, peso, PA, SpO2 e sono', badge: 'Ação', icon: 'fa-rotate', color: 'text-emerald-400', action: () => { switchMainTab('gym'); syncHealthNow(false); } },
                 { title: 'Atualizar Cotações da Carteira', sub: 'Buscar preços ao vivo na B3 e exterior', badge: 'Ação', icon: 'fa-arrows-rotate', color: 'text-violet-400', action: () => { switchMainTab('investments'); fetchAllLiveQuotes(); } },
                 { title: 'Puxar DY% (12m) Automático', sub: 'Calcular Dividend Yield real dos últimos 12 meses (Yahoo / Brapi)', badge: 'Ação', icon: 'fa-percent', color: 'text-emerald-400', action: () => { switchMainTab('investments'); fetchAllTrailingDy12m(); } },
                 { title: 'Resumo Anual / Imposto de Renda (IRPF)', sub: 'Bens e Direitos (PM × Qtd), proventos, aportes do ano e CSV', badge: 'IRPF', icon: 'fa-file-invoice-dollar', color: 'text-amber-300', action: () => { switchMainTab('investments'); openInvIrpfModal(); } },
@@ -19993,9 +19918,6 @@ ${JSON.stringify(ctx)}`;
   "h153": function(event) { handleAddDividend(event) },
   "h154": function(event) { setInvDivChartMode('monthly') },
   "h155": function(event) { setInvDivChartMode('byasset') },
-  "h156": function(event) { syncHealthNow(false) },
-  "h157": function(event) { openHealthExportHelpModal() },
-  "h158": function(event) { importHealthAppFiles(event) },
   "h159": function(event) { handleAddHealthEntry(event) },
   "h160": function(event) { setHealthChartMode('body') },
   "h161": function(event) { setHealthChartMode('bp') },
@@ -20067,13 +19989,6 @@ ${JSON.stringify(ctx)}`;
   "h230": function(event) { copyGoogleCalendarAppsScript() },
   "h231": function(event) { saveAndSyncGoogleCalendar() },
   "h232": function(event) { saveGcalSyncSettingsOnly() },
-  "h233": function(event) { closeHealthExportHelpModal() },
-  "h234": function(event) { regenerateHealthSyncToken() },
-  "h235": function(event) { copyHealthDriveAppsScript() },
-  "h236": function(event) { saveAndRunHealthSync() },
-  "h237": function(event) { saveHealthSyncSettingsOnly() },
-  "h238": function(event) { pickHealthSyncDirectory() },
-  "h239": function(event) { importHealthAppFiles(event); closeHealthExportHelpModal(); },
   "h240": function(event) { closeAssetAporteModal() },
   "h241": function(event) { confirmAssetAporte(event) },
   "h242": function(event) { previewAssetAportePM() },
@@ -20196,7 +20111,10 @@ ${JSON.stringify(ctx)}`;
   "h374": function(event) { applyPjTaxRateToProvision() },
   "h375": function(event) { updatePjTaxConfig() },
   "h376": function(event) { applyPjTaxToMonthlyExpenses(this.dataset.lpArg) },
-  "h377": function(event) { renderInvestmentsTable() }
+  "h377": function(event) { renderInvestmentsTable() },
+  "h378": function(event) { switchGymSubtab('workouts') },
+  "h379": function(event) { switchGymSubtab('body') },
+  "h380": function(event) { switchGymSubtab('labs') }
         });
         const LP_CSP_EVENT_TYPES = ["click","submit","change","input","keydown","mouseenter"];
         for (const eventType of LP_CSP_EVENT_TYPES) {
