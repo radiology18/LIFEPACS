@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com 'sha256-61672fdra2dSXpi4Ceq4svn4oU4tWgYyolxa+IwlPO4=' 'sha256-BPTv0qpr361SJQASzu2UEhqfZFTqJvu80uwVSue2gPs=' 'sha256-F7h/qz6IxIgHfHDeifqfkQVJpRyWwRzLR1+iMJm5a3M='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com 'sha256-61672fdra2dSXpi4Ceq4svn4oU4tWgYyolxa+IwlPO4=' 'sha256-DRAQvTkFeXg8yjFVSD1gA/TE6kVHd1cSXZClYQn8NwI=' 'sha256-F7h/qz6IxIgHfHDeifqfkQVJpRyWwRzLR1+iMJm5a3M='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.googleusercontent.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.gstatic.com https://script.google.com https://script.googleusercontent.com https://docs.google.com https://drive.google.com https://brapi.dev https://api.rss2json.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://generativelanguage.googleapis.com https://api.openalex.org https://api.crossref.org https://doi.org https://search.crossref.org https://pubs.rsna.org https://pubmed.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pt.wikipedia.org https://api.open-meteo.com https://geocoding-api.open-meteo.com https://get.geojs.io https://api.bigdatacloud.net https://api.allorigins.win https://economia.awesomeapi.com.br https://api.frankfurter.app https://open.er-api.com https://api.bcb.gov.br https://news.google.com https://g1.globo.com https://www.sympla.com.br; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
     <title>LIFEPACS • Estação Pessoal</title>
     <meta name="description" content="LIFEPACS — Estação Pessoal: agenda, estudos, finanças, investimentos e saúde com sincronização em nuvem.">
     <meta name="theme-color" content="#09090b">
@@ -15471,7 +15471,7 @@ function jsonOut(obj) {
                 exercises,
                 tips: [
                     ...progTips,
-                    snap.steps ? `Última marca de passos: ${snap.steps.toLocaleString('pt-BR')} — mantenha regularidade acima de 7.500–8.000/dia.` : 'Importe seus dados do Samsung Health / Health Connect para a IA cruzar passos, FC e sono automaticamente.'
+                    snap.weight ? `Último peso registrado: ${snap.weight} kg${snap.bodyFat ? ` (${snap.bodyFat}% gordura)` : ''} — acompanhe a evolução em Corpo & Biometria.` : 'Registre peso, % de gordura, FC e pressão em Corpo & Biometria para o Coach IA personalizar ainda mais seus treinos.'
                 ]
             };
         }
@@ -15489,8 +15489,6 @@ function jsonOut(obj) {
                 ultimosExamesLaboratoriais: latestLabs,
                 historicoCargasRecentes: loadSummaries,
                 sonoHoras: appState.wellness?.sleepHours || 7,
-                energia1a5: appState.wellness?.energy || 4,
-                aguaMlHoje: appState.wellness?.waterMl || 0,
                 treinosExistentes: Object.values(appState.gym.workoutLabels || {})
             };
 
